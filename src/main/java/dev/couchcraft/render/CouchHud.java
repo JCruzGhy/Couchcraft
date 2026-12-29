@@ -13,6 +13,8 @@ import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -31,6 +33,7 @@ public final class CouchHud {
 	private static final int HINT_MARGIN = 6;
 	private static final int BUTTON_ROW = ButtonSymbol.HEIGHT + 1;
 	private static final int BUTTONS_LEFT = 4;
+	private static final int BUTTONS_TOP = 6;
 
 	/** 11x16 arrow. '#' is outline, '+' is fill. */
 	private static final String[] CURSOR = {
@@ -99,10 +102,10 @@ public final class CouchHud {
 		return graphics.guiHeight() - (minecraft.gui.screen() instanceof TitleScreen ? 10 : 0);
 	}
 
-	/** What their buttons do right now, in the bottom left corner: below the chat, and beside inventories. */
+	/** What their buttons do right now, in the bottom left corner: below the chat, and beside inventories. At the top while they write there. */
 	private static void drawButtons(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final PlayerContext context) {
 		List<ButtonHints.Hint> hints = ButtonHints.of(minecraft, context);
-		int y = bottom(graphics, minecraft) - 2 - hints.size() * BUTTON_ROW;
+		int y = minecraft.gui.screen() instanceof ChatScreen ? BUTTONS_TOP : bottom(graphics, minecraft) - 2 - hints.size() * BUTTON_ROW;
 		for (ButtonHints.Hint hint : hints) {
 			String symbol = hint.button().symbol(context.pad.brand());
 			ButtonSymbol.draw(graphics, minecraft.font, symbol, BUTTONS_LEFT, y);
@@ -131,17 +134,19 @@ public final class CouchHud {
 		graphics.text(minecraft.font, label, 9, 9, ARGB.color(alpha, context.slot == 0 ? INK : 0xFFFFFFFF), false);
 	}
 
-	/** What a controller nobody is using can do. */
+	/** What a controller nobody is using can do. Menus have buttons where it goes, so it waits until P1 closes theirs. */
 	private static @Nullable Component hint(final Minecraft minecraft, final PlayerContext primary) {
 		Gamepad free = Gamepads.firstUnclaimed();
-		if (free == null) {
+		boolean loading = PadOwners.isWorldLoading(minecraft);
+		Screen screen = minecraft.gui.screen();
+		if (free == null || screen != null && !loading && !(screen instanceof TitleScreen)) {
 			return null;
 		}
 
 		String start = PadButton.START.symbol(free.brand());
 		String back = PadButton.BACK.symbol(free.brand());
-		if (minecraft.level == null || PadOwners.isWorldLoading(minecraft)) {
-			return hintBeforeTheWorld(minecraft, primary, start);
+		if (minecraft.level == null || loading) {
+			return hintBeforeTheWorld(primary, loading, start);
 		}
 
 		PlayerContext waiting = PadOwners.guestWaitingFor(free);
@@ -156,14 +161,14 @@ public final class CouchHud {
 		return primary.pad == null ? Component.translatable("couchcraft.hint.p1", back) : null;
 	}
 
-	private static @Nullable Component hintBeforeTheWorld(final Minecraft minecraft, final PlayerContext primary, final String start) {
+	private static @Nullable Component hintBeforeTheWorld(final PlayerContext primary, final boolean loading, final String start) {
 		long waiting = Gamepads.connected().stream().filter(Gamepad::isWaitingToJoin).count();
 		if (waiting > 0L) {
 			return Component.translatable("couchcraft.hint.waiting", waiting);
 		}
 
 		// Until P1 has a controller, the first one to press something is theirs.
-		return primary.pad != null || PadOwners.isWorldLoading(minecraft) ? Component.translatable("couchcraft.hint.join_early", start) : null;
+		return primary.pad != null || loading ? Component.translatable("couchcraft.hint.join_early", start) : null;
 	}
 
 	/** In the bottom right corner, on as many lines as it takes to stay clear of the hotbar. */

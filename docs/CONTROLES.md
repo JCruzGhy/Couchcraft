@@ -97,7 +97,7 @@ El chat y los carteles se abren con un teclado en pantalla. En los demás sitios
 un mundo, sale al pulsar **A** sobre el texto, y **B** lo cierra.
 
 **A** pulsa la tecla. **aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los
-acentos y los signos.
+acentos y los signos. En el chat, **Completar** escribe el comando o el nombre que sugiere el juego; si lo pulsas otra vez, el siguiente.
 
 ## Atajos de teclado de P1
 

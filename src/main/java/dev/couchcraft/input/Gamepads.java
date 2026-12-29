@@ -89,8 +89,7 @@ public final class Gamepads {
 			if (!PADS.containsKey(id)) {
 				long handle = SDLGamepad.SDL_OpenGamepad(id);
 				if (handle != 0L) {
-					String name = SDLGamepad.SDL_GetGamepadName(handle);
-					Gamepad pad = new Gamepad(id, handle, name == null ? "Controller" : name);
+					Gamepad pad = new Gamepad(id, handle, nameFrom(SDLGamepad.SDL_GetGamepadName(handle)));
 					SDLGamepad.SDL_SetGamepadPlayerIndex(handle, -1);
 					PADS.put(id, pad);
 					LOGGER.info("[Couchcraft] Controller connected: {}", pad.name());
@@ -99,6 +98,11 @@ public final class Gamepads {
 		}
 
 		PADS.values().forEach(Gamepad::updateBattery);
+	}
+
+	/** On Windows SDL adds its place in XInput, "XInput Controller #2", which isn't its {@link #number}. */
+	static String nameFrom(final @Nullable String sdlName) {
+		return sdlName == null ? "Controller" : sdlName.replaceFirst("(?<=^XInput Controller) #\\d+$", "");
 	}
 
 	public static List<Gamepad> connected() {

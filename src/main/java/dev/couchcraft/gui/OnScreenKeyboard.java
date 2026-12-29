@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -79,7 +81,7 @@ final class OnScreenKeyboard {
 		return screen.children().stream().anyMatch(Key.class::isInstance);
 	}
 
-	/** Adds one to the bottom row, whose keys share its width. */
+	/** Adds one to the bottom row. */
 	OnScreenKeyboard addKey(final Component label, final Runnable action) {
 		this.bottomRow.add(new Key(label, key -> {
 			action.run();
@@ -106,18 +108,29 @@ final class OnScreenKeyboard {
 	void moveTo(final int left, final int top) {
 		int y = top;
 		for (List<Key> row : this.characterRows) {
-			place(row, KEY, left, y);
+			int x = left;
+			for (Key key : row) {
+				key.setRectangle(KEY, KEY, x, y);
+				x += KEY + GAP;
+			}
+
 			y += KEY + GAP;
 		}
 
-		place(this.bottomRow, (WIDTH + GAP) / this.bottomRow.size() - GAP, left, y);
+		this.placeBottomRow(left, y);
 	}
 
-	private static void place(final List<Key> row, final int width, final int left, final int y) {
+	/** Across the whole width, with the same room around what each key says, so that all of them can be read whole. */
+	private void placeBottomRow(final int left, final int y) {
+		Font font = Minecraft.getInstance().font;
+		int text = this.bottomRow.stream().mapToInt(key -> font.width(key.getMessage())).sum();
+		int room = WIDTH - GAP * (this.bottomRow.size() - 1) - text;
 		int x = left;
-		for (Key key : row) {
-			key.setRectangle(width, KEY, x, y);
-			x += width + GAP;
+		for (int i = 0; i < this.bottomRow.size(); i++) {
+			Key key = this.bottomRow.get(i);
+			int around = room * (i + 1) / this.bottomRow.size() - room * i / this.bottomRow.size();
+			key.setRectangle(font.width(key.getMessage()) + around, KEY, x, y);
+			x += key.getWidth() + GAP;
 		}
 	}
 

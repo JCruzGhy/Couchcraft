@@ -210,6 +210,11 @@ Most primer entries above did not touch Couchcraft (the Hud/`GuiGraphicsExtracto
   at the distance that player asked for (`ChunkMap#getPlayerViewDistance` = `clamp(requestedViewDistance, 2, serverViewDistance)`).
   So in split screen a render distance change reached only the player whose scope saved the options. Fix: `OptionsMixin` sends them
   for every player.
+- **Ticking sounds.** `Minecraft#updateLevelInEngines` stops every sound when the level changes, which `MinecraftMixin` prevents for
+  guests, so the others go on hearing theirs. But a `TickableSoundInstance` (a minecart, the loop under water, a biome) only ends when
+  its entity is removed, and nothing removes the entities of a level that is dropped. `SoundEngine#tickingSounds` kept each of them, with
+  their whole `ClientLevel` (47 MB at render distance 12) and its engines, and a guest who left under water left the water sounding. Fix:
+  `SoundRouter#isLeftBehind` ends those of a level nobody is in. Found with a heap dump of the `endurance` script.
 - Already per player and fine: the camera (`gameRenderer.mainCamera()`), the `Gui` (so the screen, chat, toasts, boss bars, titles),
   `LevelLoadTracker` (one per guest connection; the respawn `LevelLoadingScreen` opens in the guest's `Gui`).
 
@@ -446,6 +451,20 @@ Frame rates, average fps over 3-5 s (the 400 entities and particles numbers vary
 Four players cost 3-4.5x one player in the arena: each player renders the world again, and with shaders every pass runs per player.
 With Complementary, four players run at roughly 45 fps in the arena; the 12 packs ran at 77-195 fps on Vulkan and 77-162 fps on
 OpenGL with four players in a lighter view (two in the overworld, one in the End, one in the Nether).
+
+## Found while playing on Windows (2026-12-29)
+
+- **XInput has no ports.** SDL reads nearly every Xbox-like controller on Windows through XInput, with no serial number and
+  `XInput#<0-3>` as its path. That is the place Windows gave it when it connected, not where it is plugged in: a lone 8BitDo had
+  `XInput#1`. SDL also adds that place, plus one, to the name ("XInput Controller #2"). See `DeviceKey`.
+- `KeyMapping.setAll()` really runs when any menu closes (`InputQuirks.RESTORE_KEY_STATE_AFTER_MOUSE_GRAB`). Without the condition in
+  `MouseHandlerMixin`, a guest who closes a menu does what P1's held keys say. The `keyboard` script proves it both ways.
+- `Minecraft#isWindowActive()` isn't enough to know where real keys go. In a game started from the background it was true after
+  `SDL_RaiseWindow`, and the keys went to another window. The `keyboard` script asks `GetForegroundWindow`, and clicks on the game first.
+- `CommandSuggestions` isn't a widget, so nothing that goes from one child of the screen to the next can get to it. Tab
+  (`KeyEvent#isCycleFocus`) writes the suggestions one by one, and in the chat it never moves the focus, because `setAllowHiding(false)`.
+- Borderless fullscreen reports a window one point wider than its framebuffer (3441 and 3440). The mouse is mapped by the ratio of the two,
+  so it doesn't matter.
 
 ## Found while making 0.4.0
 

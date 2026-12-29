@@ -1,10 +1,13 @@
 package dev.couchcraft.context;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.input.DeviceKey;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
@@ -54,7 +57,7 @@ public final class PadOwners {
 	}
 
 	private static void offer(final Minecraft minecraft, final Gamepad pad) {
-		PlayerContext loser = whoLost(Couch.contexts(), pad.deviceKey());
+		PlayerContext loser = whoLost(Couch.contexts(), pad.deviceKey(), pad.hasJustConnected());
 		if (loser != null) {
 			attach(loser, pad);
 			return;
@@ -88,9 +91,19 @@ public final class PadOwners {
 		}
 	}
 
-	/** The player who gets that controller back just by connecting it. Not if they were left without it on purpose. */
-	static @Nullable PlayerContext whoLost(final List<PlayerContext> players, final String deviceKey) {
-		return players.stream().filter(player -> player.lostPad && deviceKey.equals(player.lastDevice)).findFirst().orElse(null);
+	/**
+	 * The player who gets that controller back just by connecting it. Not if they were left without it on purpose.
+	 *
+	 * @param justConnected one that was already there can look like the one they lost, but isn't
+	 */
+	static @Nullable PlayerContext whoLost(final List<PlayerContext> players, final String deviceKey, final boolean justConnected) {
+		return whoLost(players, deviceKey::equals)
+			.or(() -> justConnected ? whoLost(players, lost -> DeviceKey.canBeSame(lost, deviceKey)) : Optional.empty())
+			.orElse(null);
+	}
+
+	private static Optional<PlayerContext> whoLost(final List<PlayerContext> players, final Predicate<String> device) {
+		return players.stream().filter(player -> player.lostPad && player.lastDevice != null && device.test(player.lastDevice)).findFirst();
 	}
 
 	/** The guest without a controller who gets {@code pad} by pressing START, if any. */

@@ -43,6 +43,11 @@ public final class Harness {
 			return;
 		}
 
+		if (LanFriend.isThisGame()) {
+			LanFriend.frame(minecraft);
+			return;
+		}
+
 		addGuests(minecraft);
 		if (WORLD != null) {
 			watchFrameRate();
@@ -130,6 +135,7 @@ public final class Harness {
 	/** The game's own shutdown hook saves the world. */
 	private static void finish() {
 		VirtualPad.detachAll();
+		RealInput.releaseAll();
 		Checks.logSummary();
 		System.exit(Checks.anyFailed() ? 1 : 0);
 	}

@@ -25,6 +25,9 @@ Read before changing code:
   `-PcouchSuite=crafting` (the crafting list), `-PcouchSuite=together` (skins, vibration, layouts, going to each other) or `-PcouchSuite=shaders` (every pack in
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
+- `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
+- `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
+- `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.

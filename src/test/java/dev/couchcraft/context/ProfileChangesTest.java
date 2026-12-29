@@ -51,6 +51,18 @@ class ProfileChangesTest {
 	}
 
 	@Test
+	void aControllerIsOfferedItsProfileAlsoFromAnotherPlace(@TempDir final Path directory) {
+		Profiles profiles = new Profiles(directory.resolve("profiles.json"), "Host");
+		Profile steve = profiles.create("Steve");
+		Profile alex = profiles.create("Alex");
+		profiles.markPlayed(steve, "usb:2dc8:310a:XInput#0");
+		profiles.markPlayed(alex, "usb:045e:028e:XInput#1");
+
+		assertSame(steve, profiles.suggestFor("usb:2dc8:310a:XInput#1"));
+		assertSame(alex, profiles.suggestFor("usb:045e:028e:XInput#0"));
+	}
+
+	@Test
 	void aFailedWriteLeavesTheLastSavedProfilesInMemoryAndOnDisk(@TempDir final Path directory) throws IOException {
 		Path path = directory.resolve("profiles.json");
 		Profiles profiles = new Profiles(path, "Host");

@@ -10,6 +10,8 @@ import java.util.Optional;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.config.IrisConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /** The calls Iris's own pack screen and keybinds make, for {@link ShadersSuite}. Only loaded when Iris is installed. */
@@ -63,8 +65,10 @@ final class IrisControl {
 	 * Checks that this pack is loaded and draws every player's view, or with null that no pack does. A pack can fail in one
 	 * dimension only: Iris keeps it loaded and draws that player's view without shaders. Reads the error once:
 	 * {@code Iris.getStoredError} clears it.
+	 *
+	 * @param brokenIn the dimension it fails in, if any
 	 */
-	static void checkActive(final String name, final @Nullable String pack) {
+	static void checkActive(final String name, final @Nullable String pack, final @Nullable ResourceKey<Level> brokenIn) {
 		Optional<Exception> error = Iris.getStoredError();
 		boolean loaded = Iris.getCurrentPack().isPresent();
 		boolean ok = pack == null ? !loaded : loaded && error.isEmpty() && pack.equals(Iris.getCurrentPackName());
@@ -76,8 +80,9 @@ final class IrisControl {
 		for (PlayerContext player : Couch.contexts()) {
 			try (Couch.Scope ignored = Couch.enter(player)) {
 				boolean drawn = Iris.isPackInUseQuick();
-				String dimension = String.valueOf(Minecraft.getInstance().level.dimension().identifier());
-				check(name + "-P" + (player.slot + 1), drawn == (pack != null), "shaders in " + dimension + " = " + drawn);
+				ResourceKey<Level> dimension = Minecraft.getInstance().level.dimension();
+				boolean expected = pack != null && dimension != brokenIn;
+				check(name + "-P" + (player.slot + 1), drawn == expected, "shaders in " + dimension.identifier() + " = " + drawn + " (expected " + expected + ")");
 			}
 		}
 	}

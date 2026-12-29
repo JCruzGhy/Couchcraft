@@ -3,6 +3,7 @@ package dev.couchcraft.sound;
 import com.mojang.blaze3d.audio.ListenerTransform;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,12 +35,17 @@ public final class SoundRouter {
 	private SoundRouter() {
 	}
 
-	/** Which player's world a sound belongs to. */
-	private record Origin(int player, @Nullable ResourceKey<Level> dimension) {
+	/** Which player's world a sound belongs to. Without a dimension, none: it's a menu's. */
+	private record Origin(int player, @Nullable ResourceKey<Level> dimension, WeakReference<ClientLevel> world) {
 		static Origin live() {
 			PlayerContext player = Couch.current();
 			ClientLevel level = Minecraft.getInstance().level;
-			return new Origin(player == null ? 0 : player.slot, level == null ? null : level.dimension());
+			return new Origin(player == null ? 0 : player.slot, level == null ? null : level.dimension(), new WeakReference<>(level));
+		}
+
+		boolean isWorldGone() {
+			return this.dimension != null
+				&& Couch.contexts().stream().map(PlayerContext::player).noneMatch(player -> player != null && player.level() == this.world.get());
 		}
 	}
 
@@ -71,7 +77,17 @@ public final class SoundRouter {
 	/** False if this sound already started for another player: see {@link SoundCopies}. */
 	public static boolean shouldPlay(final SoundInstance instance) {
 		Origin origin = originOf(instance);
-		return !Couch.isSplit() || !COPIES.isCopy(SoundKey.of(instance, origin.dimension), origin.player, Util.getMillis());
+		return !origin.isWorldGone()
+			&& (!Couch.isSplit() || !COPIES.isCopy(SoundKey.of(instance, origin.dimension), origin.player, Util.getMillis()));
+	}
+
+	/**
+	 * Whether it belongs to a world with nobody in it, because a guest left or changed dimension. Vanilla stops every sound then, but the
+	 * others go on hearing theirs. What follows something in that world would never end, like the water around a guest who left under it,
+	 * and would keep the whole world in memory.
+	 */
+	public static boolean isLeftBehind(final SoundInstance instance) {
+		return originOf(instance).isWorldGone();
 	}
 
 	/** World position to listener space of the nearest player. Relative sounds are already in listener space. */

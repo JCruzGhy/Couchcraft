@@ -70,6 +70,13 @@ public abstract class SoundEngineMixin {
 		return SoundRouter.toListenerSpace(world, instance);
 	}
 
+	@ModifyExpressionValue(
+		method = "tickInGameSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/sounds/TickableSoundInstance;isStopped()Z")
+	)
+	private boolean couchcraft$endWithItsWorld(final boolean stopped, @Local final TickableSoundInstance instance) {
+		return stopped || SoundRouter.isLeftBehind(instance);
+	}
+
 	@ModifyExpressionValue(method = "tickInGameSound", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 couchcraft$moveTickingSound(final Vec3 world, @Local final TickableSoundInstance instance) {
 		return SoundRouter.toListenerSpace(world, instance);
