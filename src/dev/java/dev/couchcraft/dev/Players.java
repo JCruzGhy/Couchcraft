@@ -75,7 +75,26 @@ final class Players {
 			}
 		}
 
+		Profiles.get().markKnowsController(free);
 		Guests.requestAdd(free);
+	}
+
+	/** So the picture of the controller doesn't come up in the scripts that aren't about it. */
+	static void skipGuides() {
+		Profiles.get().all().forEach(Profiles.get()::markKnowsController);
+	}
+
+	/** Into open air, where nothing is in the way. */
+	static void lift(final int slot) {
+		Harness.command("execute as " + name(slot) + " at @s run tp @s ~ 200 ~");
+	}
+
+	static int hotbarSlot(final int slot) {
+		return get(slot).player().getInventory().getSelectedSlot();
+	}
+
+	static void checkNoScreen(final String name, final int slot) {
+		Checks.check(name, get(slot).gui.screen() == null, tag(slot) + " screen = " + get(slot).gui.screen());
 	}
 
 	/** Whether there are that many, all of them in the world with no screen open. */

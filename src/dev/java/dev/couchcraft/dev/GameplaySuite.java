@@ -63,6 +63,7 @@ final class GameplaySuite extends Suite {
 	/** Each press waits for what it needs: with shaders the game can stall for seconds, and a press before the pad is seen is lost. */
 	private void joining() {
 		this.at(500L, "attach a pad", () -> {
+			Players.skipGuides();
 			this.pad.attach();
 			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
 		});

@@ -17,6 +17,8 @@ public final class Profile {
 	long lastPlayed;
 	/** Null while this profile hasn't changed any. */
 	@Nullable ControlSettings controls;
+	/** Whoever plays with it has been shown what each button does. */
+	boolean knowsController;
 
 	Profile(final UUID id, final String name) {
 		this.id = id;
@@ -28,6 +30,7 @@ public final class Profile {
 		copy.lastDevice = this.lastDevice;
 		copy.lastPlayed = this.lastPlayed;
 		copy.controls = this.controls;
+		copy.knowsController = this.knowsController;
 		return copy;
 	}
 
@@ -45,6 +48,10 @@ public final class Profile {
 
 	public long lastPlayed() {
 		return this.lastPlayed;
+	}
+
+	public boolean knowsController() {
+		return this.knowsController;
 	}
 
 	/** How controllers behave for whoever plays with this profile: P1's settings until they change something. */

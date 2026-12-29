@@ -1,6 +1,7 @@
 package dev.couchcraft.context;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.gui.ControllerGuideScreen;
 import dev.couchcraft.gui.CouchToast;
 import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.Gamepad;
@@ -160,12 +161,24 @@ public final class Guests {
 	}
 
 	/** Notices who has got into the world. Runs in the resting state. */
-	static void update() {
+	static void update(final Minecraft minecraft) {
 		for (PlayerContext guest : Couch.contexts()) {
 			if (guest.stage() == GuestStage.CONNECTING && guest.player() != null) {
 				guest.advanceTo(GuestStage.PLAYING);
 				LOGGER.info("[Couchcraft] {} is in the world", guest.name());
 			}
+
+			if (guest.profile() != null && !guest.profile().knowsController() && guest.isInWorld() && guest.pad != null && guest.gui.screen() == null) {
+				showController(minecraft, guest, guest.profile());
+			}
+		}
+	}
+
+	/** The first time someone plays with that profile. */
+	private static void showController(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
+		Profiles.get().markKnowsController(profile);
+		try (Couch.Scope ignored = Couch.enter(guest)) {
+			minecraft.gui.setScreen(new ControllerGuideScreen(null, profile.name(), guest.controls(), guest.pad.brand()));
 		}
 	}
 

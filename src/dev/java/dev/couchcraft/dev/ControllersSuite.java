@@ -6,12 +6,14 @@ import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.dev.mixin.WinScreenAccessor;
+import dev.couchcraft.gui.ControllerGuideScreen;
 import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.PadSignScreen;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadAction;
 import dev.couchcraft.input.PadBrand;
 import dev.couchcraft.input.PadButton;
+import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -32,7 +34,7 @@ final class ControllersSuite extends Suite {
 	private static final int PROFILES = 8;
 
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
-	private final VirtualPad hostPad = new VirtualPad("Virtual Pad B");
+	private final VirtualPad hostPad = VirtualPad.dualSense("Virtual Pad B");
 	private String lastProfile = "";
 
 	@Override
@@ -43,6 +45,7 @@ final class ControllersSuite extends Suite {
 	@Override
 	void write() {
 		this.choosingAProfile();
+		this.seeingTheController();
 		this.chatting();
 		this.writingASign();
 		this.ownControls();
@@ -57,7 +60,9 @@ final class ControllersSuite extends Suite {
 				Profiles.get().create(Profiles.get().suggestName());
 			}
 
-			this.lastProfile = Profiles.get().all().getLast().name();
+			Profile last = Profiles.get().all().getLast();
+			Profiles.get().changeControls(last, new ControlSettings());
+			this.lastProfile = last.name();
 		});
 		this.at(100L, "attach a pad", () -> {
 			this.pad.attach();
@@ -80,13 +85,21 @@ final class ControllersSuite extends Suite {
 			checkCursor("dpad-goes-sideways", 1, Component.translatable("couchcraft.profiles.rename").getString()));
 		this.tap(100L, this.pad, PadButton.DPAD_LEFT, "D-pad left");
 		this.tap(100L, this.pad, PadButton.A, "P2 presses A");
-		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.get(1).player() != null));
 		this.at(100L, "check who they play as", () ->
 			check("dpad-chooses-profile", Players.name(1).equals(this.lastProfile), "P2 plays as " + Players.name(1) + " (expected " + this.lastProfile + ")"));
 	}
 
+	/** Nobody has played with that profile before. */
+	private void seeingTheController() {
+		this.at(100L, "wait for the picture of the controller", () ->
+			Harness.holdUntil("P2's guide", 30_000L, () -> Players.get(1).gui.screen() instanceof ControllerGuideScreen));
+		this.capture(300L, "c01b-guide-xbox");
+		this.tap(100L, this.pad, PadButton.A, "P2 closes it");
+		this.at(200L, "check it closed", () -> Players.checkNoScreen("guide-closes", 1));
+	}
+
 	private void chatting() {
-		this.at(100L, "P2 with the buttons of the game", () -> Profiles.get().changeControls(Players.get(1).profile(), new ControlSettings()));
 		this.tap(100L, this.pad, PadButton.DPAD_RIGHT, "P2 opens the chat");
 		this.at(300L, "check the cursor is on the keys", () -> checkCursor("chat-cursor", 1, "h"));
 		this.tap(50L, this.pad, PadButton.A, "P2 types the h");
@@ -178,6 +191,9 @@ final class ControllersSuite extends Suite {
 		this.at(300L, "a pad for P1", this.hostPad::attach);
 		this.tap(1_000L, this.hostPad, PadButton.BACK, "it presses BACK (P1 plays with it)");
 		this.openP2Controls(this.hostPad, 0);
+		this.press(this.hostPad, 0, Component.translatable("couchcraft.controls.guide"));
+		this.capture(300L, "c06-guide-playstation");
+		this.tap(200L, this.hostPad, PadButton.B, "P1 closes the picture");
 		this.openP2Controls(this.pad, 1);
 		this.press(this.pad, 1, rumble(false));
 		this.goBackToTheWorld(this.pad, 1);

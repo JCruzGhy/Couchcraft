@@ -13,7 +13,7 @@ import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Takes a player's cursor to something on their screen by pressing the D-pad, as a person would. What a controller can't reach
+ * Takes a player's cursor to something on their screen with the D-pad or the stick, as a person would. What a controller can't reach
  * makes the script fail.
  */
 final class Pilot {
@@ -46,7 +46,7 @@ final class Pilot {
 		}
 
 		if (this.pressed != null) {
-			this.pad.button(this.pressed, false);
+			this.pad.steer(this.pressed, false);
 			this.pressed = null;
 			this.changedAt = now;
 			return false;
@@ -62,7 +62,7 @@ final class Pilot {
 	}
 
 	private void press(final PadButton direction, final long now) {
-		this.pad.button(direction, true);
+		this.pad.steer(direction, true);
 		this.pressed = direction;
 		this.changedAt = now;
 	}

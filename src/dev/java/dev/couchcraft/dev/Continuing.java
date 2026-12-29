@@ -6,37 +6,52 @@ import dev.couchcraft.gui.ContinueButton;
 import dev.couchcraft.input.PadButton;
 import java.util.List;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import org.jspecify.annotations.Nullable;
 
 /**
- * From the title screen back to the last world, with a controller for P1 and another one waiting to come in. A script needs a world
- * to run in, and here there is none, so this goes on frame by frame.
+ * From the title screen back to the last world, with P1's controller and another one waiting to come in. A script needs a world to run
+ * in, and here there is none, so this goes on frame by frame.
  */
 final class Continuing implements Runnable {
 	private static final long TIMEOUT_MILLIS = 20_000L;
 	private static final long PRESS_MILLIS = 100L;
 
 	private final VirtualPad host;
-	private final VirtualPad guest;
 	private final List<BooleanSupplier> stages;
 	private int stage;
 	private long stageSince = Util.getMillis();
-	private @Nullable Pilot pilot;
 
 	Continuing(final VirtualPad host, final VirtualPad guest) {
 		this.host = host;
-		this.guest = guest;
 		this.stages = List.of(
 			() -> Minecraft.getInstance().gui.screen() instanceof TitleScreen && this.elapsed(1_500L),
-			() -> this.tap(host, PadButton.A),
-			() -> Players.get(0).pad != null && this.elapsed(1_000L),
+			() -> this.letGo(PadButton.A),
 			this::isOnContinue,
+			this.goTo(widget -> says(widget, "menu.singleplayer")),
+			() -> this.tap(host, PadButton.A),
+			() -> Minecraft.getInstance().gui.screen() instanceof SelectWorldScreen && this.elapsed(500L),
+			this.goTo(widget -> says(widget, "selectWorld.create")),
+			() -> this.tap(host, PadButton.A),
+			() -> Minecraft.getInstance().gui.screen() instanceof CreateWorldScreen && this.elapsed(500L),
+			this.goTo(EditBox.class::isInstance),
+			() -> this.tap(host, PadButton.A),
+			() -> this.tap(host, PadButton.A),
+			this::hasWrittenAName,
+			() -> this.tap(host, PadButton.B),
+			() -> this.tap(host, PadButton.B),
+			() -> Minecraft.getInstance().gui.screen() instanceof SelectWorldScreen && this.elapsed(300L),
+			() -> this.tap(host, PadButton.B),
+			() -> Minecraft.getInstance().gui.screen() instanceof TitleScreen && this.elapsed(1_000L),
 			() -> this.tap(guest, PadButton.START),
-			this::goToContinue,
+			this.goTo(ContinueButton.class::isInstance),
 			() -> this.tap(host, PadButton.A)
 		);
 	}
@@ -61,6 +76,12 @@ final class Continuing implements Runnable {
 		return Util.getMillis() - this.stageSince >= millis;
 	}
 
+	/** Of the button that left the world. */
+	private boolean letGo(final PadButton button) {
+		this.host.button(button, false);
+		return this.elapsed(300L);
+	}
+
 	private boolean tap(final VirtualPad pad, final PadButton button) {
 		pad.button(button, !this.elapsed(PRESS_MILLIS));
 		return this.elapsed(2L * PRESS_MILLIS);
@@ -69,15 +90,24 @@ final class Continuing implements Runnable {
 	private boolean isOnContinue() {
 		boolean onIt = Players.widgets(0).stream().anyMatch(widget -> widget instanceof ContinueButton && Players.isUnderCursor(0, widget));
 		check("title-cursor", onIt, "P1's cursor starts on '" + Players.textUnderCursor(0) + "'");
-		Capture.request("09a-title");
+		Capture.request("r01-title");
 		return true;
 	}
 
-	private boolean goToContinue() {
-		if (this.pilot == null) {
-			this.pilot = new Pilot(this.host, 0, widgets -> widgets.stream().filter(ContinueButton.class::isInstance).map(AbstractWidget.class::cast).findFirst());
-		}
+	/** The keys are up, and the cursor started on the h. */
+	private boolean hasWrittenAName() {
+		boolean keys = Players.get(0).controller.menu().keyboard() != null;
+		String name = Minecraft.getInstance().gui.screen().getCurrentFocusPath().leafComponent() instanceof EditBox box ? box.getValue() : "";
+		check("world-name-keys", keys && name.endsWith("h"), "keys = " + keys + ", the world is called '" + name + "'");
+		Capture.request("r01b-new-world");
+		return true;
+	}
 
-		return this.pilot.hasArrived();
+	private static boolean says(final AbstractWidget widget, final String key) {
+		return widget.getMessage().getString().equals(Component.translatable(key).getString());
+	}
+
+	private BooleanSupplier goTo(final Predicate<AbstractWidget> which) {
+		return new Pilot(this.host, 0, widgets -> widgets.stream().filter(which).findFirst())::hasArrived;
 	}
 }

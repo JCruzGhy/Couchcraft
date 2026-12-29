@@ -20,13 +20,27 @@ final class VirtualPad {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final List<VirtualPad> ALL = new ArrayList<>();
 	private final String label;
+	private final int vendor;
+	private final int product;
 	private int id;
 	private long joystick;
+	private boolean steersWithStick;
 	private ByteBuffer name;
 
 	VirtualPad(final String label) {
+		this(label, 0, 0);
+	}
+
+	private VirtualPad(final String label, final int vendor, final int product) {
 		this.label = label;
+		this.vendor = vendor;
+		this.product = product;
 		ALL.add(this);
+	}
+
+	/** One that SDL takes for a DualSense. */
+	static VirtualPad dualSense(final String label) {
+		return new VirtualPad(label, 0x054C, 0x0CE6);
 	}
 
 	/** Also when a script was cut short: a stick left tilted would go on moving someone. */
@@ -34,11 +48,36 @@ final class VirtualPad {
 		ALL.forEach(VirtualPad::detach);
 	}
 
+	/** Goes around the menus with the left stick instead of the D-pad. */
+	VirtualPad withStick() {
+		this.steersWithStick = true;
+		return this;
+	}
+
+	/** Pushes the stick that way, or presses the D-pad. */
+	void steer(final PadButton direction, final boolean on) {
+		if (!this.steersWithStick) {
+			this.button(direction, on);
+			return;
+		}
+
+		float value = on ? 1.0F : 0.0F;
+		switch (direction) {
+			case DPAD_UP -> this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, -value);
+			case DPAD_DOWN -> this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, value);
+			case DPAD_LEFT -> this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, -value);
+			case DPAD_RIGHT -> this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, value);
+			default -> throw new IllegalArgumentException(direction + " is not a direction");
+		}
+	}
+
 	void attach() {
 		this.name = MemoryUtil.memUTF8(this.label);
 		try (SDL_VirtualJoystickDesc desc = SDL_VirtualJoystickDesc.calloc()) {
 			desc.version(SDL_VirtualJoystickDesc.SIZEOF);
 			desc.type((short)SDLJoystick.SDL_JOYSTICK_TYPE_GAMEPAD);
+			desc.vendor_id((short)this.vendor);
+			desc.product_id((short)this.product);
 			desc.naxes((short)SDLGamepad.SDL_GAMEPAD_AXIS_COUNT);
 			desc.nbuttons((short)SDLGamepad.SDL_GAMEPAD_BUTTON_COUNT);
 			desc.name(this.name);

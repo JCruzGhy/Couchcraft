@@ -191,6 +191,14 @@ public final class Profiles {
 		return null;
 	}
 
+	/** So the picture of the controller comes up once. If it can't be saved, it will come up again another day. */
+	public void markKnowsController(final Profile profile) {
+		if (this.profiles.contains(profile)) {
+			profile.knowsController = true;
+			ProfileStore.save(this.path, null, this.profiles);
+		}
+	}
+
 	private List<Profile> replacing(final Profile profile, final Profile changed) {
 		List<Profile> next = new ArrayList<>(this.profiles);
 		next.set(next.indexOf(profile), changed);

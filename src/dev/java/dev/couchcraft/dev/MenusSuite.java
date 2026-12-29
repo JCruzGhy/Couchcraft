@@ -31,7 +31,8 @@ import static dev.couchcraft.dev.Checks.check;
 
 /** The inventories, books and searches of the game, and what the screen says about them, all with a controller. */
 final class MenusSuite extends Suite {
-	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
+	/** People go around the menus with the stick at least as much as with the D-pad, which the other scripts use. */
+	private final VirtualPad pad = new VirtualPad("Virtual Pad A").withStick();
 	private float turnedFreely;
 	private Item made = Items.AIR;
 
@@ -160,7 +161,11 @@ final class MenusSuite extends Suite {
 		this.tap(500L, this.pad, PadButton.Y, "P2 opens the inventory");
 		this.goToSlot("P2 goes to the hotbar", slot -> isHotbar(slot, 0));
 		this.push(200L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.7F, 250L, "P2 pushes the stick a bit");
-		this.at(200L, "check it stopped in the middle of a slot", () -> checkOnASlot("stick-stops-on-slot"));
+		this.at(200L, "check it's on the next one", () -> checkHotbar("stick-next-slot", 1));
+		this.tap(100L, this.pad, PadButton.L3, "P2 presses L3 (free cursor)");
+		this.push(200L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.7F, 250L, "P2 pushes the stick a bit");
+		this.at(200L, "check it stopped in the middle of a slot", () -> checkOnASlot("free-cursor-stops-on-slot"));
+		this.tap(100L, this.pad, PadButton.L3, "P2 presses L3 again");
 		this.goToSlot("P2 goes back", slot -> isHotbar(slot, 0));
 		this.tap(100L, this.pad, PadButton.DPAD_RIGHT, "D-pad right");
 		this.at(100L, "check it's on the next one", () -> checkHotbar("dpad-next-slot", 1));
@@ -178,6 +183,15 @@ final class MenusSuite extends Suite {
 		this.at(300L, "check it's there", () -> {
 			ItemStack moved = Players.get(1).player().getInventory().getItem(Inventory.getSelectionSize());
 			check("item-moved", moved.getCount() == Inventory.getSelectionSize(), "there are " + moved);
+		});
+		this.tap(100L, this.pad, PadButton.A, "P2 takes it again");
+		this.push(100L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, -1.0F, 1_200L, "and goes out of the inventory");
+		this.at(100L, "check the buttons P2 is told", () -> checkHints("hints-outside", "throw", "throw_one", "close"));
+		this.tap(100L, this.pad, PadButton.A, "P2 throws it");
+		this.at(300L, "check it's gone", () -> {
+			ItemStack left = Players.get(1).player().getInventory().getItem(Inventory.getSelectionSize());
+			boolean carried = !Players.get(1).player().containerMenu.getCarried().isEmpty();
+			check("item-thrown", left.isEmpty() && !carried, "there are " + left + ", in hand = " + carried);
 		});
 		this.tap(100L, this.pad, PadButton.B, "P2 closes it");
 	}

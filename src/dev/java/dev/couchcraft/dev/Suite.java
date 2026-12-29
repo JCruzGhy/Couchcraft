@@ -17,6 +17,7 @@ abstract class Suite extends Steps {
 			case "session" -> new SessionSuite();
 			case "controllers" -> new ControllersSuite();
 			case "menus" -> new MenusSuite();
+			case "return" -> new ReturnSuite();
 			case "gameplay" -> new GameplaySuite();
 			case "shaders" -> new ShadersSuite();
 			default -> throw new IllegalArgumentException("No suite called " + name);
@@ -28,6 +29,7 @@ abstract class Suite extends Steps {
 
 	/** P2 comes in with that controller and the profile it is offered. */
 	final void join(final VirtualPad pad) {
+		this.at(0L, "everyone knows the controller", Players::skipGuides);
 		this.at(500L, "a pad connects", () -> {
 			pad.attach();
 			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
