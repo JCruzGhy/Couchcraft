@@ -16,7 +16,7 @@ virtuales en Mac. Falta jugarla en Windows y con mandos físicos: es lo que deci
 | Pausa al perder un mando | La partida se detiene hasta que vuelve, se sustituye con START o alguien sigue sin esperar. No en un mundo abierto a LAN. Si el mando de P1 llevaba un minuto quieto, no cuenta. | Sesión y `return` |
 | Botones en pantalla | Qué hace cada botón en ese momento, con los botones y símbolos de cada jugador. Se quita en sus controles. | `menus` |
 | Ayuda para apuntar | La cámara gira a menos de la mitad de velocidad sobre una criatura, hasta 24 bloques y sin paredes por medio. Apagada de fábrica. | `menus`: 2,3 grados con ella y 5,0 sin ella en el mismo gesto |
-| Dibujo del mando | Sale la primera vez que se juega con un perfil, y en sus controles. **Es una muestra: falta decidir si se queda.** | [ProfileStoreTest](../src/test/java/dev/couchcraft/profile/ProfileStoreTest.java) y `controllers`, con los dos dibujos |
+| Dibujo del mando | Sale la primera vez que se juega con un perfil, y en sus controles. | [ProfileStoreTest](../src/test/java/dev/couchcraft/profile/ProfileStoreTest.java) y `controllers`, con los dos dibujos |
 | Etapas de cada invitado | Eligiendo, entrando, jugando y fuera. Nombre, perfil e identificador cambian juntos. | [GuestStageTest](../src/test/java/dev/couchcraft/context/GuestStageTest.java) y todas las partidas |
 
 ## Cambios de la 0.3.0-beta.2
@@ -152,7 +152,7 @@ Qué probar esa tarde, con los dos mandos y sin mods de mando como Controlify:
 - [ ] **Escribir.** En un yunque, un libro y un buscador, y el nombre al crear un mundo.
 - [ ] **Perder un mando.** Apagarlo en mitad de la partida y encenderlo otra vez. Repetir y seguir con START en otro, si hay.
 - [ ] **Avisos.** Ver si los botones en pantalla se leen desde el sofá, si ayudan o estorban, y si los símbolos son los de cada mando.
-- [ ] **Dibujo del mando.** Crear un perfil nuevo para verlo, y decidir si se queda.
+- [ ] **Dibujo del mando.** Crear un perfil nuevo y ver si se entiende desde el sofá.
 - [ ] **Apuntar.** Probar con la ayuda y sin ella, con espada y con arco.
 - [ ] **Mandos.** Vibración, luces y batería.
 - [ ] **Salir.** Guardar y salir desde el mando, y volver al día siguiente con todo en su sitio.
