@@ -34,6 +34,11 @@ public final class PadController {
 		return this.menu;
 	}
 
+	/** Whether this player has just done something with a controller, and not with the keyboard. */
+	public boolean isInUse() {
+		return this.player.pad != null && this.menu.isUsing(this.player.pad);
+	}
+
 	public void frame(final Minecraft minecraft) {
 		long now = Util.getNanos();
 		float seconds = Math.clamp((now - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);

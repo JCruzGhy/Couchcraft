@@ -38,6 +38,7 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | **R3** (pulsar el stick derecho) | Agacharse; otra pulsación para levantarse |
 | **Cruceta ↑** | Cambiar la cámara |
 | **Cruceta ↓** | Pasar el objeto a la otra mano |
+| **Cruceta →** | Abrir el chat |
 | **START** | Pausa |
 | **BACK** (mantener) | Lista de jugadores |
 
@@ -53,6 +54,14 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | Stick derecho | Desplazar la lista |
 | **B** | Volver o cerrar; también salta los créditos |
 
+## Escribir con el mando
+
+El chat y los carteles se abren con un teclado en pantalla. Se mueve el cursor con la cruceta o el stick, y **A** pulsa la tecla.
+**aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los acentos y los signos. En los comandos se puede elegir una
+sugerencia con el cursor.
+
+En los demás sitios donde se escribe, como el yunque, los libros o los buscadores, solo se puede con el teclado de P1.
+
 ## Atajos de teclado de P1
 
 Con **Ctrl y Mayús del lado izquierdo**:
@@ -63,5 +72,3 @@ Con **Ctrl y Mayús del lado izquierdo**:
 | Ctrl + Mayús + **J** | Añadir un jugador sin mando; puede coger uno después con START |
 | Ctrl + Mayús + **K** | Quitar al último jugador |
 | Ctrl + Mayús + **L** | Con dos jugadores: pantallas arriba y abajo, o lado a lado |
-
-Los invitados no pueden escribir en el chat ni en carteles: solo hay un teclado y es de P1.

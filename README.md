@@ -87,7 +87,7 @@ The menus follow Minecraft's language, in English or Spanish.
 | Hotbar | LB / RB |
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
-| Perspective · Swap hands | D-pad ↑ · D-pad ↓ |
+| Perspective · Swap hands · Chat | D-pad ↑ · D-pad ↓ · D-pad → |
 | **In menus** | Stick moves a cursor, A click, X shift-click, Y right-click, B back, D-pad jumps to the next button or slot |
 | **Leave the game** | Hold BACK + START |
 
@@ -111,7 +111,7 @@ These are captures from the game running the mod.
 ![Player 2 browsing the creative inventory with a controller cursor in the bottom half of the screen, while Player 1 keeps playing in the top half.](docs/assets/readme/guest-inventory.jpg)
 
 Each player has their own inventory, chests, pause menu and death screen, drawn in their part of the screen.
-Controller players get a cursor in their own colour.
+Controller players get a cursor in their own colour, and an on-screen keyboard for the chat and signs.
 
 ### Different worlds, same couch
 
@@ -280,7 +280,7 @@ quitting, rejoining, P1 on a controller, switching controllers and the settings 
 `run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
 
 Add `-PcouchSuite=controllers` for a short script of what P2 can do with a controller and nothing else: choosing a profile
-with the D-pad and changing their controls.
+with the D-pad, writing in the chat and on a sign, and changing their controls.
 
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
@@ -313,7 +313,7 @@ what is missing.
   own can misbehave in split screen; the ones listed under [Works with](#works-with) have been handled.
 - If a shader pack uses different block lighting settings per dimension, everyone's terrain uses the settings of the
   pipeline that was built last.
-- Guests can't type in chat or on signs, because there's only one keyboard.
+- On a controller you can type names, chat and signs with the on-screen keyboard, but not yet in anvils, books or search boxes.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
 ## Contributing

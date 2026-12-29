@@ -79,8 +79,12 @@
 	"couchcraft.profiles.delete_title": "Delete %s?",
 	"couchcraft.profiles.delete_body": "The profile is removed from this list. Whatever it saved in your worlds stays in those worlds.",
 
+	"couchcraft.keyboard.space": "Space",
+	"couchcraft.keyboard.delete": "Del",
+	"couchcraft.keyboard.send": "Send",
+	"couchcraft.keyboard.next_line": "Line",
+
 	"couchcraft.name.label": "Name",
-	"couchcraft.name.backspace": "Del",
 	"couchcraft.name.delete": "Delete",
 	"couchcraft.name.too_short": "At least 3 characters",
 	"couchcraft.name.invalid": "Letters, numbers and _ only",

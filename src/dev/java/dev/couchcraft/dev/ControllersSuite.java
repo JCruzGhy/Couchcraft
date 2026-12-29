@@ -2,15 +2,22 @@ package dev.couchcraft.dev;
 
 import static dev.couchcraft.dev.Checks.check;
 
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.gui.ControlsScreen;
+import dev.couchcraft.gui.PadSignScreen;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadAction;
 import dev.couchcraft.input.PadBrand;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
+import java.util.List;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import org.lwjgl.sdl.SDLGamepad;
 
 /** What P2 can do with a controller and nothing else. */
 final class ControllersSuite extends Suite {
@@ -28,6 +35,8 @@ final class ControllersSuite extends Suite {
 	@Override
 	void write() {
 		this.choosingAProfile();
+		this.chatting();
+		this.writingASign();
 		this.ownControls();
 	}
 
@@ -65,6 +74,60 @@ final class ControllersSuite extends Suite {
 			check("dpad-chooses-profile", Players.name(1).equals(this.lastProfile), "P2 plays as " + Players.name(1) + " (expected " + this.lastProfile + ")"));
 	}
 
+	private void chatting() {
+		this.at(100L, "P2 with the buttons of the game", () -> Profiles.get().changeControls(Players.get(1).profile, new ControlSettings()));
+		this.tap(100L, this.pad, PadButton.DPAD_RIGHT, "P2 opens the chat");
+		this.at(300L, "check the cursor is on the keys", () -> checkCursor("chat-cursor", "h"));
+		this.tap(50L, this.pad, PadButton.A, "P2 types the h");
+		this.tap(50L, this.pad, PadButton.DPAD_UP, "goes up");
+		this.tap(50L, this.pad, PadButton.A, "types the letter above");
+		this.at(50L, "and the rest", () -> {
+			pressKey("?!#");
+			pressKey("¡");
+			Players.click(1, Component.translatable("couchcraft.keyboard.space"));
+			pressKey("?!#");
+			pressKey("ñ");
+		});
+		this.capture(200L, "c02-chat-keyboard");
+		this.at(200L, "P2 sends it", () -> Players.click(1, Component.translatable("couchcraft.keyboard.send")));
+		this.at(500L, "check P1 can read it", () -> {
+			check("chat-closes", Players.get(1).gui.screen() == null, "P2 screen " + Players.get(1).gui.screen());
+			String last = Players.get(1).gui.hud.getChat().getRecentChat().peekLast();
+			check("chat-sent", "hy¡ ñ".equals(last), "P2 sent '" + last + "'");
+		});
+		this.capture(100L, "c03-chat-sent");
+	}
+
+	private void writingASign() {
+		this.at(300L, "P2 stands on stone with a sign, looking down", () -> {
+			String name = Players.name(1);
+			Harness.command("execute at " + name + " run fill ~-1 ~ ~-1 ~1 ~2 ~1 air");
+			Harness.command("execute at " + name + " run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 stone");
+			Harness.command("execute as " + name + " at @s run tp @s ~ ~ ~ 0 90");
+			Harness.command("item replace entity " + name + " weapon.mainhand with minecraft:oak_sign");
+		});
+		this.at(700L, "P2 pulls LT (place)", () -> this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true));
+		this.at(120L, "wait for the sign", () -> {
+			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
+			Harness.holdUntil("P2's sign", 10_000L, () -> Players.get(1).gui.screen() instanceof PadSignScreen);
+		});
+		this.at(300L, "P2 writes two lines", () -> {
+			pressKey("aA");
+			pressKey("H");
+			Players.click(1, Component.translatable("couchcraft.keyboard.next_line"));
+			pressKey("X");
+			pressKey("Y");
+			Players.click(1, Component.translatable("couchcraft.keyboard.delete"));
+		});
+		this.capture(200L, "c04-sign-keyboard");
+		this.tap(200L, this.pad, PadButton.B, "P2 presses B (done)");
+		this.at(500L, "check what it says", () -> {
+			LocalPlayer player = Players.get(1).player();
+			List<String> lines = player.level().getBlockEntity(player.blockPosition()) instanceof SignBlockEntity sign ? linesOf(sign) : List.of();
+			check("sign-written", lines.equals(List.of("H", "X", "", "")), "the sign says " + lines);
+		});
+	}
+
 	private void ownControls() {
 		this.at(300L, "P2 opens their controls", () -> Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile)));
 		this.at(300L, "with the ones of the game", () -> Players.click(1, Component.translatable("couchcraft.controls.same_as_p1")));
@@ -74,7 +137,7 @@ final class ControllersSuite extends Suite {
 		this.at(300L, "P2 chooses another button to jump", () -> Players.click(1, CommonComponents.optionNameValue(
 			PadAction.JUMP.label(), Component.literal(PadButton.A.symbol(PadBrand.XBOX))
 		)));
-		this.capture(200L, "c02-choosing-a-button");
+		this.capture(200L, "c05-choosing-a-button");
 		this.tap(300L, this.pad, PadButton.DPAD_LEFT, "D-pad left");
 		this.at(300L, "P2 closes them", () -> Players.openScreen(1, null));
 		this.at(100L, "check only P2 changed", () -> check(
@@ -88,6 +151,14 @@ final class ControllersSuite extends Suite {
 	}
 
 	// ---------------------------------------------------------------- helpers
+
+	private static void pressKey(final String character) {
+		Players.click(1, Component.literal(character));
+	}
+
+	private static List<String> linesOf(final SignBlockEntity sign) {
+		return sign.getText(SignTextSlot.FRONT).getMessages(false).stream().map(Component::getString).toList();
+	}
 
 	private static void checkCursor(final String name, final String expected) {
 		String text = Players.textUnderCursor(1);

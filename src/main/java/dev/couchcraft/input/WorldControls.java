@@ -1,6 +1,7 @@
 package dev.couchcraft.input;
 
 import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.gui.PadChatScreen;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.EnumSet;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -56,6 +58,8 @@ final class WorldControls {
 
 		if (pad.pressed(PadButton.START)) {
 			minecraft.pauseGame(false);
+		} else if (pad.pressed(controls.button(PadAction.CHAT))) {
+			minecraft.gui.hud.getChat().openScreen(ChatComponent.ChatMethod.MESSAGE, PadChatScreen::new);
 		} else {
 			look(player, pad, controls, seconds);
 		}

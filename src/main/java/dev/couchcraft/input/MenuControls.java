@@ -131,12 +131,16 @@ public final class MenuControls {
 		this.cursorY = mouse.couchcraft$ypos() - VirtualWindow.originY();
 	}
 
+	/** P1 can have a controller and be on the keyboard and mouse. */
+	boolean isUsing(final Gamepad pad) {
+		return !this.usesRealCursor || pad.wasActiveInLast(USING_PAD_MILLIS);
+	}
+
 	/** Starts on the widget the screen suggests, unless P1 is using the mouse. */
 	private void goToHint(final Minecraft minecraft, final Gamepad pad, final CursorHint hint) {
 		this.hintFramesLeft--;
 		AbstractWidget target = hint.couchcraft$cursorTarget();
-		boolean usingPad = !this.usesRealCursor || pad.wasActiveInLast(USING_PAD_MILLIS);
-		if (target == null || !usingPad) {
+		if (target == null || !this.isUsing(pad)) {
 			this.hintFramesLeft = 0;
 		} else if (target.getWidth() > 0 && (target.getX() != 0 || target.getY() != 0)) {
 			this.hintFramesLeft = 0;

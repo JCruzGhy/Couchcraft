@@ -79,8 +79,12 @@
 	"couchcraft.profiles.delete_title": "¿Borrar a %s?",
 	"couchcraft.profiles.delete_body": "El perfil se quita de esta lista. Lo que haya guardado en tus mundos se queda en ellos.",
 
+	"couchcraft.keyboard.space": "Espacio",
+	"couchcraft.keyboard.delete": "Supr",
+	"couchcraft.keyboard.send": "Enviar",
+	"couchcraft.keyboard.next_line": "Línea",
+
 	"couchcraft.name.label": "Nombre",
-	"couchcraft.name.backspace": "Supr",
 	"couchcraft.name.delete": "Borrar",
 	"couchcraft.name.too_short": "Al menos 3 caracteres",
 	"couchcraft.name.invalid": "Solo letras, números y _",

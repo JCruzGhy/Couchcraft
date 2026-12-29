@@ -16,7 +16,8 @@ public enum PadAction {
 	PREVIOUS_ITEM(PadButton.LB, "couchcraft.action.previous_item"),
 	NEXT_ITEM(PadButton.RB, "couchcraft.action.next_item"),
 	PERSPECTIVE(PadButton.DPAD_UP, "key.togglePerspective"),
-	PLAYER_LIST(PadButton.BACK, "key.playerlist");
+	PLAYER_LIST(PadButton.BACK, "key.playerlist"),
+	CHAT(PadButton.DPAD_RIGHT, "key.chat");
 
 	private final PadButton defaultButton;
 	private final String translationKey;
