@@ -22,6 +22,7 @@ public final class PadOwners {
 			if (player.pad != null && !player.pad.isConnected()) {
 				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
 				detach(player);
+				player.lostPad = true;
 			}
 		}
 
@@ -38,6 +39,12 @@ public final class PadOwners {
 	}
 
 	private static void offer(final Minecraft minecraft, final Gamepad pad) {
+		PlayerContext loser = whoLost(Couch.contexts(), pad.deviceKey());
+		if (loser != null) {
+			attach(loser, pad);
+			return;
+		}
+
 		PlayerContext primary = Couch.primary();
 		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
 		if (pad.pressed(PadButton.START) && inCouchWorld) {
@@ -57,7 +64,12 @@ public final class PadOwners {
 		}
 	}
 
-	/** The guest who lost their controller and gets {@code pad}, if any. */
+	/** The player who gets that controller back just by connecting it. Not if they were left without it on purpose. */
+	static @Nullable PlayerContext whoLost(final List<PlayerContext> players, final String deviceKey) {
+		return players.stream().filter(player -> player.lostPad && deviceKey.equals(player.lastDevice)).findFirst().orElse(null);
+	}
+
+	/** The guest without a controller who gets {@code pad} by pressing START, if any. */
 	public static @Nullable PlayerContext guestWaitingFor(final Gamepad pad) {
 		return guestWaitingFor(Couch.contexts(), pad.deviceKey());
 	}
@@ -84,6 +96,7 @@ public final class PadOwners {
 	}
 
 	static void detach(final PlayerContext player) {
+		player.lostPad = false;
 		if (player.pad != null) {
 			player.pad.release();
 			player.pad = null;

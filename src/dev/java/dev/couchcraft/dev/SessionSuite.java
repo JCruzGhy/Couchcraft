@@ -40,6 +40,7 @@ final class SessionSuite extends Suite {
 	private float markYaw;
 	private int slotBefore;
 	private String savedName = "";
+	private String newName = "";
 	private int savedSlot = -1;
 	private UUID savedId = new UUID(0L, 0L);
 
@@ -139,8 +140,7 @@ final class SessionSuite extends Suite {
 			check("drag-ended", !dragging(), "P2 no longer holds a mouse button");
 			this.pad.attach();
 		});
-		this.tap(1_000L, this.pad, PadButton.START, "it presses START");
-		this.at(100L, "check it is P2's again", () -> check(
+		this.at(1_000L, "check it is P2's again, without pressing anything", () -> check(
 			"recovered-pad", Players.get(1).pad != null && Couch.contexts().size() == 4, "P2 has a pad, " + Couch.contexts().size() + " players (expected 4)"
 		));
 		this.tap(300L, this.pad, PadButton.B, "P2 closes the inventory");
@@ -176,10 +176,11 @@ final class SessionSuite extends Suite {
 			this.pad.button(PadButton.START, false);
 			Players.checkCount("leave-combo", 3);
 		});
-		this.at(500L, "rename P2's profile to Steve", () -> {
+		this.at(500L, "rename P2's profile", () -> {
 			var profile = Profiles.get().all().stream().filter(p -> p.id().equals(this.savedId)).findFirst().orElseThrow();
-			Component issue = Profiles.get().rename(profile, "Steve");
-			check("rename-after-leave", issue == null, issue == null ? "P2 is now Steve" : issue.getString());
+			this.newName = Profiles.get().suggestName();
+			Component issue = Profiles.get().rename(profile, this.newName);
+			check("rename-after-leave", issue == null, issue == null ? "P2 is now " + this.newName : issue.getString());
 		});
 		this.capture(2_500L, "05-3p");
 		this.at(1_000L, "the host pauses", () -> Minecraft.getInstance().pauseGame(false));
@@ -226,11 +227,12 @@ final class SessionSuite extends Suite {
 
 		private void rejoining() {
 			this.tap(3_000L, SessionSuite.this.pad, PadButton.START, "the first pad presses START");
-			this.capture(1_100L, "09b-picker-suggests-steve");
+			this.capture(1_100L, "09b-picker-suggests-p2");
 			this.tap(500L, SessionSuite.this.pad, PadButton.A, "it presses A");
 			this.capture(8_000L, "10-rejoined");
 			this.at(100L, "check P2 has their save", () -> {
-				check("rejoin-name", Players.name(1).equals("Steve"), "rejoined as " + Players.name(1) + " (expected Steve)");
+				String name = SessionSuite.this.newName;
+				check("rejoin-name", Players.name(1).equals(name), "rejoined as " + Players.name(1) + " (expected " + name + ")");
 				boolean sameId = Players.get(1).player().getUUID().equals(SessionSuite.this.savedId);
 				int expected = SessionSuite.this.savedSlot;
 				check("rejoin-save", sameId && hotbarSlot(1) == expected, "hotbar slot " + hotbarSlot(1) + " (expected " + expected + "), same save ID = " + sameId);

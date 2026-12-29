@@ -30,6 +30,8 @@ public final class CouchConfig {
 	/** P1's, and those of the profiles that have none of their own. */
 	public ControlSettings controls = new ControlSettings();
 	public boolean showJoinHint = true;
+	/** Couch players are often looking at a TV while the window has focus elsewhere. */
+	public boolean padsInBackground = true;
 
 	public static CouchConfig get() {
 		return instance;
@@ -94,6 +96,7 @@ public final class CouchConfig {
 		this.guestsInheritCheats = saved.guestsInheritCheats;
 		this.controls = saved.controls;
 		this.showJoinHint = saved.showJoinHint;
+		this.padsInBackground = saved.padsInBackground;
 		return false;
 	}
 

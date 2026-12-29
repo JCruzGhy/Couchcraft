@@ -44,6 +44,7 @@ class CouchConfigTest {
 		config.twoPlayerLayout = TwoPlayerLayout.SIDE_BY_SIDE;
 		config.controls.stickDeadzone = 0.25F;
 		config.controls.rumble = false;
+		config.padsInBackground = false;
 		config.write(this.file);
 
 		CouchConfig read = CouchConfig.read(this.file);
@@ -51,6 +52,7 @@ class CouchConfigTest {
 		assertEquals(TwoPlayerLayout.SIDE_BY_SIDE, read.twoPlayerLayout);
 		assertEquals(0.25F, read.controls.stickDeadzone);
 		assertFalse(read.controls.rumble);
+		assertFalse(read.padsInBackground);
 	}
 
 	@Test

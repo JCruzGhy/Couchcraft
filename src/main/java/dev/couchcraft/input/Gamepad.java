@@ -54,7 +54,7 @@ public final class Gamepad {
 		return this.deviceKey;
 	}
 
-	void update() {
+	void update(final boolean listening) {
 		this.previous.clear();
 		this.previous.addAll(this.down);
 		this.leftStick = new Stick(this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));
@@ -69,6 +69,12 @@ public final class Gamepad {
 		}
 
 		this.consumed.retainAll(this.down);
+		if (!listening) {
+			this.consumeAll();
+			this.leftStick = Stick.CENTERED;
+			this.rightStick = Stick.CENTERED;
+		}
+
 		if (this.isActive()) {
 			this.lastActiveMillis = System.currentTimeMillis();
 		}

@@ -3,6 +3,7 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.PadSignScreen;
@@ -12,12 +13,16 @@ import dev.couchcraft.input.PadBrand;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
+import org.lwjgl.sdl.SDLEvents;
 import org.lwjgl.sdl.SDLGamepad;
+import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.sdl.SDL_Event;
 
 /** What P2 can do with a controller and nothing else. */
 final class ControllersSuite extends Suite {
@@ -38,6 +43,7 @@ final class ControllersSuite extends Suite {
 		this.chatting();
 		this.writingASign();
 		this.ownControls();
+		this.inAnotherWindow();
 	}
 
 	private void choosingAProfile() {
@@ -146,11 +152,43 @@ final class ControllersSuite extends Suite {
 		this.at(300L, "P2 holds D-pad left", () -> this.pad.button(PadButton.DPAD_LEFT, true));
 		this.at(300L, "check P2 jumps with it", () -> {
 			this.pad.button(PadButton.DPAD_LEFT, false);
-			check("own-jump-button", Players.get(1).player().input.keyPresses.jump(), "P2 jumps with D-pad left");
+			check("own-jump-button", isJumping(), "P2 jumps with D-pad left");
 		});
 	}
 
+	private void inAnotherWindow() {
+		this.at(100L, "the window loses the focus", () -> {
+			sendFocusEvent(SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST);
+			Harness.holdUntil("the game knows", 5_000L, () -> !Minecraft.getInstance().isWindowActive());
+		});
+		this.at(100L, "without controllers in the background", () -> CouchConfig.get().padsInBackground = false);
+		this.at(100L, "P2 holds D-pad left", () -> this.pad.button(PadButton.DPAD_LEFT, true));
+		this.at(300L, "check P2 doesn't jump", () -> check("background-ignored", !isJumping(), "P2 stays on the ground"));
+		this.at(100L, "with them", () -> CouchConfig.get().padsInBackground = true);
+		this.at(200L, "check the old press still does nothing", () -> check("background-old-press", !isJumping(), "P2 has to press again"));
+		this.at(100L, "P2 lets go", () -> this.pad.button(PadButton.DPAD_LEFT, false));
+		this.at(200L, "and presses again", () -> this.pad.button(PadButton.DPAD_LEFT, true));
+		this.at(300L, "check P2 jumps", () -> check("background-allowed", isJumping(), "P2 jumps"));
+		this.at(100L, "P2 lets go, the window has the focus", () -> {
+			this.pad.button(PadButton.DPAD_LEFT, false);
+			sendFocusEvent(SDLEvents.SDL_EVENT_WINDOW_FOCUS_GAINED);
+		});
+	}
+
+	/** The real focus depends on what else is open, and a window that never had it doesn't lose it. */
+	private static void sendFocusEvent(final int type) {
+		try (SDL_Event event = SDL_Event.calloc()) {
+			event.type(type);
+			event.window().windowID(SDLVideo.SDL_GetWindowID(Minecraft.getInstance().getWindow().handle()));
+			SDLEvents.SDL_PushEvent(event);
+		}
+	}
+
 	// ---------------------------------------------------------------- helpers
+
+	private static boolean isJumping() {
+		return Players.get(1).player().input.keyPresses.jump();
+	}
 
 	private static void pressKey(final String character) {
 		Players.click(1, Component.literal(character));

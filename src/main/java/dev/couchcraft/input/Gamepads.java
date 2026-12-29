@@ -32,10 +32,11 @@ public final class Gamepads {
 	private Gamepads() {
 	}
 
-	public static void poll() {
+	/** @param listening whether what is pressed does something */
+	public static void poll(final boolean listening) {
 		if (!initAttempted) {
 			initAttempted = true;
-			// Couch players are often looking at a TV while the window has focus elsewhere; keep reading pads.
+			// Whether to use them is a setting: see CouchConfig.padsInBackground.
 			SDLHints.SDL_SetHint("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", "1");
 			available = SDLInit.SDL_InitSubSystem(SDLInit.SDL_INIT_GAMEPAD);
 			if (available) {
@@ -56,7 +57,7 @@ public final class Gamepads {
 		}
 
 		for (Gamepad pad : PADS.values()) {
-			pad.update();
+			pad.update(listening);
 		}
 	}
 

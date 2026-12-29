@@ -16,7 +16,8 @@ Los nombres de los botones son los de un mando de Xbox. En otros mandos cuenta l
 | --- | --- |
 | Entrar en la partida | **START** en un mando libre, elegir perfil y **A** |
 | Que un invitado salga | Mantener **BACK + START** algo más de un segundo |
-| Recuperar un mando desconectado | Conectarlo y pulsar **START** |
+| Recuperar un mando desconectado | Conectarlo: vuelve solo a quien lo tenía |
+| Sustituirlo por otro mando | Conectar el otro y pulsar **START** |
 | Que P1 juegue con mando | **BACK** en un mando libre |
 
 Solo se puede entrar en mundos de un jugador, también si están abiertos a LAN. P1 no pierde nunca el teclado y el ratón.

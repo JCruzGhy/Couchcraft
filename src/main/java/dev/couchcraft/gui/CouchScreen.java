@@ -208,6 +208,10 @@ public final class CouchScreen extends OptionsSubScreen {
 					ScreenLayout.markDirty();
 				})
 		);
+		this.list.addBig(
+			CycleButton.onOffBuilder(config.padsInBackground)
+				.create(Component.translatable("couchcraft.settings.background"), (button, value) -> config.padsInBackground = value)
+		);
 	}
 
 	private static Component layoutLabel(final TwoPlayerLayout layout) {

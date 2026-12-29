@@ -20,6 +20,7 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 **Ajustes para todos**
 - **Aviso para entrar**: muestra en pantalla qué botón pulsar para entrar.
 - **2 jugadores**: una pantalla encima de otra o lado a lado.
+- **Usar los mandos con otra ventana delante**: si lo quitas, los mandos no hacen nada mientras usas otro programa.
 
 ## Controles de cada jugador
 

@@ -82,6 +82,8 @@ public final class PlayerContext {
 	public @Nullable Gamepad pad;
 	/** The {@link Gamepad#deviceKey} of the last controller this player had, so they get it back if it reconnects. */
 	@Nullable String lastDevice;
+	/** Their controller disconnected, and they haven't got another one since. */
+	boolean lostPad;
 	public final PadController controller;
 	@Nullable Connection connection;
 	/** When the name badge was last (re)shown: on joining and whenever this player picks up a controller. */

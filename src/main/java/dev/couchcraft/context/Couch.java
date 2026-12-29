@@ -1,6 +1,7 @@
 package dev.couchcraft.context;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.KeyboardShortcuts;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ public final class Couch {
 		}
 
 		Guests.processRequests();
-		Gamepads.poll();
+		Gamepads.poll(minecraft.isWindowActive() || CouchConfig.get().padsInBackground);
 		PadOwners.update(minecraft);
 		KeyboardShortcuts.poll(minecraft);
 		ScreenLayout.update(minecraft);

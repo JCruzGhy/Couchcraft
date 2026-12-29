@@ -77,7 +77,7 @@ The menus follow Minecraft's language, in English or Spanish.
    wide top view and two below; four get a quad. Anyone can take another player's spot: pick a **Screen** for them
    in the Couch Co-op settings and the two swap, without moving anyone else.
 5. To leave, hold **BACK + START**. Everyone else keeps playing.
-6. If a controller disconnects, connect it again (or any other) and press **START**: it goes back to the player who lost it.
+6. If a controller disconnects, connect it again and it goes back to its player. To carry on with a different one, press **START** on it.
 
 | Action | Controller |
 | --- | --- |
@@ -190,7 +190,7 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
   cursor speed, rumble on damage and which button does what. Choosing a button that is taken swaps the two actions, and
   START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
-- **Settings for everyone.** The join hint and the two-player layout.
+- **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another window.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
 
@@ -206,6 +206,7 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `guestNames` | `Player2..4` | Only used once, to create the first profiles. Manage profiles in the settings screen. |
 | `guestsInheritCheats` | `true` | Guests may use commands when the world allows them |
 | `showJoinHint` | `true` | "START to join" hint while a controller is free |
+| `padsInBackground` | `true` | Controllers work while another window has the focus |
 | `controls` | | P1's controls, with the keys below. A profile that has its own keeps them in `couchcraft-profiles.json` |
 
 | Key in `controls` | Default | Meaning |

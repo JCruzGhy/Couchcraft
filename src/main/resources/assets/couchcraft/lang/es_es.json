@@ -37,6 +37,7 @@
 	"couchcraft.settings.two_players": "2 jugadores",
 	"couchcraft.settings.stacked": "Arriba/abajo",
 	"couchcraft.settings.side_by_side": "Lado a lado",
+	"couchcraft.settings.background": "Usar los mandos con otra ventana delante",
 	"couchcraft.settings.save_failed": "No se pudieron guardar los ajustes. Se restauraron los valores anteriores.",
 
 	"couchcraft.controls.title": "Controles de %s",
