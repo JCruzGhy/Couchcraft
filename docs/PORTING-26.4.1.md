@@ -340,8 +340,11 @@ an RTX 5080. Four runs with G1, Java's usual garbage collector, and two with ZGC
   their own world and for their own renderer, but on threads that have room to spare: together or apart it goes the same. Sharing it would
   mean sharing the world of one player with another, which is what everything here avoids.
 - **Among creatures, one thread is the limit**: the one that draws. The processor looks idle because the other threads have nothing to do.
-  66 % of that thread is `GameRenderer#render` (the shadows of Iris alone are 29 %, once per player) and 22 % `extract`. All of it goes
-  through the `Minecraft` singleton, so two players can't be drawn at once from two threads.
+  Half of that thread goes in the creatures: 28 to 30 % for the picture and 19 to 20 % for their shadows, once per player. The rest of the
+  shadows is 13 %, and `extract` 14 to 17 %. Whole players can't be drawn from two threads, because everything goes through the `Minecraft`
+  singleton. But most of what the creatures cost, 27 to 31 %, is `FeatureRenderDispatcher#prepareFrame` working out vertices, which hardly
+  touches the graphics card. Sharing that out is possible in theory. Sodium (static scratch memory in `EntityRenderer`) and Iris (which
+  creature it is, in `CapturedRenderingState`) take for granted that one thread does it.
 - **The longest frames are Java stopping everything to free memory**: 78 times in one run, 8 ms each and up to 26 ms. ZGC does it on the
   threads that are idle. It takes 4 % of the FPS among creatures and wants more memory (6.6 GB in use, against 2 to 3).
 - **Tried and left out**: ticking each player's world in a different frame, with a clock for each guest. Both ticks are only 5 % of the thread, and

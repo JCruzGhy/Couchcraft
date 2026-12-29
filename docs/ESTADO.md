@@ -53,8 +53,8 @@ los mods elegidos.
   dibuja, pero las medidas a 4K se hicieron sin ellos. No hay para la 26.4.1 ningún mod que reparta el dibujo entre hilos.
 
 Qué esperar a 4K, con Complementary y los mods de contenido: unos 180 FPS volando sobre terreno nuevo, donde manda la gráfica, y unos 90 entre
-120 criaturas, donde manda un solo hilo del procesador, el que dibuja. Los demás hilos no pueden ayudarle: Minecraft no lo permite. Son
-[medidas](PORTING-26.4.1.md#the-slowest-frames). Con Distant Horizons se pierde alrededor de un tercio.
+120 criaturas, donde manda un solo hilo del procesador, el que dibuja. Los demás hilos no le ayudan: Minecraft lo hace
+así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-slowest-frames). Con Distant Horizons se pierde alrededor de un tercio.
 
 ## Más adelante
 
