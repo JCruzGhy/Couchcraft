@@ -1,9 +1,14 @@
 # Estado de Couchcraft
 
-**0.6.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.6.0` · 29 de diciembre de 2026
+**0.6.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.6.1` · 29 de diciembre de 2026
 
-**Rendimiento y calidad.** Se ha medido dónde se va el tiempo, los sonidos ya no se cortan entre jugadores, y un comando juega todas las
-combinaciones. Falta jugarla con mandos físicos: es lo que decide la [versión estable](#estable--probada-en-el-salón).
+**Mantenimiento.** Falta jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+
+## Cambios de la 0.6.1-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Controles y perfiles | Al volver de «Ver el mando» se sigue editando una copia. Si falla el guardado de la guía se avisa y se espera a la próxima entrada para enseñarla otra vez. Se conserva la prioridad del mando exacto sobre otro del mismo modelo. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) y `controllers` |
 
 ## Cambios de la 0.6.0-beta.1
 

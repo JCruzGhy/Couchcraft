@@ -210,9 +210,13 @@ final class ControllersSuite extends Suite {
 	private void ownControls() {
 		this.openP2Controls(this.pad, 1);
 		this.press(this.pad, 1, rumble(true));
+		this.press(this.pad, 1, Component.translatable("couchcraft.controls.guide"));
+		this.tap(300L, this.pad, PadButton.B, "P2 closes the picture and keeps editing");
 		this.press(this.pad, 1, CommonComponents.optionNameValue(PadAction.JUMP.label(), Component.literal(PadButton.A.symbol(PadBrand.XBOX))));
 		this.capture(200L, "c05-choosing-a-button");
 		this.tap(300L, this.pad, PadButton.DPAD_LEFT, "D-pad left");
+		this.at(100L, "check the draft is private", () ->
+			check("private-controls", Players.get(1).controls().button(PadAction.JUMP) == PadButton.A, "P2 still jumps with A"));
 		this.goBackToTheWorld(this.pad, 1);
 		this.at(100L, "check only P2 changed", () -> check(
 			"own-controls", !Players.get(1).controls().rumble && Players.get(0).controls().rumble, "P2 doesn't rumble and P1 does"

@@ -495,6 +495,12 @@ distance 12. A flight recording with a sample every millisecond, while four play
   know what settings for each player would give: with half the distance for all four, 19 % more, and with minimal particles, 10 %. For one
   guest, a quarter of that. It isn't worth it.
 
+## Menu lifecycle in 0.6.1
+
+`Gui.setScreen` calls `removed()` on the previous screen before initializing its replacement. This also happens when opening
+the controller guide. Returning to an initialized `OptionsSubScreen` repositions its existing widgets, so their draft must
+stay separate from the saved controls. A replacement screen reads the saved settings in `addOptions()`, after the previous save.
+
 ## Found while making 0.4.0
 
 - The slots of an inventory (`SlotWidget`, in a `SlotGroup`), the creative tabs and the recipe book are widgets now, in
