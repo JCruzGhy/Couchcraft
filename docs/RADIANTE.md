@@ -2,9 +2,11 @@
 
 29 de diciembre de 2026. Radiante 1.4.0, Minecraft 26.4.1, RTX 5080. Su código está en `Projects/Radiante`, al lado de Couchcraft.
 
-**Aparte de la 0.8.0.** Radiante se está tocando por su lado, y estos pasos esperan a ver qué sale.
+**Aparte de la 0.8.0, y con otro plan.** Estos pasos eran para no tocar Radiante. Al leer su motor se ha visto que así no se quita el ruido, y que Flux
+también fallaría con los jugadores separados. Se propone el plan B, en una [copia propia de Radiante](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
+Las medidas de aquí siguen valiendo.
 
-## Conclusión
+## Conclusión, antes de leer el motor
 
 **Se puede intentar desde Couchcraft, sin modificar Radiante.** Hay que usar su modo nuevo, **Flux**, en lugar del normal, **PT**. Flux casi no
 tiene ruido con dos jugadores y es el único que llega a 4K sin reescalar. Quedan por arreglar los FPS, el terreno y dos detalles de imagen.

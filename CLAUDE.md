@@ -5,9 +5,8 @@ Single-client split screen for Minecraft Java 26.4.1 on Fabric, with Vulkan or O
 Read before changing code:
 
 - `.claude/rules/` : how we work, structure, code and testing. Claude Code loads them by itself
-- `docs/PORTING-26.4.1.md` : target environment, toolchain, 26.4 API changes, and how the per-player architecture collides with
-  Sodium and Iris
-- `docs/ESTADO.md` : what is done, what is pending and what hasn't been tested
+- `docs/PORTING-26.4.1.md` : how Minecraft, Sodium, Iris and other mods work inside, and what that means for several players
+- `docs/ESTADO.md` : what is left to do, what hasn't been tested and what was discarded. Only what still holds: Git keeps the history
 - `docs/PERFILES.md` : the proposal for 0.8.0, that anyone can start the game with their own profile
 - `docs/RADIANTE.md` : what is known of Radiante with two players, and what is left. Apart from 0.8.0
 

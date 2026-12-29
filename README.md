@@ -35,7 +35,7 @@ You can open the world to LAN. Local guests cannot join an online server with th
 2. [Build Couchcraft](#build-from-source) and put the mod JAR from `build/libs/` in that instance's `mods` folder.
 3. Start the Fabric instance and connect a controller. Minecraft includes SDL3. Fabric API is optional.
 
-This version is in beta. See the [test results and remaining checks](docs/ESTADO.md) for details in Spanish.
+This version is in beta. [What is left to do](docs/ESTADO.md) is written in Spanish.
 
 ## Play
 
@@ -269,43 +269,12 @@ To run a development client:
 ```sh
 ./gradlew runClient                  # dev client with the mod
 ./gradlew runClient -PcouchGuests=1  # adds one guest once you're in a world
-./gradlew runClient -PcouchDev=Test  # automated test session (see below)
+./gradlew runClient -PcouchDev=Test  # a test session that plays by itself, with virtual controllers
 ```
 
-Automated runs have their own game directory, `run/automated/`, with separate worlds, profiles, options and mods.
-Use a fresh world name for each type of script. The session can only reopen a marked session world. The gameplay and
-shader suites share marked arena worlds. Use `-PcouchWorld` and `-PcouchGuests` only for manual runs.
-
-`-PcouchDev=<world>` creates or reopens that test world, plugs in virtual SDL controllers and plays a scripted session:
-joining, walking, looking, menus, two-, three- and four-player layouts, losing a controller, death, the Nether, resizing and leaving. It writes captures to
-`run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
-
-The controller scripts use virtual SDL devices and navigate with the D-pad or stick. Physical controllers can stay connected.
-Add `-PcouchSuite=controllers` for a short one about choosing a profile, writing in the chat and on a sign, and everyone's
-controls, `-PcouchSuite=menus` for inventories, the recipe book, anvils, books and searches, `-PcouchSuite=return` for quitting,
-continuing from the title screen and P1 on controllers, `-PcouchSuite=crafting` for the crafting list, and `-PcouchSuite=together` for
-skins, vibration, layouts and going to each other.
-
-Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
-portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
-the End (dragon fight and credits), graphics settings changes and a stress pass. To play only some parts, name them:
-`-PcouchParts=screens,views,blocks,dimensions,options,stress,leaving`. The dragon dies once per world, so `dimensions`
-needs a new one each time.
-
-`-PcouchSuite=mods` has two players try whatever mods are installed. `-PwithMods=content` downloads those of `config/mods/content.txt`, and
-`graphics` and `extras` are the other lists.
-
-`-PcouchSuite=shaders` cycles through every shader pack in `run/automated/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
-client, and `-PwithIris` puts Sodium and Iris on it.
-
-The arena suites only open worlds created for these tests. The scripts log their
-checks as `CHECK PASS`/`CHECK FAIL`, frame-time samples as `PERF`, and end with a summary of what failed. Leaving the
-test world ends the script.
-
-Run `./gradlew matrix` to play the compatibility matrix, two games at a time. The long scripts for four players are
-left out unless you add `-PcouchPlayers=4`. Use `-Ponly=controllers,crafting` to
-select rounds by name. Results, logs and screenshots go to `run/matrix/<date>/`. The [development guide](CLAUDE.md)
-lists the other scripts and their requirements.
+The scripts play in `run/automated/`, with worlds, profiles and options of their own, never in yours. They leave their captures in
+`run/automated/couchcraft-dev/`, and the command fails if a check did. There are more scripts, for menus, mods, shaders or whole
+combinations of them: the [development guide](CLAUDE.md) lists them all.
 
 The code is in four source sets: `src/main` is the mod, `src/dev` plays the scripts, `src/test` has the tests and `src/tools` what the
 build runs. Only the first one ends up in the jar.

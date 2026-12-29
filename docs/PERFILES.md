@@ -34,7 +34,7 @@ rehacer el mod, que depende en todas partes de que P1 exista.
 
 ### Quién juega al abrir un mundo
 
-Un solo ajuste, en vez de los cuatro del plan de partida:
+Un solo ajuste:
 
 | «Al abrir un mundo, juega…» | Para |
 | --- | --- |
@@ -88,7 +88,7 @@ Terminado cuando una partida automática nueva, `profiles`, compruebe esto en un
 - **Exportar perfiles.** Basta con copiar juntas `saves/` y `config/`. Se explicará en [AJUSTES.md](AJUSTES.md).
 - **Pasar un perfil a una cuenta de Minecraft.** Tiene sentido el día que haya una segunda cuenta.
 
-## Que conviene saber
+## Qué conviene saber
 
 - Los nombres solo admiten letras sin tilde, números y `_`, de 3 a 16. Es un límite de Minecraft: «Rosalia», no «Rosalía».
 - El mundo compartido debe estar en **una sola instalación**. No se comparte con enlaces entre varias, ni se abre desde dos a la vez.
