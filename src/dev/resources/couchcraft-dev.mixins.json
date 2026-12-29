@@ -5,6 +5,8 @@
 	"client": [
 		"HarnessMixin",
 		"MouseButtonAccessor",
+		"SoundEngineAccessor",
+		"SoundManagerAccessor",
 		"WinScreenAccessor"
 	],
 	"injectors": {
