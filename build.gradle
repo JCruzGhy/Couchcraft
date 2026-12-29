@@ -99,6 +99,7 @@ def supportedMods = [
 	"maven.modrinth:iris:${project.iris_version}",
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
 	"maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}",
+	"maven.modrinth:xaeros-world-map:${project.xaeros_world_map_version}",
 	"maven.modrinth:journeymap:${project.journeymap_version}",
 	"maven.modrinth:sound-physics-remastered:${project.sound_physics_version}",
 	"maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}",

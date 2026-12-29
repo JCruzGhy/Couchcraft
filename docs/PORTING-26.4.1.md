@@ -418,6 +418,10 @@ All three are All Rights Reserved: only their class and method signatures were r
   - Trees share the threads that load and the queue that generates, and whoever asked first took all the room: with P1 always first, P2 had
     nothing after 40 s. They take turns to go first, and each has its part of the queue. Two players far apart in new places get their
     whole horizons at once, in 50 s. One alone takes 25 (RTX 5080, nothing else running).
+- **Xaero's World Map has one map for each world.** It closes the session of the other connection at each login, like its minimap, but it also
+  locks the files of the map: the guest's stayed at "Preparing World Map...". Fix: `compat/xaeroworldmap` starts no
+  session for guests, and then the mod shows them the one of P1. The minimap draws from it too, so for guests it goes back to mapping by itself
+  (`compat/xaerominimap`, `SupportModsMixin`).
 - The other extra mods went through both suites with no compat code, no errors and no failed checks (not inspected feature by
   feature): Jade, AppleSkin, Dynamic FPS, LambDynamicLights, JEI, EMF + ETF, 3D Skin Layers, Mouse Tweaks, Sodium Extra, Reese's
   Sodium Options, C2ME, FerriteCore. AppleSkin's JEI integration Mixin fails to apply

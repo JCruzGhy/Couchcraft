@@ -153,6 +153,7 @@ values in place. The host plays as their own Minecraft account.
   Overworld both see the pack as intended. Tested with Complementary Reimagined and Unbound, BSL, Bliss, Photon, Solas,
   Sildur's Vibrant, MakeUp UltraFast, Miniature, PSX-Core, superDuperVanilla and Vanilla-Remake.
 - **Xaero's Minimap.** Every player gets their own minimap.
+- **Xaero's World Map.** It maps for player 1, and the others open that same map.
 - **JourneyMap.** Maps for player 1 and shows its minimap in player 1's view only.
 - **Distant Horizons.** Every player gets their own horizon, near the others or far from them, also in another dimension.
 - **Dynamic Crosshair.** Each player's crosshair follows what that player is looking at.
