@@ -6,6 +6,7 @@ import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.DeviceKey;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -71,6 +72,7 @@ public final class Profiles {
 		return free.stream()
 			.filter(profile -> deviceKey != null && deviceKey.equals(profile.lastDevice))
 			.findFirst()
+			.or(() -> free.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey)).findFirst())
 			.or(() -> free.stream().findFirst())
 			.orElse(null);
 	}

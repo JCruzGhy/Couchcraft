@@ -2,6 +2,7 @@ package dev.couchcraft.gui;
 
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.DeviceKey;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.function.Consumer;
@@ -59,7 +60,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 		Profile suggested = Profiles.get().suggestFor(this.deviceKey);
 		if (suggested != null) {
 			MutableComponent play = Component.translatable("couchcraft.profiles.play", suggested.name());
-			if (this.deviceKey != null && this.deviceKey.equals(suggested.lastDevice())) {
+			if (DeviceKey.canBeSame(suggested.lastDevice(), this.deviceKey)) {
 				play = play.append(Component.literal("  ★").withStyle(ChatFormatting.GOLD));
 			}
 

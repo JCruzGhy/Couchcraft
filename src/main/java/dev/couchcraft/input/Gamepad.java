@@ -32,6 +32,7 @@ public final class Gamepad {
 	private float rightTrigger;
 	private long lastActiveMillis;
 	private boolean connected = true;
+	private long polls;
 	private @Nullable PlayerContext owner;
 	/** START was pressed before there was a world to join. */
 	private boolean waitingToJoin;
@@ -44,26 +45,27 @@ public final class Gamepad {
 		this.handle = handle;
 		this.name = name;
 		this.brand = PadBrand.ofType(SDLGamepad.SDL_GetGamepadType(handle));
-		String serial = SDLGamepad.SDL_GetGamepadSerial(handle);
-		if (serial != null && !serial.isBlank()) {
-			this.deviceKey = "serial:" + serial;
-		} else {
-			String path = SDLGamepad.SDL_GetGamepadPath(handle);
-			this.deviceKey = String.format(
-				"usb:%04x:%04x:%s", SDLGamepad.SDL_GetGamepadVendor(handle) & 0xFFFF, SDLGamepad.SDL_GetGamepadProduct(handle) & 0xFFFF, path == null ? name : path
-			);
-		}
+		String path = SDLGamepad.SDL_GetGamepadPath(handle);
+		this.deviceKey = DeviceKey.of(
+			SDLGamepad.SDL_GetGamepadSerial(handle),
+			SDLGamepad.SDL_GetGamepadVendor(handle) & 0xFFFF,
+			SDLGamepad.SDL_GetGamepadProduct(handle) & 0xFFFF,
+			path == null ? name : path
+		);
 	}
 
-	/**
-	 * Identifies this physical controller across sessions: its serial number when SDL knows it (DualSense, Switch Pro,
-	 * many Bluetooth pads), otherwise its model plus the port it's plugged into.
-	 */
+	/** See {@link DeviceKey}. */
 	public String deviceKey() {
 		return this.deviceKey;
 	}
 
+	/** Only the first time it is polled. */
+	public boolean hasJustConnected() {
+		return this.polls == 1L;
+	}
+
 	void update(final boolean listening) {
+		this.polls++;
 		this.previous.clear();
 		this.previous.addAll(this.down);
 		this.leftStick = new Stick(this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));

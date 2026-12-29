@@ -34,9 +34,35 @@ class ReturningControllerTest {
 		this.ben.lastDevice = "pad-2";
 		this.ben.lostPad = true;
 
-		assertSame(this.host, PadOwners.whoLost(this.players, "pad-1"));
-		assertSame(this.ben, PadOwners.whoLost(this.players, "pad-2"));
-		assertNull(PadOwners.whoLost(this.players, "pad-9"));
+		assertSame(this.host, PadOwners.whoLost(this.players, "pad-1", true));
+		assertSame(this.ben, PadOwners.whoLost(this.players, "pad-2", true));
+		assertNull(PadOwners.whoLost(this.players, "pad-9", true));
+	}
+
+	@Test
+	void onWindowsItCanComeBackInAnotherPlace() {
+		this.ana.lastDevice = "usb:2dc8:310a:XInput#1";
+		this.ana.lostPad = true;
+
+		assertSame(this.ana, PadOwners.whoLost(this.players, "usb:2dc8:310a:XInput#0", true));
+	}
+
+	@Test
+	void whoeverHadThatPlaceComesFirst() {
+		this.ana.lastDevice = "usb:2dc8:310a:XInput#1";
+		this.ana.lostPad = true;
+		this.ben.lastDevice = "usb:2dc8:310a:XInput#0";
+		this.ben.lostPad = true;
+
+		assertSame(this.ben, PadOwners.whoLost(this.players, "usb:2dc8:310a:XInput#0", true));
+	}
+
+	@Test
+	void anotherOfTheSameModelLeftOnTheTableIsNotTheirs() {
+		this.ana.lastDevice = "usb:2dc8:310a:XInput#1";
+		this.ana.lostPad = true;
+
+		assertNull(PadOwners.whoLost(this.players, "usb:2dc8:310a:XInput#0", false));
 	}
 
 	@Test
@@ -46,7 +72,7 @@ class ReturningControllerTest {
 
 		PadOwners.detach(this.ana);
 
-		assertNull(PadOwners.whoLost(this.players, "pad-1"));
+		assertNull(PadOwners.whoLost(this.players, "pad-1", true));
 	}
 
 	@Test
