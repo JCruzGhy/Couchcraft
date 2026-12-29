@@ -108,6 +108,7 @@ public final class MenuControls {
 	void close() {
 		this.screen = null;
 		this.keyboard = null;
+		this.cursor.close();
 	}
 
 	/** P1 can have a controller and be on the keyboard and mouse. */
@@ -124,6 +125,10 @@ public final class MenuControls {
 		boolean dragging = this.heldButton != null;
 		if (!dragging) {
 			this.cursor.settle(minecraft, screen, targets);
+		}
+
+		if (pad.pressed(PadButton.L3)) {
+			this.cursor.toggleFree();
 		}
 
 		this.cursor.moveWithStick(minecraft, pad.leftStick(), controls, seconds, targets, dragging);
@@ -230,10 +235,15 @@ public final class MenuControls {
 		return this.cursor.isOnButton();
 	}
 
-	// ---------------------------------------------------------------- for drawing a guest's cursor
+	/** Whether P1's mouse may move, or the controller has the cursor. */
+	public boolean letsMouseMove(final double mouseX, final double mouseY) {
+		return this.cursor.letsMouseMove(mouseX, mouseY);
+	}
 
-	public boolean isOpen() {
-		return this.screen != null;
+	// ---------------------------------------------------------------- for drawing the cursor
+
+	public boolean isCursorVisible() {
+		return this.screen != null && this.cursor.isByController();
 	}
 
 	/** In GUI pixels. */

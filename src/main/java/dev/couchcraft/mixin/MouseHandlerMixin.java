@@ -60,6 +60,16 @@ public abstract class MouseHandlerMixin {
 		}
 	}
 
+	/** P1 can play with a controller while the mouse is on the table, or in use in another window. */
+	@Inject(method = "onMove", at = @At("HEAD"), cancellable = true)
+	private void couchcraft$controllerKeepsTheCursor(
+		final long handle, final double xpos, final double ypos, final double xrel, final double yrel, final CallbackInfo ci
+	) {
+		if (Couch.ready() && this.couchcraft$isReal() && !Couch.primary().controller.menu().letsMouseMove(xpos, ypos)) {
+			ci.cancel();
+		}
+	}
+
 	/** The keyboard on screen is on top of the menu. The button isn't even down for the menu, or it could drag something. */
 	@Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$clickKeyboardFirst(final long handle, final MouseButtonInfo button, final int action, final CallbackInfo ci) {

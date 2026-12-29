@@ -17,16 +17,27 @@ import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.util.Util;
+import net.minecraft.world.phys.Vec2;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLMouse;
 
 /**
- * The cursor a controller moves in the menus. It is always on something that can be clicked, and goes with it if it moves, unless the
- * stick has left it somewhere else on purpose. A guest's cursor is their own; P1's is the real one, which the mouse can move too.
+ * The cursor a controller moves in the menus. It goes from one thing that can be clicked to the next, and with it if it moves. Only
+ * where that isn't enough, in the menus of some mods, a player can let it go free.
+ * <p>
+ * P1's mouse has a cursor too. The controller doesn't move that one, which may be in another window: it hides it, until the mouse
+ * moves.
  */
 final class MenuCursor {
-	/** How near something the stick must stop to go to it, in GUI pixels. Less than from any slot to the edge, to drop things outside. */
+	/** How near something a free cursor must stop to go to it, in GUI pixels. Less than from any slot to the edge of its menu. */
 	private static final double SNAP_DISTANCE = 6.0;
+	/** How far from the last slot is outside an inventory, to drop things. */
+	private static final int OUTSIDE = 24;
+	/** How much to tilt the stick to go somewhere, and to stop. */
+	private static final float TILTED = 0.55F;
+	private static final float STRAIGHT = 0.35F;
 	/** Lists place their rows when they are drawn, so before that there is no telling what is first. */
 	private static final int FRAMES_TO_DRAW = 3;
 	private static final int FRAMES_WAITING_FOR_HINT = 20;
@@ -35,8 +46,10 @@ final class MenuCursor {
 	private static final int SLIDER_HANDLE = 8;
 	/** With the D-pad, from one end of a slider to the other. */
 	private static final double SLIDER_STEPS = 20.0;
-	/** What rounding can move the real cursor, in its own coordinates. */
-	private static final double STILL = 2.0;
+	/** How much P1 has to move the mouse to take the cursor back, in its own coordinates. */
+	private static final double MOUSE_MOVED = 8.0;
+	/** The game itself moves the mouse when a menu opens. */
+	private static final int FRAMES_IGNORING_MOUSE = 10;
 
 	private final boolean real;
 	/** In screen coordinates, from the corner of the player's view. */
@@ -45,8 +58,17 @@ final class MenuCursor {
 	private int framesOpen;
 	/** Whether it has had its first place on this screen. */
 	private boolean placed;
+	private boolean free;
 	private boolean stickMoving;
-	/** What it is on, or null if the stick or the mouse left it on its own. */
+	private @Nullable ScreenDirection stickDirection;
+	private final ButtonRepeat stickRepeat = new ButtonRepeat();
+	/** Whether the controller has the cursor. Always for a guest; P1's mouse can have it. */
+	private boolean byController;
+	/** While this moves the cursor itself. */
+	private boolean moving;
+	/** Where the mouse was when the controller took the cursor. */
+	private @Nullable Vec2 mouse;
+	/** What it is on, or null if it was left on its own. */
 	private MenuTargets.@Nullable Target target;
 	/** Where the D-pad is going, while a list scrolls to show it. */
 	private @Nullable Jump jump;
@@ -57,6 +79,7 @@ final class MenuCursor {
 
 	MenuCursor(final boolean real) {
 		this.real = real;
+		this.byController = !real;
 	}
 
 	// ---------------------------------------------------------------- every frame
@@ -65,7 +88,11 @@ final class MenuCursor {
 	void open(final Minecraft minecraft, final boolean usingPad) {
 		this.framesOpen = 0;
 		this.placed = !usingPad;
+		this.free = false;
 		this.stickMoving = false;
+		this.stickDirection = null;
+		this.stickRepeat.stop();
+		this.mouse = null;
 		this.target = null;
 		this.jump = null;
 		if (!this.real) {
@@ -74,19 +101,49 @@ final class MenuCursor {
 		}
 	}
 
-	/** P1's mouse can have moved it since the last frame. */
+	/** While P1's mouse has it, it is where the mouse is. */
 	void followMouse(final Minecraft minecraft) {
-		if (this.real) {
-			MouseHandlerAccessor mouse = (MouseHandlerAccessor)minecraft.mouseHandler;
-			double mouseX = mouse.couchcraft$xpos() - VirtualWindow.originX();
-			double mouseY = mouse.couchcraft$ypos() - VirtualWindow.originY();
-			if (Math.hypot(mouseX - this.x, mouseY - this.y) > STILL) {
-				this.target = null;
-			}
-
-			this.x = mouseX;
-			this.y = mouseY;
+		if (!this.byController) {
+			MouseHandlerAccessor handler = (MouseHandlerAccessor)minecraft.mouseHandler;
+			this.x = handler.couchcraft$xpos() - VirtualWindow.originX();
+			this.y = handler.couchcraft$ypos() - VirtualWindow.originY();
+		} else if (this.real && SDLMouse.SDL_CursorVisible()) {
+			SDLMouse.SDL_HideCursor();
 		}
+	}
+
+	/** Back in the world, where the mouse is P1's again. */
+	void close() {
+		if (this.real && this.byController) {
+			this.byController = false;
+			SDLMouse.SDL_ShowCursor();
+		}
+	}
+
+	/** P1's mouse has moved, in the coordinates of the window. A nudge isn't enough to take the cursor from the controller. */
+	boolean letsMouseMove(final double mouseX, final double mouseY) {
+		if (!this.byController || this.moving) {
+			return true;
+		}
+
+		if (this.mouse == null || this.framesOpen < FRAMES_IGNORING_MOUSE) {
+			this.mouse = new Vec2((float)mouseX, (float)mouseY);
+			return false;
+		}
+
+		if (Math.hypot(mouseX - this.mouse.x, mouseY - this.mouse.y) < MOUSE_MOVED) {
+			return false;
+		}
+
+		this.close();
+		this.target = null;
+		this.jump = null;
+		return true;
+	}
+
+	/** Whether to draw it: the mouse has its own. */
+	boolean isByController() {
+		return this.byController;
 	}
 
 	/** Puts it on something the first time, and goes after what it is on. Not while something is being dragged. */
@@ -127,8 +184,41 @@ final class MenuCursor {
 
 	// ---------------------------------------------------------------- the stick
 
+	/** Until this menu closes, or again to go back. */
+	void toggleFree() {
+		this.free = !this.free;
+	}
+
 	/** @param dragging whether a button is down, so letting go of the stick must not take what is being dragged anywhere else */
 	void moveWithStick(
+		final Minecraft minecraft, final Stick stick, final ControlSettings controls, final float seconds, final List<MenuTargets.Target> targets, final boolean dragging
+	) {
+		if (this.free) {
+			this.moveFreely(minecraft, stick, controls, seconds, targets, dragging);
+			return;
+		}
+
+		ScreenDirection before = this.stickDirection;
+		this.stickDirection = directionOf(stick, before == null ? TILTED : STRAIGHT);
+		boolean tilted = this.stickDirection != null;
+		if (this.stickRepeat.acts(tilted && this.stickDirection != before, tilted, Util.getMillis())) {
+			this.step(minecraft, this.stickDirection, dragging);
+		}
+	}
+
+	static @Nullable ScreenDirection directionOf(final Stick stick, final float threshold) {
+		if (Math.hypot(stick.x(), stick.y()) < threshold) {
+			return null;
+		}
+
+		if (Math.abs(stick.x()) > Math.abs(stick.y())) {
+			return stick.x() > 0.0F ? ScreenDirection.RIGHT : ScreenDirection.LEFT;
+		}
+
+		return stick.y() > 0.0F ? ScreenDirection.DOWN : ScreenDirection.UP;
+	}
+
+	private void moveFreely(
 		final Minecraft minecraft, final Stick stick, final ControlSettings controls, final float seconds, final List<MenuTargets.Target> targets, final boolean dragging
 	) {
 		double distance = controls.cursorSpeed * seconds;
@@ -149,7 +239,7 @@ final class MenuCursor {
 		}
 	}
 
-	// ---------------------------------------------------------------- the D-pad
+	// ---------------------------------------------------------------- from one thing to the next
 
 	/** To the next thing to click: a slot, a button, a tab... */
 	void step(final Minecraft minecraft, final ScreenDirection direction, final boolean dragging) {
@@ -174,7 +264,17 @@ final class MenuCursor {
 		this.jump = null;
 		Optional<MenuTargets.Target> next = MenuTargets.next(targets, from.x, from.y, from.direction);
 		if (!canScroll || !this.scrollTowards(screen, from, next)) {
-			next.ifPresent(target -> this.goTo(minecraft, target));
+			next.ifPresentOrElse(target -> this.goTo(minecraft, target), () -> this.goOutside(minecraft, screen, from));
+		}
+	}
+
+	/** Past the last slot there is nothing to click, but it is where things are dropped. */
+	private void goOutside(final Minecraft minecraft, final Screen screen, final Jump from) {
+		if (this.target != null && screen instanceof AbstractContainerScreen<?> container && !container.getMenu().getCarried().isEmpty()) {
+			boolean sideways = from.direction.getAxis() == ScreenAxis.HORIZONTAL;
+			int step = from.direction.isPositive() ? OUTSIDE : -OUTSIDE;
+			this.target = null;
+			this.moveBy(minecraft, sideways ? step : 0.0, sideways ? 0.0 : step);
 		}
 	}
 
@@ -233,12 +333,10 @@ final class MenuCursor {
 		this.y = y;
 		double windowX = this.real ? VirtualWindow.originX() + x : x;
 		double windowY = this.real ? VirtualWindow.originY() + y : y;
-		if (this.real) {
-			// SDL also reports it later as a movement of the mouse, but not if another window has the focus.
-			SDLMouse.SDL_WarpMouseInWindow(window, (float)windowX, (float)windowY);
-		}
-
+		this.byController = true;
+		this.moving = true;
 		minecraft.mouseHandler.onMove(window, windowX, windowY, dx, dy);
+		this.moving = false;
 	}
 
 	private static double screenPerGuiPixel(final Window window) {

@@ -20,8 +20,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Couchcraft's own overlay, drawn last into each player's GUI: what the buttons do, the name badge, the join hint and,
- * for guests in a menu, their controller cursor.
+ * Couchcraft's own overlay, drawn last into each player's GUI: what the buttons do, the name badge, the join hint and
+ * the cursor of whoever is in a menu with a controller.
  */
 public final class CouchHud {
 	private static final long BADGE_MILLIS = 4000L;
@@ -29,7 +29,8 @@ public final class CouchHud {
 	/** Half the width of vanilla's hotbar, which is centered. */
 	private static final int HALF_HOTBAR = 91;
 	private static final int HINT_MARGIN = 6;
-	private static final int BUTTON_ROW = 12;
+	private static final int BUTTON_ROW = ButtonSymbol.HEIGHT + 1;
+	private static final int BUTTONS_LEFT = 4;
 
 	/** 11x16 arrow. '#' is outline, '+' is fill. */
 	private static final String[] CURSOR = {
@@ -86,7 +87,7 @@ public final class CouchHud {
 			graphics.nextStratum();
 		}
 
-		if (!context.primary && minecraft.gui.screen() != null && menu.isOpen()) {
+		if (minecraft.gui.screen() != null && menu.isCursorVisible()) {
 			int x = (int)menu.cursorGuiX(minecraft.getWindow());
 			int y = (int)menu.cursorGuiY(minecraft.getWindow());
 			drawCursor(graphics, x, y, context.color());
@@ -104,11 +105,8 @@ public final class CouchHud {
 		int y = bottom(graphics, minecraft) - 2 - hints.size() * BUTTON_ROW;
 		for (ButtonHints.Hint hint : hints) {
 			String symbol = hint.button().symbol(context.pad.brand());
-			int right = 4 + Math.max(BUTTON_ROW, minecraft.font.width(symbol) + 5);
-			graphics.fill(4, y, right, y + BUTTON_ROW - 1, 0xFFDDDDDD);
-			graphics.fill(5, y + 1, right - 1, y + BUTTON_ROW - 2, INK);
-			graphics.text(minecraft.font, symbol, 4 + (right - 4 - minecraft.font.width(symbol) + 1) / 2, y + 2, 0xFFFFFFFF, false);
-			graphics.text(minecraft.font, hint.action(), right + 3, y + 2, 0xFFFFFFFF, true);
+			ButtonSymbol.draw(graphics, minecraft.font, symbol, BUTTONS_LEFT, y);
+			graphics.text(minecraft.font, hint.action(), BUTTONS_LEFT + ButtonSymbol.width(minecraft.font, symbol) + 3, y + 2, 0xFFFFFFFF, true);
 			y += BUTTON_ROW;
 		}
 	}
