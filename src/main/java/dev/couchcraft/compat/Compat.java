@@ -3,6 +3,7 @@ package dev.couchcraft.compat;
 import dev.couchcraft.compat.distanthorizons.DistantHorizonsCompat;
 import dev.couchcraft.compat.dynamiccrosshair.DynamicCrosshairCompat;
 import dev.couchcraft.compat.iris.IrisCompat;
+import dev.couchcraft.compat.radiante.RadianteCompat;
 import dev.couchcraft.context.PlayerContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,10 @@ public final class Compat {
 
 		if (FabricLoader.getInstance().isModLoaded("distanthorizons")) {
 			DistantHorizonsCompat.register();
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("radiante")) {
+			RadianteCompat.register();
 		}
 	}
 
