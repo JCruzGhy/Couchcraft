@@ -1,5 +1,9 @@
 package dev.couchcraft.dev;
 
+import static dev.couchcraft.dev.DevChecks.check;
+
+import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.PlayerContext;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Optional;
@@ -56,17 +60,25 @@ final class DevIris {
 	}
 
 	/**
-	 * Checks that this pack is loaded and running without a stored error, or with null that no pack is. Reads the error once:
+	 * Checks that this pack is loaded and draws every player's view, or with null that no pack does. A pack can fail in one
+	 * dimension only: Iris keeps it loaded and draws that player's view without shaders. Reads the error once:
 	 * {@code Iris.getStoredError} clears it.
 	 */
 	static void checkActive(final String name, final @Nullable String pack) {
 		Optional<Exception> error = Iris.getStoredError();
 		boolean loaded = Iris.getCurrentPack().isPresent();
 		boolean ok = pack == null ? !loaded : loaded && error.isEmpty() && pack.equals(Iris.getCurrentPackName());
-		DevHarness.check(
+		check(
 			name, ok,
 			"selected=" + selectedPack() + " enabled=" + shadersEnabled() + " current=" + Iris.getCurrentPackName() + " loaded=" + loaded
 				+ error.map(e -> " error=" + e).orElse("")
 		);
+		for (PlayerContext player : Couch.contexts()) {
+			try (Couch.Scope ignored = Couch.enter(player)) {
+				boolean drawn = Iris.isPackInUseQuick();
+				String dimension = String.valueOf(Minecraft.getInstance().level.dimension().identifier());
+				check(name + "-P" + (player.slot + 1), drawn == (pack != null), "shaders in " + dimension + " = " + drawn);
+			}
+		}
 	}
 }

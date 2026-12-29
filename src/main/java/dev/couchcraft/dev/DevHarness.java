@@ -1,12 +1,16 @@
 package dev.couchcraft.dev;
 
+import static dev.couchcraft.dev.DevChecks.check;
+
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Layouts;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.dev.DevScript.Step;
 import dev.couchcraft.render.Compositor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,9 +21,12 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import dev.couchcraft.input.Gamepad;
+import dev.couchcraft.input.Gamepads;
 import org.lwjgl.sdl.SDLGamepad;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
@@ -27,6 +34,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -42,27 +50,21 @@ public final class DevHarness {
 	static final String SUITE = System.getProperty("couchcraft.devSuite", "session");
 	/** The gameplay and shaders suites use a fixed seed, so captures from different runs show the same terrain. */
 	private static final long FIXED_SEED = 26041L;
-	/** Written into the worlds the harness creates. The arena suites only build in a world that has it; see {@link #openOrCreate}. */
+	/** Written into the worlds the harness creates, with the kind of seed they have; see {@link #openOrCreate}. */
 	private static final String WORLD_MARKER = "couchcraft-dev-world.txt";
+	private static final String WORLD_SEED = SUITE.equals("session") ? "Seed: random" : "Seed: " + FIXED_SEED;
+	private static final long SLOW_FRAME_NANOS = 100_000_000L;
+	private static final long SMOOTH_MILLIS = 2_000L;
+	private static final DevScript SCRIPT_RUN = new DevScript();
 	private static boolean worldRequested;
 	private static boolean worldCreated;
-	private static long inWorldSince = -1L;
-	private static int step;
 	private static @Nullable String pendingCapture;
 
 	private DevHarness() {
 	}
 
-	record Step(long atMillis, String label, Runnable action) {
-	}
-
-	private static final List<Step> STEPS = new ArrayList<>();
-	private static @Nullable BooleanSupplier holdCondition;
-	private static String holdLabel = "";
-	private static long holdSince;
-	private static long holdTimeoutMillis;
 	private static long lastFrameNanos;
-	private static int smoothFrames;
+	private static long smoothSince;
 	private static @Nullable String perfLabel;
 	private static final long[] PERF_FRAMES = new long[60_000];
 	private static int perfCount;
@@ -77,228 +79,260 @@ public final class DevHarness {
 	private static String savedName = "";
 	private static int savedSlot = -1;
 	private static java.util.UUID savedId = new java.util.UUID(0L, 0L);
+	/** What to run once the host is in the test world; null when there is nothing left to start. Last: the steps use the pads. */
+	private static @Nullable List<Step> nextSteps = suiteSteps();
 
-	static {
-		switch (SUITE) {
-			case "gameplay" -> DevGameplay.addSteps(STEPS);
-			case "shaders" -> DevShaders.addSteps(STEPS);
-			default -> addSessionSteps();
-		}
+	private static List<Step> suiteSteps() {
+		return switch (SUITE) {
+			case "gameplay" -> DevGameplay.steps();
+			case "shaders" -> DevShaders.steps();
+			default -> sessionSteps();
+		};
 	}
 
-	private static void addSessionSteps() {
-		STEPS.add(new Step(1_000L, "attach virtual pad", PAD::attach));
-		STEPS.add(new Step(5_000L, "pad presses START", () -> PAD.button(Gamepad.START, true)));
-		STEPS.add(new Step(5_300L, "pad releases START", () -> PAD.button(Gamepad.START, false)));
-		STEPS.add(new Step(6_300L, "capture profile picker", () -> capture("00-profile-picker")));
-		STEPS.add(new Step(6_800L, "pad presses A (play as suggested profile)", () -> PAD.button(Gamepad.A, true)));
-		STEPS.add(new Step(7_100L, "pad releases A", () -> PAD.button(Gamepad.A, false)));
-		STEPS.add(new Step(14_000L, "capture 2p-stacked", () -> capture("01-2p-stacked")));
-		STEPS.add(new Step(14_200L, "lift Player2 into open air", () -> asGuest(1, minecraft -> serverCommand("execute as " + minecraft.player.getGameProfile().name() + " at @s run tp @s ~ 200 ~"))));
-		STEPS.add(new Step(14_500L, "pad walks forward (left stick)", () -> {
+	private static List<Step> sessionSteps() {
+		List<Step> steps = new ArrayList<>();
+		steps.add(new Step(1_000L, "attach virtual pad", PAD::attach));
+		steps.add(new Step(5_000L, "pad presses START", () -> PAD.button(Gamepad.START, true)));
+		steps.add(new Step(5_300L, "pad releases START", () -> PAD.button(Gamepad.START, false)));
+		steps.add(new Step(6_300L, "capture profile picker", () -> capture("00-profile-picker")));
+		steps.add(new Step(6_800L, "pad presses A (play as suggested profile)", () -> PAD.button(Gamepad.A, true)));
+		steps.add(new Step(7_100L, "pad releases A", () -> PAD.button(Gamepad.A, false)));
+		steps.add(new Step(14_000L, "capture 2p-stacked", () -> capture("01-2p-stacked")));
+		steps.add(new Step(14_200L, "lift Player2 into open air", () -> asGuest(1, minecraft -> serverCommand("execute as " + minecraft.player.getGameProfile().name() + " at @s run tp @s ~ 200 ~"))));
+		steps.add(new Step(14_500L, "pad walks forward (left stick)", () -> {
 			mark();
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, -1.0F);
 		}));
-		STEPS.add(new Step(16_000L, "pad stops walking", () -> {
+		steps.add(new Step(16_000L, "pad stops walking", () -> {
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, 0.0F);
-			reportMovement();
+			checkMovement("pad-walks", 0.5, 0.0);
 		}));
-		STEPS.add(new Step(16_500L, "pad looks right (right stick)", () -> {
+		steps.add(new Step(16_500L, "pad looks right (right stick)", () -> {
 			mark();
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX, 0.8F);
 		}));
-		STEPS.add(new Step(17_500L, "pad stops looking", () -> {
+		steps.add(new Step(17_500L, "pad stops looking", () -> {
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX, 0.0F);
-			reportMovement();
+			checkMovement("pad-looks", 0.0, 10.0);
 		}));
-		STEPS.add(new Step(18_000L, "pad presses RB", () -> {
+		steps.add(new Step(18_000L, "pad presses RB", () -> {
 			asGuest(1, minecraft -> slotBefore = minecraft.player.getInventory().getSelectedSlot());
 			PAD.button(Gamepad.RB, true);
 		}));
-		STEPS.add(new Step(18_300L, "pad releases RB", () -> {
+		steps.add(new Step(18_300L, "pad releases RB", () -> {
 			PAD.button(Gamepad.RB, false);
-			asGuest(1, minecraft -> LOGGER.info("[Couchcraft/dev] P2 hotbar slot {} -> {} (expected +1)", slotBefore, minecraft.player.getInventory().getSelectedSlot()));
+			asGuest(1, minecraft -> {
+				int slot = minecraft.player.getInventory().getSelectedSlot();
+				check("pad-hotbar", slot == slotBefore + 1, "P2 hotbar slot " + slotBefore + " -> " + slot + " (expected +1)");
+			});
 		}));
-		STEPS.add(new Step(19_000L, "pad presses Y (inventory)", () -> PAD.button(Gamepad.Y, true)));
-		STEPS.add(new Step(19_300L, "pad releases Y", () -> PAD.button(Gamepad.Y, false)));
-		STEPS.add(new Step(20_000L, "pad moves cursor", () -> {
+		steps.add(new Step(19_000L, "pad presses Y (inventory)", () -> PAD.button(Gamepad.Y, true)));
+		steps.add(new Step(19_300L, "pad releases Y", () -> PAD.button(Gamepad.Y, false)));
+		steps.add(new Step(20_000L, "pad moves cursor", () -> {
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, -0.7F);
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, 0.5F);
 		}));
-		STEPS.add(new Step(20_400L, "pad stops cursor", () -> {
+		steps.add(new Step(20_400L, "pad stops cursor", () -> {
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
 			PAD.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, 0.0F);
 		}));
-		STEPS.add(new Step(21_000L, "capture guest inventory with pad cursor", () -> capture("02-guest-inventory")));
-		STEPS.add(new Step(21_500L, "pad presses B (close)", () -> PAD.button(Gamepad.B, true)));
-		STEPS.add(new Step(21_800L, "pad releases B", () -> {
+		steps.add(new Step(21_000L, "capture guest inventory with pad cursor", () -> capture("02-guest-inventory")));
+		steps.add(new Step(21_500L, "pad presses B (close)", () -> PAD.button(Gamepad.B, true)));
+		steps.add(new Step(21_800L, "pad releases B", () -> {
 			PAD.button(Gamepad.B, false);
-			asGuest(1, minecraft -> LOGGER.info("[Couchcraft/dev] P2 screen after B = {} (expected none)", minecraft.gui.screen()));
+			asGuest(1, minecraft -> check("pad-closes-menu", minecraft.gui.screen() == null, "P2 screen after B = " + minecraft.gui.screen()));
 		}));
-		STEPS.add(new Step(22_500L, "layout side by side", () -> {
+		steps.add(new Step(22_500L, "layout side by side", () -> {
 			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.SIDE_BY_SIDE;
 			Couch.markLayoutDirty();
 		}));
-		STEPS.add(new Step(25_000L, "capture 2p side by side", () -> capture("03-2p-side")));
-		STEPS.add(new Step(26_000L, "add two keyboard-less guests", () -> {
+		steps.add(new Step(22_600L, "pad clicks R3 (sneak)", () -> PAD.button(Gamepad.R3, true)));
+		steps.add(new Step(22_800L, "pad releases R3", () -> PAD.button(Gamepad.R3, false)));
+		steps.add(new Step(23_100L, "P2 sneaks and opens the inventory", () -> {
+			checkSneaking("sneak", true);
+			PAD.button(Gamepad.Y, true);
+		}));
+		steps.add(new Step(23_300L, "pad releases Y", () -> PAD.button(Gamepad.Y, false)));
+		steps.add(new Step(23_600L, "pad presses B (close)", () -> PAD.button(Gamepad.B, true)));
+		steps.add(new Step(23_800L, "pad releases B", () -> PAD.button(Gamepad.B, false)));
+		steps.add(new Step(24_100L, "P2 still sneaks and clicks R3 again", () -> {
+			checkSneaking("sneak-after-menu", true);
+			PAD.button(Gamepad.R3, true);
+		}));
+		steps.add(new Step(24_300L, "pad releases R3", () -> PAD.button(Gamepad.R3, false)));
+		steps.add(new Step(24_600L, "P2 stands", () -> checkSneaking("sneak-off", false)));
+		steps.add(new Step(25_000L, "capture 2p side by side", () -> capture("03-2p-side")));
+		steps.add(new Step(26_000L, "add two keyboard-less guests", () -> {
 			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.STACKED;
 			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
 			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
 		}));
-		STEPS.add(new Step(37_000L, "capture 4p quad", () -> capture("04-4p-quad")));
-		STEPS.add(new Step(37_100L, "P3 opens the rename keyboard", () -> asGuest(2, minecraft -> minecraft.gui.setScreen(new dev.couchcraft.gui.NameEntryScreen(
+		steps.add(new Step(37_000L, "capture 4p quad", () -> capture("04-4p-quad")));
+		steps.add(new Step(37_100L, "P3 opens the rename keyboard", () -> asGuest(2, minecraft -> minecraft.gui.setScreen(new dev.couchcraft.gui.NameEntryScreen(
 			null, net.minecraft.network.chat.Component.literal("Rename Player3"), "Player3", null, name -> {}, () -> {}
 		)))));
-		STEPS.add(new Step(37_400L, "capture rename keyboard in a quarter", () -> capture("04b-rename-keyboard")));
-		STEPS.add(new Step(37_450L, "P3 closes the keyboard", () -> asGuest(2, minecraft -> minecraft.gui.setScreen(null))));
-		STEPS.add(new Step(37_500L, "remember P2's save state", () -> asGuest(1, minecraft -> {
+		steps.add(new Step(37_400L, "capture rename keyboard in a quarter", () -> capture("04b-rename-keyboard")));
+		steps.add(new Step(37_450L, "P3 closes the keyboard", () -> asGuest(2, minecraft -> minecraft.gui.setScreen(null))));
+		steps.add(new Step(37_500L, "remember P2's save state", () -> asGuest(1, minecraft -> {
 			savedName = minecraft.player.getGameProfile().name();
 			savedSlot = minecraft.player.getInventory().getSelectedSlot();
 			savedId = minecraft.player.getUUID();
 			LOGGER.info("[Couchcraft/dev] P2 is {} with hotbar slot {}", savedName, savedSlot);
 		})));
-		STEPS.add(new Step(38_000L, "pad holds BACK+START (leave)", () -> {
+		steps.add(new Step(37_600L, "P2's controller disconnects", PAD::detach));
+		steps.add(new Step(39_000L, "it connects again, with four players in", () -> {
+			check("lost-pad", slot(1).pad == null, "P2 has no pad");
+			PAD.attach();
+		}));
+		steps.add(new Step(40_000L, "pad presses START", () -> PAD.button(Gamepad.START, true)));
+		steps.add(new Step(40_300L, "pad releases START", () -> {
+			PAD.button(Gamepad.START, false);
+			check("recovered-pad", slot(1).pad != null && Couch.contexts().size() == 4, "P2 has a pad, " + Couch.contexts().size() + " players (expected 4)");
+		}));
+		steps.add(new Step(42_000L, "pad holds BACK+START (leave)", () -> {
 			PAD.button(Gamepad.BACK, true);
 			PAD.button(Gamepad.START, true);
 		}));
-		STEPS.add(new Step(40_000L, "pad releases BACK+START", () -> {
+		steps.add(new Step(44_000L, "pad releases BACK+START", () -> {
 			PAD.button(Gamepad.BACK, false);
 			PAD.button(Gamepad.START, false);
-			LOGGER.info("[Couchcraft/dev] Players after leave combo = {} (expected 3)", Couch.contexts().size());
+			check("leave-combo", Couch.contexts().size() == 3, Couch.contexts().size() + " players (expected 3)");
 		}));
-		STEPS.add(new Step(40_500L, "rename P2's profile to Steve", () -> {
+		steps.add(new Step(44_500L, "rename P2's profile to Steve", () -> {
 			for (var profile : dev.couchcraft.profile.Profiles.all()) {
 				if (profile.name().equals(savedName)) {
 					dev.couchcraft.profile.Profiles.rename(profile, "Steve");
 				}
 			}
 		}));
-		STEPS.add(new Step(43_000L, "capture 3p", () -> capture("05-3p")));
-		STEPS.add(new Step(44_000L, "host pauses", () -> Minecraft.getInstance().pauseGame(false)));
-		STEPS.add(new Step(46_000L, "capture host paused", () -> capture("06-host-paused")));
-		STEPS.add(new Step(47_000L, "host resumes", () -> Couch.asPrimary(() -> Minecraft.getInstance().gui.setScreen(null))));
-		STEPS.add(new Step(48_000L, "server kills Player3", () -> serverCommand("kill Player3")));
-		STEPS.add(new Step(51_000L, "capture guest death screen", () -> capture("07-guest-dead")));
-		STEPS.add(new Step(52_000L, "Player3 respawns", () -> asGuest(2, minecraft -> {
+		steps.add(new Step(47_000L, "capture 3p", () -> capture("05-3p")));
+		steps.add(new Step(48_000L, "host pauses", () -> Minecraft.getInstance().pauseGame(false)));
+		steps.add(new Step(50_000L, "capture host paused", () -> capture("06-host-paused")));
+		steps.add(new Step(51_000L, "host resumes", () -> Couch.asPrimary(() -> Minecraft.getInstance().gui.setScreen(null))));
+		steps.add(new Step(52_000L, "server kills Player3", () -> serverCommand("kill Player3")));
+		steps.add(new Step(55_000L, "capture guest death screen", () -> capture("07-guest-dead")));
+		steps.add(new Step(56_000L, "Player3 respawns", () -> asGuest(2, minecraft -> {
 			minecraft.player.respawn();
 			LOGGER.info("[Couchcraft/dev] Player3 respawn requested; screen was {}", minecraft.gui.screen());
 		})));
-		STEPS.add(new Step(53_000L, "Player4 goes to the Nether", () -> serverCommand("execute in minecraft:the_nether run tp Player4 0 100 0")));
-		STEPS.add(new Step(54_000L, "global chunk rebuild (like F3+A)", () -> Minecraft.getInstance().levelExtractor.allChanged()));
-		STEPS.add(new Step(61_000L, "F2 screenshot", () -> net.minecraft.client.Screenshot.grab(Minecraft.getInstance(), false)));
-		STEPS.add(new Step(62_000L, "capture guest in Nether", () -> capture("08-guest-nether")));
-		STEPS.add(new Step(63_000L, "window resized to 1280x720", () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720)));
-		STEPS.add(new Step(67_000L, "capture after resize", () -> capture("09-resized")));
-		STEPS.add(new Step(68_000L, "host saves and quits with guests in", () -> {
-			Minecraft.getInstance().disconnectFromWorld(net.minecraft.client.multiplayer.ClientLevel.DEFAULT_QUIT_MESSAGE);
-			LOGGER.info("[Couchcraft/dev] Host at title: players={}, split={}", Couch.contexts().size(), Couch.isSplit());
-			worldRequested = false;
-			inWorldSince = -1L;
-			step = 0;
-			STEPS.clear();
-			STEPS.add(new Step(3_000L, "rejoin: pad presses START", () -> PAD.button(Gamepad.START, true)));
-			STEPS.add(new Step(3_300L, "rejoin: pad releases START", () -> PAD.button(Gamepad.START, false)));
-			STEPS.add(new Step(4_300L, "capture picker suggesting Steve", () -> capture("09b-picker-suggests-steve")));
-			STEPS.add(new Step(4_800L, "rejoin: pad presses A", () -> PAD.button(Gamepad.A, true)));
-			STEPS.add(new Step(5_100L, "rejoin: pad releases A", () -> PAD.button(Gamepad.A, false)));
-			STEPS.add(new Step(13_000L, "capture rejoined", () -> {
-				capture("10-rejoined");
-				asGuest(1, minecraft -> LOGGER.info(
-					"[Couchcraft/dev] Rejoined as {} with hotbar slot {} (expected Steve, {}), save id unchanged = {}",
-					minecraft.player.getGameProfile().name(), minecraft.player.getInventory().getSelectedSlot(), savedSlot,
-					minecraft.player.getUUID().equals(savedId)
-				));
-			}));
-			STEPS.add(new Step(14_000L, "second pad attaches", PAD_P1::attach));
-			STEPS.add(new Step(15_000L, "second pad presses BACK (claim P1)", () -> PAD_P1.button(Gamepad.BACK, true)));
-			STEPS.add(new Step(15_300L, "second pad releases BACK", () -> {
-				PAD_P1.button(Gamepad.BACK, false);
-				LOGGER.info("[Couchcraft/dev] P1 pad = {} (expected the second virtual pad)", Couch.primary().pad == null ? "none" : Couch.primary().pad.name());
-			}));
-			STEPS.add(new Step(15_600L, "lift P1 into open air", () -> serverCommand("execute as " + Minecraft.getInstance().getUser().getName() + " at @s run tp @s ~ 200 ~")));
-			STEPS.add(new Step(16_000L, "P1 pad walks", () -> {
-				markPrimary();
-				PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 1.0F);
-			}));
-			STEPS.add(new Step(17_000L, "P1 pad stops", () -> {
-				PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
-				Minecraft minecraft = Minecraft.getInstance();
-				LOGGER.info("[Couchcraft/dev] P1 strafed {} blocks", String.format("%.2f", Math.hypot(minecraft.player.getX() - markX, minecraft.player.getZ() - markZ)));
-			}));
-			STEPS.add(new Step(17_500L, "P1 pad presses Y (inventory)", () -> PAD_P1.button(Gamepad.Y, true)));
-			STEPS.add(new Step(17_800L, "P1 pad releases Y", () -> PAD_P1.button(Gamepad.Y, false)));
-			STEPS.add(new Step(18_500L, "P1 pad moves the real cursor", () -> PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.8F)));
-			STEPS.add(new Step(18_900L, "P1 pad stops cursor", () -> PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F)));
-			STEPS.add(new Step(19_500L, "capture P1 menu on a pad", () -> capture("11-p1-pad-menu")));
-			STEPS.add(new Step(20_000L, "P1 pad presses B", () -> PAD_P1.button(Gamepad.B, true)));
-			STEPS.add(new Step(20_300L, "P1 pad releases B", () -> {
-				PAD_P1.button(Gamepad.B, false);
-				LOGGER.info("[Couchcraft/dev] P1 screen after B = {} (expected none)", Minecraft.getInstance().gui.screen());
-			}));
-			STEPS.add(new Step(21_000L, "third pad attaches", PAD_P1_SWITCH::attach));
-			STEPS.add(new Step(22_000L, "third pad presses BACK (P1 switches controllers)", () -> PAD_P1_SWITCH.button(Gamepad.BACK, true)));
-			STEPS.add(new Step(22_300L, "third pad releases BACK", () -> {
-				PAD_P1_SWITCH.button(Gamepad.BACK, false);
-				LOGGER.info("[Couchcraft/dev] P1 pad = {} (expected Virtual Pad C)", Couch.primary().pad == null ? "none" : Couch.primary().pad.name());
-				for (var pad : dev.couchcraft.input.Gamepads.connected()) {
-					LOGGER.info("[Couchcraft/dev]   pad '{}' owner = {}", pad.name(), pad.owner() == null ? "free" : pad.owner().name);
-				}
-			}));
-			STEPS.add(new Step(23_000L, "capture P1 switch badge", () -> capture("12-p1-switched")));
-			STEPS.add(new Step(23_500L, "lift P1 into open air", () -> serverCommand("execute as " + Minecraft.getInstance().getUser().getName() + " at @s run tp @s ~ 200 ~")));
-			STEPS.add(new Step(24_000L, "P1 walks on the new pad", () -> {
-				markPrimary();
-				PAD_P1_SWITCH.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 1.0F);
-			}));
-			STEPS.add(new Step(25_000L, "P1 stops", () -> {
-				PAD_P1_SWITCH.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
-				Minecraft minecraft = Minecraft.getInstance();
-				LOGGER.info("[Couchcraft/dev] P1 strafed {} blocks on the new pad", String.format("%.2f", Math.hypot(minecraft.player.getX() - markX, minecraft.player.getZ() - markZ)));
-			}));
-			STEPS.add(new Step(28_000L, "old pad (B) tries to move P1", () -> {
-				markPrimary();
-				PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 1.0F);
-			}));
-			STEPS.add(new Step(29_000L, "old pad stops", () -> {
-				PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
-				Minecraft minecraft = Minecraft.getInstance();
-				LOGGER.info("[Couchcraft/dev] Old pad moved P1 {} blocks (expected 0.00)", String.format("%.2f", Math.hypot(minecraft.player.getX() - markX, minecraft.player.getZ() - markZ)));
-			}));
-			STEPS.add(new Step(30_000L, "P1 opens Couch Co-op settings (Ctrl+Shift+C)", () ->
-				Minecraft.getInstance().gui.setScreen(new dev.couchcraft.gui.CouchScreen(null))));
-			STEPS.add(new Step(31_000L, "P2's controller vibrates (identify)", () -> {
-				PlayerContext p2 = slot(1);
-				p2.pad.identify();
-				LOGGER.info("[Couchcraft/dev] P2 pad identifying = {} (expected true)", p2.pad.isIdentifying());
-			}));
-			STEPS.add(new Step(31_400L, "capture settings screen", () -> capture("13-settings")));
-			STEPS.add(new Step(32_000L, "P1 takes P2's controller (swap)", () -> {
-				var p1Before = Couch.primary().pad;
-				var p2Before = slot(1).pad;
-				Couch.assignPad(Couch.primary(), p2Before);
-				LOGGER.info(
-					"[Couchcraft/dev] Swap: P1 has P2's old pad = {}, P2 has P1's old pad = {} (expected true, true)",
-					Couch.primary().pad == p2Before, slot(1).pad == p1Before
-				);
-			}));
-			STEPS.add(new Step(33_000L, "P1 switches to keyboard only (None)", () -> {
-				var freed = Couch.primary().pad;
-				Couch.assignPad(Couch.primary(), null);
-				LOGGER.info("[Couchcraft/dev] P1 pad = {}, freed pad owner = {} (expected none, free)", Couch.primary().pad, freed.owner());
-			}));
-			STEPS.add(new Step(34_000L, "capture settings after changes", () -> capture("14-settings-after")));
-			STEPS.add(new Step(35_000L, "close settings, P2 opens pause menu", () -> {
-				Minecraft.getInstance().gui.setScreen(null);
-				asGuest(1, minecraft -> minecraft.pauseGame(false));
-			}));
-			STEPS.add(new Step(36_000L, "capture guest pause menu", () -> capture("15-guest-pause")));
-			STEPS.add(new Step(37_000L, "done", () -> LOGGER.info("[Couchcraft/dev] Script complete")));
+		steps.add(new Step(57_000L, "Player4 goes to the Nether", () -> serverCommand("execute in minecraft:the_nether run tp Player4 0 100 0")));
+		steps.add(new Step(58_000L, "global chunk rebuild (like F3+A)", () -> Minecraft.getInstance().levelExtractor.allChanged()));
+		steps.add(new Step(65_000L, "F2 screenshot", () -> net.minecraft.client.Screenshot.grab(Minecraft.getInstance(), false)));
+		steps.add(new Step(66_000L, "capture guest in Nether", () -> capture("08-guest-nether")));
+		steps.add(new Step(67_000L, "window resized to 1280x720", () -> Minecraft.getInstance().getWindow().setWindowed(1280, 720)));
+		steps.add(new Step(71_000L, "capture after resize", () -> capture("09-resized")));
+		steps.add(new Step(72_000L, "host saves and quits with guests in", () -> {
+			Minecraft minecraft = Minecraft.getInstance();
+			// In P1's scope, like a click on their pause menu.
+			Couch.asPrimary(() -> minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE));
+			checkTitle(minecraft);
+			reopenWorld(rejoinSteps());
 		}));
+		return steps;
 	}
 
+	/** After the host quit: everyone's saves must be back. */
+	private static List<Step> rejoinSteps() {
+		List<Step> steps = new ArrayList<>();
+		steps.add(new Step(3_000L, "rejoin: pad presses START", () -> PAD.button(Gamepad.START, true)));
+		steps.add(new Step(3_300L, "rejoin: pad releases START", () -> PAD.button(Gamepad.START, false)));
+		steps.add(new Step(4_300L, "capture picker suggesting Steve", () -> capture("09b-picker-suggests-steve")));
+		steps.add(new Step(4_800L, "rejoin: pad presses A", () -> PAD.button(Gamepad.A, true)));
+		steps.add(new Step(5_100L, "rejoin: pad releases A", () -> PAD.button(Gamepad.A, false)));
+		steps.add(new Step(13_000L, "capture rejoined", () -> {
+			capture("10-rejoined");
+			asGuest(1, minecraft -> {
+				String name = minecraft.player.getGameProfile().name();
+				int slot = minecraft.player.getInventory().getSelectedSlot();
+				check("rejoin-name", name.equals("Steve"), "rejoined as " + name + " (expected Steve)");
+				check("rejoin-save", slot == savedSlot && minecraft.player.getUUID().equals(savedId), "hotbar slot " + slot + " (expected " + savedSlot + ") and the same save ID");
+			});
+		}));
+		steps.add(new Step(14_000L, "second pad attaches", PAD_P1::attach));
+		steps.add(new Step(15_000L, "second pad presses BACK (claim P1)", () -> PAD_P1.button(Gamepad.BACK, true)));
+		steps.add(new Step(15_300L, "second pad releases BACK", () -> {
+			PAD_P1.button(Gamepad.BACK, false);
+			checkPrimaryHasNewestPad("p1-claims-pad");
+		}));
+		steps.add(new Step(15_600L, "lift P1 into open air", () -> serverCommand("execute as " + Minecraft.getInstance().getUser().getName() + " at @s run tp @s ~ 200 ~")));
+		steps.add(new Step(16_000L, "P1 pad walks", () -> {
+			markPrimary();
+			PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 1.0F);
+		}));
+		steps.add(new Step(17_000L, "P1 pad stops", () -> {
+			PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
+			check("p1-pad-walks", primaryMoved() > 0.5, String.format("P1 strafed %.2f blocks", primaryMoved()));
+		}));
+		steps.add(new Step(17_500L, "P1 pad presses Y (inventory)", () -> PAD_P1.button(Gamepad.Y, true)));
+		steps.add(new Step(17_800L, "P1 pad releases Y", () -> PAD_P1.button(Gamepad.Y, false)));
+		steps.add(new Step(18_500L, "P1 pad moves the real cursor", () -> PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.8F)));
+		steps.add(new Step(18_900L, "P1 pad stops cursor", () -> PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F)));
+		steps.add(new Step(19_500L, "capture P1 menu on a pad", () -> capture("11-p1-pad-menu")));
+		steps.add(new Step(20_000L, "P1 pad presses B", () -> PAD_P1.button(Gamepad.B, true)));
+		steps.add(new Step(20_300L, "P1 pad releases B", () -> {
+			PAD_P1.button(Gamepad.B, false);
+			check("p1-pad-closes-menu", Minecraft.getInstance().gui.screen() == null, "P1 screen after B = " + Minecraft.getInstance().gui.screen());
+		}));
+		steps.add(new Step(21_000L, "third pad attaches", PAD_P1_SWITCH::attach));
+		steps.add(new Step(22_000L, "third pad presses BACK (P1 switches controllers)", () -> PAD_P1_SWITCH.button(Gamepad.BACK, true)));
+		steps.add(new Step(22_300L, "third pad releases BACK", () -> {
+			PAD_P1_SWITCH.button(Gamepad.BACK, false);
+			checkPrimaryHasNewestPad("p1-switches-pad");
+			for (var pad : Gamepads.connected()) {
+				LOGGER.info("[Couchcraft/dev]   pad '{}' owner = {}", pad.name(), pad.owner() == null ? "free" : pad.owner().name);
+			}
+		}));
+		steps.add(new Step(23_000L, "capture P1 switch badge", () -> capture("12-p1-switched")));
+		steps.add(new Step(23_500L, "lift P1 into open air", () -> serverCommand("execute as " + Minecraft.getInstance().getUser().getName() + " at @s run tp @s ~ 200 ~")));
+		steps.add(new Step(24_000L, "P1 walks on the new pad", () -> {
+			markPrimary();
+			PAD_P1_SWITCH.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 1.0F);
+		}));
+		steps.add(new Step(25_000L, "P1 stops", () -> {
+			PAD_P1_SWITCH.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
+			check("p1-new-pad-walks", primaryMoved() > 0.5, String.format("P1 strafed %.2f blocks on the new pad", primaryMoved()));
+		}));
+		steps.add(new Step(28_000L, "old pad (B) tries to move P1", () -> {
+			markPrimary();
+			PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 1.0F);
+		}));
+		steps.add(new Step(29_000L, "old pad stops", () -> {
+			PAD_P1.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.0F);
+			check("p1-old-pad-is-free", primaryMoved() < 0.01, String.format("the old pad moved P1 %.2f blocks (expected 0)", primaryMoved()));
+		}));
+		steps.add(new Step(30_000L, "P1 opens Couch Co-op settings (Ctrl+Shift+C)", () ->
+			Minecraft.getInstance().gui.setScreen(new dev.couchcraft.gui.CouchScreen(null))));
+		steps.add(new Step(31_000L, "P2's controller vibrates (identify)", () -> {
+			PlayerContext p2 = slot(1);
+			p2.pad.identify();
+			check("identify", p2.pad.isIdentifying(), "P2's pad is identifying");
+		}));
+		steps.add(new Step(31_400L, "capture settings screen", () -> capture("13-settings")));
+		steps.add(new Step(32_000L, "P1 takes P2's controller (swap)", () -> {
+			var p1Before = Couch.primary().pad;
+			var p2Before = slot(1).pad;
+			Couch.assignPad(Couch.primary(), p2Before);
+			check("swap-pads", Couch.primary().pad == p2Before && slot(1).pad == p1Before, "P1 and P2 have each other's pad");
+		}));
+		steps.add(new Step(33_000L, "P1 switches to keyboard only (None)", () -> {
+			var freed = Couch.primary().pad;
+			Couch.assignPad(Couch.primary(), null);
+			check("free-pad", Couch.primary().pad == null && freed.owner() == null, "P1 has no pad and the one they had is free");
+		}));
+		steps.add(new Step(34_000L, "capture settings after changes", () -> capture("14-settings-after")));
+		steps.add(new Step(35_000L, "close settings, P2 opens pause menu", () -> {
+			Minecraft.getInstance().gui.setScreen(null);
+			asGuest(1, minecraft -> minecraft.pauseGame(false));
+		}));
+		steps.add(new Step(36_000L, "capture guest pause menu", () -> capture("15-guest-pause")));
+		return steps;
+	}
+
+	/** Runs a command in the test world, and only there. */
 	static void serverCommand(final String command) {
-		var server = Minecraft.getInstance().getSingleplayerServer();
-		if (server != null) {
+		IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+		if (server != null && SCRIPT_RUN.isRunningOn(server)) {
 			server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
 		}
 	}
@@ -327,12 +361,39 @@ public final class DevHarness {
 		markZ = minecraft.player.getZ();
 	}
 
-	private static void reportMovement() {
-		asGuest(1, minecraft -> LOGGER.info(
-			"[Couchcraft/dev] P2 moved {} blocks, turned {} degrees",
-			String.format("%.2f", Math.hypot(minecraft.player.getX() - markX, minecraft.player.getZ() - markZ)),
-			String.format("%.1f", minecraft.player.getYRot() - markYaw)
-		));
+	private static void checkMovement(final String name, final double blocks, final double degrees) {
+		asGuest(1, minecraft -> {
+			double moved = Math.hypot(minecraft.player.getX() - markX, minecraft.player.getZ() - markZ);
+			double turned = Math.abs(minecraft.player.getYRot() - markYaw);
+			check(name, moved >= blocks && turned >= degrees, String.format("P2 moved %.2f blocks, turned %.1f degrees", moved, turned));
+		});
+	}
+
+	private static double primaryMoved() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return Math.hypot(player.getX() - markX, player.getZ() - markZ);
+	}
+
+	/** Compares the controllers themselves: SDL gives every virtual pad the name of the first one. */
+	private static void checkPrimaryHasNewestPad(final String name) {
+		check(name, Couch.primary().pad == Gamepads.connected().getLast(), "P1 has the controller that was connected last");
+	}
+
+	private static void checkSneaking(final String name, final boolean expected) {
+		asGuest(1, minecraft -> {
+			boolean sneaking = minecraft.player.input.keyPresses.shift();
+			check(name, sneaking == expected, "P2 sneaking = " + sneaking + " (expected " + expected + ")");
+		});
+	}
+
+	/** Back at the title with guests gone: the GUI must be measured on the whole window, as when the game starts. */
+	private static void checkTitle(final Minecraft minecraft) {
+		check("title-players", !Couch.isSplit(), Couch.contexts().size() + " players (expected 1)");
+		Window window = minecraft.getWindow();
+		int expected = window.calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
+		check("title-gui-scale", window.getGuiScale() == expected, "GUI scale " + window.getGuiScale() + " (expected " + expected + ")");
+		int width = minecraft.gui.screen().width;
+		check("title-width", width == window.getGuiScaledWidth(), "title is " + width + " wide (expected " + window.getGuiScaledWidth() + ")");
 	}
 
 	@FunctionalInterface
@@ -366,76 +427,73 @@ public final class DevHarness {
 		long now = System.nanoTime();
 		long frameNanos = lastFrameNanos == 0L ? 0L : now - lastFrameNanos;
 		lastFrameNanos = now;
-		smoothFrames = frameNanos < 100_000_000L ? smoothFrames + 1 : 0;
+		if (frameNanos >= SLOW_FRAME_NANOS) {
+			smoothSince = Util.getMillis();
+		}
+
 		if (perfLabel != null && perfCount < PERF_FRAMES.length) {
 			PERF_FRAMES[perfCount++] = frameNanos;
 		}
 
-		if (!SCRIPT || minecraft.player == null) {
+		if (!SCRIPT) {
 			return;
 		}
 
-		if (inWorldSince < 0L) {
-			if (minecraft.gui.screen() == null) {
-				if (worldCreated) {
-					markWorld(minecraft, WORLD);
-				}
-
-				inWorldSince = Util.getMillis();
-				LOGGER.info("[Couchcraft/dev] Host in world, starting script");
+		IntegratedServer server = minecraft.getSingleplayerServer();
+		if (SCRIPT_RUN.isRunning()) {
+			SCRIPT_RUN.tick(server, Util.getMillis());
+			if (!SCRIPT_RUN.isRunning() && nextSteps == null) {
+				finish();
 			}
+		} else if (nextSteps != null && server != null && minecraft.player != null && minecraft.gui.screen() == null) {
+			startScript(minecraft, server, nextSteps);
+			nextSteps = null;
+		}
+	}
 
+	private static void startScript(final Minecraft minecraft, final IntegratedServer server, final List<Step> steps) {
+		Path requested = minecraft.getLevelSource().getLevelPath(WORLD).toAbsolutePath().normalize();
+		Path open = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+		if (!open.equals(requested)) {
+			check("script-world", false, "the open world is " + open + ", not " + requested + ", so nothing will run in it");
 			return;
 		}
 
-		if (holdCondition != null) {
-			long held = Util.getMillis() - holdSince;
-			try {
-				boolean met = holdCondition.getAsBoolean();
-				if (!met && held < holdTimeoutMillis) {
-					return;
-				}
-
-				LOGGER.info("[Couchcraft/dev] {} after {} ms: {}", met ? "Ready" : "CHECK FAIL timed out waiting for", held, holdLabel);
-			} catch (RuntimeException e) {
-				// The player it waits on may have left. That fails this wait; the script goes on.
-				LOGGER.error("[Couchcraft/dev] CHECK FAIL waiting for '{}' threw after {} ms", holdLabel, held, e);
-			}
-
-			holdCondition = null;
-			// Later steps keep their spacing relative to the end of the wait, even if the script was already behind when it began
-			// (stalls while a shader pipeline compiles, for example).
-			inWorldSince = Util.getMillis() - STEPS.get(step - 1).atMillis();
+		if (worldCreated) {
+			markWorld(requested);
+			worldCreated = false;
 		}
 
-		// One step per frame at most: after a stall, a pad press and its release must still reach the pad poll in separate frames.
-		long elapsed = Util.getMillis() - inWorldSince;
-		if (step < STEPS.size() && elapsed >= STEPS.get(step).atMillis()) {
-			Step current = STEPS.get(step++);
-			LOGGER.info("[Couchcraft/dev] t={}s {}", elapsed / 1000, current.label());
-			// A late step pushes the rest back, so a check still gets its full delay after the action before it.
-			inWorldSince = Util.getMillis() - current.atMillis();
-			try {
-				current.action().run();
-			} catch (RuntimeException e) {
-				LOGGER.error("[Couchcraft/dev] CHECK FAIL step '{}' threw", current.label(), e);
-			}
-		}
+		LOGGER.info("[Couchcraft/dev] Host in world, starting script");
+		SCRIPT_RUN.start(steps, server, Util.getMillis());
+	}
+
+	/** The script left the test world on purpose: opens it again and goes on with {@code steps}. */
+	private static void reopenWorld(final List<Step> steps) {
+		SCRIPT_RUN.stop();
+		worldRequested = false;
+		nextSteps = steps;
+	}
+
+	/** Also when the script was cut short: a stick left tilted would go on moving someone in the next world. */
+	private static void finish() {
+		PAD.detach();
+		PAD_P1.detach();
+		PAD_P1_SWITCH.detach();
+		DevChecks.logSummary();
 	}
 
 	/** Pauses the script until the condition holds (or the timeout passes, which is logged as a failed check). */
 	static void holdUntil(final String label, final long timeoutMillis, final BooleanSupplier condition) {
-		holdLabel = label;
-		holdSince = Util.getMillis();
-		holdTimeoutMillis = timeoutMillis;
-		holdCondition = condition;
+		SCRIPT_RUN.waitUntil(label, timeoutMillis, condition, Util.getMillis());
 	}
 
 	/**
 	 * Holds until every player has finished loading their world (the client told the server it has loaded) and frames have been
-	 * smooth (< 100 ms) for about two seconds.
+	 * smooth for {@link #SMOOTH_MILLIS}, counted from here.
 	 */
 	static void holdUntilStable(final String label, final long timeoutMillis) {
+		smoothSince = Util.getMillis();
 		holdUntil(label, timeoutMillis, () -> {
 			for (PlayerContext context : Couch.contexts()) {
 				LocalPlayer player = context.player();
@@ -444,12 +502,8 @@ public final class DevHarness {
 				}
 			}
 
-			return smoothFrames >= 120;
+			return Util.getMillis() - smoothSince >= SMOOTH_MILLIS;
 		});
-	}
-
-	static void check(final String name, final boolean ok, final String detail) {
-		LOGGER.info("[Couchcraft/dev] CHECK {} {}: {}", ok ? "PASS" : "FAIL", name, detail);
 	}
 
 	/** Starts recording frame times; {@link #perfEnd()} logs them. */
@@ -492,15 +546,13 @@ public final class DevHarness {
 
 	/**
 	 * The gameplay and shaders suites clear and rebuild a large area around the host and change world rules, so they refuse an
-	 * existing world the harness did not create: {@code -PcouchDev} may name a world someone plays in.
+	 * existing world the harness did not create for them: {@code -PcouchDev} may name a world someone plays in, and one from the
+	 * session suite has another seed.
 	 */
 	private static void openOrCreate(final Minecraft minecraft, final String name) {
 		if (minecraft.getLevelSource().levelExists(name)) {
-			if (SCRIPT && !SUITE.equals("session") && !Files.exists(minecraft.getLevelSource().getLevelPath(name).resolve(WORLD_MARKER))) {
-				LOGGER.error(
-					"[Couchcraft/dev] CHECK FAIL world '{}' was not created by the dev harness, and the {} suite would build over it. Use a new world name.",
-					name, SUITE
-				);
+			if (SCRIPT && !SUITE.equals("session") && !isMarked(minecraft.getLevelSource().getLevelPath(name))) {
+				check("dev-world", false, "'" + name + "' was not created for the arena suites, and " + SUITE + " would build over it. Use a new world name.");
 				minecraft.stop();
 				return;
 			}
@@ -519,13 +571,19 @@ public final class DevHarness {
 		}
 	}
 
-	private static void markWorld(final Minecraft minecraft, final String name) {
+	private static boolean isMarked(final Path world) {
 		try {
-			Files.writeString(
-				minecraft.getLevelSource().getLevelPath(name).resolve(WORLD_MARKER), "Test world made by Couchcraft's dev harness. Its suites may overwrite it.\n"
-			);
+			return Files.readString(world.resolve(WORLD_MARKER)).contains(WORLD_SEED);
 		} catch (IOException e) {
-			LOGGER.warn("[Couchcraft/dev] Could not mark '{}' as a test world; the arena suites will not reopen it", name, e);
+			return false;
+		}
+	}
+
+	private static void markWorld(final Path world) {
+		try {
+			Files.writeString(world.resolve(WORLD_MARKER), "Test world made by Couchcraft's dev harness. Its suites may overwrite it.\n" + WORLD_SEED + "\n");
+		} catch (IOException e) {
+			LOGGER.warn("[Couchcraft/dev] Could not mark {} as a test world; the arena suites will not reopen it", world, e);
 		}
 	}
 

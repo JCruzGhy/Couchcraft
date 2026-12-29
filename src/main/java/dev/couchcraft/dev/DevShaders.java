@@ -1,8 +1,8 @@
 package dev.couchcraft.dev;
 
+import static dev.couchcraft.dev.DevChecks.check;
 import static dev.couchcraft.dev.DevHarness.asGuest;
 import static dev.couchcraft.dev.DevHarness.capture;
-import static dev.couchcraft.dev.DevHarness.check;
 import static dev.couchcraft.dev.DevHarness.holdUntil;
 import static dev.couchcraft.dev.DevHarness.holdUntilStable;
 import static dev.couchcraft.dev.DevHarness.perfBegin;
@@ -30,7 +30,7 @@ import org.slf4j.Logger;
  */
 final class DevShaders {
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private static List<DevHarness.Step> steps = new ArrayList<>();
+	private static final List<DevScript.Step> STEPS = new ArrayList<>();
 	private static long time;
 	private static String startPack = "";
 	private static boolean startEnabled;
@@ -39,15 +39,12 @@ final class DevShaders {
 	private DevShaders() {
 	}
 
-	static void addSteps(final List<DevHarness.Step> target) {
-		steps = target;
-		time = 0L;
+	static List<DevScript.Step> steps() {
 		List<String> packs = packs();
 		// Before anything touches the world.
 		if (!FabricLoader.getInstance().isModLoaded("iris") || packs.isEmpty()) {
 			at(500L, "nothing to test", () -> check("shaders-ready", false, "needs Iris (-PwithIris or run/mods) and a pack in run/shaderpacks"));
-			at(500L, "done", () -> LOGGER.info("[Couchcraft/dev] Script complete"));
-			return;
+			return STEPS;
 		}
 
 		at(0L, "remember the Iris settings", DevShaders::rememberSettings);
@@ -116,7 +113,7 @@ final class DevShaders {
 				"pack '" + DevIris.selectedPack() + "' enabled=" + DevIris.shadersEnabled()
 			);
 		});
-		at(500L, "done", () -> LOGGER.info("[Couchcraft/dev] Script complete"));
+		return STEPS;
 	}
 
 	/** The suite selects packs through Iris's settings file, so closing or crashing halfway must put the user's choice back too. */
@@ -134,7 +131,7 @@ final class DevShaders {
 
 	private static void at(final long delay, final String label, final Runnable action) {
 		time += delay;
-		steps.add(new DevHarness.Step(time, label, action));
+		STEPS.add(new DevScript.Step(time, label, action));
 	}
 
 	/** Zips and folders in {@code shaderpacks/}, by name. */

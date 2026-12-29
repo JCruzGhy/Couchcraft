@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 final class DevPad {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private final String label;
+	private int id;
 	private long joystick;
 	private ByteBuffer name;
 
@@ -37,11 +38,21 @@ final class DevPad {
 				return false;
 			}
 
+			this.id = id;
 			this.joystick = SDLJoystick.SDL_OpenJoystick(id);
 			LOGGER.info("[Couchcraft/dev] Virtual pad attached (id {})", id);
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false);
 			return this.joystick != 0L;
+		}
+	}
+
+	/** Like pulling the cable. */
+	void detach() {
+		if (this.joystick != 0L) {
+			SDLJoystick.SDL_CloseJoystick(this.joystick);
+			SDLJoystick.SDL_DetachVirtualJoystick(this.id);
+			this.joystick = 0L;
 		}
 	}
 

@@ -1,8 +1,8 @@
 package dev.couchcraft.dev;
 
+import static dev.couchcraft.dev.DevChecks.check;
 import static dev.couchcraft.dev.DevHarness.asGuest;
 import static dev.couchcraft.dev.DevHarness.capture;
-import static dev.couchcraft.dev.DevHarness.check;
 import static dev.couchcraft.dev.DevHarness.holdUntil;
 import static dev.couchcraft.dev.DevHarness.holdUntilStable;
 import static dev.couchcraft.dev.DevHarness.perfBegin;
@@ -19,6 +19,9 @@ import dev.couchcraft.gui.ScreenSelectScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import java.lang.reflect.Field;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -63,7 +66,7 @@ import org.slf4j.Logger;
 final class DevGameplay {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final String MOB = "NoAI:1b,Silent:1b,PersistenceRequired:1b,Invulnerable:1b";
-	private static List<DevHarness.Step> steps = new ArrayList<>();
+	private static final List<DevScript.Step> STEPS = new ArrayList<>();
 	/** Where the last {@link #tp} put each slot's feet, and the point it looks at. */
 	private static final Vec3[] TP_FEET = new Vec3[4];
 	private static final Vec3[] TP_LOOK = new Vec3[4];
@@ -79,9 +82,8 @@ final class DevGameplay {
 	private DevGameplay() {
 	}
 
-	static void addSteps(final List<DevHarness.Step> target) {
-		steps = target;
-		time = 0L;
+	static List<DevScript.Step> steps() {
+		at(0L, "remember the video settings", DevGameplay::restoreOptionsOnExit);
 		at(500L, "world rules, origin, forceload Nether and End", DevGameplay::setupWorld);
 		at(1_500L, "build the arena", DevGameplay::buildArena);
 		at(2_500L, "host to the north viewpoint", () -> tp(0, 0.5, 0, -15.5, 0.5, 1.0, 0.5));
@@ -577,12 +579,29 @@ final class DevGameplay {
 		});
 		at(200L, "perf 1p at the end", () -> perfBegin("1p-end"));
 		at(5_000L, "perf end", DevHarness::perfEnd);
-		at(500L, "done", () -> LOGGER.info("[Couchcraft/dev] Script complete"));
+		return STEPS;
+	}
+
+	/** The suite changes video settings and the game saves them. Closing it, at the end or halfway, puts the file back. */
+	private static void restoreOptionsOnExit() {
+		Path file = Minecraft.getInstance().gameDirectory.toPath().resolve("options.txt");
+		try {
+			byte[] before = Files.readAllBytes(file);
+			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+				try {
+					Files.write(file, before);
+				} catch (IOException e) {
+					LOGGER.warn("[Couchcraft/dev] Could not restore {}", file, e);
+				}
+			}, "couchcraft-dev-options"));
+		} catch (IOException e) {
+			LOGGER.warn("[Couchcraft/dev] Could not read {}; the suite's video settings will stay", file, e);
+		}
 	}
 
 	private static void at(final long delay, final String label, final Runnable action) {
 		time += delay;
-		steps.add(new DevHarness.Step(time, label, action));
+		STEPS.add(new DevScript.Step(time, label, action));
 	}
 
 	/** Game rules, a fixed time of day, and the origin; the Nether and End around (0, 0) are force-loaded so they are ready later. */
