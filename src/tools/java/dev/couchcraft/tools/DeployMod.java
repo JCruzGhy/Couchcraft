@@ -45,12 +45,19 @@ public final class DeployMod {
 		}
 
 		Path installed = folder.resolve(newJar.getFileName());
+		if (!Files.notExists(installed)) {
+			Mod existing = read(installed);
+			if (existing == null || !existing.isReplacedBy(newMod)) {
+				throw new IOException("Cannot replace " + installed + ": unknown file, different mod or newer version");
+			}
+		}
+
 		copy(newJar, installed);
 		System.out.println("Installed " + installed);
 
 		try (DirectoryStream<Path> jars = Files.newDirectoryStream(folder, "*.jar")) {
 			for (Path jar : jars) {
-				Mod mod = jar.equals(installed) ? null : read(jar);
+				Mod mod = Files.isSameFile(jar, installed) ? null : read(jar);
 				if (mod == null || !mod.id.equals(newMod.id)) {
 					continue;
 				}
@@ -67,7 +74,7 @@ public final class DeployMod {
 
 	/** The new jar is complete before it gets its name, so a failed copy leaves the installed one working. */
 	private static void copy(final Path from, final Path to) throws IOException {
-		Path partial = to.resolveSibling(to.getFileName() + ".part");
+		Path partial = Files.createTempFile(to.getParent(), "couchcraft-", ".part");
 		try {
 			Files.copy(from, partial, StandardCopyOption.REPLACE_EXISTING);
 			Files.move(partial, to, StandardCopyOption.REPLACE_EXISTING);

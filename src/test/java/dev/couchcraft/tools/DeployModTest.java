@@ -78,6 +78,20 @@ class DeployModTest {
 	}
 
 	@Test
+	void aFilenameCollisionNeverOverwritesAnUnknownModOrANewerVersion() throws IOException {
+		Path target = this.mods.resolve(NEW_JAR);
+		this.assertKept(mod(target, "other", "0.1.0"));
+		this.assertKept(mod(target, "couchcraft", "0.4.0"));
+		this.assertKept(Files.writeString(target, "not a mod"));
+	}
+
+	private void assertKept(final Path target) throws IOException {
+		byte[] original = Files.readAllBytes(target);
+		assertThrows(IOException.class, () -> DeployMod.deploy(this.newJar, this.mods));
+		assertArrayEquals(original, Files.readAllBytes(target));
+	}
+
+	@Test
 	void aMissingFolderIsNotCreated() {
 		Path missing = this.directory.resolve("null/mods");
 
