@@ -41,6 +41,7 @@
 	"couchcraft.settings.whole_window": "The whole window",
 	"couchcraft.settings.whole_window_hint": "Until another player presses a button. They stay in the world meanwhile.",
 	"couchcraft.settings.skin": "Skin…",
+	"couchcraft.settings.color": "Color",
 	"couchcraft.settings.remove": "Remove %s",
 	"couchcraft.settings.add": "Add player",
 	"couchcraft.settings.add_hint": "or START on a free pad",
@@ -67,6 +68,15 @@
 	"couchcraft.settings.report": "Copy report",
 	"couchcraft.settings.report_copied": "Copied. Paste it where you explain the problem.",
 	"couchcraft.settings.save_failed": "Could not save settings. Previous values restored.",
+
+	"couchcraft.color.yellow": "yellow",
+	"couchcraft.color.blue": "blue",
+	"couchcraft.color.red": "red",
+	"couchcraft.color.green": "green",
+	"couchcraft.color.purple": "purple",
+	"couchcraft.color.orange": "orange",
+	"couchcraft.color.cyan": "light blue",
+	"couchcraft.color.pink": "pink",
 
 	"couchcraft.controls.title": "%s's controls",
 	"couchcraft.controls.look_speed_yaw": "Turn speed",

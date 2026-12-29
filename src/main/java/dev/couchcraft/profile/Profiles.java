@@ -9,6 +9,7 @@ import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.DeviceKey;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
@@ -38,6 +39,7 @@ public final class Profiles {
 		List<Profile> saved = ProfileStore.load(path);
 		this.profiles = saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), account.name());
 		this.account = this.claim(account);
+		this.profiles.stream().filter(profile -> profile.color == null).forEach(profile -> profile.color = this.leastUsedColor());
 	}
 
 	/** The profile of that account, called as it is now. If another one was used here before, what was kept of it goes. */
@@ -48,8 +50,15 @@ public final class Profiles {
 			.orElseGet(() -> Profile.ofAccount(account));
 		claimed.name = account.name();
 		this.profiles.removeIf(Profile::isAccount);
-		this.profiles.add(claimed);
+		// The first to get a color, so it keeps the one P1 always had.
+		this.profiles.addFirst(claimed);
 		return claimed;
+	}
+
+	private PlayerColor leastUsedColor() {
+		return Arrays.stream(PlayerColor.values())
+			.min(Comparator.comparingLong(color -> this.profiles.stream().filter(profile -> profile.color == color).count()))
+			.orElseThrow();
 	}
 
 	public static Profiles get() {
@@ -159,6 +168,7 @@ public final class Profiles {
 
 		Profile profile = new Profile(id, name);
 		profile.lastPlayed = System.currentTimeMillis();
+		profile.color = this.leastUsedColor();
 		List<Profile> next = new ArrayList<>(this.profiles);
 		next.add(profile);
 		if (!this.save(next)) {
@@ -217,6 +227,11 @@ public final class Profiles {
 	/** Also while someone plays with it: everyone sees it straight away. */
 	public @Nullable Component changeSkin(final Profile profile, final String skin) {
 		return this.change(profile, changing -> changing.skin = skin);
+	}
+
+	/** Also while someone plays with it, unless somebody else has that color. */
+	public @Nullable Component changeColor(final Profile profile, final PlayerColor color) {
+		return this.change(profile, changing -> changing.color = color);
 	}
 
 	/** First in the file and then in the profile itself, which players and open menus hold. What went wrong, or null. */

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.profile.PlayerColor;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.io.IOException;
@@ -97,6 +98,19 @@ class ProfileChangesTest {
 		Profiles others = new Profiles(path, new NameAndId(new UUID(0L, 2L), "Another"));
 		assertNull(others.account().lastDevice());
 		assertEquals(1L, others.all().stream().filter(Profile::isAccount).count());
+	}
+
+	@Test
+	void everyProfileHasItsOwnColorAndKeepsIt(@TempDir final Path directory) {
+		Path path = directory.resolve("profiles.json");
+		Profiles profiles = new Profiles(path, HOST);
+		assertEquals(PlayerColor.YELLOW, profiles.account().color());
+		assertEquals(4L, profiles.all().stream().map(Profile::color).distinct().count());
+
+		Profile steve = profiles.create("Steve");
+		assertEquals(PlayerColor.PURPLE, steve.color());
+		assertNull(profiles.changeColor(steve, PlayerColor.PINK));
+		assertEquals(PlayerColor.PINK, find(new Profiles(path, HOST).all(), steve).color());
 	}
 
 	@Test

@@ -41,6 +41,7 @@
 	"couchcraft.settings.whole_window": "Toda la ventana",
 	"couchcraft.settings.whole_window_hint": "Hasta que otro jugador pulse un botón. Mientras tanto siguen en el mundo.",
 	"couchcraft.settings.skin": "Aspecto…",
+	"couchcraft.settings.color": "Color",
 	"couchcraft.settings.remove": "Quitar a %s",
 	"couchcraft.settings.add": "Añadir jugador",
 	"couchcraft.settings.add_hint": "o START en un mando libre",
@@ -67,6 +68,15 @@
 	"couchcraft.settings.report": "Copiar diagnóstico",
 	"couchcraft.settings.report_copied": "Copiado. Pégalo donde cuentes el problema.",
 	"couchcraft.settings.save_failed": "No se pudieron guardar los ajustes. Se restauraron los valores anteriores.",
+
+	"couchcraft.color.yellow": "amarillo",
+	"couchcraft.color.blue": "azul",
+	"couchcraft.color.red": "rojo",
+	"couchcraft.color.green": "verde",
+	"couchcraft.color.purple": "morado",
+	"couchcraft.color.orange": "naranja",
+	"couchcraft.color.cyan": "celeste",
+	"couchcraft.color.pink": "rosa",
 
 	"couchcraft.controls.title": "Controles de %s",
 	"couchcraft.controls.look_speed_yaw": "Girar a los lados",

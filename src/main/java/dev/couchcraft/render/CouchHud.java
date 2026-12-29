@@ -72,7 +72,7 @@ public final class CouchHud {
 		graphics.nextStratum();
 		if (Couch.isSplit()) {
 			// A permanent hairline in the player's color along the top edge of their view.
-			graphics.fill(0, 0, graphics.guiWidth(), 1, context.color());
+			graphics.fill(0, 0, graphics.guiWidth(), 1, context.color().argb());
 		}
 
 		if (minecraft.gui.screen() != null || !minecraft.gui.hud.isHidden()) {
@@ -97,7 +97,7 @@ public final class CouchHud {
 		if (minecraft.gui.screen() != null && menu.isCursorVisible()) {
 			int x = (int)menu.cursorGuiX(minecraft.getWindow());
 			int y = (int)menu.cursorGuiY(minecraft.getWindow());
-			drawCursor(graphics, x, y, context.color());
+			drawCursor(graphics, x, y, context.color().argb());
 		}
 	}
 
@@ -134,8 +134,8 @@ public final class CouchHud {
 		int alpha = Math.round(fade * 255.0F);
 		String label = "P" + (context.slot + 1) + "  " + context.name() + (context.pad != null ? "  ·  " + context.pad.name() : "");
 		int textWidth = minecraft.font.width(label);
-		graphics.fill(4, 5, 4 + textWidth + 10, 5 + 15, ARGB.color(alpha, context.color()));
-		graphics.text(minecraft.font, label, 9, 9, ARGB.color(alpha, context.slot == 0 ? INK : 0xFFFFFFFF), false);
+		graphics.fill(4, 5, 4 + textWidth + 10, 5 + 15, ARGB.color(alpha, context.color().argb()));
+		graphics.text(minecraft.font, label, 9, 9, ARGB.color(alpha, context.color().ink()), false);
 	}
 
 	/** What a controller nobody is using can do. Menus have buttons where it goes, so it waits until P1 closes theirs. */

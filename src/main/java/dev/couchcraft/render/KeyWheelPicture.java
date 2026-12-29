@@ -36,7 +36,7 @@ final class KeyWheelPicture {
 		List<KeyMapping> keys = wheel.page().keys();
 		for (int i = 0; i < keys.size(); i++) {
 			double angle = 2.0 * Math.PI * i / keys.size();
-			int color = keys.get(i) == wheel.chosen() ? player.color() : BACKGROUND;
+			int color = keys.get(i) == wheel.chosen() ? player.color().argb() : BACKGROUND;
 			drawKey(graphics, font, nameOf(keys.get(i)), x, y, Math.sin(angle), -Math.cos(angle), color);
 		}
 	}

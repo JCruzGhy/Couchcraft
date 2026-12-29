@@ -9,6 +9,7 @@ import dev.couchcraft.mixin.access.CloudRendererInvoker;
 import dev.couchcraft.mixin.access.HudAccessor;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.mixin.access.ParticleEngineAccessor;
+import dev.couchcraft.profile.PlayerColor;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.HashMap;
@@ -42,12 +43,11 @@ import org.jspecify.annotations.Nullable;
  * Slot 0 is the primary player and owns vanilla's original instances; guests get their own.
  */
 public final class PlayerContext {
-	private static final int[] COLORS = {0xFFFFC400, 0xFF2F5BFF, 0xFFE5372B, 0xFF16A05A};
-
 	public final int slot;
 	public final boolean primary;
 	private GuestStage stage;
 	private @Nullable Profile profile;
+	private PlayerColor color = PlayerColor.YELLOW;
 	private @Nullable Connection connection;
 
 	public final GameRenderer gameRenderer;
@@ -312,8 +312,13 @@ public final class PlayerContext {
 		return this.frame;
 	}
 
-	public int color() {
-		return COLORS[this.slot % COLORS.length];
+	/** Nobody else has it now. See {@link PlayerColor#share}. */
+	public PlayerColor color() {
+		return this.color;
+	}
+
+	void setColor(final PlayerColor color) {
+		this.color = color;
 	}
 
 	public ControlSettings controls() {
@@ -322,7 +327,7 @@ public final class PlayerContext {
 
 	/** "P1", in the player's color. */
 	public MutableComponent tag() {
-		return Component.literal("P" + (this.slot + 1)).withColor(this.color() & 0xFFFFFF);
+		return Component.literal("P" + (this.slot + 1)).withColor(this.color.rgb());
 	}
 
 	/** The player entity, whether or not this context is currently live. */

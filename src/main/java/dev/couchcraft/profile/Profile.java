@@ -23,6 +23,8 @@ public final class Profile {
 	@Nullable ControlSettings controls;
 	/** See {@link Skins}. Null for the one Minecraft gives them. */
 	@Nullable String skin;
+	/** Null only until {@link Profiles} gives it one. */
+	PlayerColor color;
 	/** Whoever plays with it has been shown what each button does. */
 	boolean knowsController;
 
@@ -47,6 +49,7 @@ public final class Profile {
 		copy.controls = this.controls;
 		copy.knowsController = this.knowsController;
 		copy.skin = this.skin;
+		copy.color = this.color;
 		return copy;
 	}
 
@@ -78,6 +81,10 @@ public final class Profile {
 
 	public @Nullable String skin() {
 		return this.skin;
+	}
+
+	public PlayerColor color() {
+		return this.color;
 	}
 
 	public boolean knowsController() {

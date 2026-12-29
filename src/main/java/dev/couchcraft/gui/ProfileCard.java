@@ -10,7 +10,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
-/** Someone who can play: their face and their name. */
+/** Someone who can play: their face, their name and their color. */
 final class ProfileCard extends AbstractButton {
 	/** The longest name fits. */
 	static final int WIDTH = 108;
@@ -36,6 +36,8 @@ final class ProfileCard extends AbstractButton {
 	@Override
 	protected void extractContents(final GuiGraphicsExtractor graphics) {
 		this.extractDefaultSprite(graphics);
+		graphics.outline(this.getX(), this.getY(), WIDTH, HEIGHT, this.profile.color().argb());
+		graphics.outline(this.getX() + 1, this.getY() + 1, WIDTH - 2, HEIGHT - 2, this.profile.color().argb());
 		PlayerFaceExtractor.extractRenderState(graphics, Skins.shown(this.profile), this.getX() + (WIDTH - FACE) / 2, this.getY() + PADDING, FACE);
 		graphics.centeredText(
 			Minecraft.getInstance().font, this.getMessage(), this.getX() + WIDTH / 2, this.getY() + PADDING + FACE + PADDING / 2 + 1, NAME_COLOR

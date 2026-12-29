@@ -14,6 +14,7 @@ import dev.couchcraft.context.ThreePlayerLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.profile.PlayerColor;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.nio.file.Path;
@@ -120,8 +121,10 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addSmall(controls, Couch.isSplit() ? this.screenButton(player) : null);
 
 		Profile profile = player.profile();
-		if (profile != null && !profile.isAccount()) {
-			this.list.addSmall(button(Component.translatable("couchcraft.settings.skin"), () -> this.minecraft.gui.setScreen(new SkinScreen(this, profile))), null);
+		if (profile != null) {
+			Button skin = button(Component.translatable("couchcraft.settings.skin"), () -> this.minecraft.gui.setScreen(new SkinScreen(this, profile)));
+			// The account has its own.
+			this.list.addSmall(this.colorButton(profile), profile.isAccount() ? null : skin);
 		}
 
 		this.refreshers.add(() -> {
@@ -129,6 +132,19 @@ public final class CouchScreen extends OptionsSubScreen {
 			selector.setValue(Optional.ofNullable(player.pad));
 			vibrate.active = player.pad != null && player.pad.isConnected();
 		});
+	}
+
+	/** The one they want: if somebody else is already playing with it, they get another one meanwhile. */
+	private CycleButton<PlayerColor> colorButton(final Profile profile) {
+		return CycleButton.builder(PlayerColor::label, profile.color())
+			.withValues(PlayerColor.values())
+			.create(Component.translatable("couchcraft.settings.color"), (button, color) -> {
+				Component problem = Profiles.get().changeColor(profile, color);
+				if (problem != null) {
+					button.setValue(profile.color());
+					CouchToast.show(this.minecraft, problem);
+				}
+			});
 	}
 
 	private Button screenButton(final PlayerContext player) {
@@ -171,7 +187,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		PlayerContext user = Profiles.playerUsing(profile);
 		MutableComponent label = white(profile.name());
 		if (user != null) {
-			label.append("  ").append(Component.translatable("couchcraft.profiles.playing_as", user.tag()).withColor(user.color() & 0xFFFFFF));
+			label.append("  ").append(Component.translatable("couchcraft.profiles.playing_as", user.tag()).withColor(user.color().rgb()));
 		}
 
 		if (profile.isAccount()) {
