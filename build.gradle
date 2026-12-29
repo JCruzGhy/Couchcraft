@@ -113,6 +113,10 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+jar {
+	from("LICENSE")
+}
+
 // Fabric Loader unpacks the mods it finds into the game directory, so the tests get one of their own.
 def testGameDir = layout.buildDirectory.dir("test-game").get().asFile
 tasks.withType(Test).configureEach {
