@@ -58,6 +58,9 @@
 	"couchcraft.settings.wide": "wide %s",
 	"couchcraft.settings.can_go_to_players": "Go to each other",
 	"couchcraft.settings.background": "Use controllers while in another window",
+	"couchcraft.settings.report_hint": "If something goes wrong",
+	"couchcraft.settings.report": "Copy report",
+	"couchcraft.settings.report_copied": "Copied. Paste it where you explain the problem.",
 	"couchcraft.settings.save_failed": "Could not save settings. Previous values restored.",
 
 	"couchcraft.controls.title": "%s's controls",

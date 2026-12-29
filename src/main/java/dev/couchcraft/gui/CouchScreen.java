@@ -1,5 +1,6 @@
 package dev.couchcraft.gui;
 
+import dev.couchcraft.Report;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
@@ -229,6 +230,15 @@ public final class CouchScreen extends OptionsSubScreen {
 			CycleButton.onOffBuilder(config.padsInBackground)
 				.create(Component.translatable("couchcraft.settings.background"), (button, value) -> config.padsInBackground = value)
 		);
+		this.list.addSmall(
+			this.label(gray(Component.translatable("couchcraft.settings.report_hint"))),
+			button(Component.translatable("couchcraft.settings.report"), this::copyReport)
+		);
+	}
+
+	private void copyReport() {
+		this.minecraft.keyboardHandler.setClipboard(Report.of(this.minecraft));
+		CouchToast.show(this.minecraft, Component.translatable("couchcraft.settings.report_copied"));
 	}
 
 	private static Component layoutLabel(final TwoPlayerLayout layout) {

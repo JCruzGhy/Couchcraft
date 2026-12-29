@@ -8,6 +8,7 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.pipeline.PipelineManager;
@@ -38,6 +39,10 @@ public final class IrisCompat implements ContextCompat {
 	public static void register() {
 		Compat.register(new IrisCompat());
 		LOGGER.info("[Couchcraft] Iris found: every player gets their own shader pipelines");
+	}
+
+	public static Optional<String> shaderPack() {
+		return Iris.getCurrentPack().map(pack -> Iris.getCurrentPackName());
 	}
 
 	private static final class State {
