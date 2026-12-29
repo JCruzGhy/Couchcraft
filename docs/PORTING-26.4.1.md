@@ -447,6 +447,20 @@ Four players cost 3-4.5x one player in the arena: each player renders the world 
 With Complementary, four players run at roughly 45 fps in the arena; the 12 packs ran at 77-195 fps on Vulkan and 77-162 fps on
 OpenGL with four players in a lighter view (two in the overworld, one in the End, one in the Nether).
 
+## Found while playing on Windows (2026-12-29)
+
+- **XInput has no ports.** SDL reads nearly every Xbox-like controller on Windows through XInput, with no serial number and
+  `XInput#<0-3>` as its path. That is the place Windows gave it when it connected, not where it is plugged in: a lone 8BitDo had
+  `XInput#1`. SDL also adds that place, plus one, to the name ("XInput Controller #2"). See `DeviceKey`.
+- `KeyMapping.setAll()` really runs when any menu closes (`InputQuirks.RESTORE_KEY_STATE_AFTER_MOUSE_GRAB`). Without the condition in
+  `MouseHandlerMixin`, a guest who closes a menu does what P1's held keys say. The `keyboard` script proves it both ways.
+- `Minecraft#isWindowActive()` isn't enough to know where real keys go. In a game started from the background it was true after
+  `SDL_RaiseWindow`, and the keys went to another window. The `keyboard` script asks `GetForegroundWindow`, and clicks on the game first.
+- `CommandSuggestions` isn't a widget, so nothing that goes from one child of the screen to the next can get to it. Tab
+  (`KeyEvent#isCycleFocus`) writes the suggestions one by one, and in the chat it never moves the focus, because `setAllowHiding(false)`.
+- Borderless fullscreen reports a window one point wider than its framebuffer (3441 and 3440). The mouse is mapped by the ratio of the two,
+  so it doesn't matter.
+
 ## Found while making 0.4.0
 
 - The slots of an inventory (`SlotWidget`, in a `SlotGroup`), the creative tabs and the recipe book are widgets now, in
