@@ -5,7 +5,7 @@
 | `src/main` | The mod | Yes |
 | `src/dev` | A second mod that plays scripted sessions | No |
 | `src/test` | Unit tests, and every mixin on the real classes | No |
-| `src/tools` | What the build runs (`deployToPrism`) | No |
+| `src/tools` | What the build runs (`matrix`, `deployToPrism`) | No |
 
 `src/main` never refers to the others. `src/dev` hooks in with its own mixins.
 

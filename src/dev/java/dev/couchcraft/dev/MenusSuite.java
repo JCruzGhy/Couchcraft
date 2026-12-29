@@ -1,5 +1,7 @@
 package dev.couchcraft.dev;
 
+import static dev.couchcraft.dev.Checks.check;
+
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.ButtonHints;
@@ -25,8 +27,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.lwjgl.sdl.SDLGamepad;
-
-import static dev.couchcraft.dev.Checks.check;
 
 /** The inventories, books and searches of the game, and what the screen says about them, all with a controller. */
 final class MenusSuite extends Suite {

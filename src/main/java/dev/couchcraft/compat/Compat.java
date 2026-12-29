@@ -21,6 +21,7 @@ public final class Compat {
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
 			IrisCompat.register();
 		}
+
 		if (FabricLoader.getInstance().isModLoaded("dynamiccrosshair")) {
 			DynamicCrosshairCompat.register();
 		}

@@ -1,5 +1,7 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	// The rules of .claude/rules/code.md that can be checked: config/checkstyle/checkstyle.xml. Part of the build.
+	id 'checkstyle'
 }
 
 base {
@@ -144,6 +146,11 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
+}
+
+checkstyle {
+	toolVersion = project.checkstyle_version
+	maxWarnings = 0
 }
 
 java {

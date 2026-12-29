@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN" "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!-- What can be checked of .claude/rules/code.md. -->
+<module name="Checker">
+	<property name="fileExtensions" value="java"/>
+
+	<module name="NewlineAtEndOfFile">
+		<property name="lineSeparator" value="lf_cr_crlf"/>
+	</module>
+	<module name="RegexpMultiline">
+		<property name="format" value="\n\r?\n\z"/>
+		<property name="message" value="Files end with one newline."/>
+	</module>
+	<module name="RegexpSingleline">
+		<property name="format" value="\S[ \t]+$"/>
+		<property name="message" value="Spaces at the end of the line."/>
+	</module>
+	<module name="RegexpMultiline">
+		<property name="format" value="\n(\t+)\}\r?\n\1(?!case |default |else|catch|finally|while)[\w@/!(]"/>
+		<property name="message" value="A blank line goes after a block."/>
+	</module>
+
+	<module name="TreeWalker">
+		<module name="RegexpSinglelineJava">
+			<property name="format" value="^\t* +\S"/>
+			<property name="ignoreComments" value="true"/>
+			<property name="message" value="Indent with tabs."/>
+		</module>
+		<module name="RegexpSinglelineJava">
+			<property name="format" value="^(?!import |package )[^&quot;]*\b(java|javax|net|com|org|dev)\.([a-z0-9_]+\.)+[A-Z]"/>
+			<property name="ignoreComments" value="true"/>
+			<property name="message" value="Import the class instead of writing its full name."/>
+		</module>
+		<module name="RegexpSinglelineJava">
+			<property name="format" value="LOGGER\.\w+\(&quot;(?!\[Couchcraft)"/>
+			<property name="message" value="Log messages start with [Couchcraft], or [Couchcraft/dev]."/>
+		</module>
+		<module name="FinalParameters"/>
+		<module name="RequireThis">
+			<property name="validateOnlyOverlapping" value="false"/>
+		</module>
+		<module name="NeedBraces"/>
+		<module name="AvoidStarImport"/>
+		<module name="UnusedImports"/>
+		<module name="CustomImportOrder">
+			<property name="customImportOrderRules" value="STATIC###THIRD_PARTY_PACKAGE"/>
+			<property name="sortImportsInGroupAlphabetically" value="true"/>
+			<property name="separateLineBetweenGroups" value="true"/>
+		</module>
+	</module>
+</module>
