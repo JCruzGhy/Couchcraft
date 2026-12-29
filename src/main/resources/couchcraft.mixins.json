@@ -27,6 +27,7 @@
 		"TutorialMixin",
 		"WinScreenMixin",
 		"WindowMixin",
+		"access.AbstractContainerScreenInvoker",
 		"access.ClientCommonPacketListenerImplAccessor",
 		"access.ClientHandshakePacketListenerImplAccessor",
 		"access.CloudRendererInvoker",

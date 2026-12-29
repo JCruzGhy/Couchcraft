@@ -5,6 +5,7 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.ButtonHints;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.MenuControls;
@@ -18,7 +19,7 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Couchcraft's own overlay, drawn last into each player's GUI: the name badge, the join hint and,
+ * Couchcraft's own overlay, drawn last into each player's GUI: what the buttons do, the name badge, the join hint and,
  * for guests in a menu, their controller cursor.
  */
 public final class CouchHud {
@@ -27,6 +28,7 @@ public final class CouchHud {
 	/** Half the width of vanilla's hotbar, which is centered. */
 	private static final int HALF_HOTBAR = 91;
 	private static final int HINT_MARGIN = 6;
+	private static final int BUTTON_ROW = 12;
 
 	/** 11x16 arrow. '#' is outline, '+' is fill. */
 	private static final String[] CURSOR = {
@@ -68,6 +70,10 @@ public final class CouchHud {
 			graphics.fill(0, 0, graphics.guiWidth(), 1, context.color());
 		}
 
+		if (minecraft.gui.screen() != null || !minecraft.gui.hud.isHidden()) {
+			drawButtons(graphics, minecraft, context);
+		}
+
 		drawBadge(graphics, minecraft, context);
 		if (context.primary && minecraft.level != null && CouchConfig.get().showJoinHint) {
 			drawHint(graphics, minecraft, context);
@@ -83,6 +89,21 @@ public final class CouchHud {
 			int x = (int)menu.cursorGuiX(minecraft.getWindow());
 			int y = (int)menu.cursorGuiY(minecraft.getWindow());
 			drawCursor(graphics, x, y, context.color());
+		}
+	}
+
+	/** What their buttons do right now, in the bottom left corner: below the chat, and beside inventories. */
+	private static void drawButtons(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final PlayerContext context) {
+		List<ButtonHints.Hint> hints = ButtonHints.of(minecraft, context);
+		int y = graphics.guiHeight() - 2 - hints.size() * BUTTON_ROW;
+		for (ButtonHints.Hint hint : hints) {
+			String symbol = hint.button().symbol(context.pad.brand());
+			int right = 4 + Math.max(BUTTON_ROW, minecraft.font.width(symbol) + 5);
+			graphics.fill(4, y, right, y + BUTTON_ROW - 1, 0xFFDDDDDD);
+			graphics.fill(5, y + 1, right - 1, y + BUTTON_ROW - 2, INK);
+			graphics.text(minecraft.font, symbol, 4 + (right - 4 - minecraft.font.width(symbol) + 1) / 2, y + 2, 0xFFFFFFFF, false);
+			graphics.text(minecraft.font, hint.action(), right + 3, y + 2, 0xFFFFFFFF, true);
+			y += BUTTON_ROW;
 		}
 	}
 

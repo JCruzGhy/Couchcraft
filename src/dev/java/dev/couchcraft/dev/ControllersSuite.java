@@ -8,12 +8,14 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.dev.mixin.WinScreenAccessor;
 import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.PadSignScreen;
+import dev.couchcraft.input.ButtonHints;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadAction;
 import dev.couchcraft.input.PadBrand;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -245,6 +247,7 @@ final class ControllersSuite extends Suite {
 		this.at(1_600L, "check it went to the end", () -> {
 			this.pad.button(PadButton.DPAD_RIGHT, false);
 			checkSlot("dpad-repeats", Inventory.getSelectionSize() - 1);
+			checkHints("hints-on-a-slot", "take", "move", "take_half", "close");
 		});
 		this.capture(100L, "c04b-last-hotbar-slot");
 		this.tap(100L, this.pad, PadButton.B, "P2 closes it");
@@ -279,6 +282,16 @@ final class ControllersSuite extends Suite {
 			Harness.command("execute at " + name + " run fill ~-3 ~-1 ~-1 ~3 ~-1 ~6 stone");
 			Harness.command("execute at " + name + " run summon minecraft:pig ~ ~0.8 ~5 {NoAI:1b,NoGravity:1b,Tags:[\"couchcraft\"]}");
 		});
+		this.at(700L, "check the buttons P2 is told", () -> checkHints("hints-in-the-air", "inventory"));
+		this.at(100L, "P2 looks down, with something to eat", () -> {
+			// Nobody gets hungry in this world, and this can always be eaten.
+			Harness.command("item replace entity " + Players.name(1) + " weapon.mainhand with minecraft:golden_apple");
+			Harness.command("execute as " + Players.name(1) + " at @s run tp @s ~ ~ ~ 0 90");
+		});
+		this.at(500L, "check them again", () -> checkHints("hints-on-a-block", "mine", "eat", "inventory"));
+		this.capture(100L, "c10-hints");
+		this.at(100L, "a crafting table below", () -> Harness.command("execute at " + Players.name(1) + " run setblock ~ ~-1 ~ minecraft:crafting_table"));
+		this.at(500L, "check them on a crafting table", () -> checkHints("hints-on-a-table", "mine", "open", "inventory"));
 		this.turnOverPig("without aim assist", false);
 		this.at(0L, "remember how far", () -> this.turnedFreely = this.turned());
 		this.turnOverPig("with it", true);
@@ -389,6 +402,14 @@ final class ControllersSuite extends Suite {
 	}
 
 	// ---------------------------------------------------------------- helpers
+
+	private static void checkHints(final String name, final String... expected) {
+		Players.as(1, minecraft -> {
+			List<String> told = ButtonHints.of(minecraft, Players.get(1)).stream().map(hint -> hint.action().getString()).toList();
+			List<String> wanted = Stream.of(expected).map(action -> Component.translatable("couchcraft.does." + action).getString()).toList();
+			check(name, told.equals(wanted), "P2 is told " + told + " (expected " + wanted + ")");
+		});
+	}
 
 	private static boolean isJumping() {
 		return Players.get(1).player().input.keyPresses.jump();

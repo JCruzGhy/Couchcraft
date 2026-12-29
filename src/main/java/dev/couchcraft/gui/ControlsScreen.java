@@ -105,12 +105,13 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 				.create(Component.translatable("couchcraft.controls.aim_assist"), (button, value) -> controls.aimAssist = value)
 		);
 		this.list.addSmall(
+			CycleButton.onOffBuilder(controls.buttonHints)
+				.create(Component.translatable("couchcraft.controls.button_hints"), (button, value) -> controls.buttonHints = value),
 			Button.builder(
 					Component.translatable(this.profile == null ? "couchcraft.controls.reset" : "couchcraft.controls.same_as_p1"), button -> this.reset()
 				)
 				.width(150)
-				.build(),
-			null
+				.build()
 		);
 	}
 
