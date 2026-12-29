@@ -26,7 +26,8 @@
 
 | When this changes | Update |
 | --- | --- |
-| Something is solved, found or left for later | `docs/ESTADO.md`: take out what is done, it isn't a history |
+| Something is found, or left for later | `docs/ESTADO.md` |
+| Something is solved | Out of `docs/ESTADO.md`, and into the version it belongs to in `docs/CAMBIOS.md` |
 | A button or a shortcut | `docs/CONTROLES.md` and the README |
 | A setting | `docs/AJUSTES.md` (short and simple) and the README |
 | How Minecraft, Sodium or Iris behave | `docs/PORTING-26.4.1.md` |

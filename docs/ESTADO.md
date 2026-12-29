@@ -4,7 +4,7 @@
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
-Aquí está lo que falta. Lo que ya hace el mod está en el [README](../README.md), y lo que cambió en cada versión, en el historial de Git.
+Aquí está lo que falta. Lo que se ha ido resolviendo en cada versión está en [CAMBIOS.md](CAMBIOS.md).
 
 ## Estable · Falta probarla en el salón
 
