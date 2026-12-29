@@ -27,6 +27,8 @@ public final class ControlSettings {
 	public boolean aimAssist = false;
 	/** Show on screen what the buttons do right now. */
 	public boolean buttonHints = true;
+	/** Crafting tables open a list of what can be made, instead of their slots. */
+	public boolean craftFromList = true;
 	/** Every action has a button, and no button has two. */
 	private Map<PadAction, PadButton> buttons = defaultButtons();
 

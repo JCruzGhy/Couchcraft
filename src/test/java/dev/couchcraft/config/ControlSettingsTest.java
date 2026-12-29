@@ -37,7 +37,7 @@ class ControlSettingsTest {
 	}
 
 	@Test
-	void aFreeButtonMovesNobodyElse() {
+	void swappingBackLeavesEverythingAsItWas() {
 		this.controls.assign(PadAction.JUMP, PadButton.DPAD_LEFT);
 		this.controls.assign(PadAction.JUMP, PadButton.A);
 

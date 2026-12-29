@@ -1,10 +1,13 @@
 package dev.couchcraft.input;
 
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.crafting.Craft;
 import dev.couchcraft.gui.ButtonPrompt;
+import dev.couchcraft.gui.CraftScreen;
 import dev.couchcraft.mixin.access.AbstractContainerScreenInvoker;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -68,6 +71,10 @@ public final class ButtonHints {
 			return List.of(hint(PadButton.A, "couchcraft.does.speed_up"), hint(PadButton.B, "couchcraft.does.skip"));
 		}
 
+		if (screen instanceof CraftScreen crafting) {
+			return inCrafting(menu, crafting);
+		}
+
 		List<Hint> hints = new ArrayList<>();
 		if (screen instanceof AbstractContainerScreen<?> container) {
 			if (menu.isOnButton()) {
@@ -85,6 +92,21 @@ public final class ButtonHints {
 			hints.add(hint(PadButton.B, minecraft.level == null ? "couchcraft.does.back" : "couchcraft.does.close"));
 		}
 
+		return hints;
+	}
+
+	private static List<Hint> inCrafting(final MenuControls menu, final CraftScreen screen) {
+		List<Hint> hints = new ArrayList<>();
+		Optional<Craft> craft = screen.pointed();
+		if (craft.isEmpty() && menu.isOnButton()) {
+			hints.add(hint(PadButton.A, "couchcraft.does.choose"));
+		} else if (craft.filter(Craft::isPossible).isPresent()) {
+			hints.add(hint(PadButton.A, "couchcraft.does.make"));
+			hints.add(hint(PadButton.X, "couchcraft.does.make_all"));
+		}
+
+		hints.add(hint(PadButton.RB, "couchcraft.does.next_tab"));
+		hints.add(hint(PadButton.B, "couchcraft.does.close"));
 		return hints;
 	}
 

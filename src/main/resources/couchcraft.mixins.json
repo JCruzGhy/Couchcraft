@@ -12,6 +12,7 @@
 		"IntegratedServerMixin",
 		"LevelExtractorMixin",
 		"LocalPlayerMixin",
+		"MenuScreensMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
 		"OptionsMixin",

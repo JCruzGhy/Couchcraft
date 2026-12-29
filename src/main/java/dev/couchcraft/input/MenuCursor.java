@@ -154,7 +154,7 @@ final class MenuCursor {
 			this.placed = first.isPresent();
 			first.ifPresent(target -> this.goTo(minecraft, target));
 		} else if (this.target != null && !targets.contains(this.target)) {
-			this.sameOrNearest(minecraft, targets).ifPresent(target -> this.goTo(minecraft, target));
+			this.sameOrNearest(minecraft, screen, targets).ifPresent(target -> this.goTo(minecraft, target));
 		}
 	}
 
@@ -163,22 +163,24 @@ final class MenuCursor {
 			return Optional.empty();
 		}
 
-		if (screen instanceof CursorHint hint && hint.couchcraft$cursorTarget() instanceof AbstractWidget wanted) {
-			Optional<MenuTargets.Target> hinted = targets.stream().filter(target -> target.widget() == wanted).findFirst();
-			if (hinted.isPresent() || this.framesOpen < FRAMES_WAITING_FOR_HINT) {
-				return hinted;
-			}
-		}
-
-		return MenuTargets.first(screen, targets);
+		boolean canHint = screen instanceof CursorHint hint && hint.couchcraft$cursorTarget() != null;
+		Optional<MenuTargets.Target> hinted = hinted(screen, targets);
+		return hinted.isPresent() || canHint && this.framesOpen < FRAMES_WAITING_FOR_HINT ? hinted : MenuTargets.first(screen, targets);
 	}
 
-	/** What it was on has moved, or is gone. */
-	private Optional<MenuTargets.Target> sameOrNearest(final Minecraft minecraft, final List<MenuTargets.Target> targets) {
+	/** What the screen says to start on, once it can be clicked. */
+	private static Optional<MenuTargets.Target> hinted(final Screen screen, final List<MenuTargets.Target> targets) {
+		AbstractWidget wanted = screen instanceof CursorHint hint ? hint.couchcraft$cursorTarget() : null;
+		return targets.stream().filter(target -> target.widget() == wanted).findFirst();
+	}
+
+	/** What it was on has moved, or is gone, like the things of another tab. */
+	private Optional<MenuTargets.Target> sameOrNearest(final Minecraft minecraft, final Screen screen, final List<MenuTargets.Target> targets) {
 		Window window = minecraft.getWindow();
 		return targets.stream()
 			.filter(target -> target.widget() == this.target.widget())
 			.findFirst()
+			.or(() -> hinted(screen, targets))
 			.or(() -> MenuTargets.nearest(targets, this.guiX(window), this.guiY(window), Double.MAX_VALUE));
 	}
 
