@@ -43,6 +43,11 @@ public final class Harness {
 			return;
 		}
 
+		if (LanFriend.isThisGame()) {
+			LanFriend.frame(minecraft);
+			return;
+		}
+
 		addGuests(minecraft);
 		if (WORLD != null) {
 			watchFrameRate();

@@ -57,6 +57,12 @@ loom {
 				// Only some parts of the gameplay script, separated by commas: see GameplaySuite.
 				vmArg "-Dcouchcraft.devParts=${project.property('couchParts')}"
 			}
+			if (project.hasProperty("couchFriend")) {
+				// The other game that the lan script waits for, with folders of its own. See dev.couchcraft.dev.LanFriend.
+				runDir "run/friend"
+				vmArg "-Dcouchcraft.devFriend=true"
+				programArgs "--username", "SameName", "--width", "800", "--height", "450"
+			}
 			if (project.hasProperty("couchWorld")) {
 				programArgs "--quickPlaySingleplayer", project.property("couchWorld").toString()
 			}

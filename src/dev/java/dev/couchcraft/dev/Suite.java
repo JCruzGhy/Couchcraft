@@ -21,6 +21,7 @@ abstract class Suite extends Steps {
 			case "crafting" -> new CraftingSuite();
 			case "together" -> new TogetherSuite();
 			case "keyboard" -> new KeyboardSuite();
+			case "lan" -> new LanSuite();
 			case "gameplay" -> new GameplaySuite();
 			case "shaders" -> new ShadersSuite();
 			default -> throw new IllegalArgumentException("No suite called " + name);
