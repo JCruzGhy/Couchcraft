@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.config.ConfigFiles;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
 import java.io.IOException;
 import java.io.Reader;
@@ -141,7 +142,23 @@ final class ProfileStore {
 		Profile profile = new Profile(UUID.fromString(json.get("id").getAsString()), json.get("name").getAsString());
 		profile.lastDevice = json.has("lastDevice") ? json.get("lastDevice").getAsString() : null;
 		profile.lastPlayed = json.has("lastPlayed") ? json.get("lastPlayed").getAsLong() : 0L;
+		profile.controls = json.has("controls") ? controlsFromJson(json.get("controls")) : null;
 		return profile;
+	}
+
+	/** Settings that can't be read must not take the profile with them, because it is the way back to its saves. */
+	private static @Nullable ControlSettings controlsFromJson(final JsonElement json) {
+		try {
+			ControlSettings controls = ConfigFiles.GSON.fromJson(json, ControlSettings.class);
+			if (controls != null) {
+				controls.normalize();
+			}
+
+			return controls;
+		} catch (RuntimeException e) {
+			LOGGER.warn("[Couchcraft] Could not read the controls of a profile, using P1's: {}", json, e);
+			return null;
+		}
 	}
 
 	private static JsonObject toJson(final Profile profile) {
@@ -153,6 +170,10 @@ final class ProfileStore {
 		}
 
 		json.addProperty("lastPlayed", profile.lastPlayed);
+		if (profile.controls != null) {
+			json.add("controls", ConfigFiles.GSON.toJsonTree(profile.controls));
+		}
+
 		return json;
 	}
 }

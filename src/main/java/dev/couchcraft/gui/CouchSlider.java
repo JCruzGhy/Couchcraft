@@ -1,6 +1,6 @@
 package dev.couchcraft.gui;
 
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
 import it.unimi.dsi.fastutil.floats.Float2ObjectFunction;
 import it.unimi.dsi.fastutil.floats.FloatConsumer;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -10,12 +10,12 @@ import net.minecraft.network.chat.Component;
 /** A slider over a setting's range that writes straight into a config field. */
 final class CouchSlider extends AbstractSliderButton {
 	private final Component name;
-	private final CouchConfig.Range range;
+	private final ControlSettings.Range range;
 	private final FloatConsumer setter;
 	private final Float2ObjectFunction<String> format;
 
 	CouchSlider(
-		final Component name, final CouchConfig.Range range, final float initial, final FloatConsumer setter, final Float2ObjectFunction<String> format
+		final Component name, final ControlSettings.Range range, final float initial, final FloatConsumer setter, final Float2ObjectFunction<String> format
 	) {
 		super(0, 0, 150, 20, Component.empty(), (initial - range.min()) / (range.max() - range.min()));
 		this.name = name;

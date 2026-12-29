@@ -34,7 +34,7 @@ class CouchConfigTest {
 	void missingFileIsCreatedWithTheDefaults() {
 		CouchConfig.read(this.file);
 
-		assertEquals(DEFAULTS.lookSpeedYaw, CouchConfig.read(this.file).lookSpeedYaw);
+		assertEquals(DEFAULTS.controls.lookSpeedYaw, CouchConfig.read(this.file).controls.lookSpeedYaw);
 		assertTrue(Files.exists(this.file));
 	}
 
@@ -42,15 +42,15 @@ class CouchConfigTest {
 	void savedSettingsAreReadBack() {
 		CouchConfig config = new CouchConfig();
 		config.twoPlayerLayout = TwoPlayerLayout.SIDE_BY_SIDE;
-		config.stickDeadzone = 0.25F;
-		config.rumble = false;
+		config.controls.stickDeadzone = 0.25F;
+		config.controls.rumble = false;
 		config.write(this.file);
 
 		CouchConfig read = CouchConfig.read(this.file);
 
 		assertEquals(TwoPlayerLayout.SIDE_BY_SIDE, read.twoPlayerLayout);
-		assertEquals(0.25F, read.stickDeadzone);
-		assertFalse(read.rumble);
+		assertEquals(0.25F, read.controls.stickDeadzone);
+		assertFalse(read.controls.rumble);
 	}
 
 	@Test
@@ -59,7 +59,7 @@ class CouchConfigTest {
 
 		CouchConfig config = this.read(truncated);
 
-		assertEquals(DEFAULTS.stickDeadzone, config.stickDeadzone);
+		assertEquals(DEFAULTS.controls.stickDeadzone, config.controls.stickDeadzone);
 		assertEquals(truncated, Files.readString(this.file));
 		assertEquals(truncated, Files.readString(this.directory.resolve("couchcraft.broken.json")));
 	}
@@ -68,47 +68,57 @@ class CouchConfigTest {
 	void missingSettingsUseTheDefaults() throws IOException {
 		CouchConfig config = this.read("{\"rumble\": false}");
 
-		assertFalse(config.rumble);
-		assertEquals(DEFAULTS.cursorSpeed, config.cursorSpeed);
+		assertFalse(config.controls.rumble);
+		assertEquals(DEFAULTS.controls.cursorSpeed, config.controls.cursorSpeed);
+	}
+
+	@Test
+	void controlsAreReadFromWhereEarlierVersionsSavedThem() throws IOException {
+		CouchConfig config = this.read("{\"lookSpeedYaw\": 330, \"rumble\": false, \"showJoinHint\": false}");
+
+		assertEquals(330.0F, config.controls.lookSpeedYaw);
+		assertFalse(config.controls.rumble);
+		assertFalse(config.showJoinHint);
 	}
 
 	@Test
 	void nullsAndUnknownNamesUseTheDefaults() throws IOException {
-		CouchConfig config = this.read("{\"twoPlayerLayout\": \"DIAGONAL\", \"guestNames\": null}");
+		CouchConfig config = this.read("{\"twoPlayerLayout\": \"DIAGONAL\", \"guestNames\": null, \"controls\": null}");
 
 		assertEquals(DEFAULTS.twoPlayerLayout, config.twoPlayerLayout);
 		assertArrayEquals(DEFAULTS.guestNames, config.guestNames);
+		assertTrue(DEFAULTS.controls.isSameAs(config.controls));
 	}
 
 	@Test
 	void numbersAreLimitedToTheRangeOfTheirSlider() throws IOException {
-		CouchConfig config = this.read("{\"stickDeadzone\": -0.1, \"lookSpeedYaw\": 9000, \"cursorSpeed\": NaN}");
+		CouchConfig config = this.read("{\"controls\": {\"stickDeadzone\": -0.1, \"lookSpeedYaw\": 9000, \"cursorSpeed\": NaN}}");
 
-		assertEquals(CouchConfig.STICK_DEADZONE.min(), config.stickDeadzone);
-		assertEquals(CouchConfig.LOOK_SPEED_YAW.max(), config.lookSpeedYaw);
-		assertEquals(DEFAULTS.cursorSpeed, config.cursorSpeed);
+		assertEquals(ControlSettings.STICK_DEADZONE.min(), config.controls.stickDeadzone);
+		assertEquals(ControlSettings.LOOK_SPEED_YAW.max(), config.controls.lookSpeedYaw);
+		assertEquals(DEFAULTS.controls.cursorSpeed, config.controls.cursorSpeed);
 	}
 
 	@Test
 	void defaultsAreInsideTheirRanges() {
-		assertEquals(DEFAULTS.lookSpeedYaw, CouchConfig.LOOK_SPEED_YAW.clamp(DEFAULTS.lookSpeedYaw, 0.0F));
-		assertEquals(DEFAULTS.lookSpeedPitch, CouchConfig.LOOK_SPEED_PITCH.clamp(DEFAULTS.lookSpeedPitch, 0.0F));
-		assertEquals(DEFAULTS.stickDeadzone, CouchConfig.STICK_DEADZONE.clamp(DEFAULTS.stickDeadzone, 0.0F));
-		assertEquals(DEFAULTS.cursorSpeed, CouchConfig.CURSOR_SPEED.clamp(DEFAULTS.cursorSpeed, 0.0F));
+		assertEquals(DEFAULTS.controls.lookSpeedYaw, ControlSettings.LOOK_SPEED_YAW.clamp(DEFAULTS.controls.lookSpeedYaw, 0.0F));
+		assertEquals(DEFAULTS.controls.lookSpeedPitch, ControlSettings.LOOK_SPEED_PITCH.clamp(DEFAULTS.controls.lookSpeedPitch, 0.0F));
+		assertEquals(DEFAULTS.controls.stickDeadzone, ControlSettings.STICK_DEADZONE.clamp(DEFAULTS.controls.stickDeadzone, 0.0F));
+		assertEquals(DEFAULTS.controls.cursorSpeed, ControlSettings.CURSOR_SPEED.clamp(DEFAULTS.controls.cursorSpeed, 0.0F));
 	}
 
 	@Test
 	void failedSettingsSaveRestoresTheLastValuesAndCanBeRetried() throws IOException {
 		CouchConfig config = this.read("{\"rumble\": false, \"lookSpeedYaw\": 330}");
 		Path obstacle = Files.createDirectory(this.directory.resolve("couchcraft.json.tmp"));
-		config.rumble = true;
-		config.lookSpeedYaw = 400;
+		config.controls.rumble = true;
+		config.controls.lookSpeedYaw = 400;
 		config.write(this.file);
-		assertFalse(config.rumble);
-		assertEquals(330, config.lookSpeedYaw);
+		assertFalse(config.controls.rumble);
+		assertEquals(330, config.controls.lookSpeedYaw);
 		Files.delete(obstacle);
-		config.rumble = true;
+		config.controls.rumble = true;
 		config.write(this.file);
-		assertTrue(CouchConfig.read(this.file).rumble);
+		assertTrue(CouchConfig.read(this.file).controls.rumble);
 	}
 }

@@ -10,6 +10,7 @@ import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.dev.mixin.MouseButtonAccessor;
+import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.NameEntryScreen;
 import dev.couchcraft.input.Gamepad;
@@ -222,6 +223,7 @@ final class SessionSuite extends Suite {
 			this.hostOnAController();
 			this.settings();
 			this.profiles();
+			this.controls();
 		}
 
 		private void rejoining() {
@@ -322,6 +324,18 @@ final class SessionSuite extends Suite {
 				Players.as(1, minecraft -> minecraft.pauseGame(false));
 			});
 			this.capture(1_000L, "15-guest-pause");
+		}
+
+		private void controls() {
+			this.at(500L, "P2 opens their controls", () -> Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile)));
+			this.at(300L, "and turns the rumble off", () -> Players.click(1, CommonComponents.optionNameValue(
+				Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_ON
+			)));
+			this.capture(300L, "16-guest-controls");
+			this.at(300L, "P2 closes them", () -> Players.openScreen(1, null));
+			this.at(100L, "check only P2 changed", () -> check(
+				"own-controls", !Players.get(1).controls().rumble && Players.get(0).controls().rumble, "P2 doesn't rumble and P1 does"
+			));
 		}
 	}
 

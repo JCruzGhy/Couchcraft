@@ -2,7 +2,7 @@ package dev.couchcraft.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.VirtualWindow;
 import dev.couchcraft.gui.CursorHint;
 import dev.couchcraft.mixin.access.MouseHandlerAccessor;
@@ -41,7 +41,7 @@ public final class MenuControls {
 		this.usesRealCursor = usesRealCursor;
 	}
 
-	void frame(final Minecraft minecraft, final Gamepad pad, final Screen screen, final float seconds) {
+	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final Screen screen, final float seconds) {
 		if (this.usesRealCursor) {
 			this.followMouse(minecraft);
 		}
@@ -54,11 +54,11 @@ public final class MenuControls {
 			this.goToHint(minecraft, pad, hint);
 		}
 
-		this.moveWithPad(minecraft, pad, seconds);
+		this.moveWithPad(minecraft, pad, controls, seconds);
 		this.click(minecraft, pad, PadButton.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
 		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
 		this.click(minecraft, pad, PadButton.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
-		this.scroll(minecraft, pad, seconds);
+		this.scroll(minecraft, pad, controls, seconds);
 		if (pad.pressed(PadButton.B) || pad.pressed(PadButton.START) && screen instanceof PauseScreen) {
 			screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, SDLKeycode.SDLK_ESCAPE, 0, false));
 		}
@@ -115,12 +115,11 @@ public final class MenuControls {
 		}
 	}
 
-	private void moveWithPad(final Minecraft minecraft, final Gamepad pad, final float seconds) {
-		CouchConfig config = CouchConfig.get();
+	private void moveWithPad(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final float seconds) {
 		Window window = minecraft.getWindow();
-		double speed = config.cursorSpeed * seconds;
-		double dx = PadMath.curve(pad.leftX(), config.stickDeadzone) * speed + dpad(pad, PadButton.DPAD_LEFT, PadButton.DPAD_RIGHT) * SLOT;
-		double dy = PadMath.curve(pad.leftY(), config.stickDeadzone) * speed + dpad(pad, PadButton.DPAD_UP, PadButton.DPAD_DOWN) * SLOT;
+		double speed = controls.cursorSpeed * seconds;
+		double dx = PadMath.curve(pad.leftStick().x(), controls.stickDeadzone) * speed + dpad(pad, PadButton.DPAD_LEFT, PadButton.DPAD_RIGHT) * SLOT;
+		double dy = PadMath.curve(pad.leftStick().y(), controls.stickDeadzone) * speed + dpad(pad, PadButton.DPAD_UP, PadButton.DPAD_DOWN) * SLOT;
 		if (dx != 0.0 || dy != 0.0) {
 			double scale = screenPerGuiPixel(window);
 			this.moveTo(
@@ -166,8 +165,8 @@ public final class MenuControls {
 		}
 	}
 
-	private void scroll(final Minecraft minecraft, final Gamepad pad, final float seconds) {
-		this.pendingScroll -= PadMath.curve(pad.rightY(), CouchConfig.get().stickDeadzone) * seconds * SCROLL_STEPS_PER_SECOND;
+	private void scroll(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final float seconds) {
+		this.pendingScroll -= PadMath.curve(pad.rightStick().y(), controls.stickDeadzone) * seconds * SCROLL_STEPS_PER_SECOND;
 		while (Math.abs(this.pendingScroll) >= 1.0) {
 			double step = Math.signum(this.pendingScroll);
 			this.pendingScroll -= step;

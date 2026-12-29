@@ -187,8 +187,9 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 - **Controllers.** Every connected controller, numbered, with its owner. A light next to it turns green while you
   press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
-- **Settings.** Look speed, invert look, stick deadzone, menu cursor speed, rumble on damage, the join hint and the
-  two-player layout.
+- **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
+  cursor speed and rumble on damage. A guest's are saved in their profile, which uses P1's until they change something.
+- **Settings for everyone.** The join hint and the two-player layout.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
 
@@ -203,12 +204,17 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `twoPlayerLayout` | `STACKED` | `STACKED` (P1 on top) or `SIDE_BY_SIDE` |
 | `guestNames` | `Player2..4` | Only used once, to create the first profiles. Manage profiles in the settings screen. |
 | `guestsInheritCheats` | `true` | Guests may use commands when the world allows them |
+| `showJoinHint` | `true` | "START to join" hint while a controller is free |
+| `controls` | | P1's controls, with the keys below. A profile that has its own keeps them in `couchcraft-profiles.json` |
+
+| Key in `controls` | Default | Meaning |
+| --- | --- | --- |
 | `lookSpeedYaw` / `lookSpeedPitch` | `280` / `190` | Full-tilt turn speed, degrees per second |
 | `invertLookY` | `false` | Invert vertical look |
+| `swapSticks` | `false` | Look with the left stick and walk with the right one |
 | `stickDeadzone` | `0.16` | Stick deadzone |
 | `cursorSpeed` | `300` | Menu cursor speed, GUI pixels per second |
 | `rumble` | `true` | Rumble on damage |
-| `showJoinHint` | `true` | "START to join" hint while a controller is free |
 
 </details>
 

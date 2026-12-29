@@ -1,6 +1,8 @@
 package dev.couchcraft.context;
 
 import dev.couchcraft.compat.Compat;
+import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.PadController;
 import dev.couchcraft.mixin.access.CloudRendererInvoker;
@@ -253,6 +255,10 @@ public final class PlayerContext {
 
 	public int color() {
 		return COLORS[this.slot % COLORS.length];
+	}
+
+	public ControlSettings controls() {
+		return this.profile != null ? this.profile.controls() : CouchConfig.get().controls;
 	}
 
 	/** "P1", in the player's color. */

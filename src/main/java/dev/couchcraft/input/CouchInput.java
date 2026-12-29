@@ -1,6 +1,6 @@
 package dev.couchcraft.input;
 
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import net.minecraft.client.Minecraft;
@@ -39,7 +39,9 @@ public final class CouchInput extends KeyboardInput {
 		}
 
 		boolean inMenu = Minecraft.getInstance().gui.screen() != null;
-		float[] stick = inMenu ? CENTERED : PadMath.radial(context.pad.leftX(), context.pad.leftY(), CouchConfig.get().stickDeadzone);
+		ControlSettings controls = context.controls();
+		Stick tilt = controls.swapSticks ? context.pad.rightStick() : context.pad.leftStick();
+		float[] stick = inMenu ? CENTERED : PadMath.radial(tilt.x(), tilt.y(), controls.stickDeadzone);
 		float left = -stick[0];
 		float forward = -stick[1];
 		this.keyPresses = withPad(this.keyPresses, left, forward, this.sneaking);

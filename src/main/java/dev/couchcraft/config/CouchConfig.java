@@ -1,25 +1,22 @@
 package dev.couchcraft.config;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.TwoPlayerLayout;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
  * {@code config/couchcraft.json}. Every field has a sensible default, so a missing or partial file is fine.
  */
 public final class CouchConfig {
-	/** Vertical look speed for each degree of horizontal, as in the defaults. */
-	public static final float PITCH_PER_YAW = 190.0F / 280.0F;
-	public static final Range LOOK_SPEED_YAW = new Range(60.0F, 600.0F);
-	public static final Range LOOK_SPEED_PITCH = new Range(LOOK_SPEED_YAW.min * PITCH_PER_YAW, LOOK_SPEED_YAW.max * PITCH_PER_YAW);
-	public static final Range STICK_DEADZONE = new Range(0.05F, 0.40F);
-	public static final Range CURSOR_SPEED = new Range(100.0F, 800.0F);
-
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final String FILE_NAME = "couchcraft.json";
 	private static CouchConfig instance = new CouchConfig();
@@ -30,22 +27,9 @@ public final class CouchConfig {
 	public String[] guestNames = {"Player2", "Player3", "Player4"};
 	/** When the world has cheats enabled, guests may use commands too. */
 	public boolean guestsInheritCheats = true;
-	/** Full-tilt right stick turn speed, degrees per second. */
-	public float lookSpeedYaw = 280.0F;
-	public float lookSpeedPitch = 190.0F;
-	public boolean invertLookY = false;
-	public float stickDeadzone = 0.16F;
-	/** Full-tilt menu cursor speed, GUI pixels per second. */
-	public float cursorSpeed = 300.0F;
-	public boolean rumble = true;
+	/** P1's, and those of the profiles that have none of their own. */
+	public ControlSettings controls = new ControlSettings();
 	public boolean showJoinHint = true;
-
-	/** The values a setting accepts, both from its slider and from the file. */
-	public record Range(float min, float max) {
-		float clamp(final float value, final float fallback) {
-			return Float.isNaN(value) ? fallback : Math.clamp(value, this.min, this.max);
-		}
-	}
 
 	public static CouchConfig get() {
 		return instance;
@@ -59,6 +43,16 @@ public final class CouchConfig {
 		return instance.write(ConfigFiles.path(FILE_NAME));
 	}
 
+	/** What went wrong, or null if they were saved. */
+	public static @Nullable Component changeControls(final ControlSettings controls) {
+		instance.controls = controls;
+		return save() ? null : saveFailure();
+	}
+
+	public static Component saveFailure() {
+		return Component.translatable("couchcraft.settings.save_failed");
+	}
+
 	/** Reads {@code path}, creating it if it doesn't exist. A file that can't be read is left as it is. */
 	static CouchConfig read(final Path path) {
 		CouchConfig config = new CouchConfig();
@@ -68,16 +62,23 @@ public final class CouchConfig {
 		}
 
 		try (Reader reader = Files.newBufferedReader(path)) {
-			CouchConfig loaded = ConfigFiles.GSON.fromJson(reader, CouchConfig.class);
-			if (loaded != null) {
-				config = loaded;
-			}
+			config = fromJson(JsonParser.parseReader(reader).getAsJsonObject());
 		} catch (IOException | RuntimeException e) {
 			LOGGER.warn("[Couchcraft] Could not read {}, using the default settings", path, e);
 			ConfigFiles.backUp(path);
 		}
 
 		config.normalize();
+		return config;
+	}
+
+	private static CouchConfig fromJson(final JsonObject json) {
+		CouchConfig config = ConfigFiles.GSON.fromJson(json, CouchConfig.class);
+		if (!json.has("controls")) {
+			// Up to 0.3.0-beta.1 they were next to the other settings.
+			config.controls = ConfigFiles.GSON.fromJson(json, ControlSettings.class);
+		}
+
 		return config;
 	}
 
@@ -91,17 +92,12 @@ public final class CouchConfig {
 		this.twoPlayerLayout = saved.twoPlayerLayout;
 		this.guestNames = saved.guestNames;
 		this.guestsInheritCheats = saved.guestsInheritCheats;
-		this.lookSpeedYaw = saved.lookSpeedYaw;
-		this.lookSpeedPitch = saved.lookSpeedPitch;
-		this.invertLookY = saved.invertLookY;
-		this.stickDeadzone = saved.stickDeadzone;
-		this.cursorSpeed = saved.cursorSpeed;
-		this.rumble = saved.rumble;
+		this.controls = saved.controls;
 		this.showJoinHint = saved.showJoinHint;
 		return false;
 	}
 
-	/** Replaces what someone editing the file by hand can get wrong: nulls, unknown names and numbers out of range. */
+	/** Replaces what someone editing the file by hand can get wrong: nulls and unknown names. */
 	private void normalize() {
 		CouchConfig defaults = new CouchConfig();
 		if (this.twoPlayerLayout == null) {
@@ -112,10 +108,11 @@ public final class CouchConfig {
 			this.guestNames = defaults.guestNames;
 		}
 
-		this.lookSpeedYaw = LOOK_SPEED_YAW.clamp(this.lookSpeedYaw, defaults.lookSpeedYaw);
-		this.lookSpeedPitch = LOOK_SPEED_PITCH.clamp(this.lookSpeedPitch, defaults.lookSpeedPitch);
-		this.stickDeadzone = STICK_DEADZONE.clamp(this.stickDeadzone, defaults.stickDeadzone);
-		this.cursorSpeed = CURSOR_SPEED.clamp(this.cursorSpeed, defaults.cursorSpeed);
+		if (this.controls == null) {
+			this.controls = defaults.controls;
+		}
+
+		this.controls.normalize();
 	}
 
 	/** The name version 0.1.0 gave the guest in {@code slot} (1-3), whose saves are under that name's offline ID. */

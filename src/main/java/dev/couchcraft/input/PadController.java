@@ -1,6 +1,6 @@
 package dev.couchcraft.input;
 
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import net.minecraft.client.Minecraft;
@@ -55,13 +55,14 @@ public final class PadController {
 			return;
 		}
 
+		ControlSettings controls = this.player.controls();
 		Screen screen = minecraft.gui.screen();
 		if (screen != null) {
 			this.world.releaseAll(minecraft.options);
-			this.menu.frame(minecraft, pad, screen, seconds);
+			this.menu.frame(minecraft, pad, controls, screen, seconds);
 		} else if (minecraft.player != null) {
 			this.menu.close();
-			this.world.frame(minecraft, pad, minecraft.player, seconds);
+			this.world.frame(minecraft, pad, controls, minecraft.player, seconds);
 		} else {
 			this.world.releaseAll(minecraft.options);
 		}
@@ -93,7 +94,7 @@ public final class PadController {
 
 	private void rumbleOnDamage(final @Nullable LocalPlayer player, final Gamepad pad) {
 		int hurtTime = player == null ? 0 : player.hurtTime;
-		if (hurtTime > this.lastHurtTime && CouchConfig.get().rumble) {
+		if (hurtTime > this.lastHurtTime && this.player.controls().rumble) {
 			pad.rumble(0.45F, 0.75F, 180);
 		}
 

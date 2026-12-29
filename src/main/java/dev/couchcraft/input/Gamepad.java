@@ -19,10 +19,8 @@ public final class Gamepad {
 	private final Set<PadButton> previous = EnumSet.noneOf(PadButton.class);
 	/** Buttons whose current press was used for something else (joining, claiming) and must be released first. */
 	private final Set<PadButton> consumed = EnumSet.noneOf(PadButton.class);
-	private float leftX;
-	private float leftY;
-	private float rightX;
-	private float rightY;
+	private Stick leftStick = Stick.CENTERED;
+	private Stick rightStick = Stick.CENTERED;
 	private float leftTrigger;
 	private float rightTrigger;
 	private long lastActiveMillis;
@@ -58,10 +56,8 @@ public final class Gamepad {
 	void update() {
 		this.previous.clear();
 		this.previous.addAll(this.down);
-		this.leftX = axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX);
-		this.leftY = axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY);
-		this.rightX = axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX);
-		this.rightY = axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY);
+		this.leftStick = new Stick(this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));
+		this.rightStick = new Stick(this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX), this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY));
 		this.leftTrigger = Math.max(0.0F, axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
 		this.rightTrigger = Math.max(0.0F, axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
 		this.down.clear();
@@ -161,10 +157,8 @@ public final class Gamepad {
 	/** Any button held or any stick/trigger off-centre: someone is playing on this pad. */
 	public boolean isActive() {
 		return !this.down.isEmpty()
-			|| Math.abs(this.leftX) > 0.25F
-			|| Math.abs(this.leftY) > 0.25F
-			|| Math.abs(this.rightX) > 0.25F
-			|| Math.abs(this.rightY) > 0.25F
+			|| this.leftStick.isTilted()
+			|| this.rightStick.isTilted()
 			|| this.leftTrigger > 0.25F
 			|| this.rightTrigger > 0.25F;
 	}
@@ -182,20 +176,12 @@ public final class Gamepad {
 		this.consumed.addAll(this.down);
 	}
 
-	public float leftX() {
-		return this.leftX;
+	Stick leftStick() {
+		return this.leftStick;
 	}
 
-	public float leftY() {
-		return this.leftY;
-	}
-
-	public float rightX() {
-		return this.rightX;
-	}
-
-	public float rightY() {
-		return this.rightY;
+	Stick rightStick() {
+		return this.rightStick;
 	}
 
 	public String name() {

@@ -1,6 +1,6 @@
 package dev.couchcraft.input;
 
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.EnumSet;
 import java.util.Set;
@@ -41,7 +41,7 @@ final class WorldControls {
 		}
 	}
 
-	void frame(final Minecraft minecraft, final Gamepad pad, final LocalPlayer player, final float seconds) {
+	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final LocalPlayer player, final float seconds) {
 		for (Binding binding : Binding.values()) {
 			if (pad.pressed(binding.button)) {
 				this.press(minecraft.options, binding);
@@ -63,7 +63,7 @@ final class WorldControls {
 		if (pad.pressed(PadButton.START)) {
 			minecraft.pauseGame(false);
 		} else {
-			look(player, pad, seconds);
+			look(player, pad, controls, seconds);
 		}
 	}
 
@@ -95,17 +95,17 @@ final class WorldControls {
 		}
 	}
 
-	private static void look(final LocalPlayer player, final Gamepad pad, final float seconds) {
-		CouchConfig config = CouchConfig.get();
-		float x = PadMath.curve(pad.rightX(), config.stickDeadzone);
-		float y = PadMath.curve(pad.rightY(), config.stickDeadzone);
+	private static void look(final LocalPlayer player, final Gamepad pad, final ControlSettings controls, final float seconds) {
+		Stick stick = controls.swapSticks ? pad.leftStick() : pad.rightStick();
+		float x = PadMath.curve(stick.x(), controls.stickDeadzone);
+		float y = PadMath.curve(stick.y(), controls.stickDeadzone);
 		if (x == 0.0F && y == 0.0F) {
 			return;
 		}
 
 		float time = seconds * (player.isScoping() ? SPYGLASS_LOOK_SPEED : 1.0F);
-		double yaw = x * config.lookSpeedYaw * time;
-		double pitch = y * config.lookSpeedPitch * time * (config.invertLookY ? -1.0F : 1.0F);
+		double yaw = x * controls.lookSpeedYaw * time;
+		double pitch = y * controls.lookSpeedPitch * time * (controls.invertLookY ? -1.0F : 1.0F);
 		player.turn(yaw / DEGREES_PER_MOUSE_UNIT, pitch / DEGREES_PER_MOUSE_UNIT);
 	}
 }

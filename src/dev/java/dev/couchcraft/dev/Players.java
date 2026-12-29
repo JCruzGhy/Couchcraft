@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -96,9 +96,9 @@ final class Players {
 			.onPress(new KeyEvent(InputConstants.KEY_RETURN, SDLKeycode.SDLK_RETURN, 0, false)));
 	}
 
-	private static Stream<Button> buttons(final GuiEventListener widget) {
+	private static Stream<AbstractButton> buttons(final GuiEventListener widget) {
 		return switch (widget) {
-			case Button button -> Stream.of(button);
+			case AbstractButton button -> Stream.of(button);
 			case ContainerEventHandler container -> container.children().stream().flatMap(Players::buttons);
 			default -> Stream.empty();
 		};
