@@ -93,6 +93,7 @@ public final class SoundRouter {
 	 * under it, and would keep that whole world in memory.
 	 */
 	public static void endLeftBehind(final SoundEngine engine, final Set<SoundInstance> playing) {
+		COPIES.forgetOld(Util.getMillis());
 		for (SoundInstance instance : List.copyOf(playing)) {
 			SoundOrigin origin = originOf(instance);
 			origin.copies.removeIf(copy -> originOf(copy).isWorldGone());

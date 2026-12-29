@@ -25,7 +25,7 @@ final class SoundCopies {
 	 * @param player the slot of the player whose world plays it
 	 */
 	@Nullable SoundInstance originalOf(final SoundInstance instance, final SoundKey key, final int player, final long now) {
-		this.recent.removeIf(played -> now - played.since >= WINDOW_MILLIS);
+		this.forgetOld(now);
 		for (Played played : this.recent) {
 			if (played.key.equals(key) && played.heardBy.add(player)) {
 				return played.instance;
@@ -34,5 +34,14 @@ final class SoundCopies {
 
 		this.recent.add(new Played(key, instance, now, new HashSet<>(Set.of(player))));
 		return null;
+	}
+
+	/** Not only when another sound plays: some of these keep the whole world of whoever has just left. */
+	void forgetOld(final long now) {
+		this.recent.removeIf(played -> now - played.since >= WINDOW_MILLIS);
+	}
+
+	boolean isEmpty() {
+		return this.recent.isEmpty();
 	}
 }

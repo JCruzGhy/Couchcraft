@@ -52,6 +52,15 @@ class SoundCopiesTest {
 	}
 
 	@Test
+	void noSoundIsKeptForLong() {
+		this.copies.originalOf(anvil(10.0, 64.0, 10.0), ANVIL, 0, 0L);
+		this.copies.forgetOld(119L);
+		assertFalse(this.copies.isEmpty());
+		this.copies.forgetOld(120L);
+		assertTrue(this.copies.isEmpty());
+	}
+
+	@Test
 	void oneSoundInFourWorldsPlaysOnce() {
 		assertFalse(this.isCopy(ANVIL, 0, 0L));
 		assertTrue(this.isCopy(ANVIL, 1, 10L));
