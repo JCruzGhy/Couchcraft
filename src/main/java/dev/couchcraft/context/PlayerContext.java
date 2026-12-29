@@ -1,6 +1,8 @@
 package dev.couchcraft.context;
 
 import dev.couchcraft.compat.Compat;
+import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.PadController;
 import dev.couchcraft.mixin.access.CloudRendererInvoker;
@@ -80,6 +82,8 @@ public final class PlayerContext {
 	public @Nullable Gamepad pad;
 	/** The {@link Gamepad#deviceKey} of the last controller this player had, so they get it back if it reconnects. */
 	@Nullable String lastDevice;
+	/** Their controller disconnected, and they haven't got another one since. */
+	boolean lostPad;
 	public final PadController controller;
 	@Nullable Connection connection;
 	/** When the name badge was last (re)shown: on joining and whenever this player picks up a controller. */
@@ -253,6 +257,10 @@ public final class PlayerContext {
 
 	public int color() {
 		return COLORS[this.slot % COLORS.length];
+	}
+
+	public ControlSettings controls() {
+		return this.profile != null ? this.profile.controls() : CouchConfig.get().controls;
 	}
 
 	/** "P1", in the player's color. */

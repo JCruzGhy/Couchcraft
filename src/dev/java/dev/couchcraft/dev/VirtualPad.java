@@ -1,6 +1,7 @@
 package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.input.PadButton;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,8 +65,8 @@ final class VirtualPad {
 		}
 	}
 
-	void button(final int button, final boolean down) {
-		SDLJoystick.SDL_SetJoystickVirtualButton(this.joystick, button, down);
+	void button(final PadButton button, final boolean down) {
+		SDLJoystick.SDL_SetJoystickVirtualButton(this.joystick, button.sdlButton(), down);
 	}
 
 	/**

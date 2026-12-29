@@ -1,5 +1,7 @@
 package dev.couchcraft.profile;
 
+import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.config.CouchConfig;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -13,6 +15,8 @@ public final class Profile {
 	/** The controller this profile last played with, used to pre-select it when that controller joins again. */
 	@Nullable String lastDevice;
 	long lastPlayed;
+	/** Null while this profile hasn't changed any. */
+	@Nullable ControlSettings controls;
 
 	Profile(final UUID id, final String name) {
 		this.id = id;
@@ -23,6 +27,7 @@ public final class Profile {
 		Profile copy = new Profile(this.id, this.name);
 		copy.lastDevice = this.lastDevice;
 		copy.lastPlayed = this.lastPlayed;
+		copy.controls = this.controls;
 		return copy;
 	}
 
@@ -40,5 +45,10 @@ public final class Profile {
 
 	public long lastPlayed() {
 		return this.lastPlayed;
+	}
+
+	/** How controllers behave for whoever plays with this profile: P1's settings until they change something. */
+	public ControlSettings controls() {
+		return this.controls != null ? this.controls : CouchConfig.get().controls;
 	}
 }

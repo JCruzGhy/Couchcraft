@@ -3,6 +3,7 @@ package dev.couchcraft.context;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
@@ -21,6 +22,7 @@ public final class PadOwners {
 			if (player.pad != null && !player.pad.isConnected()) {
 				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
 				detach(player);
+				player.lostPad = true;
 			}
 		}
 
@@ -37,26 +39,37 @@ public final class PadOwners {
 	}
 
 	private static void offer(final Minecraft minecraft, final Gamepad pad) {
+		PlayerContext loser = whoLost(Couch.contexts(), pad.deviceKey());
+		if (loser != null) {
+			attach(loser, pad);
+			return;
+		}
+
 		PlayerContext primary = Couch.primary();
 		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
-		if (pad.pressed(Gamepad.START) && inCouchWorld) {
+		if (pad.pressed(PadButton.START) && inCouchWorld) {
 			PlayerContext waiting = guestWaitingFor(pad);
 			if (waiting != null) {
 				attach(waiting, pad);
 			} else {
 				Guests.beginJoin(minecraft, pad);
 			}
-		} else if (pad.pressed(Gamepad.BACK)) {
+		} else if (pad.pressed(PadButton.BACK)) {
 			// BACK on any free pad hands it to P1, also when P1 already has one: P1 switches controllers and the
 			// old pad becomes free. The keyboard and mouse keep working for P1 either way.
 			attach(primary, pad);
-		} else if (primary.pad == null && pad.anyPressed() && !inCouchWorld) {
+		} else if (primary.pad == null && pad.anyPressed().isPresent() && !inCouchWorld) {
 			// Outside a couch world (title screen, remote server) any button claims a pad for a padless P1.
 			attach(primary, pad);
 		}
 	}
 
-	/** The guest who lost their controller and gets {@code pad}, if any. */
+	/** The player who gets that controller back just by connecting it. Not if they were left without it on purpose. */
+	static @Nullable PlayerContext whoLost(final List<PlayerContext> players, final String deviceKey) {
+		return players.stream().filter(player -> player.lostPad && deviceKey.equals(player.lastDevice)).findFirst().orElse(null);
+	}
+
+	/** The guest without a controller who gets {@code pad} by pressing START, if any. */
 	public static @Nullable PlayerContext guestWaitingFor(final Gamepad pad) {
 		return guestWaitingFor(Couch.contexts(), pad.deviceKey());
 	}
@@ -83,6 +96,7 @@ public final class PadOwners {
 	}
 
 	static void detach(final PlayerContext player) {
+		player.lostPad = false;
 		if (player.pad != null) {
 			player.pad.release();
 			player.pad = null;

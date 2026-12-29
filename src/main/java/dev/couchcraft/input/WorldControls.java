@@ -1,13 +1,16 @@
 package dev.couchcraft.input;
 
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.gui.PadChatScreen;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -17,72 +20,67 @@ final class WorldControls {
 	private static final double DEGREES_PER_MOUSE_UNIT = 0.15;
 	private static final float SPYGLASS_LOOK_SPEED = 0.2F;
 
-	/** Which bindings this controller is holding down, so releases always match presses. */
-	private final Set<Binding> holding = EnumSet.noneOf(Binding.class);
+	/** The actions that are a key of Minecraft's, held down for as long as the button. */
+	private static final Map<PadAction, Function<Options, KeyMapping>> KEYS = Map.of(
+		PadAction.JUMP, options -> options.keyJump,
+		PadAction.SPRINT, options -> options.keySprint,
+		PadAction.ATTACK, options -> options.keyAttack,
+		PadAction.USE, options -> options.keyUse,
+		PadAction.PICK, options -> options.keyPickItem,
+		PadAction.DROP, options -> options.keyDrop,
+		PadAction.SWAP_HANDS, options -> options.keySwapOffhand,
+		PadAction.INVENTORY, options -> options.keyInventory,
+		PadAction.PERSPECTIVE, options -> options.keyTogglePerspective,
+		PadAction.PLAYER_LIST, options -> options.keyPlayerList
+	);
 
-	private enum Binding {
-		JUMP(Gamepad.A, options -> options.keyJump),
-		DROP(Gamepad.B, options -> options.keyDrop),
-		PICK(Gamepad.X, options -> options.keyPickItem),
-		INVENTORY(Gamepad.Y, options -> options.keyInventory),
-		ATTACK(Gamepad.RT, options -> options.keyAttack),
-		USE(Gamepad.LT, options -> options.keyUse),
-		SPRINT(Gamepad.L3, options -> options.keySprint),
-		PLAYER_LIST(Gamepad.BACK, options -> options.keyPlayerList),
-		PERSPECTIVE(Gamepad.DPAD_UP, options -> options.keyTogglePerspective),
-		SWAP_HANDS(Gamepad.DPAD_DOWN, options -> options.keySwapOffhand);
+	/** Which of those this controller is holding down, so releases always match presses. */
+	private final Set<PadAction> holding = EnumSet.noneOf(PadAction.class);
 
-		private final int button;
-		private final Function<Options, KeyMapping> mapping;
-
-		Binding(final int button, final Function<Options, KeyMapping> mapping) {
-			this.button = button;
-			this.mapping = mapping;
-		}
-	}
-
-	void frame(final Minecraft minecraft, final Gamepad pad, final LocalPlayer player, final float seconds) {
-		for (Binding binding : Binding.values()) {
-			if (pad.pressed(binding.button)) {
-				this.press(minecraft.options, binding);
-			} else if (!pad.held(binding.button)) {
-				this.release(minecraft.options, binding);
+	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final LocalPlayer player, final float seconds) {
+		for (PadAction action : KEYS.keySet()) {
+			if (pad.pressed(controls.button(action))) {
+				this.press(minecraft.options, action);
+			} else if (!pad.held(controls.button(action))) {
+				this.release(minecraft.options, action);
 			}
 		}
 
-		if (pad.pressed(Gamepad.R3) && player.input instanceof CouchInput input) {
+		if (pad.pressed(controls.button(PadAction.SNEAK)) && player.input instanceof CouchInput input) {
 			input.toggleSneak();
 		}
 
-		if (pad.pressed(Gamepad.RB)) {
+		if (pad.pressed(controls.button(PadAction.NEXT_ITEM))) {
 			moveSelection(minecraft, player, 1);
-		} else if (pad.pressed(Gamepad.LB)) {
+		} else if (pad.pressed(controls.button(PadAction.PREVIOUS_ITEM))) {
 			moveSelection(minecraft, player, -1);
 		}
 
-		if (pad.pressed(Gamepad.START)) {
+		if (pad.pressed(PadButton.START)) {
 			minecraft.pauseGame(false);
+		} else if (pad.pressed(controls.button(PadAction.CHAT))) {
+			minecraft.gui.hud.getChat().openScreen(ChatComponent.ChatMethod.MESSAGE, PadChatScreen::new);
 		} else {
-			look(player, pad, seconds);
+			look(player, pad, controls, seconds);
 		}
 	}
 
-	private void press(final Options options, final Binding binding) {
-		KeyMapping mapping = binding.mapping.apply(options);
-		KeyMappingAccessor access = (KeyMappingAccessor)mapping;
-		mapping.setDown(true);
+	private void press(final Options options, final PadAction action) {
+		KeyMapping key = KEYS.get(action).apply(options);
+		KeyMappingAccessor access = (KeyMappingAccessor)key;
+		key.setDown(true);
 		access.couchcraft$setClickCount(access.couchcraft$clickCount() + 1);
-		this.holding.add(binding);
+		this.holding.add(action);
 	}
 
-	private void release(final Options options, final Binding binding) {
-		if (this.holding.remove(binding)) {
-			binding.mapping.apply(options).setDown(false);
+	private void release(final Options options, final PadAction action) {
+		if (this.holding.remove(action)) {
+			KEYS.get(action).apply(options).setDown(false);
 		}
 	}
 
 	void releaseAll(final Options options) {
-		Set.copyOf(this.holding).forEach(binding -> this.release(options, binding));
+		Set.copyOf(this.holding).forEach(action -> this.release(options, action));
 	}
 
 	/** To the next hotbar slot, or the next entry of the spectator menu. */
@@ -95,17 +93,17 @@ final class WorldControls {
 		}
 	}
 
-	private static void look(final LocalPlayer player, final Gamepad pad, final float seconds) {
-		CouchConfig config = CouchConfig.get();
-		float x = PadMath.curve(pad.rightX(), config.stickDeadzone);
-		float y = PadMath.curve(pad.rightY(), config.stickDeadzone);
+	private static void look(final LocalPlayer player, final Gamepad pad, final ControlSettings controls, final float seconds) {
+		Stick stick = controls.swapSticks ? pad.leftStick() : pad.rightStick();
+		float x = PadMath.curve(stick.x(), controls.stickDeadzone);
+		float y = PadMath.curve(stick.y(), controls.stickDeadzone);
 		if (x == 0.0F && y == 0.0F) {
 			return;
 		}
 
 		float time = seconds * (player.isScoping() ? SPYGLASS_LOOK_SPEED : 1.0F);
-		double yaw = x * config.lookSpeedYaw * time;
-		double pitch = y * config.lookSpeedPitch * time * (config.invertLookY ? -1.0F : 1.0F);
+		double yaw = x * controls.lookSpeedYaw * time;
+		double pitch = y * controls.lookSpeedPitch * time * (controls.invertLookY ? -1.0F : 1.0F);
 		player.turn(yaw / DEGREES_PER_MOUSE_UNIT, pitch / DEGREES_PER_MOUSE_UNIT);
 	}
 }

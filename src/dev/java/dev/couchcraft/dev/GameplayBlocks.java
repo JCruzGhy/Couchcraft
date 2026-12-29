@@ -3,7 +3,7 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.input.Gamepad;
+import dev.couchcraft.input.PadButton;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -86,7 +86,7 @@ final class GameplayBlocks extends Steps {
 			check("pad-open-chest", Players.get(1).gui.screen() instanceof AbstractContainerScreen<?>, "P2 screen " + Players.get(1).gui.screen());
 			check("chest-only-P2", Players.get(0).gui.screen() == null, "P1 screen " + Players.get(0).gui.screen());
 		});
-		this.tap(200L, this.pad, Gamepad.B, "P2 presses B (close)");
+		this.tap(200L, this.pad, PadButton.B, "P2 presses B (close)");
 	}
 
 	private void readMap() {
@@ -102,9 +102,9 @@ final class GameplayBlocks extends Steps {
 			Arena.lookFromViewpoint(1, 15.5, 0.0, 0.5);
 		});
 		// Creative keeps the empty map in hand and puts the filled one in the next slot.
-		this.tap(300L, this.pad, Gamepad.RB, "P2 presses RB (the filled map)");
+		this.tap(300L, this.pad, PadButton.RB, "P2 presses RB (the filled map)");
 		this.capture(2_000L, "g09-p2-reads-map");
-		this.tap(300L, this.pad, Gamepad.LB, "P2 presses LB (the empty map)");
+		this.tap(300L, this.pad, PadButton.LB, "P2 presses LB (the empty map)");
 	}
 
 	private void explosion() {

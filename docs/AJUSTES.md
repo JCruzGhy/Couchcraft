@@ -7,6 +7,7 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 **Jugadores** · quién juega
 - **Mando**: el mando de cada jugador. Si ya lo tiene otro, se los intercambian.
 - **Vibrar**: hace vibrar ese mando, para saber cuál es.
+- **Controles…**: cómo responde el mando de ese jugador. Más abajo están todos.
 - **Pantalla**: qué parte de la pantalla le toca. Se cambia con quien la tenga.
 - **Añadir jugador** / **Quitar**: añadir o quitar jugadores.
 
@@ -14,21 +15,34 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 - **Nuevo perfil**: crear uno.
 - **Renombrar**: cambiarle el nombre, sin perder nada, o borrarlo. No se puede mientras alguien juega con él.
 
-**Mandos** · los mandos conectados. El punto se pone verde al pulsar un botón.
+**Mandos** · los mandos conectados y su batería, si el mando la indica. El punto se pone verde al pulsar un botón.
 
-**Ajustes de los mandos** · iguales para todos los jugadores
+**Ajustes para todos**
+- **Aviso para entrar**: muestra en pantalla qué botón pulsar para entrar.
+- **2 jugadores**: una pantalla encima de otra o lado a lado.
+- **Usar los mandos con otra ventana delante**: si lo quitas, los mandos no hacen nada mientras usas otro programa.
+
+## Controles de cada jugador
+
+Cada jugador tiene su botón **Controles…** en la lista de jugadores. Los de los invitados se guardan en su perfil.
+Un perfil que no ha cambiado nada usa los de P1.
 
 | Ajuste | Qué hace | De fábrica |
 | --- | --- | --- |
-| Velocidad al mirar | Lo rápido que gira la cámara | 280°/s |
+| Girar a los lados | Lo rápido que gira la cámara a izquierda y derecha | 280°/s |
+| Subir y bajar | Lo rápido que sube y baja la cámara | 190°/s |
 | Invertir cámara | Invierte arriba y abajo | No |
+| Intercambiar sticks | Mirar con el izquierdo y moverse con el derecho | No |
 | Zona muerta | Súbela si la cámara se mueve sola | 16 % |
 | Velocidad del cursor | La del cursor en los menús | 300 |
 | Vibrar con el daño | El mando vibra al recibir daño | Sí |
-| Aviso para entrar | Muestra «START para entrar» | Sí |
-| 2 jugadores | Una pantalla encima de otra o lado a lado | Arriba/abajo |
 
-Las opciones de Minecraft (distancia de visión, volumen, gráficos…) también son las mismas para todos. Si va lento con
+Debajo están los **botones**: elige una acción y pulsa el botón que quieras para ella. Si ya lo usa otra acción, se los
+intercambian. **START** no se puede cambiar, y sirve para dejarlo como estaba. Los botones de los menús son fijos.
+
+**Usar los de P1** quita los cambios de un perfil. En los de P1, ese botón es **Valores de fábrica**.
+
+Las opciones de Minecraft (distancia de visión, volumen, gráficos…) son las mismas para todos. Si va lento con
 varios jugadores, baja primero la distancia de visión.
 
 Hay un ajuste que solo está en el archivo `config/couchcraft.json`: con `"guestsInheritCheats": false`, los invitados no pueden usar

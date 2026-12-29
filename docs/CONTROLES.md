@@ -16,12 +16,15 @@ Los nombres de los botones son los de un mando de Xbox. En otros mandos cuenta l
 | --- | --- |
 | Entrar en la partida | **START** en un mando libre, elegir perfil y **A** |
 | Que un invitado salga | Mantener **BACK + START** algo más de un segundo |
-| Recuperar un mando desconectado | Conectarlo y pulsar **START** |
+| Recuperar un mando desconectado | Conectarlo: vuelve solo a quien lo tenía |
+| Sustituirlo por otro mando | Conectar el otro y pulsar **START** |
 | Que P1 juegue con mando | **BACK** en un mando libre |
 
 Solo se puede entrar en mundos de un jugador, también si están abiertos a LAN. P1 no pierde nunca el teclado y el ratón.
 
 ## En el mundo
+
+Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en sus [controles](AJUSTES.md#controles-de-cada-jugador).
 
 | Botón | Acción |
 | --- | --- |
@@ -36,6 +39,7 @@ Solo se puede entrar en mundos de un jugador, también si están abiertos a LAN.
 | **R3** (pulsar el stick derecho) | Agacharse; otra pulsación para levantarse |
 | **Cruceta ↑** | Cambiar la cámara |
 | **Cruceta ↓** | Pasar el objeto a la otra mano |
+| **Cruceta →** | Abrir el chat |
 | **START** | Pausa |
 | **BACK** (mantener) | Lista de jugadores |
 
@@ -44,12 +48,19 @@ Solo se puede entrar en mundos de un jugador, también si están abiertos a LAN.
 | Botón | Acción |
 | --- | --- |
 | Stick izquierdo | Mover el cursor |
-| Cruceta | Mover el cursor una casilla |
-| **A** | Clic (mantener para arrastrar) |
+| Cruceta | Ir al botón o a la casilla de al lado |
+| **A** | Clic (mantener para arrastrar); en los créditos, mantener para acelerar |
 | **X** | Mayús + clic: mover el montón entero |
 | **Y** | Clic derecho: coger la mitad o dejar uno |
 | Stick derecho | Desplazar la lista |
 | **B** | Volver o cerrar; también salta los créditos |
+
+## Escribir con el mando
+
+El chat y los carteles se abren con un teclado en pantalla. Se mueve el cursor con la cruceta o el stick, y **A** pulsa la tecla.
+**aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los acentos y los signos.
+
+En los demás sitios, como el yunque, los libros o los buscadores, los invitados aún no pueden escribir.
 
 ## Atajos de teclado de P1
 
@@ -61,5 +72,3 @@ Con **Ctrl y Mayús del lado izquierdo**:
 | Ctrl + Mayús + **J** | Añadir un jugador sin mando; puede coger uno después con START |
 | Ctrl + Mayús + **K** | Quitar al último jugador |
 | Ctrl + Mayús + **L** | Con dos jugadores: pantallas arriba y abajo, o lado a lado |
-
-Los invitados no pueden escribir en el chat ni en carteles: solo hay un teclado y es de P1.

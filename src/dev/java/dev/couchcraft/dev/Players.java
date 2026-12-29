@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.MenuControls;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.function.Consumer;
@@ -11,7 +12,7 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -96,9 +97,24 @@ final class Players {
 			.onPress(new KeyEvent(InputConstants.KEY_RETURN, SDLKeycode.SDLK_RETURN, 0, false)));
 	}
 
-	private static Stream<Button> buttons(final GuiEventListener widget) {
+	/** What the button under their controller's cursor says. */
+	static String textUnderCursor(final int slot) {
+		String[] text = {"nothing"};
+		as(slot, minecraft -> {
+			MenuControls menu = get(slot).controller.menu();
+			int x = (int)menu.cursorGuiX(minecraft.getWindow());
+			int y = (int)menu.cursorGuiY(minecraft.getWindow());
+			buttons(minecraft.gui.screen())
+				.filter(button -> button.getRectangle().containsPoint(x, y))
+				.findFirst()
+				.ifPresent(button -> text[0] = button.getMessage().getString());
+		});
+		return text[0];
+	}
+
+	private static Stream<AbstractButton> buttons(final GuiEventListener widget) {
 		return switch (widget) {
-			case Button button -> Stream.of(button);
+			case AbstractButton button -> Stream.of(button);
 			case ContainerEventHandler container -> container.children().stream().flatMap(Players::buttons);
 			default -> Stream.empty();
 		};

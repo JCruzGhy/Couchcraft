@@ -1,6 +1,6 @@
 package dev.couchcraft.input;
 
-import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import net.minecraft.client.Minecraft;
@@ -34,6 +34,11 @@ public final class PadController {
 		return this.menu;
 	}
 
+	/** Whether this player has just done something with a controller, and not with the keyboard. */
+	public boolean isInUse() {
+		return this.player.pad != null && this.menu.isUsing(this.player.pad);
+	}
+
 	public void frame(final Minecraft minecraft) {
 		long now = Util.getNanos();
 		float seconds = Math.clamp((now - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);
@@ -55,13 +60,14 @@ public final class PadController {
 			return;
 		}
 
+		ControlSettings controls = this.player.controls();
 		Screen screen = minecraft.gui.screen();
 		if (screen != null) {
 			this.world.releaseAll(minecraft.options);
-			this.menu.frame(minecraft, pad, screen, seconds);
+			this.menu.frame(minecraft, pad, controls, screen, seconds);
 		} else if (minecraft.player != null) {
 			this.menu.close();
-			this.world.frame(minecraft, pad, minecraft.player, seconds);
+			this.world.frame(minecraft, pad, controls, minecraft.player, seconds);
 		} else {
 			this.world.releaseAll(minecraft.options);
 		}
@@ -71,7 +77,7 @@ public final class PadController {
 
 	/** A guest leaves by holding BACK and START. */
 	private boolean isLeaving(final Gamepad pad, final long now) {
-		if (!pad.held(Gamepad.BACK) || !pad.held(Gamepad.START)) {
+		if (!pad.held(PadButton.BACK) || !pad.held(PadButton.START)) {
 			this.leaveHeldSince = NOT_HELD;
 			return false;
 		}
@@ -93,7 +99,7 @@ public final class PadController {
 
 	private void rumbleOnDamage(final @Nullable LocalPlayer player, final Gamepad pad) {
 		int hurtTime = player == null ? 0 : player.hurtTime;
-		if (hurtTime > this.lastHurtTime && CouchConfig.get().rumble) {
+		if (hurtTime > this.lastHurtTime && this.player.controls().rumble) {
 			pad.rumble(0.45F, 0.75F, 180);
 		}
 

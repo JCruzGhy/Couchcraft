@@ -8,6 +8,7 @@ import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.MenuControls;
+import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -107,16 +108,18 @@ public final class CouchHud {
 			return null;
 		}
 
+		String start = PadButton.START.symbol(free.brand());
+		String back = PadButton.BACK.symbol(free.brand());
 		PlayerContext waiting = PadOwners.guestWaitingFor(free);
 		if (waiting != null) {
-			return Component.translatable("couchcraft.hint.resume", waiting.name);
+			return Component.translatable("couchcraft.hint.resume", start, waiting.name, back);
 		}
 
 		if (Guests.seatProblem(minecraft) == null) {
-			return Component.translatable("couchcraft.hint.join");
+			return Component.translatable("couchcraft.hint.join", start, back);
 		}
 
-		return primary.pad == null ? Component.translatable("couchcraft.hint.p1") : null;
+		return primary.pad == null ? Component.translatable("couchcraft.hint.p1", back) : null;
 	}
 
 	/** In the bottom right corner, on as many lines as it takes to stay clear of the hotbar. */

@@ -2,9 +2,6 @@ package dev.couchcraft.gui;
 
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -23,8 +20,6 @@ import org.jspecify.annotations.Nullable;
  * their cursor and press A. Minecraft player names: 3-16 letters, numbers or underscores.
  */
 public final class NameEntryScreen extends Screen implements CursorHint {
-	private static final String[] ROWS = {"1234567890", "qwertyuiop", "asdfghjkl_", "zxcvbnm"};
-	private static final int KEY = 20;
 	private static final int GAP = 2;
 
 	private final Screen parent;
@@ -33,11 +28,10 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 	private final String initial;
 	private final Consumer<String> onNamed;
 	private final Runnable onDeleted;
-	private final List<Button> letterKeys = new ArrayList<>();
+	private final OnScreenKeyboard keyboard = new OnScreenKeyboard(this, OnScreenKeyboard.Characters.NAME);
 	private @Nullable EditBox box;
 	private @Nullable StringWidget problem;
 	private @Nullable Button done;
-	private boolean upperCase;
 
 	private NameEntryScreen(
 		final Component title, final Screen parent, final @Nullable Profile renaming, final String initial, final Consumer<String> onNamed, final Runnable onDeleted
@@ -80,10 +74,9 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 	@Override
 	protected void init() {
 		String keep = this.box != null ? this.box.getValue() : this.initial;
-		this.letterKeys.clear();
-		int keyboardWidth = 10 * KEY + 9 * GAP;
-		int contentHeight = 12 + 22 + 12 + ROWS.length * (KEY + GAP) + 6 + 20;
-		int left = (this.width - keyboardWidth) / 2;
+		int width = OnScreenKeyboard.WIDTH;
+		int contentHeight = 12 + 22 + 12 + this.keyboard.height() + 6 + 20;
+		int left = (this.width - width) / 2;
 		int y = Math.max(6, (this.height - contentHeight) / 2);
 
 		StringWidget titleWidget = new StringWidget(this.title, this.font);
@@ -91,40 +84,22 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 		this.addRenderableWidget(titleWidget);
 		y += 12;
 
-		EditBox box = new EditBox(this.font, left, y, keyboardWidth, 20, Component.translatable("couchcraft.name.label"));
+		EditBox box = new EditBox(this.font, left, y, width, 20, Component.translatable("couchcraft.name.label"));
 		box.setMaxLength(Profiles.MAX_NAME_LENGTH);
 		box.setValue(keep);
 		box.setResponder(this::onTyped);
 		this.box = this.addRenderableWidget(box);
 		y += 22;
 
-		this.problem = this.addRenderableWidget(new StringWidget(left, y, keyboardWidth, 10, Component.empty(), this.font));
+		this.problem = this.addRenderableWidget(new StringWidget(left, y, width, 10, Component.empty(), this.font));
 		y += 12;
 
-		for (String row : ROWS) {
-			int x = left;
-			for (char c : row.toCharArray()) {
-				Button key = Button.builder(Component.literal(String.valueOf(c)), button -> this.type(button.getMessage().getString()))
-					.bounds(x, y, KEY, KEY)
-					.build();
-				this.letterKeys.add(this.addRenderableWidget(key));
-				x += KEY + GAP;
-			}
+		this.keyboard.moveTo(left, y);
+		this.keyboard.keys().forEach(this::addRenderableWidget);
+		y += this.keyboard.height() + 6;
 
-			if (row.length() < 10) {
-				int wide = (keyboardWidth - (x - left) - GAP) / 2;
-				this.addRenderableWidget(Button.builder(Component.literal("aA"), button -> this.toggleCase()).bounds(x, y, wide, KEY).build());
-				this.addRenderableWidget(
-					Button.builder(Component.translatable("couchcraft.name.backspace"), button -> this.backspace()).bounds(x + wide + GAP, y, keyboardWidth - (x - left) - wide - GAP, KEY).build()
-				);
-			}
-
-			y += KEY + GAP;
-		}
-
-		y += 4;
 		int buttons = this.renaming != null ? 3 : 2;
-		int buttonWidth = (keyboardWidth - (buttons - 1) * GAP) / buttons;
+		int buttonWidth = (width - (buttons - 1) * GAP) / buttons;
 		int x = left;
 		this.done = this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.finish()).bounds(x, y, buttonWidth, 20).build());
 		x += buttonWidth + GAP;
@@ -138,7 +113,6 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 			);
 		}
 
-		this.applyCase();
 		this.validate();
 	}
 
@@ -158,30 +132,6 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 		}
 
 		this.validate();
-	}
-
-	private void type(final String text) {
-		if (this.box != null) {
-			this.box.insertText(text);
-		}
-	}
-
-	private void backspace() {
-		if (this.box != null) {
-			this.box.deleteChars(-1);
-		}
-	}
-
-	private void toggleCase() {
-		this.upperCase = !this.upperCase;
-		this.applyCase();
-	}
-
-	private void applyCase() {
-		for (Button key : this.letterKeys) {
-			String label = key.getMessage().getString();
-			key.setMessage(Component.literal(this.upperCase ? label.toUpperCase(Locale.ROOT) : label.toLowerCase(Locale.ROOT)));
-		}
 	}
 
 	private void validate() {

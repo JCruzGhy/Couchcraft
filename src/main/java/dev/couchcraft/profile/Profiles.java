@@ -2,6 +2,7 @@ package dev.couchcraft.profile;
 
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.config.ConfigFiles;
+import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
@@ -146,11 +147,9 @@ public final class Profiles {
 			return issue;
 		}
 
-		List<Profile> next = new ArrayList<>(this.profiles);
 		Profile renamed = profile.copy();
 		renamed.name = name;
-		next.set(next.indexOf(profile), renamed);
-		if (!this.save(next)) {
+		if (!this.save(this.replacing(profile, renamed))) {
 			return saveFailure();
 		}
 
@@ -174,6 +173,28 @@ public final class Profiles {
 		this.profiles.remove(profile);
 		LOGGER.info("[Couchcraft] Deleted profile {}", profile.name);
 		return null;
+	}
+
+	/** Also while someone plays with it, who notices straight away. One that ends up like P1's goes back to following them. */
+	public @Nullable Component changeControls(final Profile profile, final ControlSettings controls) {
+		if (!this.profiles.contains(profile)) {
+			return Component.translatable("couchcraft.profiles.removed");
+		}
+
+		Profile changed = profile.copy();
+		changed.controls = controls.isSameAs(CouchConfig.get().controls) ? null : controls;
+		if (!ProfileStore.save(this.path, null, this.replacing(profile, changed))) {
+			return saveFailure();
+		}
+
+		profile.controls = changed.controls;
+		return null;
+	}
+
+	private List<Profile> replacing(final Profile profile, final Profile changed) {
+		List<Profile> next = new ArrayList<>(this.profiles);
+		next.set(next.indexOf(profile), changed);
+		return next;
 	}
 
 	/** Remembers that {@code profile} just started playing, with {@code deviceKey} if it's on a controller. */

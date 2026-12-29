@@ -80,7 +80,7 @@ public final class KeyboardShortcuts {
 		CouchConfig config = CouchConfig.get();
 		config.twoPlayerLayout = config.twoPlayerLayout.other();
 		if (!CouchConfig.save()) {
-			CouchToast.show(minecraft, Component.translatable("couchcraft.settings.save_failed"));
+			CouchToast.show(minecraft, CouchConfig.saveFailure());
 		}
 
 		ScreenLayout.markDirty();

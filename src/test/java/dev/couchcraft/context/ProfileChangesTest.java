@@ -3,13 +3,17 @@ package dev.couchcraft.context;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -67,6 +71,56 @@ class ProfileChangesTest {
 		Files.delete(obstacle);
 		assertNull(profiles.rename(steve, "Sam"));
 		assertEquals("Sam", new Profiles(path, "Host").all().getFirst().name());
+	}
+
+	@Test
+	void eachProfileKeepsItsOwnControls(@TempDir final Path directory) {
+		Path path = directory.resolve("profiles.json");
+		Profiles profiles = new Profiles(path, "Host");
+		Profile steve = profiles.create("Steve");
+		Profile alex = profiles.create("Alex");
+		ControlSettings slow = new ControlSettings();
+		slow.lookSpeedYaw = 100.0F;
+		slow.swapSticks = true;
+		ControlSettings still = new ControlSettings();
+		still.rumble = false;
+
+		assertNull(profiles.changeControls(steve, slow));
+		assertNull(profiles.changeControls(alex, still));
+
+		List<Profile> read = new Profiles(path, "Host").all();
+		assertTrue(slow.isSameAs(find(read, steve).controls()));
+		assertTrue(still.isSameAs(find(read, alex).controls()));
+	}
+
+	@Test
+	void aProfileWithTheControlsOfTheHostFollowsThem(@TempDir final Path directory) {
+		Profiles profiles = new Profiles(directory.resolve("profiles.json"), "Host");
+		Profile steve = profiles.create("Steve");
+		ControlSettings own = new ControlSettings();
+		own.rumble = false;
+		profiles.changeControls(steve, own);
+
+		assertNull(profiles.changeControls(steve, new ControlSettings()));
+
+		assertSame(CouchConfig.get().controls, steve.controls());
+	}
+
+	@Test
+	void controlsThatCouldNotBeSavedAreNotUsed(@TempDir final Path directory) throws IOException {
+		Profiles profiles = new Profiles(directory.resolve("profiles.json"), "Host");
+		Profile steve = profiles.create("Steve");
+		Files.createDirectory(directory.resolve("profiles.json.tmp"));
+		ControlSettings own = new ControlSettings();
+		own.rumble = false;
+
+		assertNotNull(profiles.changeControls(steve, own));
+
+		assertTrue(steve.controls().rumble);
+	}
+
+	private static Profile find(final List<Profile> profiles, final Profile wanted) {
+		return profiles.stream().filter(profile -> profile.id().equals(wanted.id())).findFirst().orElseThrow();
 	}
 
 	@Test

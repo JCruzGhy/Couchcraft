@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** Who a controller that presses START goes to when someone has lost theirs. */
+/** Who a controller goes to when someone has lost theirs. */
 class ReturningControllerTest {
 	private final PlayerContext host = player(0);
 	private final PlayerContext ana = player(1);
@@ -25,6 +25,28 @@ class ReturningControllerTest {
 	@Test
 	void aNewControllerGoesToTheFirstGuestWithoutOne() {
 		assertSame(this.ana, PadOwners.guestWaitingFor(this.players, "pad-9"));
+	}
+
+	@Test
+	void aLostControllerComesBackOnItsOwn() {
+		this.host.lastDevice = "pad-1";
+		this.host.lostPad = true;
+		this.ben.lastDevice = "pad-2";
+		this.ben.lostPad = true;
+
+		assertSame(this.host, PadOwners.whoLost(this.players, "pad-1"));
+		assertSame(this.ben, PadOwners.whoLost(this.players, "pad-2"));
+		assertNull(PadOwners.whoLost(this.players, "pad-9"));
+	}
+
+	@Test
+	void aControllerTakenAwayDoesNotComeBackOnItsOwn() {
+		this.ana.lastDevice = "pad-1";
+		this.ana.lostPad = true;
+
+		PadOwners.detach(this.ana);
+
+		assertNull(PadOwners.whoLost(this.players, "pad-1"));
 	}
 
 	@Test

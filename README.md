@@ -77,7 +77,8 @@ The menus follow Minecraft's language, in English or Spanish.
    wide top view and two below; four get a quad. Anyone can take another player's spot: pick a **Screen** for them
    in the Couch Co-op settings and the two swap, without moving anyone else.
 5. To leave, hold **BACK + START**. Everyone else keeps playing.
-6. If a controller disconnects, connect it again (or any other) and press **START**: it goes back to the player who lost it.
+6. If a controller disconnects, connect it again and it goes back to its player. To carry on with a different one,
+   press **START** on it.
 
 | Action | Controller |
 | --- | --- |
@@ -87,8 +88,8 @@ The menus follow Minecraft's language, in English or Spanish.
 | Hotbar | LB / RB |
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
-| Perspective · Swap hands | D-pad ↑ · D-pad ↓ |
-| **In menus** | Stick moves a cursor, A click, X shift-click, Y right-click, B back, D-pad nudges one slot |
+| Perspective · Swap hands · Chat | D-pad ↑ · D-pad ↓ · D-pad → |
+| **In menus** | Stick moves a cursor, A click, X shift-click, Y right-click, B back, D-pad jumps to the next button or slot |
 | **Leave the game** | Hold BACK + START |
 
 **Player 1** can play on keyboard and mouse, a controller, or both at once. Press **BACK** on any free
@@ -111,7 +112,7 @@ These are captures from the game running the mod.
 ![Player 2 browsing the creative inventory with a controller cursor in the bottom half of the screen, while Player 1 keeps playing in the top half.](docs/assets/readme/guest-inventory.jpg)
 
 Each player has their own inventory, chests, pause menu and death screen, drawn in their part of the screen.
-Controller players get a cursor in their own colour.
+Controller players get a cursor in their own colour, and an on-screen keyboard for the chat and signs.
 
 ### Different worlds, same couch
 
@@ -147,7 +148,7 @@ values in place. The host plays as their own Minecraft account.
 - **Leaving is personal.** When a guest picks *Save and Quit*, gets kicked, or holds BACK + START, only that guest
   leaves. When the host quits, everyone's progress is saved.
 - **The ending is for everyone.** When one player leaves the End after the dragon, every couch player who is there gets the
-  credits too. Each one closes them with B and stays where they were.
+  credits too. Each one can hold A to go faster or close them with B, and stays where they were.
 - **Guests share the cheats.** If the world has cheats on, guests can use commands too.
 - **Controllers count as input.** Minecraft drops to 30 FPS, then 10, when it thinks nobody is playing. Controller
   input now counts as playing, so a couch on controllers never gets throttled.
@@ -184,11 +185,14 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 - **Players.** Every player with their colour and what they play with. Pick a controller for any player; if
   another player holds it, the two swap. P1's *Keyboard only* means no controller. **Screen** chooses which part of
   the window a player gets (Top left, Bottom, ...); whoever had it moves to the old spot. Add or remove players here.
-- **Controllers.** Every connected controller, numbered, with its owner. A light next to it turns green while you
-  press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
+- **Controllers.** Every connected controller, numbered, with its owner and, if it tells, its battery. A light next to it
+  turns green while you press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
-- **Settings.** Look speed, invert look, stick deadzone, menu cursor speed, rumble on damage, the join hint and the
-  two-player layout.
+- **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
+  cursor speed, rumble on damage and which button does what. Choosing a button that is taken swaps the two actions, and
+  START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
+- **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another
+  window.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
 
@@ -203,12 +207,19 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `twoPlayerLayout` | `STACKED` | `STACKED` (P1 on top) or `SIDE_BY_SIDE` |
 | `guestNames` | `Player2..4` | Only used once, to create the first profiles. Manage profiles in the settings screen. |
 | `guestsInheritCheats` | `true` | Guests may use commands when the world allows them |
+| `showJoinHint` | `true` | "START to join" hint while a controller is free |
+| `padsInBackground` | `true` | Controllers work while another window has the focus |
+| `controls` | | P1's controls, with the keys below. A profile that has its own keeps them in `couchcraft-profiles.json` |
+
+| Key in `controls` | Default | Meaning |
+| --- | --- | --- |
 | `lookSpeedYaw` / `lookSpeedPitch` | `280` / `190` | Full-tilt turn speed, degrees per second |
 | `invertLookY` | `false` | Invert vertical look |
+| `swapSticks` | `false` | Look with the left stick and walk with the right one |
 | `stickDeadzone` | `0.16` | Stick deadzone |
 | `cursorSpeed` | `300` | Menu cursor speed, GUI pixels per second |
 | `rumble` | `true` | Rumble on damage |
-| `showJoinHint` | `true` | "START to join" hint while a controller is free |
+| `buttons` | | The button of each action, called as on an Xbox controller |
 
 </details>
 
@@ -271,6 +282,9 @@ joining, walking, looking, menus, two-, three- and four-player layouts, death, t
 quitting, rejoining, P1 on a controller, switching controllers and the settings screen. It writes captures to
 `run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
 
+Add `-PcouchSuite=controllers` for a short script of what P2 can do with a controller and nothing else: choosing a profile
+with the D-pad, writing in the chat and on a sign, and changing their controls.
+
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
 the End (dragon fight and credits), graphics settings changes and a stress pass. To play only some parts, name them:
@@ -302,7 +316,7 @@ what is missing.
   own can misbehave in split screen; the ones listed under [Works with](#works-with) have been handled.
 - If a shader pack uses different block lighting settings per dimension, everyone's terrain uses the settings of the
   pipeline that was built last.
-- Guests can't type in chat or on signs, because there's only one keyboard.
+- On a controller you can type names, chat and signs with the on-screen keyboard, but not yet in anvils, books or search boxes.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
 ## Contributing

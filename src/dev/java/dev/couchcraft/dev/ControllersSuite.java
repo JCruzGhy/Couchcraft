@@ -1,0 +1,242 @@
+package dev.couchcraft.dev;
+
+import static dev.couchcraft.dev.Checks.check;
+
+import dev.couchcraft.config.ControlSettings;
+import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.context.Couch;
+import dev.couchcraft.dev.mixin.WinScreenAccessor;
+import dev.couchcraft.gui.ControlsScreen;
+import dev.couchcraft.gui.PadSignScreen;
+import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.input.PadAction;
+import dev.couchcraft.input.PadBrand;
+import dev.couchcraft.input.PadButton;
+import dev.couchcraft.profile.Profiles;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.WinScreen;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+import org.lwjgl.sdl.SDLEvents;
+import org.lwjgl.sdl.SDLGamepad;
+import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.sdl.SDL_Event;
+
+/** What P2 can do with a controller and nothing else. */
+final class ControllersSuite extends Suite {
+	/** More than fit in half a window, so the list has to scroll. */
+	private static final int PROFILES = 8;
+
+	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
+	private String lastProfile = "";
+
+	@Override
+	boolean usesArena() {
+		return false;
+	}
+
+	@Override
+	void write() {
+		this.choosingAProfile();
+		this.chatting();
+		this.writingASign();
+		this.ownControls();
+		this.controlsOpenTwice();
+		this.readingTheCredits();
+		this.inAnotherWindow();
+	}
+
+	private void choosingAProfile() {
+		this.at(500L, "make more profiles than fit", () -> {
+			while (Profiles.get().all().size() < PROFILES) {
+				Profiles.get().create(Profiles.get().suggestName());
+			}
+
+			this.lastProfile = Profiles.get().all().getLast().name();
+		});
+		this.at(100L, "attach a pad", () -> {
+			this.pad.attach();
+			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
+		});
+		this.tap(300L, this.pad, PadButton.START, "it presses START");
+		this.at(100L, "wait for the profiles", () ->
+			Harness.holdUntil("P2's profile picker", 30_000L, () -> Couch.isSplit() && Players.get(1).gui.screen() != null));
+		this.at(500L, "check where the cursor starts", () -> checkCursor("cursor-on-suggested", Component.translatable("couchcraft.profiles.play", "").getString()));
+		// The suggested profile is above the list with all of them.
+		int profiles = Math.max(PROFILES, Profiles.get().all().size());
+		for (int row = 1; row <= profiles; row++) {
+			this.tap(50L, this.pad, PadButton.DPAD_DOWN, "D-pad down to profile " + row);
+		}
+
+		this.at(100L, "check it's on the last profile", () -> checkCursor("dpad-scrolls-the-list", this.lastProfile));
+		this.capture(100L, "c01-dpad-on-the-last-profile");
+		this.tap(200L, this.pad, PadButton.DPAD_RIGHT, "D-pad right");
+		this.at(100L, "check it's on Rename", () ->
+			checkCursor("dpad-goes-sideways", Component.translatable("couchcraft.profiles.rename").getString()));
+		this.tap(100L, this.pad, PadButton.DPAD_LEFT, "D-pad left");
+		this.tap(100L, this.pad, PadButton.A, "P2 presses A");
+		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+		this.at(100L, "check who they play as", () ->
+			check("dpad-chooses-profile", Players.name(1).equals(this.lastProfile), "P2 plays as " + Players.name(1) + " (expected " + this.lastProfile + ")"));
+	}
+
+	private void chatting() {
+		this.at(100L, "P2 with the buttons of the game", () -> Profiles.get().changeControls(Players.get(1).profile, new ControlSettings()));
+		this.tap(100L, this.pad, PadButton.DPAD_RIGHT, "P2 opens the chat");
+		this.at(300L, "check the cursor is on the keys", () -> checkCursor("chat-cursor", "h"));
+		this.tap(50L, this.pad, PadButton.A, "P2 types the h");
+		this.tap(50L, this.pad, PadButton.DPAD_UP, "goes up");
+		this.tap(50L, this.pad, PadButton.A, "types the letter above");
+		this.at(50L, "and the rest", () -> {
+			pressKey("?!#");
+			pressKey("¡");
+			Players.click(1, Component.translatable("couchcraft.keyboard.space"));
+			pressKey("?!#");
+			pressKey("ñ");
+		});
+		this.capture(200L, "c02-chat-keyboard");
+		this.at(200L, "P2 sends it", () -> Players.click(1, Component.translatable("couchcraft.keyboard.send")));
+		this.at(500L, "check P1 can read it", () -> {
+			check("chat-closes", Players.get(1).gui.screen() == null, "P2 screen " + Players.get(1).gui.screen());
+			String last = Players.get(1).gui.hud.getChat().getRecentChat().peekLast();
+			check("chat-sent", "hy¡ ñ".equals(last), "P2 sent '" + last + "'");
+		});
+		this.capture(100L, "c03-chat-sent");
+	}
+
+	private void writingASign() {
+		this.at(300L, "P2 stands on stone with a sign, looking down", () -> {
+			String name = Players.name(1);
+			Harness.command("execute at " + name + " run fill ~-1 ~ ~-1 ~1 ~2 ~1 air");
+			Harness.command("execute at " + name + " run fill ~-1 ~-1 ~-1 ~1 ~-1 ~1 stone");
+			Harness.command("execute as " + name + " at @s run tp @s ~ ~ ~ 0 90");
+			Harness.command("item replace entity " + name + " weapon.mainhand with minecraft:oak_sign");
+		});
+		this.at(700L, "P2 pulls LT (place)", () -> this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true));
+		this.at(120L, "wait for the sign", () -> {
+			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
+			Harness.holdUntil("P2's sign", 10_000L, () -> Players.get(1).gui.screen() instanceof PadSignScreen);
+		});
+		this.at(300L, "P2 writes two lines", () -> {
+			pressKey("aA");
+			pressKey("H");
+			Players.click(1, Component.translatable("couchcraft.keyboard.next_line"));
+			pressKey("X");
+			pressKey("Y");
+			Players.click(1, Component.translatable("couchcraft.keyboard.delete"));
+		});
+		this.capture(200L, "c04-sign-keyboard");
+		this.tap(200L, this.pad, PadButton.B, "P2 presses B (done)");
+		this.at(500L, "check what it says", () -> {
+			LocalPlayer player = Players.get(1).player();
+			List<String> lines = player.level().getBlockEntity(player.blockPosition()) instanceof SignBlockEntity sign ? linesOf(sign) : List.of();
+			check("sign-written", lines.equals(List.of("H", "X", "", "")), "the sign says " + lines);
+		});
+	}
+
+	private void ownControls() {
+		this.at(300L, "P2 opens their controls", () -> Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile)));
+		this.at(300L, "with the ones of the game", () -> Players.click(1, Component.translatable("couchcraft.controls.same_as_p1")));
+		this.at(300L, "P2 turns the rumble off", () -> Players.click(1, CommonComponents.optionNameValue(
+			Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_ON
+		)));
+		this.at(300L, "P2 chooses another button to jump", () -> Players.click(1, CommonComponents.optionNameValue(
+			PadAction.JUMP.label(), Component.literal(PadButton.A.symbol(PadBrand.XBOX))
+		)));
+		this.capture(200L, "c05-choosing-a-button");
+		this.tap(300L, this.pad, PadButton.DPAD_LEFT, "D-pad left");
+		this.at(300L, "P2 closes them", () -> Players.openScreen(1, null));
+		this.at(100L, "check only P2 changed", () -> check(
+			"own-controls", !Players.get(1).controls().rumble && Players.get(0).controls().rumble, "P2 doesn't rumble and P1 does"
+		));
+		this.at(300L, "P2 holds D-pad left", () -> this.pad.button(PadButton.DPAD_LEFT, true));
+		this.at(300L, "check P2 jumps with it", () -> {
+			this.pad.button(PadButton.DPAD_LEFT, false);
+			check("own-jump-button", isJumping(), "P2 jumps with D-pad left");
+		});
+	}
+
+	/** P1 can look at the controls of P2 while P2 changes them. */
+	private void controlsOpenTwice() {
+		this.at(300L, "P1 and P2 open P2's controls", () -> {
+			Players.openScreen(0, new ControlsScreen(null, Players.get(1).profile));
+			Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile));
+		});
+		this.at(300L, "P2 turns the rumble on", () -> Players.click(1, CommonComponents.optionNameValue(
+			Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_OFF
+		)));
+		this.at(300L, "P2 closes them, and then P1", () -> {
+			Players.openScreen(1, null);
+			Players.openScreen(0, null);
+		});
+		this.at(100L, "check P2's change is still there", () ->
+			check("old-menu-changes-nothing", Players.get(1).controls().rumble, "P1 changed nothing, so P2 rumbles"));
+	}
+
+	private void readingTheCredits() {
+		this.at(300L, "P2 reads the credits", () -> Players.openScreen(1, new WinScreen(false, () -> Players.openScreen(1, null))));
+		this.at(300L, "P2 holds A", () -> this.pad.button(PadButton.A, true));
+		this.at(300L, "check they go faster", () -> {
+			check("credits-faster", areCreditsSpedUp(), "while P2 holds A");
+			this.pad.button(PadButton.A, false);
+		});
+		this.at(300L, "check they slow down", () -> check("credits-normal", !areCreditsSpedUp(), "after P2 lets go"));
+		this.tap(100L, this.pad, PadButton.B, "P2 skips them");
+		this.at(300L, "check they closed", () -> check("credits-skipped", Players.get(1).gui.screen() == null, "P2 is back in the world"));
+	}
+
+	private static boolean areCreditsSpedUp() {
+		return ((WinScreenAccessor)Players.get(1).gui.screen()).couchcraft$isSpedUp();
+	}
+
+	private void inAnotherWindow() {
+		this.at(100L, "the window loses the focus", () -> {
+			sendFocusEvent(SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST);
+			Harness.holdUntil("the game knows", 5_000L, () -> !Minecraft.getInstance().isWindowActive());
+		});
+		this.at(100L, "without controllers in the background", () -> CouchConfig.get().padsInBackground = false);
+		this.at(100L, "P2 holds D-pad left", () -> this.pad.button(PadButton.DPAD_LEFT, true));
+		this.at(300L, "check P2 doesn't jump", () -> check("background-ignored", !isJumping(), "P2 stays on the ground"));
+		this.at(100L, "with them", () -> CouchConfig.get().padsInBackground = true);
+		this.at(200L, "check the old press still does nothing", () -> check("background-old-press", !isJumping(), "P2 has to press again"));
+		this.at(100L, "P2 lets go", () -> this.pad.button(PadButton.DPAD_LEFT, false));
+		this.at(200L, "and presses again", () -> this.pad.button(PadButton.DPAD_LEFT, true));
+		this.at(300L, "check P2 jumps", () -> check("background-allowed", isJumping(), "P2 jumps"));
+		this.at(100L, "P2 lets go, the window has the focus", () -> {
+			this.pad.button(PadButton.DPAD_LEFT, false);
+			sendFocusEvent(SDLEvents.SDL_EVENT_WINDOW_FOCUS_GAINED);
+		});
+	}
+
+	/** The real focus depends on what else is open, and a window that never had it doesn't lose it. */
+	private static void sendFocusEvent(final int type) {
+		try (SDL_Event event = SDL_Event.calloc()) {
+			event.type(type);
+			event.window().windowID(SDLVideo.SDL_GetWindowID(Minecraft.getInstance().getWindow().handle()));
+			SDLEvents.SDL_PushEvent(event);
+		}
+	}
+
+	// ---------------------------------------------------------------- helpers
+
+	private static boolean isJumping() {
+		return Players.get(1).player().input.keyPresses.jump();
+	}
+
+	private static void pressKey(final String character) {
+		Players.click(1, Component.literal(character));
+	}
+
+	private static List<String> linesOf(final SignBlockEntity sign) {
+		return sign.getText(SignTextSlot.FRONT).getMessages(false).stream().map(Component::getString).toList();
+	}
+
+	private static void checkCursor(final String name, final String expected) {
+		String text = Players.textUnderCursor(1);
+		check(name, text.startsWith(expected), "P2's cursor is on '" + text + "' (expected '" + expected + "')");
+	}
+}

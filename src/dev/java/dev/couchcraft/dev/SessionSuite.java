@@ -14,6 +14,7 @@ import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.NameEntryScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -39,6 +40,7 @@ final class SessionSuite extends Suite {
 	private float markYaw;
 	private int slotBefore;
 	private String savedName = "";
+	private String newName = "";
 	private int savedSlot = -1;
 	private UUID savedId = new UUID(0L, 0L);
 
@@ -60,9 +62,9 @@ final class SessionSuite extends Suite {
 
 	private void joining() {
 		this.at(1_000L, "attach a pad", this.pad::attach);
-		this.tap(4_000L, this.pad, Gamepad.START, "it presses START");
+		this.tap(4_000L, this.pad, PadButton.START, "it presses START");
 		this.capture(1_000L, "00-profile-picker");
-		this.tap(500L, this.pad, Gamepad.A, "it presses A (play as the suggested profile)");
+		this.tap(500L, this.pad, PadButton.A, "it presses A (play as the suggested profile)");
 		this.capture(7_000L, "01-2p-stacked");
 	}
 
@@ -78,27 +80,27 @@ final class SessionSuite extends Suite {
 		}));
 
 		this.at(300L, "remember the hotbar slot", () -> this.slotBefore = hotbarSlot(1));
-		this.tap(100L, this.pad, Gamepad.RB, "P2 presses RB");
+		this.tap(100L, this.pad, PadButton.RB, "P2 presses RB");
 		this.at(100L, "check the hotbar", () -> check(
 			"pad-hotbar", hotbarSlot(1) == (this.slotBefore + 1) % 9, "P2 hotbar slot " + this.slotBefore + " -> " + hotbarSlot(1) + " (expected +1)"
 		));
 
-		this.tap(700L, this.pad, Gamepad.Y, "P2 presses Y (inventory)");
+		this.tap(700L, this.pad, PadButton.Y, "P2 presses Y (inventory)");
 		this.push(700L, this.pad, LEFT_X, -0.7F, 400L, "P2 moves the cursor left");
 		this.push(0L, this.pad, LEFT_Y, 0.5F, 400L, "and down");
 		this.capture(600L, "02-guest-inventory");
-		this.tap(500L, this.pad, Gamepad.B, "P2 presses B (close)");
+		this.tap(500L, this.pad, PadButton.B, "P2 presses B (close)");
 		this.at(100L, "check it closed", () -> checkNoScreen("pad-closes-menu", 1));
 	}
 
 	private void sneaking() {
 		this.at(700L, "side by side", () -> layOut(TwoPlayerLayout.SIDE_BY_SIDE));
-		this.tap(100L, this.pad, Gamepad.R3, "P2 clicks R3 (sneak)");
+		this.tap(100L, this.pad, PadButton.R3, "P2 clicks R3 (sneak)");
 		this.at(300L, "check P2 sneaks", () -> checkSneaking("sneak", true));
-		this.tap(100L, this.pad, Gamepad.Y, "P2 opens the inventory");
-		this.tap(300L, this.pad, Gamepad.B, "and closes it");
+		this.tap(100L, this.pad, PadButton.Y, "P2 opens the inventory");
+		this.tap(300L, this.pad, PadButton.B, "and closes it");
 		this.at(300L, "check P2 still sneaks", () -> checkSneaking("sneak-after-menu", true));
-		this.tap(100L, this.pad, Gamepad.R3, "P2 clicks R3 again");
+		this.tap(100L, this.pad, PadButton.R3, "P2 clicks R3 again");
 		this.at(300L, "check P2 stands", () -> checkSneaking("sneak-off", false));
 		this.capture(400L, "03-2p-side");
 	}
@@ -117,18 +119,18 @@ final class SessionSuite extends Suite {
 	}
 
 	private void recoveringAController() {
-		this.tap(200L, this.pad, Gamepad.Y, "P2 opens the inventory before losing the controller");
-		this.at(500L, "P2 holds X", () -> this.pad.button(Gamepad.X, true));
+		this.tap(200L, this.pad, PadButton.Y, "P2 opens the inventory before losing the controller");
+		this.at(500L, "P2 holds X", () -> this.pad.button(PadButton.X, true));
 		this.at(300L, "unassign the held controller", () -> {
 			check("shift-drag-start", dragging(), "P2 holds shift-click");
 			PadOwners.assign(Players.get(1), null);
 		});
 		this.at(300L, "the mouse button is released without a physical release", () -> {
 			check("shift-drag-ended", !dragging(), "P2 no longer holds shift-click");
-			this.pad.button(Gamepad.X, false);
+			this.pad.button(PadButton.X, false);
 		});
-		this.tap(200L, this.pad, Gamepad.START, "P2 claims the same controller");
-		this.at(500L, "P2 holds A", () -> this.pad.button(Gamepad.A, true));
+		this.tap(200L, this.pad, PadButton.START, "P2 claims the same controller");
+		this.at(500L, "P2 holds A", () -> this.pad.button(PadButton.A, true));
 		this.at(300L, "P2's controller disconnects", () -> {
 			check("drag-start", dragging(), "P2 holds a mouse button");
 			this.pad.detach();
@@ -138,18 +140,17 @@ final class SessionSuite extends Suite {
 			check("drag-ended", !dragging(), "P2 no longer holds a mouse button");
 			this.pad.attach();
 		});
-		this.tap(1_000L, this.pad, Gamepad.START, "it presses START");
-		this.at(100L, "check it is P2's again", () -> check(
+		this.at(1_000L, "check it is P2's again, without pressing anything", () -> check(
 			"recovered-pad", Players.get(1).pad != null && Couch.contexts().size() == 4, "P2 has a pad, " + Couch.contexts().size() + " players (expected 4)"
 		));
-		this.tap(300L, this.pad, Gamepad.B, "P2 closes the inventory");
+		this.tap(300L, this.pad, PadButton.B, "P2 closes the inventory");
 		this.at(500L, "replace the controller with START already pressed", () -> {
 			this.pad.detach();
 			this.pad.attach();
-			this.pad.button(Gamepad.START, true);
+			this.pad.button(PadButton.START, true);
 		});
 		this.at(1_500L, "the replacement gets P2 in a single poll", () -> {
-			this.pad.button(Gamepad.START, false);
+			this.pad.button(PadButton.START, false);
 			check("same-poll-reconnect", Players.get(1).pad != null && Players.get(1).pad.isConnected(), "P2 has the replacement");
 		});
 	}
@@ -167,18 +168,19 @@ final class SessionSuite extends Suite {
 			LOGGER.info("[Couchcraft/dev] P2 is {} with hotbar slot {}", this.savedName, this.savedSlot);
 		});
 		this.at(1_600L, "P2 holds BACK+START (leave)", () -> {
-			this.pad.button(Gamepad.BACK, true);
-			this.pad.button(Gamepad.START, true);
+			this.pad.button(PadButton.BACK, true);
+			this.pad.button(PadButton.START, true);
 		});
 		this.at(2_000L, "check P2 left", () -> {
-			this.pad.button(Gamepad.BACK, false);
-			this.pad.button(Gamepad.START, false);
+			this.pad.button(PadButton.BACK, false);
+			this.pad.button(PadButton.START, false);
 			Players.checkCount("leave-combo", 3);
 		});
-		this.at(500L, "rename P2's profile to Steve", () -> {
+		this.at(500L, "rename P2's profile", () -> {
 			var profile = Profiles.get().all().stream().filter(p -> p.id().equals(this.savedId)).findFirst().orElseThrow();
-			Component issue = Profiles.get().rename(profile, "Steve");
-			check("rename-after-leave", issue == null, issue == null ? "P2 is now Steve" : issue.getString());
+			this.newName = Profiles.get().suggestName();
+			Component issue = Profiles.get().rename(profile, this.newName);
+			check("rename-after-leave", issue == null, issue == null ? "P2 is now " + this.newName : issue.getString());
 		});
 		this.capture(2_500L, "05-3p");
 		this.at(1_000L, "the host pauses", () -> Minecraft.getInstance().pauseGame(false));
@@ -224,12 +226,13 @@ final class SessionSuite extends Suite {
 		}
 
 		private void rejoining() {
-			this.tap(3_000L, SessionSuite.this.pad, Gamepad.START, "the first pad presses START");
-			this.capture(1_100L, "09b-picker-suggests-steve");
-			this.tap(500L, SessionSuite.this.pad, Gamepad.A, "it presses A");
+			this.tap(3_000L, SessionSuite.this.pad, PadButton.START, "the first pad presses START");
+			this.capture(1_100L, "09b-picker-suggests-p2");
+			this.tap(500L, SessionSuite.this.pad, PadButton.A, "it presses A");
 			this.capture(8_000L, "10-rejoined");
 			this.at(100L, "check P2 has their save", () -> {
-				check("rejoin-name", Players.name(1).equals("Steve"), "rejoined as " + Players.name(1) + " (expected Steve)");
+				String name = SessionSuite.this.newName;
+				check("rejoin-name", Players.name(1).equals(name), "rejoined as " + Players.name(1) + " (expected " + name + ")");
 				boolean sameId = Players.get(1).player().getUUID().equals(SessionSuite.this.savedId);
 				int expected = SessionSuite.this.savedSlot;
 				check("rejoin-save", sameId && hotbarSlot(1) == expected, "hotbar slot " + hotbarSlot(1) + " (expected " + expected + "), same save ID = " + sameId);
@@ -238,18 +241,18 @@ final class SessionSuite extends Suite {
 
 		private void hostOnAController() {
 			this.at(900L, "a second pad attaches", this.second::attach);
-			this.tap(1_000L, this.second, Gamepad.BACK, "it presses BACK (P1 plays with it)");
+			this.tap(1_000L, this.second, PadButton.BACK, "it presses BACK (P1 plays with it)");
 			this.at(100L, "check P1 has it", () -> checkPrimaryHasNewestPad("p1-claims-pad"));
 			this.at(300L, "lift P1 into open air", () -> SessionSuite.this.lift(0));
 			this.walk(this.second, "p1-pad-walks");
-			this.tap(500L, this.second, Gamepad.Y, "P1 presses Y (inventory)");
+			this.tap(500L, this.second, PadButton.Y, "P1 presses Y (inventory)");
 			this.push(700L, this.second, LEFT_X, 0.8F, 400L, "P1 moves the real cursor");
 			this.capture(600L, "11-p1-pad-menu");
-			this.tap(500L, this.second, Gamepad.B, "P1 presses B (close)");
+			this.tap(500L, this.second, PadButton.B, "P1 presses B (close)");
 			this.at(100L, "check it closed", () -> checkNoScreen("p1-pad-closes-menu", 0));
 
 			this.at(700L, "a third pad attaches", this.third::attach);
-			this.tap(1_000L, this.third, Gamepad.BACK, "it presses BACK (P1 switches to it)");
+			this.tap(1_000L, this.third, PadButton.BACK, "it presses BACK (P1 switches to it)");
 			this.at(100L, "check P1 has it", () -> checkPrimaryHasNewestPad("p1-switches-pad"));
 			this.capture(700L, "12-p1-switched");
 			this.at(500L, "lift P1 into open air", () -> SessionSuite.this.lift(0));

@@ -66,6 +66,17 @@ class ProfileStoreTest {
 		assertEquals(Files.readString(this.file), Files.readString(this.backup));
 	}
 
+	/** Losing the profile would lose the way back to its saves. */
+	@Test
+	void controlsThatCannotBeReadDoNotTakeTheProfileWithThem() throws IOException {
+		String broken = "{\"id\": \"" + ANA + "\", \"name\": \"Ana\", \"controls\": {\"rumble\": []}}";
+
+		Profile ana = this.read(broken).getFirst();
+
+		assertEquals("Ana", ana.name());
+		assertNull(ana.controls);
+	}
+
 	@Test
 	void repeatedIdsAndNamesAreReadOnce() throws IOException {
 		assertEquals(List.of("Ana"), names(this.read(entry(ANA, "Ana"), entry(ANA, "Player2"), entry(BEN, "ANA"))));

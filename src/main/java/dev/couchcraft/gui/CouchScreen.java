@@ -105,16 +105,22 @@ public final class CouchScreen extends OptionsSubScreen {
 		});
 		this.list.addSmall(selector, vibrate);
 
-		if (Couch.isSplit()) {
-			Component screen = CommonComponents.optionNameValue(Component.translatable("couchcraft.settings.screen"), ScreenLayout.partOf(player).label());
-			this.list.addSmall(button(screen, () -> this.minecraft.gui.setScreen(new ScreenSelectScreen(this, player))), null);
-		}
+		Button controls = button(
+			Component.translatable("couchcraft.settings.controls"), () -> this.minecraft.gui.setScreen(new ControlsScreen(this, player.profile))
+		);
+		controls.active = player.primary || player.profile != null;
+		this.list.addSmall(controls, Couch.isSplit() ? this.screenButton(player) : null);
 
 		this.refreshers.add(() -> {
 			name.setMessage(playerLabel(player));
 			selector.setValue(Optional.ofNullable(player.pad));
 			vibrate.active = player.pad != null && player.pad.isConnected();
 		});
+	}
+
+	private Button screenButton(final PlayerContext player) {
+		Component screen = CommonComponents.optionNameValue(Component.translatable("couchcraft.settings.screen"), ScreenLayout.partOf(player).label());
+		return button(screen, () -> this.minecraft.gui.setScreen(new ScreenSelectScreen(this, player)));
 	}
 
 	private static Component playerLabel(final PlayerContext player) {
@@ -184,6 +190,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		return Component.literal("● ")
 			.withColor(pad.isActive() || pad.isIdentifying() ? ACTIVE_COLOR : IDLE_COLOR)
 			.append(white(Gamepads.number(pad) + " · " + pad.name() + "  "))
+			.append(gray(Component.literal(pad.battery().isPresent() ? pad.battery().getAsInt() + "%  " : "")))
 			.append(owner == null ? gray(Component.translatable("couchcraft.settings.free")) : owner.tag().withStyle(ChatFormatting.BOLD));
 	}
 
@@ -193,49 +200,18 @@ public final class CouchScreen extends OptionsSubScreen {
 		CouchConfig config = CouchConfig.get();
 		this.list.addHeader(Component.translatable("couchcraft.settings.options"));
 		this.list.addSmall(
-			new CouchSlider(
-				Component.translatable("couchcraft.settings.look_speed"),
-				CouchConfig.LOOK_SPEED_YAW,
-				config.lookSpeedYaw,
-				value -> {
-					config.lookSpeedYaw = value;
-					config.lookSpeedPitch = value * CouchConfig.PITCH_PER_YAW;
-				},
-				value -> Math.round(value) + "°/s"
-			),
-			CycleButton.onOffBuilder(config.invertLookY)
-				.create(Component.translatable("couchcraft.settings.invert_look"), (button, value) -> config.invertLookY = value)
-		);
-		this.list.addSmall(
-			new CouchSlider(
-				Component.translatable("couchcraft.settings.deadzone"),
-				CouchConfig.STICK_DEADZONE,
-				config.stickDeadzone,
-				value -> config.stickDeadzone = value,
-				value -> Math.round(value * 100.0F) + "%"
-			),
-			new CouchSlider(
-				Component.translatable("couchcraft.settings.cursor_speed"),
-				CouchConfig.CURSOR_SPEED,
-				config.cursorSpeed,
-				value -> config.cursorSpeed = value,
-				value -> String.valueOf(Math.round(value))
-			)
-		);
-		this.list.addSmall(
-			CycleButton.onOffBuilder(config.rumble)
-				.create(Component.translatable("couchcraft.settings.rumble"), (button, value) -> config.rumble = value),
 			CycleButton.onOffBuilder(config.showJoinHint)
-				.create(Component.translatable("couchcraft.settings.join_hint"), (button, value) -> config.showJoinHint = value)
-		);
-		this.list.addSmall(
+				.create(Component.translatable("couchcraft.settings.join_hint"), (button, value) -> config.showJoinHint = value),
 			CycleButton.builder(CouchScreen::layoutLabel, config.twoPlayerLayout)
 				.withValues(TwoPlayerLayout.values())
 				.create(Component.translatable("couchcraft.settings.two_players"), (button, value) -> {
 					config.twoPlayerLayout = value;
 					ScreenLayout.markDirty();
-				}),
-			null
+				})
+		);
+		this.list.addBig(
+			CycleButton.onOffBuilder(config.padsInBackground)
+				.create(Component.translatable("couchcraft.settings.background"), (button, value) -> config.padsInBackground = value)
 		);
 	}
 
@@ -292,7 +268,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		super.removed();
 		if (!CouchConfig.save()) {
 			ScreenLayout.markDirty();
-			CouchToast.show(this.minecraft, Component.translatable("couchcraft.settings.save_failed"));
+			CouchToast.show(this.minecraft, CouchConfig.saveFailure());
 		}
 	}
 }
