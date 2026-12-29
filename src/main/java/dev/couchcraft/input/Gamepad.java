@@ -2,6 +2,7 @@ package dev.couchcraft.input;
 
 import dev.couchcraft.context.PlayerContext;
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLGamepad;
@@ -167,8 +168,9 @@ public final class Gamepad {
 		return System.currentTimeMillis() - this.lastActiveMillis < millis;
 	}
 
-	public boolean anyPressed() {
-		return this.down.stream().anyMatch(this::pressed);
+	/** A button that has just been pressed, if any. */
+	public Optional<PadButton> anyPressed() {
+		return this.down.stream().filter(this::pressed).findFirst();
 	}
 
 	/** Ignores every currently held button until it is released, so the press that claimed a pad does nothing else. */
@@ -188,9 +190,8 @@ public final class Gamepad {
 		return this.name;
 	}
 
-	/** What is printed on that button of this controller. */
-	public String symbol(final PadButton button) {
-		return button.symbol(this.brand);
+	public PadBrand brand() {
+		return this.brand;
 	}
 
 	int instanceId() {

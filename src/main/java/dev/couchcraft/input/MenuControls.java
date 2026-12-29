@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.VirtualWindow;
+import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.CursorHint;
 import dev.couchcraft.mixin.access.MouseHandlerAccessor;
 import net.minecraft.client.Minecraft;
@@ -48,6 +49,11 @@ public final class MenuControls {
 
 		if (this.screen != screen) {
 			this.open(minecraft, screen);
+		}
+
+		if (screen instanceof ButtonPrompt prompt && prompt.isWaitingForButton()) {
+			pad.anyPressed().ifPresent(prompt::answer);
+			return;
 		}
 
 		if (this.hintFramesLeft > 0 && screen instanceof CursorHint hint) {

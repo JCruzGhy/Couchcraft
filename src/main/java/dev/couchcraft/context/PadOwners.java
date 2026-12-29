@@ -51,7 +51,7 @@ public final class PadOwners {
 			// BACK on any free pad hands it to P1, also when P1 already has one: P1 switches controllers and the
 			// old pad becomes free. The keyboard and mouse keep working for P1 either way.
 			attach(primary, pad);
-		} else if (primary.pad == null && pad.anyPressed() && !inCouchWorld) {
+		} else if (primary.pad == null && pad.anyPressed().isPresent() && !inCouchWorld) {
 			// Outside a couch world (title screen, remote server) any button claims a pad for a padless P1.
 			attach(primary, pad);
 		}

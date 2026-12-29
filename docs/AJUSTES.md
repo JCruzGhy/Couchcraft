@@ -29,16 +29,19 @@ Un perfil que no ha cambiado nada usa los de P1.
 | Ajuste | Qué hace | De fábrica |
 | --- | --- | --- |
 | Girar a los lados | Lo rápido que gira la cámara a izquierda y derecha | 280°/s |
-| Mirar arriba y abajo | Lo rápido que sube y baja la cámara | 190°/s |
+| Subir y bajar | Lo rápido que sube y baja la cámara | 190°/s |
 | Invertir cámara | Invierte arriba y abajo | No |
 | Intercambiar sticks | Mirar con el izquierdo y moverse con el derecho | No |
 | Zona muerta | Súbela si la cámara se mueve sola | 16 % |
 | Velocidad del cursor | La del cursor en los menús | 300 |
 | Vibrar con el daño | El mando vibra al recibir daño | Sí |
 
+Debajo están los **botones**: elige una acción y pulsa el botón que quieras para ella. Si ya lo usa otra acción, se los
+intercambian. **START** no se puede cambiar, y sirve para dejarlo como estaba. Los botones de los menús son fijos.
+
 **Usar los de P1** quita los cambios de un perfil. En los de P1, ese botón es **Valores de fábrica**.
 
-Las opciones de Minecraft (distancia de visión, volumen, gráficos…) también son las mismas para todos. Si va lento con
+Las opciones de Minecraft (distancia de visión, volumen, gráficos…) son las mismas para todos. Si va lento con
 varios jugadores, baja primero la distancia de visión.
 
 Hay un ajuste que solo está en el archivo `config/couchcraft.json`: con `"guestsInheritCheats": false`, los invitados no pueden usar

@@ -3,6 +3,7 @@ package dev.couchcraft.input;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
@@ -17,46 +18,39 @@ final class WorldControls {
 	private static final double DEGREES_PER_MOUSE_UNIT = 0.15;
 	private static final float SPYGLASS_LOOK_SPEED = 0.2F;
 
-	/** Which bindings this controller is holding down, so releases always match presses. */
-	private final Set<Binding> holding = EnumSet.noneOf(Binding.class);
+	/** The actions that are a key of Minecraft's, held down for as long as the button. */
+	private static final Map<PadAction, Function<Options, KeyMapping>> KEYS = Map.of(
+		PadAction.JUMP, options -> options.keyJump,
+		PadAction.SPRINT, options -> options.keySprint,
+		PadAction.ATTACK, options -> options.keyAttack,
+		PadAction.USE, options -> options.keyUse,
+		PadAction.PICK, options -> options.keyPickItem,
+		PadAction.DROP, options -> options.keyDrop,
+		PadAction.SWAP_HANDS, options -> options.keySwapOffhand,
+		PadAction.INVENTORY, options -> options.keyInventory,
+		PadAction.PERSPECTIVE, options -> options.keyTogglePerspective,
+		PadAction.PLAYER_LIST, options -> options.keyPlayerList
+	);
 
-	private enum Binding {
-		JUMP(PadButton.A, options -> options.keyJump),
-		DROP(PadButton.B, options -> options.keyDrop),
-		PICK(PadButton.X, options -> options.keyPickItem),
-		INVENTORY(PadButton.Y, options -> options.keyInventory),
-		ATTACK(PadButton.RT, options -> options.keyAttack),
-		USE(PadButton.LT, options -> options.keyUse),
-		SPRINT(PadButton.L3, options -> options.keySprint),
-		PLAYER_LIST(PadButton.BACK, options -> options.keyPlayerList),
-		PERSPECTIVE(PadButton.DPAD_UP, options -> options.keyTogglePerspective),
-		SWAP_HANDS(PadButton.DPAD_DOWN, options -> options.keySwapOffhand);
-
-		private final PadButton button;
-		private final Function<Options, KeyMapping> mapping;
-
-		Binding(final PadButton button, final Function<Options, KeyMapping> mapping) {
-			this.button = button;
-			this.mapping = mapping;
-		}
-	}
+	/** Which of those this controller is holding down, so releases always match presses. */
+	private final Set<PadAction> holding = EnumSet.noneOf(PadAction.class);
 
 	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final LocalPlayer player, final float seconds) {
-		for (Binding binding : Binding.values()) {
-			if (pad.pressed(binding.button)) {
-				this.press(minecraft.options, binding);
-			} else if (!pad.held(binding.button)) {
-				this.release(minecraft.options, binding);
+		for (PadAction action : KEYS.keySet()) {
+			if (pad.pressed(controls.button(action))) {
+				this.press(minecraft.options, action);
+			} else if (!pad.held(controls.button(action))) {
+				this.release(minecraft.options, action);
 			}
 		}
 
-		if (pad.pressed(PadButton.R3) && player.input instanceof CouchInput input) {
+		if (pad.pressed(controls.button(PadAction.SNEAK)) && player.input instanceof CouchInput input) {
 			input.toggleSneak();
 		}
 
-		if (pad.pressed(PadButton.RB)) {
+		if (pad.pressed(controls.button(PadAction.NEXT_ITEM))) {
 			moveSelection(minecraft, player, 1);
-		} else if (pad.pressed(PadButton.LB)) {
+		} else if (pad.pressed(controls.button(PadAction.PREVIOUS_ITEM))) {
 			moveSelection(minecraft, player, -1);
 		}
 
@@ -67,22 +61,22 @@ final class WorldControls {
 		}
 	}
 
-	private void press(final Options options, final Binding binding) {
-		KeyMapping mapping = binding.mapping.apply(options);
-		KeyMappingAccessor access = (KeyMappingAccessor)mapping;
-		mapping.setDown(true);
+	private void press(final Options options, final PadAction action) {
+		KeyMapping key = KEYS.get(action).apply(options);
+		KeyMappingAccessor access = (KeyMappingAccessor)key;
+		key.setDown(true);
 		access.couchcraft$setClickCount(access.couchcraft$clickCount() + 1);
-		this.holding.add(binding);
+		this.holding.add(action);
 	}
 
-	private void release(final Options options, final Binding binding) {
-		if (this.holding.remove(binding)) {
-			binding.mapping.apply(options).setDown(false);
+	private void release(final Options options, final PadAction action) {
+		if (this.holding.remove(action)) {
+			KEYS.get(action).apply(options).setDown(false);
 		}
 	}
 
 	void releaseAll(final Options options) {
-		Set.copyOf(this.holding).forEach(binding -> this.release(options, binding));
+		Set.copyOf(this.holding).forEach(action -> this.release(options, action));
 	}
 
 	/** To the next hotbar slot, or the next entry of the spectator menu. */

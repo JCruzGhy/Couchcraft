@@ -47,6 +47,11 @@ public enum PadButton {
 		return this.sdlButton == NOT_AN_SDL_BUTTON;
 	}
 
+	/** START always pauses, or a player could end up with no way to the menus. */
+	public boolean isAssignable() {
+		return this != START;
+	}
+
 	/** What is printed on it. */
 	public String symbol(final PadBrand brand) {
 		return switch (brand) {

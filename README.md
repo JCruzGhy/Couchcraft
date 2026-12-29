@@ -188,7 +188,8 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
   press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
-  cursor speed and rumble on damage. A guest's are saved in their profile, which uses P1's until they change something.
+  cursor speed, rumble on damage and which button does what. Choosing a button that is taken swaps the two actions, and
+  START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
 - **Settings for everyone.** The join hint and the two-player layout.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
@@ -215,6 +216,7 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `stickDeadzone` | `0.16` | Stick deadzone |
 | `cursorSpeed` | `300` | Menu cursor speed, GUI pixels per second |
 | `rumble` | `true` | Rumble on damage |
+| `buttons` | | The button of each action, called as on an Xbox controller |
 
 </details>
 

@@ -50,6 +50,11 @@
 	"couchcraft.controls.rumble": "Rumble on damage",
 	"couchcraft.controls.reset": "Reset to defaults",
 	"couchcraft.controls.same_as_p1": "Use P1's",
+	"couchcraft.controls.buttons": "Buttons · choose an action, then press the one you want",
+	"couchcraft.controls.press_button": "press one…",
+
+	"couchcraft.action.previous_item": "Previous item",
+	"couchcraft.action.next_item": "Next item",
 
 	"couchcraft.position.full": "Full screen",
 	"couchcraft.position.top": "Top",

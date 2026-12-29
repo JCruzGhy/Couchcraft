@@ -108,8 +108,8 @@ public final class CouchHud {
 			return null;
 		}
 
-		String start = free.symbol(PadButton.START);
-		String back = free.symbol(PadButton.BACK);
+		String start = PadButton.START.symbol(free.brand());
+		String back = PadButton.BACK.symbol(free.brand());
 		PlayerContext waiting = PadOwners.guestWaitingFor(free);
 		if (waiting != null) {
 			return Component.translatable("couchcraft.hint.resume", start, waiting.name, back);

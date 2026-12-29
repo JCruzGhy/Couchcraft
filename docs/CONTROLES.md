@@ -23,6 +23,8 @@ Solo se puede entrar en mundos de un jugador, también si están abiertos a LAN.
 
 ## En el mundo
 
+Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en sus [controles](AJUSTES.md#controles-de-cada-jugador).
+
 | Botón | Acción |
 | --- | --- |
 | Stick izquierdo / derecho | Moverse / mirar |
