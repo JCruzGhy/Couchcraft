@@ -302,7 +302,8 @@ The arena suites only open worlds created for these tests. The scripts log their
 checks as `CHECK PASS`/`CHECK FAIL`, frame-time samples as `PERF`, and end with a summary of what failed. Leaving the
 test world ends the script.
 
-Run `./gradlew matrix` to play the compatibility matrix, two games at a time. Use `-Ponly=controllers,crafting` to
+Run `./gradlew matrix` to play the compatibility matrix, two games at a time. The long scripts for four players are
+left out unless you add `-PcouchPlayers=4`. Use `-Ponly=controllers,crafting` to
 select rounds by name. Results, logs and screenshots go to `run/matrix/<date>/`. The [development guide](CLAUDE.md)
 lists the other scripts and their requirements.
 

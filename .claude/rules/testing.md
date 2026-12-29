@@ -5,6 +5,8 @@
 - What can only be seen in the game gets a check in the scripts of `src/dev`. Changes to joining, controllers, menus or drawing are
   played with the session script, and with the parts of `gameplay` they affect. The `controllers`, `menus`, `return`,
   `crafting` and `together` scripts take a minute each or less: play them often.
+- The mod is made for two players first, but four have to work. Day to day, play the scripts for two. Before a version is released, the whole
+  matrix: `-PcouchPlayers=4`.
 - Look at the captures as well as the checks. Some mistakes only show in the picture.
 - Change versions in `gradle.properties` one at a time, and run `compatTest` after each.
 - Test names say what is expected: `aLateStepPushesTheOthersBack`.

@@ -211,11 +211,12 @@ tasks.register("compatTest", Test) {
 check.dependsOn "compatTest"
 
 // ./gradlew matrix -> plays the scripts with every graphics backend and set of mods that has to work, two games at a time, and leaves how
-// each went in run/matrix/. Only some of them: -Ponly=opengl,menus.
+// each went in run/matrix/. The long ones for four players are left out: -PcouchPlayers=4
+// plays them too. Only some of them, whoever they are for: -Ponly=opengl,menus.
 tasks.register("matrix", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath
 	mainClass = "dev.couchcraft.tools.PlayMatrix"
-	args project.projectDir, project.findProperty("only") ?: ""
+	args project.projectDir, project.findProperty("only") ?: "", project.findProperty("couchPlayers") ?: "2"
 }
 
 // ./gradlew deployToPrism -> builds the jar and puts it in the Prism instance's mods folder, replacing older Couchcraft jars.

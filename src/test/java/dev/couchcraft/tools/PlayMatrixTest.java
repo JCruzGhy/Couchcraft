@@ -51,9 +51,18 @@ class PlayMatrixTest {
 
 	@Test
 	void someRoundsCanBeChosen() {
-		assertEquals(PlayMatrix.ROUNDS, PlayMatrix.choose(""));
-		assertEquals(List.of("minecraft-menus-vulkan"), PlayMatrix.choose("menus").stream().map(PlayMatrix.Round::name).toList());
-		assertTrue(PlayMatrix.choose("nothing").isEmpty());
+		assertEquals(PlayMatrix.ROUNDS, PlayMatrix.choose("", true));
+		assertEquals(List.of("minecraft-menus-vulkan"), PlayMatrix.choose("menus", false).stream().map(PlayMatrix.Round::name).toList());
+		assertTrue(PlayMatrix.choose("nothing", false).isEmpty());
+	}
+
+	@Test
+	void theLongRoundsForFourWaitUntilAskedFor() {
+		List<String> suites = PlayMatrix.choose("", false).stream().map(PlayMatrix.Round::suite).toList();
+
+		assertTrue(suites.containsAll(List.of("controllers", "menus", "together", "shaders", "mods")));
+		assertFalse(suites.contains("gameplay"));
+		assertFalse(PlayMatrix.choose("gameplay", false).isEmpty());
 	}
 
 	@Test

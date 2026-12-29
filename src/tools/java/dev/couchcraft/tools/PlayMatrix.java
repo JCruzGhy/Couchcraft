@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
@@ -63,6 +64,9 @@ public final class PlayMatrix {
 		Round.of("extras", "mods", "vulkan", "withMods=extras")
 	);
 
+	/** The long scripts for four players. The one of shaders has four too, but nothing else plays every pack. */
+	private static final Set<String> FOR_FOUR = Set.of("session", "gameplay", "endurance");
+
 	private final Path project;
 	private final String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"));
 	private final Path results;
@@ -77,9 +81,12 @@ public final class PlayMatrix {
 		this.report = new MatrixReport(project, rounds.stream().map(Round::name).toList());
 	}
 
-	/** @param args the folder of the project, and which rounds: parts of their names, separated by commas. All of them without any. */
+	/**
+	 * @param args the folder of the project; parts of the names of the rounds, separated by commas; and for how many players. Without names, all
+	 *             the rounds for so many
+	 */
 	public static void main(final String[] args) throws IOException, InterruptedException {
-		List<Round> rounds = choose(args.length > 1 ? args[1] : "");
+		List<Round> rounds = choose(args[1], args[2].equals("4"));
 		if (rounds.isEmpty()) {
 			System.out.println("No round is called like that. There are:");
 			ROUNDS.forEach(round -> System.out.println("  " + round.name));
@@ -91,9 +98,13 @@ public final class PlayMatrix {
 		}
 	}
 
-	static List<Round> choose(final String names) {
+	static List<Round> choose(final String names, final boolean forFour) {
 		List<String> parts = Arrays.stream(names.split(",")).map(String::strip).filter(part -> !part.isEmpty()).toList();
-		return ROUNDS.stream().filter(round -> parts.isEmpty() || parts.stream().anyMatch(round.name::contains)).toList();
+		if (parts.isEmpty()) {
+			return ROUNDS.stream().filter(round -> forFour || !FOR_FOUR.contains(round.suite)).toList();
+		}
+
+		return ROUNDS.stream().filter(round -> parts.stream().anyMatch(round.name::contains)).toList();
 	}
 
 	/** @return whether all of them went well */
