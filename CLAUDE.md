@@ -8,6 +8,7 @@ Read before changing code:
 - `docs/PORTING-26.4.1.md` : target environment, toolchain, 26.4 API changes, and how the per-player architecture collides with
   Sodium and Iris
 - `docs/ESTADO.md` : what is done, what is pending and what hasn't been tested
+- `docs/RADIANTE.md` : what is known of Radiante with two players, and the plan for 0.8.0
 
 ## Commands (Windows, run from the repo root)
 

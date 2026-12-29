@@ -532,8 +532,12 @@ Read from its public source (GPL-3.0: read it, never copy it) and played at 2560
 - 140 fps alone and 25 with two. Its own profiler (`RADIANTE_DEV_PROFILE=1`) puts about 20 ms of each view in `entities`, on the render thread.
   `CloudGeometry` builds the clouds again whenever the camera's cell changes, which with two views is probably every time.
 - Its default is DLSS at 853x480. Drawing every pixel (`dlaa`), one player gets 27 fps.
+- All of the above is its first ray tracer, Radiante PT. The second, Radiante Flux, keeps most of its light on the faces of the world instead
+  of in the picture (`docs/dev/flux.md`), so two views hardly disturb each other: 0.04 on the same floor, without DLSS. It still compares
+  with the last camera (`lastWorldUBO` in `world/phone/`), which may be why white edges flicker for a player while the other one turns.
+- Flux without DLSS draws every pixel of 4K at 108 fps for one player. With two it is held back by the same `entities`, not by the GPU.
 
-A clean picture for two needs a history per view inside the native renderer: a change for Radiante itself, or a build of our own.
+What is left to do, and in what order: [RADIANTE.md](RADIANTE.md) (in Spanish).
 
 ## Menu lifecycle in 0.6.1
 

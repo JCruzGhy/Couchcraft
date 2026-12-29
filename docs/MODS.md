@@ -48,17 +48,10 @@ todo a 1600 × 900. El arreglo no añade coste. Si a 4K se queda corto, es el pr
 
 ## Radiante, en lugar de Sodium e Iris
 
-**No sirve para dos jugadores.** Probada la 1.4.0 el 29 de diciembre de 2026, a 2560 × 1440. Carga y nadie se queda fuera, pero:
+**Todavía no sirve para dos jugadores.** Probada la 1.4.0 el 29 de diciembre de 2026, a 2560 × 1440. Carga y se juega, pero va a unos 25 FPS y,
+si os separáis, se mezclan los mundos. Con su modo normal hay además mucho ruido; con el nuevo, Flux, casi nada.
 
-| Qué pasa con dos | Cuánto | ¿Se puede arreglar desde Couchcraft? |
-| --- | --- | --- |
-| Mucho ruido en la imagen | Más de diez veces el de un jugador | **No.** Radiante lo limpia con los fotogramas anteriores y solo guarda los de una vista |
-| Se mezclan los mundos | Si se alejan o cambian de dimensión, faltan trozos de terreno o salen los del otro | Parece que sí, sin probar |
-| Van a tirones | De 140 FPS a 25 | En parte: por lo que dice su código, rehace las nubes para cada vista |
-
-Tampoco le sobra potencia con uno. De fábrica dibuja a 853 × 480 y amplía la imagen; a resolución completa, en la RTX 5080, va a 27 FPS.
-
-Sustituye a Sodium, Iris y los shaders, así que no puede estar en la misma instancia que ellos.
+Lo medido y lo que falta por hacer, en [RADIANTE.md](RADIANTE.md). Sustituye a Sodium, Iris y los shaders: no puede estar en la misma instancia.
 
 ## Mapas, inventario y otros
 
