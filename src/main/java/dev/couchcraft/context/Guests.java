@@ -5,8 +5,8 @@ import dev.couchcraft.gui.ControllerGuideScreen;
 import dev.couchcraft.gui.CouchToast;
 import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.Gamepad;
-import dev.couchcraft.net.GuestConnector;
 import dev.couchcraft.net.GuestLogins;
+import dev.couchcraft.net.LocalConnector;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import dev.couchcraft.render.Compositor;
@@ -32,10 +32,15 @@ import org.slf4j.Logger;
 public final class Guests {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final List<Runnable> REQUESTS = new ArrayList<>();
-	/** Every connection a guest ever had, including those of guests who left. */
+	/** Every connection a guest ever had, including those of guests who left, and that of a P1 who gave their place to another. */
 	private static final Set<Connection> CONNECTIONS = Collections.newSetFromMap(new WeakHashMap<>());
 
 	private Guests() {
+	}
+
+	/** For the start of the next frame. */
+	static void request(final Runnable change) {
+		REQUESTS.add(change);
 	}
 
 	/** Runs in the resting state. What a request asks for in turn waits for the next frame. */
@@ -169,7 +174,7 @@ public final class Guests {
 			CouchToast.show(minecraft, Profiles.saveFailure());
 		}
 
-		Connection connection = GuestConnector.connect(minecraft, guest);
+		Connection connection = LocalConnector.connect(minecraft, guest);
 		guest.setConnection(connection);
 		CONNECTIONS.add(connection);
 		LOGGER.info("[Couchcraft] {} is joining as player {}", guest.name(), guest.slot + 1);
@@ -189,7 +194,9 @@ public final class Guests {
 			}
 		}
 
-		nextIn(Couch.contexts()).ifPresent(guest -> connect(minecraft, guest));
+		if (!HostRelay.isRunning()) {
+			nextIn(Couch.contexts()).ifPresent(guest -> connect(minecraft, guest));
+		}
 	}
 
 	/** The first time someone plays with that profile. */
@@ -235,7 +242,7 @@ public final class Guests {
 		ScreenLayout.update(minecraft);
 	}
 
-	private static void remove(final Minecraft minecraft, final PlayerContext guest) {
+	static void remove(final Minecraft minecraft, final PlayerContext guest) {
 		if (guest.isGone()) {
 			return;
 		}
@@ -277,7 +284,12 @@ public final class Guests {
 		return null;
 	}
 
-	/** True for any connection that ever belonged to a guest, including ones that already left. */
+	/** What is still on its way through {@code connection} is for nobody, and losing it doesn't end the game. */
+	static void abandon(final Connection connection) {
+		CONNECTIONS.add(connection);
+	}
+
+	/** Whether it isn't P1's: it is a guest's, or whoever had it has already left. */
 	public static boolean isGuestConnection(final @Nullable Connection connection) {
 		return CONNECTIONS.contains(connection);
 	}

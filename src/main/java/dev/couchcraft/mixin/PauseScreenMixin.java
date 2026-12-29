@@ -2,6 +2,7 @@ package dev.couchcraft.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.Reunion;
 import dev.couchcraft.gui.CouchScreen;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Adds "Couch Co-op…" and "Go to…" to the pause menu, just above Save and Quit. */
+/** Adds "Couch Co-op…" and "Go to…" to the pause menu, just above Save and Quit, and a way to close the game too just below. */
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin extends Screen {
 	protected PauseScreenMixin(final Component title) {
@@ -57,6 +58,16 @@ public abstract class PauseScreenMixin extends Screen {
 				? Component.translatable("couchcraft.goto.one", destinations.getFirst().name())
 				: Component.translatable("couchcraft.goto.several");
 			helper.addChild(Button.builder(text, button -> this.couchcraft$goTo(destinations)).width(204).build(), 2);
+		}
+	}
+
+	/** Only P1, who has the window. */
+	@Inject(
+		method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/GridLayout;arrangeElements()V")
+	)
+	private void couchcraft$addCloseGame(final CallbackInfo ci, @Local final GridLayout.RowHelper helper) {
+		if (Couch.ready() && !Couch.isGuestActive() && this.minecraft.hasSingleplayerServer()) {
+			helper.addChild(Button.builder(Component.translatable("couchcraft.menu.close_game"), button -> HostSeat.closeGame(this.minecraft)).width(204).build(), 2);
 		}
 	}
 }

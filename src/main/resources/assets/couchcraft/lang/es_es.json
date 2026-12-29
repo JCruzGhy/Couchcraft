@@ -2,6 +2,7 @@
 	"couchcraft.menu.title": "Cooperativo local",
 	"couchcraft.title.continue": "Continuar · %s",
 	"couchcraft.menu.open": "Cooperativo local…",
+	"couchcraft.menu.close_game": "Guardar y cerrar Minecraft",
 
 	"couchcraft.hint.join": "Mando: %s para entrar · %s para jugar como P1",
 	"couchcraft.hint.join_early": "Mando: %s para entrar al abrir el mundo",
@@ -24,6 +25,11 @@
 	"couchcraft.goto.one": "Ir con %s",
 	"couchcraft.goto.several": "Ir con…",
 	"couchcraft.goto.title": "¿Con quién quieres ir?",
+	"couchcraft.leave.title": "Hay alguien más jugando",
+	"couchcraft.leave.alone": "Irme yo, y que siga %s",
+	"couchcraft.leave.everyone": "Guardar y cerrar para todos",
+	"couchcraft.leave.handing_over": "Ahora sigue %s…",
+
 	"couchcraft.skin.title": "Aspecto de %s",
 	"couchcraft.skin.folder": "Carpeta para las tuyas…",
 	"couchcraft.skin.folder_hint": "Pon ahí skins en imágenes .png y vuelve a abrir esto",

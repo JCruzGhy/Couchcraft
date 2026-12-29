@@ -94,7 +94,7 @@ final class Players {
 		addGuest(free != null ? free : createProfile(Profiles.get()));
 	}
 
-	private static void addGuest(final Profile profile) {
+	static void addGuest(final Profile profile) {
 		Profiles.get().markKnowsController(profile);
 		Guests.requestAdd(profile);
 	}

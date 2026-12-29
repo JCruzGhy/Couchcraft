@@ -17,7 +17,7 @@ final class ProfileCard extends AbstractButton {
 	private static final int HEIGHT = 78;
 	private static final int FACE = 48;
 	private static final int PADDING = 8;
-	private static final int NAME_COLOR = 0xFFFFFFFF;
+	private static final int WHITE = 0xFFFFFFFF;
 
 	private final Profile profile;
 	private final Runnable action;
@@ -36,11 +36,12 @@ final class ProfileCard extends AbstractButton {
 	@Override
 	protected void extractContents(final GuiGraphicsExtractor graphics) {
 		this.extractDefaultSprite(graphics);
-		graphics.outline(this.getX(), this.getY(), WIDTH, HEIGHT, this.profile.color().argb());
-		graphics.outline(this.getX() + 1, this.getY() + 1, WIDTH - 2, HEIGHT - 2, this.profile.color().argb());
+		int color = this.profile.color().argb();
+		graphics.outline(this.getX(), this.getY(), WIDTH, HEIGHT, this.isHovered() || this.isFocused() ? WHITE : color);
+		graphics.outline(this.getX() + 1, this.getY() + 1, WIDTH - 2, HEIGHT - 2, color);
 		PlayerFaceExtractor.extractRenderState(graphics, Skins.shown(this.profile), this.getX() + (WIDTH - FACE) / 2, this.getY() + PADDING, FACE);
 		graphics.centeredText(
-			Minecraft.getInstance().font, this.getMessage(), this.getX() + WIDTH / 2, this.getY() + PADDING + FACE + PADDING / 2 + 1, NAME_COLOR
+			Minecraft.getInstance().font, this.getMessage(), this.getX() + WIDTH / 2, this.getY() + PADDING + FACE + PADDING / 2 + 1, WHITE
 		);
 	}
 

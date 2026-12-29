@@ -62,6 +62,17 @@ abstract class Steps {
 		});
 	}
 
+	/** To the first thing that says that. */
+	final void goTo(final VirtualPad pad, final int slot, final Component text) {
+		this.goTo(pad, slot, text, 0);
+	}
+
+	private void goTo(final VirtualPad pad, final int slot, final Component text, final int index) {
+		String wanted = text.getString();
+		this.goTo(pad, slot, Players.tag(slot) + " goes to '" + wanted + "'", widgets ->
+			widgets.stream().filter(widget -> widget.getMessage().getString().equals(wanted)).skip(index).findFirst());
+	}
+
 	/** Goes to the first thing that says that, and presses A on it. */
 	final void press(final VirtualPad pad, final int slot, final Component text) {
 		this.press(pad, slot, text, 0);
@@ -69,9 +80,7 @@ abstract class Steps {
 
 	/** @param index which one, if there are several that say the same */
 	final void press(final VirtualPad pad, final int slot, final Component text, final int index) {
-		String wanted = text.getString();
-		this.goTo(pad, slot, Players.tag(slot) + " goes to '" + wanted + "'", widgets ->
-			widgets.stream().filter(widget -> widget.getMessage().getString().equals(wanted)).skip(index).findFirst());
+		this.goTo(pad, slot, text, index);
 		this.tap(50L, pad, PadButton.A, Players.tag(slot) + " presses A on it");
 	}
 

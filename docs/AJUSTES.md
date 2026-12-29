@@ -10,17 +10,22 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 - **Controles…**: cómo responde el mando de ese jugador. Más abajo están todos.
 - **Pantalla**: qué parte de la pantalla le toca. Se cambia con quien la tenga. También se puede dar toda la ventana a uno mientras los
   demás no están.
-- **Aspecto…**: la skin de un invitado, entre las 18 de Minecraft o las tuyas. Para añadir una, pon su imagen `.png` en la carpeta que
+- **Color**: el de su cursor, su nombre, la línea sobre su pantalla y la luz de su mando. Va con el perfil. Si otro ya juega con ese
+  color, el segundo lleva uno libre mientras tanto.
+- **Aspecto…**: la skin de un perfil, entre las 18 de Minecraft o las tuyas. La cuenta de Minecraft tiene la suya. Para añadir una, pon su imagen `.png` en la carpeta que
   abre ese menú (`config/couchcraft-skins`). Quien entra por LAN no la ve: ve la que le asigna Minecraft.
 - **Añadir jugador** / **Quitar**: añadir o quitar jugadores.
 
 **Perfiles** · cada perfil guarda su inventario y su progreso en cada mundo
-- **Nuevo perfil**: crear uno.
+- La **cuenta de Minecraft** es uno más, que se crea solo. Se llama como ella y no se puede borrar.
+- **Nuevo perfil**: crear uno. El nombre solo admite letras sin tilde, números y `_`, de 3 a 16: «Lucia», no «Lucía».
 - **Renombrar**: cambiarle el nombre, sin perder nada, o borrarlo. No se puede mientras alguien juega con él.
 
 **Mandos** · los mandos conectados y su batería, si el mando la indica. El punto se pone verde al pulsar un botón.
 
 **Ajustes para todos**
+- **Al abrir un mundo, juega**: [quién lo abre](#quién-abre-los-mundos).
+- **Este mundo pregunta siempre quién juega**: solo sale dentro de un mundo. Lo marca como compartido.
 - **Aviso para entrar**: muestra en pantalla qué botón pulsar para entrar.
 - **2 jugadores**: una pantalla encima de otra o lado a lado.
 - **3 jugadores**: en qué lado va la pantalla ancha.
@@ -28,10 +33,29 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 - **Usar los mandos con otra ventana delante**: si lo quitas, los mandos no hacen nada mientras usas otro programa.
 - **Copiar diagnóstico**: copia las versiones, la gráfica, los mandos y los mods, para pegarlo donde cuentes un problema. No dice quién juega.
 
+## Quién abre los mundos
+
+| Al abrir un mundo, juega… | Para |
+| --- | --- |
+| **Cuenta de Minecraft** (de fábrica) | Quien juega con su propia cuenta |
+| **Siempre** un perfil | Quien usa una cuenta que no es suya |
+| **Preguntar** | Un PC en el que juegan varios |
+
+Con **Preguntar**, antes de cargar el mundo sale una tarjeta por perfil, y el cursor empieza en el último que jugó con ese mando. Los mundos
+nuevos quedan marcados como **compartidos**: preguntan siempre, diga lo que diga este ajuste. La marca va en la carpeta del mundo, en
+`couchcraft.json`, y viaja con él.
+
+Cada perfil tiene lo suyo en cada mundo, lo abra quien lo abra. Un mundo compartido también se puede abrir sin Couchcraft: entonces juega la
+cuenta, con lo de la cuenta.
+
+- El mundo compartido debe estar en **una sola instalación**, y no se puede abrir desde dos a la vez.
+- Para llevarlo a otro PC, copia juntas las carpetas `saves/` y `config/`: sin los perfiles, nadie encuentra sus cosas.
+- Jugar con un perfil no sustituye a la cuenta: hace falta una con Minecraft comprado.
+
 ## Controles de cada jugador
 
-Cada jugador tiene su botón **Controles…** en la lista de jugadores. Los de los invitados se guardan en su perfil.
-Un perfil que no ha cambiado nada usa los de P1.
+Cada jugador tiene su botón **Controles…** en la lista de jugadores, y se guardan en su perfil.
+Un perfil que no ha cambiado nada usa los de la cuenta de Minecraft.
 
 | Ajuste | Qué hace | De fábrica |
 | --- | --- | --- |
@@ -44,7 +68,7 @@ Un perfil que no ha cambiado nada usa los de P1.
 | Vibración | Con el daño, al picar, al romper un bloque, con el arco y con las explosiones | Sí |
 | Ayuda para apuntar | La cámara frena al pasar por una criatura. Nunca se mueve sola | No |
 | Fabricar desde una lista | La mesa de trabajo abre la lista en vez de las casillas | Sí |
-| Salto automático y campo de visión | Los de Minecraft, pero solo para ti. No salen en los de P1, que los cambia en Minecraft | Las de P1 |
+| Salto automático y campo de visión | Los de Minecraft, pero solo para ti. No salen en los de la cuenta, que los cambia en Minecraft | Las de todos |
 | Mostrar los botones | Dice en pantalla qué hacen los botones en cada momento | Sí |
 
 Debajo están los **botones**: elige una acción y pulsa el botón que quieras para ella. Si ya lo usa otra acción, se los
@@ -52,7 +76,7 @@ intercambian. **START** no se puede cambiar, y sirve para dejarlo como estaba. L
 
 **Ver el mando** enseña un dibujo con lo que hace cada botón. Sale solo la primera vez que se juega con un perfil.
 
-**Usar los de P1** quita los cambios de un perfil. En los de P1, ese botón es **Valores de fábrica**.
+**Usar los de** la cuenta quita los cambios de un perfil. En los de la cuenta, ese botón es **Valores de fábrica**.
 
 Las demás opciones de Minecraft (distancia de visión, volumen, gráficos…) son las mismas para todos. Si va lento con
 varios jugadores, baja primero la distancia de visión.

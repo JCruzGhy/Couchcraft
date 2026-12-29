@@ -47,6 +47,7 @@ public final class Couch {
 
 		Guests.processRequests();
 		Guests.update(minecraft);
+		HostRelay.update(minecraft);
 		Gamepads.poll(minecraft.isWindowActive() || CouchConfig.get().padsInBackground);
 		PadOwners.update(minecraft);
 		LostControllers.update(minecraft);

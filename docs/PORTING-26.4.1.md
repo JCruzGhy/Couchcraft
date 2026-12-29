@@ -113,6 +113,24 @@ Only these reached Couchcraft:
   only when that mod is installed. Mixins into Iris and Distant Horizons compile against the mod
   (`compileOnly`), and the rest use string targets. The configs are `required`: a future version that doesn't fit stops the game at launch instead of drawing wrong.
 
+## Who owns a world, and changing it while it is open
+
+- `level.dat` says who opened the world last (`singleplayer_uuid`). `PlayerList#loadPlayerData` gives **that** player's things to whoever opens it
+  next, because vanilla takes them for the same person with another account. With several people opening the same world, each would get what
+  the one before had. `SavedOwner` lets only the Minecraft account inherit, wherever it plays, and never writes another owner
+  down. So the world can still be opened without Couchcraft, and a profile only ever loads what is under its own ID.
+- If the account inherits things from another owner and is saved, `PrimaryLevelData#singlePlayerUUID`, which is final, has to change in memory
+  too. Vanilla never needs to: its owner comes in only once for each time a world is open. Here the account can come in as a guest, leave and come back.
+- The server recognises its owner **by name** (`IntegratedServer#isSingleplayerOwner`), from the profile it is given in its constructor. The
+  name and the ID that P1 says when coming in (`Minecraft#doWorldLoad`) have to be the same.
+- When the owner's connection closes, `ServerCommonPacketListenerImpl#onDisconnect` stops the server. `HostRelay` takes the owner away first
+  (`setSingleplayerProfile(null)`), and only gives the server the new one when both players are out: with them still in, the guest
+  who takes over would stop it by leaving, or `IntegratedPlayerList#canPlayerLogin` would not let them back in.
+- P1 leaves with `Minecraft#clearClientLevel`, which is what vanilla uses to go back to the configuration phase: unlike `disconnect`, it leaves
+  the server alone. Closing the old connection must not reach `onDisconnect` on the client, which would end the game, so it is
+  marked as one that is nobody's (`Guests#abandon`).
+- Chat is only signed if the profile is the account's (`ClientPacketListener#setKeyPair`), so another profile hosting on LAN sends no keys.
+
 ## Sodium 0.9.4 internals that matter
 
 - **World renderer is per `LevelRenderer`.** `mixin.core.render.world.LevelRendererMixin` creates a `SodiumWorldRenderer` in

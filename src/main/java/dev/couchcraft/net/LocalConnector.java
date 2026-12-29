@@ -15,29 +15,29 @@ import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 
 /**
- * Logs a guest into the integrated server over an in-process memory channel, exactly the way vanilla
- * logs in the host. Memory connections skip authentication, so the server creates an offline profile from the name.
+ * Logs a player into the integrated server over an in-process memory channel, exactly the way vanilla
+ * logs in the host when a world opens. Memory connections skip authentication, so the server creates an offline profile from the name.
  */
-public final class GuestConnector {
+public final class LocalConnector {
 	private static final Map<IntegratedServer, SocketAddress> MEMORY_ADDRESSES = new WeakHashMap<>();
 
-	private GuestConnector() {
+	private LocalConnector() {
 	}
 
-	public static Connection connect(final Minecraft minecraft, final PlayerContext guest) {
+	public static Connection connect(final Minecraft minecraft, final PlayerContext player) {
 		IntegratedServer server = minecraft.getSingleplayerServer();
 		if (server == null) {
-			throw new IllegalStateException("Guests can only join a singleplayer world");
+			throw new IllegalStateException("There is no world to join");
 		}
 
 		SocketAddress address = MEMORY_ADDRESSES.computeIfAbsent(server, s -> s.getConnection().startMemoryChannel());
 		Connection connection = Connection.connectToLocalServer(address);
-		try (Couch.Scope ignored = Couch.enter(guest)) {
+		try (Couch.Scope ignored = Couch.enter(player)) {
 			ClientHandshakePacketListenerImpl listener = new ClientHandshakePacketListenerImpl(
 				connection, minecraft, null, null, false, null, status -> {}, new LevelLoadTracker(), null
 			);
 			connection.initiateServerboundPlayConnection(ServerConnectionDetails.local(address), listener);
-			connection.send(new ServerboundHelloPacket(guest.name(), guest.profile().id()));
+			connection.send(new ServerboundHelloPacket(player.name(), player.profile().id()));
 			// Vanilla ticks a connection that is still logging in through Minecraft.pendingConnection.
 			((MinecraftAccessor)minecraft).couchcraft$setPendingConnection(connection);
 		}

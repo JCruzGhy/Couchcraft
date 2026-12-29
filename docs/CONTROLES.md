@@ -15,9 +15,12 @@ Los nombres de los botones son los de un mando de Xbox. En otros mandos cuenta l
 | Quiero… | Hago esto |
 | --- | --- |
 | Seguir con el último mundo | **Continuar**, en el menú principal. El cursor ya empieza ahí |
+| Decir quién soy al abrirlo | Elegir una tarjeta y **A**, si el mundo o los [ajustes](AJUSTES.md#quién-abre-los-mundos) lo preguntan |
 | Entrar en la partida | **START** en un mando libre, elegir perfil y **A** |
 | Entrar en cuanto se abra el mundo | **START** en el menú principal, cuando P1 ya tiene mando, o mientras carga. Otra vez para cancelarlo |
 | Que un invitado salga | Mantener **BACK + START** algo más de un segundo |
+| Que salga quien abrió el mundo, y el otro siga | **Guardar y salir** en su pausa, y elegir **Irme yo**. El otro pasa a P1 tras unos segundos de carga |
+| Guardar y cerrar Minecraft | En la pausa de P1, el último botón |
 | Recuperar un mando desconectado | Conectarlo: vuelve solo a quien lo tenía |
 | Sustituirlo por otro mando | Conectar el otro y pulsar **START** |
 | Que P1 juegue con mando | **BACK** en un mando libre |

@@ -11,6 +11,7 @@ import dev.couchcraft.profile.Profiles;
 import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -69,19 +70,35 @@ public final class HostSeat {
 			return;
 		}
 
-		PlayerContext host = Couch.primary();
 		Profile profile = chosen != null ? chosen : Profiles.get().account();
 		chosen = null;
+		LOGGER.info("[Couchcraft] {} opens the world", profile.name());
+		give(minecraft, profile);
+	}
+
+	static void give(final Minecraft minecraft, final Profile profile) {
+		PlayerContext host = Couch.primary();
 		host.playAs(profile);
 		if (!Profiles.get().markPlayed(profile, host.pad != null ? host.pad.deviceKey() : null)) {
 			CouchToast.show(minecraft, Profiles.saveFailure());
 		}
+	}
 
-		LOGGER.info("[Couchcraft] {} opens the world", host.name());
+	/** Saves it and goes back to the title, with everyone who is in. */
+	public static void closeWorld(final Minecraft minecraft) {
+		Guests.removeAll(minecraft);
+		minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE);
+	}
+
+	/** The game too, without going through the title. */
+	public static void closeGame(final Minecraft minecraft) {
+		closeWorld(minecraft);
+		minecraft.stop();
 	}
 
 	/** The world has closed. */
 	public static void leave() {
+		HostRelay.cancel();
 		if (Couch.ready()) {
 			Couch.primary().playAs(Profiles.get().account());
 		}

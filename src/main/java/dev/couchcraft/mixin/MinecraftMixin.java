@@ -12,9 +12,11 @@ import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.HostRelay;
 import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.gui.LeaveWorldScreen;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.render.Compositor;
 import dev.couchcraft.sound.CreditsMusic;
@@ -60,6 +62,10 @@ public abstract class MinecraftMixin {
 	@Shadow
 	@Final
 	private Window window;
+
+	@Shadow
+	@Final
+	public Gui gui;
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void couchcraft$registerReloadListener(final GameConfig gameConfig, final CallbackInfo ci) {
@@ -287,12 +293,19 @@ public abstract class MinecraftMixin {
 		HostSeat.leave();
 	}
 
+	/** "Save and Quit" only takes a guest out, and P1 can leave without closing the world for the others. */
 	@Inject(method = "disconnectFromWorld", at = @At("HEAD"), cancellable = true)
-	private void couchcraft$guestSaveAndQuit(final Component message, final CallbackInfo ci) {
-		if (Couch.ready() && Couch.isGuestActive()) {
+	private void couchcraft$saveAndQuit(final Component message, final CallbackInfo ci) {
+		if (Couch.isGuestActive()) {
 			Guests.requestRemove(Couch.current());
 			ci.cancel();
+			return;
 		}
+
+		HostRelay.heir().ifPresent(heir -> {
+			this.gui.setScreen(new LeaveWorldScreen(heir));
+			ci.cancel();
+		});
 	}
 
 	@Inject(method = "resizeGui", at = @At("TAIL"))
