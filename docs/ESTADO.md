@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Controles y perfiles | Al volver de «Ver el mando» se sigue editando una copia. Si falla el guardado de la guía se avisa y se espera a la próxima entrada para enseñarla otra vez. Se conserva la prioridad del mando exacto sobre otro del mismo modelo. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) y `controllers` |
 | Menús que siguen abiertos | Al confirmar se comprueba que el viaje sigue permitido, que el jugador sigue ahí y que el mando continúa conectado. Pulsar y soltar un botón usan el mismo clic, también al desconectar el mando. | `session`, `menus` y `together` |
-| Partidas de prueba | Si falla la creación de perfiles, el paso falla sin quedarse en bucle. Los guiones comparten la conexión del mando, esperan su identificador SDL y comprueban que se abre el selector de perfiles. | [PlayersTest](../src/test/java/dev/couchcraft/dev/PlayersTest.java), `controllers`, `return` y `endurance` |
+| Partidas de prueba | Si falla la creación de perfiles, el paso falla sin quedarse en bucle. Los guiones comparten la conexión del mando y la espera de jugadores, esperan su identificador SDL y comprueban que se abre el selector de perfiles. | [PlayersTest](../src/test/java/dev/couchcraft/dev/PlayersTest.java), `controllers`, `return` y `endurance` |
 | Fabricación | Al cambiar el recetario se actualizan las alternativas de cada objeto y desaparecen las recetas retiradas. Los objetos que siguen en la lista conservan sus botones y su orden relativo. | `crafting` con palos de bambú y de tablones |
 
 ## Cambios de la 0.6.0-beta.1
@@ -113,6 +113,10 @@ Decisiones tomadas:
 
 | Alcance | Resultado registrado |
 | --- | --- |
+| 0.6.1-beta.1 en Windows 11, Java 25 | `gradlew.bat build --rerun-tasks`. Pasaron 623 ejecuciones de `test` y 126 de `compatTest`, sin omisiones. El JAR no lleva las herramientas de pruebas ni de despliegue. |
+| Partidas de la 0.6.1-beta.1 | Windows 11, RTX 5080 y mandos virtuales. `gradlew.bat matrix` entero, 18 de 18 sin fallos: 19 comprobaciones de la sesión, 28 de `controllers`, 27 de `menus`, 26 de `return`, 16 de `crafting`, 19 de `together`, 85 de `gameplay` (89 con todos los mods), 9 de `endurance` y 28 de `shaders`. `gameplay` en Vulkan y OpenGL, sin mods y con Sodium, y en Vulkan con Iris y con todos los mods. Después de juntar la espera de jugadores se repitieron siete, y se jugó `lan`, 6 comprobaciones con las dos copias en el mismo PC. |
+| Un fallo sin explicar en la 0.6.1-beta.1 | En una partida de `together`, P1 tenía la pausa abierta y falló `whole-window`. No se ha repetido en las tres siguientes. El guion no pulsa START en el mando de P1 y la pausa al perder el foco estaba desactivada: lo más probable es un Esc del teclado con esa ventana delante, pero no está demostrado. |
+| Sin repetir en la 0.6.1-beta.1 | `keyboard`, que usa el teclado y el ratón de verdad: se jugó por última vez en la rama de Windows. Tampoco se han usado mandos físicos. |
 | 0.6.0-beta.1 en Windows 11, Java 25 | `gradlew.bat build`. Pasaron 620 ejecuciones de `test` y 126 de `compatTest`, sin omisiones. |
 | Partidas de la 0.6.0-beta.1 | Windows 11, RTX 5080, Vulkan y mandos virtuales. Sin fallos en la última de cada una: 18 comprobaciones de la sesión, 27 de `controllers`, 27 de `menus`, 26 de `return`, 16 de `crafting`, 18 de `together`, 85 de `gameplay` y 9 de `endurance`. Con todos los mods de la [tabla de dependencias](REVISION-26.4.1.md#dependencias-de-la-revisión) a la vez, 89 de `gameplay` y 9 de `endurance`. Con Iris y Complementary, en Vulkan y OpenGL, `endurance` y 28 de `shaders` en cada uno. |
 | Sin repetir en la 0.6.0-beta.1 | `keyboard`, `lan`, y `gameplay` con Sodium, con Iris o en OpenGL: se jugaron por última vez en la rama de Windows. |
