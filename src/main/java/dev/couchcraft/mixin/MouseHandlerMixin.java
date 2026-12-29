@@ -1,5 +1,6 @@
 package dev.couchcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
@@ -47,6 +48,12 @@ public abstract class MouseHandlerMixin {
 		if (frame != null && this.couchcraft$isReal()) {
 			cir.setReturnValue((this.ypos - frame.screenY()) * frame.guiScaledHeight() / frame.screenHeight());
 		}
+	}
+
+	/** On Windows and Linux vanilla polls the physical keyboard again when an inventory closes. Only P1 owns it. */
+	@WrapWithCondition(method = "grabMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;setAll()V"))
+	private boolean couchcraft$restoreOnlyRealKeyboard() {
+		return this.couchcraft$isReal();
 	}
 
 	/** Vanilla puts the cursor in the middle of the window when a screen opens or closes: here, of P1's own view. */
