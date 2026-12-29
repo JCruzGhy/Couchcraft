@@ -58,6 +58,8 @@
 	"couchcraft.profiles.play": "Play as %s",
 	"couchcraft.profiles.saved": "Saved profiles",
 	"couchcraft.profiles.playing_as": "playing as %s",
+	"couchcraft.profiles.removed": "This profile is no longer available",
+	"couchcraft.profiles.save_failed": "Could not save profiles. Check the config folder and try again.",
 	"couchcraft.profiles.new": "New profile",
 	"couchcraft.profiles.rename": "Rename",
 	"couchcraft.profiles.rename_title": "Rename %s",

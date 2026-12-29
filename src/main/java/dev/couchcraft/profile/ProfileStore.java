@@ -27,6 +27,41 @@ final class ProfileStore {
 	private ProfileStore() {
 	}
 
+	/** A missing file means a fresh installation. Only recover when an existing file cannot be read. */
+	static @Nullable List<Profile> load(final Path path) {
+		List<Profile> profiles = read(path);
+		if (profiles == null && Files.exists(path)) {
+			for (String generation : List.of("backup", "previous")) {
+				Path backup = backupPath(path, generation);
+				profiles = read(backup);
+				if (profiles != null) {
+					LOGGER.warn("[Couchcraft] Recovered profiles from {}", backup);
+					break;
+				}
+			}
+		}
+
+		return profiles;
+	}
+
+	private static Path backupPath(final Path path, final String generation) {
+		return path.resolveSibling(path.getFileName().toString().replace(".json", "." + generation + ".json"));
+	}
+
+	/** Keep the last two sets of identities. Controller changes refresh the latest copy without rotating the older one. */
+	static boolean save(final Path path, final @Nullable List<Profile> previous, final List<Profile> next) {
+		if (!write(path, next)) {
+			return false;
+		}
+
+		if (previous != null) {
+			write(backupPath(path, "previous"), previous);
+		}
+
+		write(backupPath(path, "backup"), next);
+		return true;
+	}
+
 	/**
 	 * The profiles in {@code path}, or null if there is no file or it can't be read. An entry that isn't valid is skipped
 	 * without affecting the others. The file itself is never changed here, and it is copied if anything in it was lost.
@@ -50,6 +85,9 @@ final class ProfileStore {
 
 		if (!complete) {
 			ConfigFiles.backUp(path);
+			if (profiles.isEmpty()) {
+				return null;
+			}
 		}
 
 		return profiles;
@@ -91,12 +129,12 @@ final class ProfileStore {
 		return profiles;
 	}
 
-	static void write(final Path path, final List<Profile> profiles) {
+	static boolean write(final Path path, final List<Profile> profiles) {
 		JsonArray array = new JsonArray();
 		profiles.forEach(profile -> array.add(toJson(profile)));
 		JsonObject root = new JsonObject();
 		root.add("profiles", array);
-		ConfigFiles.write(path, root);
+		return ConfigFiles.write(path, root);
 	}
 
 	private static Profile fromJson(final JsonObject json) {

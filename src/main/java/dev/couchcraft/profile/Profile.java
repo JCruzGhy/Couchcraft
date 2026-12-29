@@ -19,6 +19,13 @@ public final class Profile {
 		this.name = name;
 	}
 
+	Profile copy() {
+		Profile copy = new Profile(this.id, this.name);
+		copy.lastDevice = this.lastDevice;
+		copy.lastPlayed = this.lastPlayed;
+		return copy;
+	}
+
 	public UUID id() {
 		return this.id;
 	}

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -52,14 +53,26 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 	/** Makes a new profile. */
 	public static NameEntryScreen create(final Screen parent, final Consumer<Profile> onCreated) {
 		return new NameEntryScreen(
-			Component.translatable("couchcraft.profiles.new"), parent, null, Profiles.suggestName(), name -> onCreated.accept(Profiles.create(name)), () -> {}
+			Component.translatable("couchcraft.profiles.new"), parent, null, Profiles.get().suggestName(), name -> {
+				Profile created = Profiles.get().create(name);
+				if (created == null) {
+					CouchToast.show(Minecraft.getInstance(), Profiles.saveFailure());
+				} else {
+					onCreated.accept(created);
+				}
+			}, () -> {}
 		);
 	}
 
 	/** Renames {@code profile}, or deletes it. */
 	public static NameEntryScreen rename(final Screen parent, final Profile profile, final Runnable onChanged) {
 		return new NameEntryScreen(Component.translatable("couchcraft.profiles.rename_title", profile.name()), parent, profile, profile.name(), name -> {
-			Profiles.rename(profile, name);
+			Component issue = Profiles.get().rename(profile, name);
+			if (issue != null) {
+				CouchToast.show(Minecraft.getInstance(), issue);
+				return;
+			}
+
 			onChanged.run();
 		}, onChanged);
 	}
@@ -176,13 +189,14 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 			return;
 		}
 
-		Component issue = Profiles.problemWith(this.box.getValue(), this.renaming);
+		Component issue = Profiles.get().problemWith(this.box.getValue(), this.renaming);
 		this.done.active = issue == null;
 		this.problem.setMessage(issue == null ? Component.empty() : issue.copy().withStyle(ChatFormatting.RED));
 	}
 
 	private void finish() {
-		if (this.box != null && Profiles.problemWith(this.box.getValue(), this.renaming) == null) {
+		this.validate();
+		if (this.box != null && this.done != null && this.done.active) {
 			this.onNamed.accept(this.box.getValue());
 		}
 	}
@@ -191,7 +205,10 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 		this.minecraft.gui.setScreen(new ConfirmScreen(
 			confirmed -> {
 				if (confirmed) {
-					Profiles.delete(profile);
+					Component issue = Profiles.get().delete(profile);
+					if (issue != null) {
+						CouchToast.show(this.minecraft, issue);
+					}
 				}
 
 				this.onDeleted.run();

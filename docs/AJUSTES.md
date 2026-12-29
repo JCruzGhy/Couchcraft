@@ -33,3 +33,18 @@ varios jugadores, baja primero la distancia de visión.
 
 Hay un ajuste que solo está en el archivo `config/couchcraft.json`: con `"guestsInheritCheats": false`, los invitados no pueden usar
 comandos aunque el mundo tenga los trucos activados.
+
+## Si falla el guardado
+
+Si aparece un aviso al guardar, revisa el espacio libre y los permisos de escritura de la carpeta `config/`.
+El cambio fallido se descarta. Vuelve a intentarlo después de corregir el problema.
+
+Couchcraft guarda los perfiles en `config/couchcraft-profiles.json`. Si el archivo existe pero está dañado,
+intenta conservar el original en `couchcraft-profiles.broken.json` y aprovechar las entradas válidas. Si no
+puede leer ningún perfil, prueba primero `couchcraft-profiles.backup.json` y luego `couchcraft-profiles.previous.json`.
+Una lista vacía válida se respeta.
+
+Para recuperar manualmente un perfil borrado por error, cierra el juego antes de crear, borrar o renombrar otro
+perfil. Guarda una copia de los archivos actuales en otra carpeta. La copia `couchcraft-profiles.previous.json`
+contiene la lista anterior al último cambio de perfiles. Si contiene el perfil buscado, copia su contenido a
+`couchcraft-profiles.json` y vuelve a abrir el juego. La restauración afecta a la lista completa.

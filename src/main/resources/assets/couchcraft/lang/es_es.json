@@ -58,6 +58,8 @@
 	"couchcraft.profiles.play": "Jugar como %s",
 	"couchcraft.profiles.saved": "Perfiles guardados",
 	"couchcraft.profiles.playing_as": "juega como %s",
+	"couchcraft.profiles.removed": "Este perfil ya no está disponible",
+	"couchcraft.profiles.save_failed": "No se pudieron guardar los perfiles. Revisa la carpeta config e inténtalo de nuevo.",
 	"couchcraft.profiles.new": "Nuevo perfil",
 	"couchcraft.profiles.rename": "Renombrar",
 	"couchcraft.profiles.rename_title": "Renombrar a %s",

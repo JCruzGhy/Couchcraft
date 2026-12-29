@@ -23,16 +23,29 @@ import org.slf4j.Logger;
 public final class Profiles {
 	public static final int MAX_NAME_LENGTH = 16;
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private static final List<Profile> PROFILES = new ArrayList<>();
-	private static boolean loaded;
+	private static @Nullable Profiles instance;
+	private final Path path;
+	private final String hostName;
+	private final List<Profile> profiles;
 
-	private Profiles() {
+	public Profiles(final Path path, final String hostName) {
+		this.path = path;
+		this.hostName = hostName;
+		List<Profile> saved = ProfileStore.load(path);
+		this.profiles = saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), hostName);
+	}
+
+	public static Profiles get() {
+		if (instance == null) {
+			instance = new Profiles(ConfigFiles.path("couchcraft-profiles.json"), Minecraft.getInstance().getUser().getName());
+		}
+
+		return instance;
 	}
 
 	/** All profiles, most recently played first. */
-	public static List<Profile> all() {
-		ensureLoaded();
-		List<Profile> sorted = new ArrayList<>(PROFILES);
+	public List<Profile> all() {
+		List<Profile> sorted = new ArrayList<>(this.profiles);
 		sorted.sort(Comparator.comparingLong(Profile::lastPlayed).reversed());
 		return sorted;
 	}
@@ -47,8 +60,8 @@ public final class Profiles {
 	}
 
 	/** The free profile this controller last played with, or else the most recent free profile. */
-	public static @Nullable Profile suggestFor(final @Nullable String deviceKey) {
-		List<Profile> free = all().stream().filter(profile -> !inUse(profile)).toList();
+	public @Nullable Profile suggestFor(final @Nullable String deviceKey) {
+		List<Profile> free = this.all().stream().filter(profile -> !inUse(profile)).toList();
 		return free.stream()
 			.filter(profile -> deviceKey != null && deviceKey.equals(profile.lastDevice))
 			.findFirst()
@@ -56,8 +69,24 @@ public final class Profiles {
 			.orElse(null);
 	}
 
+	/** A picker or editor can outlive a deletion, even if a new profile now has the same UUID. */
+	public @Nullable Component unavailable(final Profile profile) {
+		if (!this.profiles.contains(profile)) {
+			return Component.translatable("couchcraft.profiles.removed");
+		}
+
+		return inUse(profile) ? Component.translatable("couchcraft.join.in_use", profile.name()) : null;
+	}
+
 	/** Why {@code name} can't be used for {@code profile} (null to create), or null if it's fine. */
-	public static @Nullable Component problemWith(final String name, final @Nullable Profile profile) {
+	public @Nullable Component problemWith(final String name, final @Nullable Profile profile) {
+		if (profile != null) {
+			Component issue = this.unavailable(profile);
+			if (issue != null) {
+				return issue;
+			}
+		}
+
 		if (name.length() < 3) {
 			return Component.translatable("couchcraft.name.too_short");
 		}
@@ -66,11 +95,11 @@ public final class Profiles {
 			return Component.translatable("couchcraft.name.invalid");
 		}
 
-		if (name.equalsIgnoreCase(Minecraft.getInstance().getUser().getName())) {
+		if (name.equalsIgnoreCase(this.hostName)) {
 			return Component.translatable("couchcraft.name.host");
 		}
 
-		for (Profile other : all()) {
+		for (Profile other : this.all()) {
 			if (other != profile && other.name.equalsIgnoreCase(name)) {
 				return Component.translatable("couchcraft.name.taken");
 			}
@@ -83,12 +112,15 @@ public final class Profiles {
 		return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_';
 	}
 
-	public static Profile create(final String name) {
-		ensureLoaded();
+	public @Nullable Profile create(final String name) {
+		if (this.problemWith(name, null) != null) {
+			return null;
+		}
+
 		// A new profile starts with the ID a player of that name always had, so a world that already knows
 		// "Steve" from earlier still has Steve's things; renaming later keeps this ID.
 		UUID id = UUIDUtil.createOfflinePlayerUUID(name);
-		for (Profile other : PROFILES) {
+		for (Profile other : this.profiles) {
 			if (other.id.equals(id)) {
 				id = UUID.randomUUID();
 				break;
@@ -97,67 +129,100 @@ public final class Profiles {
 
 		Profile profile = new Profile(id, name);
 		profile.lastPlayed = System.currentTimeMillis();
-		PROFILES.add(profile);
-		save();
+		List<Profile> next = new ArrayList<>(this.profiles);
+		next.add(profile);
+		if (!this.save(next)) {
+			return null;
+		}
+
+		this.profiles.add(profile);
 		LOGGER.info("[Couchcraft] Created profile {}", name);
 		return profile;
 	}
 
-	public static void rename(final Profile profile, final String name) {
+	public @Nullable Component rename(final Profile profile, final String name) {
+		Component issue = this.problemWith(name, profile);
+		if (issue != null) {
+			return issue;
+		}
+
+		List<Profile> next = new ArrayList<>(this.profiles);
+		Profile renamed = profile.copy();
+		renamed.name = name;
+		next.set(next.indexOf(profile), renamed);
+		if (!this.save(next)) {
+			return saveFailure();
+		}
+
 		LOGGER.info("[Couchcraft] Renamed profile {} to {} (saves stay with it)", profile.name, name);
 		profile.name = name;
-		save();
+		return null;
 	}
 
-	public static void delete(final Profile profile) {
-		PROFILES.remove(profile);
-		save();
+	public @Nullable Component delete(final Profile profile) {
+		Component issue = this.unavailable(profile);
+		if (issue != null) {
+			return issue;
+		}
+
+		List<Profile> next = new ArrayList<>(this.profiles);
+		next.remove(profile);
+		if (!this.save(next)) {
+			return saveFailure();
+		}
+
+		this.profiles.remove(profile);
 		LOGGER.info("[Couchcraft] Deleted profile {}", profile.name);
+		return null;
 	}
 
 	/** Remembers that {@code profile} just started playing, with {@code deviceKey} if it's on a controller. */
-	public static void markPlayed(final Profile profile, final @Nullable String deviceKey) {
-		profile.lastPlayed = System.currentTimeMillis();
+	public boolean markPlayed(final Profile profile, final @Nullable String deviceKey) {
+		int index = this.profiles.indexOf(profile);
+		if (index < 0) {
+			return false;
+		}
+
+		List<Profile> next = this.profiles.stream().map(Profile::copy).toList();
+		next.get(index).lastPlayed = System.currentTimeMillis();
 		if (deviceKey != null) {
-			for (Profile other : PROFILES) {
-				if (other != profile && deviceKey.equals(other.lastDevice)) {
+			for (Profile other : next) {
+				if (deviceKey.equals(other.lastDevice)) {
 					other.lastDevice = null;
 				}
 			}
 
-			profile.lastDevice = deviceKey;
+			next.get(index).lastDevice = deviceKey;
 		}
 
-		save();
+		if (!ProfileStore.save(this.path, null, next)) {
+			return false;
+		}
+
+		// Keep the objects held by active players and open pickers.
+		for (int i = 0; i < next.size(); i++) {
+			this.profiles.get(i).lastPlayed = next.get(i).lastPlayed;
+			this.profiles.get(i).lastDevice = next.get(i).lastDevice;
+		}
+
+		return true;
 	}
 
 	/** A free default name like "Player5". */
-	public static String suggestName() {
+	public String suggestName() {
 		for (int n = 2; ; n++) {
 			String name = "Player" + n;
-			if (problemWith(name, null) == null) {
+			if (this.problemWith(name, null) == null) {
 				return name;
 			}
 		}
 	}
 
-	// ---------------------------------------------------------------- storage
-
-	private static Path path() {
-		return ConfigFiles.path("couchcraft-profiles.json");
+	public static Component saveFailure() {
+		return Component.translatable("couchcraft.profiles.save_failed");
 	}
 
-	private static void ensureLoaded() {
-		if (loaded) {
-			return;
-		}
-
-		loaded = true;
-		List<Profile> saved = ProfileStore.read(path());
-		PROFILES.addAll(saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), Minecraft.getInstance().getUser().getName()));
-	}
-
-	private static void save() {
-		ProfileStore.write(path(), PROFILES);
+	private boolean save(final List<Profile> next) {
+		return ProfileStore.save(this.path, this.profiles, next);
 	}
 }

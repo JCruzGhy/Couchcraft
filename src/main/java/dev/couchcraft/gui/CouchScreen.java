@@ -133,7 +133,7 @@ public final class CouchScreen extends OptionsSubScreen {
 
 	private void addProfiles() {
 		this.list.addHeader(Component.translatable("couchcraft.settings.profiles"));
-		for (Profile profile : Profiles.all()) {
+		for (Profile profile : Profiles.get().all()) {
 			PlayerContext user = Profiles.playerUsing(profile);
 			MutableComponent label = white(profile.name());
 			if (user != null) {
@@ -261,7 +261,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		return List.of(
 			ScreenLayout.players().stream().map(player -> player.name).toList(),
 			CouchConfig.get().twoPlayerLayout,
-			Profiles.all().stream().map(Profile::name).toList(),
+			Profiles.get().all().stream().map(Profile::name).toList(),
 			Gamepads.connected()
 		);
 	}

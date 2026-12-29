@@ -133,7 +133,10 @@ point are saved with the world, the same way as in multiplayer. Guests keep that
 - Each profile has its own save in every world you play, so the same profile can be in three different worlds.
 
 Profiles live in `config/couchcraft-profiles.json`. If that file ever has something invalid, the profiles that can be
-read are kept and the original is copied to `couchcraft-profiles.broken.json`. The host plays as their own Minecraft account, as always.
+read are kept and the original is copied to `couchcraft-profiles.broken.json`. If an existing file cannot be read,
+Couchcraft tries `couchcraft-profiles.backup.json`, then `couchcraft-profiles.previous.json`. The latter keeps the
+profile list before the last create, rename or delete. A failed save shows an in-game warning and leaves the previous
+values in place. The host plays as their own Minecraft account.
 
 ### House rules
 

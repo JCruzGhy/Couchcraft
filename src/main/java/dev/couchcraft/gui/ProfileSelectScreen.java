@@ -56,7 +56,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 
 	@Override
 	protected void addOptions() {
-		Profile suggested = Profiles.suggestFor(this.deviceKey);
+		Profile suggested = Profiles.get().suggestFor(this.deviceKey);
 		if (suggested != null) {
 			MutableComponent play = Component.translatable("couchcraft.profiles.play", suggested.name());
 			if (this.deviceKey != null && this.deviceKey.equals(suggested.lastDevice())) {
@@ -69,7 +69,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 		}
 
 		this.list.addHeader(Component.translatable("couchcraft.profiles.saved"));
-		for (Profile profile : Profiles.all()) {
+		for (Profile profile : Profiles.get().all()) {
 			PlayerContext user = Profiles.playerUsing(profile);
 			MutableComponent label = Component.literal(profile.name());
 			if (user != null) {

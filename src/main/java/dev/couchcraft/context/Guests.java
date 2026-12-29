@@ -1,6 +1,7 @@
 package dev.couchcraft.context;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.gui.CouchToast;
 import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.net.GuestConnector;
@@ -65,8 +66,9 @@ public final class Guests {
 			return Component.translatable("couchcraft.join.no_world");
 		}
 
-		if (Profiles.inUse(profile)) {
-			return Component.translatable("couchcraft.join.in_use", profile.name());
+		Component issue = Profiles.get().unavailable(profile);
+		if (issue != null) {
+			return issue;
 		}
 
 		// Never log in over someone already on the server (a LAN friend with the same name or ID would be kicked).
@@ -135,8 +137,9 @@ public final class Guests {
 		}
 
 		// The profile screen already says why; this is for the moment between choosing and getting here.
-		if (profileProblem(minecraft, profile) != null) {
-			LOGGER.warn("[Couchcraft] {} can't join any more", profile.name());
+		Component problem = profileProblem(minecraft, profile);
+		if (problem != null) {
+			CouchToast.show(minecraft, problem);
 			requestRemove(guest);
 			return;
 		}
@@ -146,7 +149,10 @@ public final class Guests {
 		guest.profileId = profile.id();
 		guest.badgeSince = System.currentTimeMillis();
 		GuestIds.add(guest.name, guest.profileId);
-		Profiles.markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null);
+		if (!Profiles.get().markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null)) {
+			CouchToast.show(minecraft, Profiles.saveFailure());
+		}
+
 		try (Couch.Scope ignored = Couch.enter(guest)) {
 			minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", guest.name)));
 		}

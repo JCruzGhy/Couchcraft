@@ -175,10 +175,11 @@ final class SessionSuite extends Suite {
 			this.pad.button(Gamepad.START, false);
 			Players.checkCount("leave-combo", 3);
 		});
-		this.at(500L, "rename P2's profile to Steve", () -> Profiles.all()
-			.stream()
-			.filter(profile -> profile.name().equals(this.savedName))
-			.forEach(profile -> Profiles.rename(profile, "Steve")));
+		this.at(500L, "rename P2's profile to Steve", () -> {
+			var profile = Profiles.get().all().stream().filter(p -> p.id().equals(this.savedId)).findFirst().orElseThrow();
+			Component issue = Profiles.get().rename(profile, "Steve");
+			check("rename-after-leave", issue == null, issue == null ? "P2 is now Steve" : issue.getString());
+		});
 		this.capture(2_500L, "05-3p");
 		this.at(1_000L, "the host pauses", () -> Minecraft.getInstance().pauseGame(false));
 		this.capture(2_000L, "06-host-paused");
@@ -300,7 +301,7 @@ final class SessionSuite extends Suite {
 			Component rename = Component.translatable("couchcraft.profiles.rename");
 			this.at(500L, "P1 makes a profile", () -> Players.click(0, Component.translatable("couchcraft.profiles.new")));
 			this.at(300L, "with the suggested name", () -> {
-				this.profileName = Profiles.suggestName();
+				this.profileName = Profiles.get().suggestName();
 				Players.click(0, CommonComponents.GUI_DONE);
 			});
 			this.at(300L, "check it's there", () -> checkNewestProfile("profile-created", this.profileName));
@@ -312,7 +313,7 @@ final class SessionSuite extends Suite {
 			this.at(300L, "with the red button", () -> Players.click(0, Component.translatable("couchcraft.name.delete")));
 			this.at(300L, "and is sure", () -> Players.click(0, CommonComponents.GUI_YES));
 			this.at(300L, "check it's gone", () -> {
-				boolean gone = Profiles.all().stream().noneMatch(profile -> profile.name().equals(this.profileName + "x"));
+				boolean gone = Profiles.get().all().stream().noneMatch(profile -> profile.name().equals(this.profileName + "x"));
 				check("profile-deleted", gone && Players.get(0).gui.screen() instanceof CouchScreen, "gone = " + gone + ", P1 screen " + Players.get(0).gui.screen());
 			});
 			this.at(500L, "P1 closes the settings, P2 pauses", () -> {
@@ -359,7 +360,7 @@ final class SessionSuite extends Suite {
 	}
 
 	private static void checkNewestProfile(final String name, final String expected) {
-		String newest = Profiles.all().getFirst().name();
+		String newest = Profiles.get().all().getFirst().name();
 		check(name, newest.equals(expected), "newest profile is " + newest + " (expected " + expected + ")");
 	}
 

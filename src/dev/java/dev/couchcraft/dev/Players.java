@@ -57,8 +57,15 @@ final class Players {
 
 	/** Adds a guest with a free profile, or a new one. One for each step: the profile is taken once they join. */
 	static void addGuest() {
-		Profile free = Profiles.suggestFor(null);
-		Guests.requestAdd(free != null ? free : Profiles.create(Profiles.suggestName()));
+		Profile free = Profiles.get().suggestFor(null);
+		if (free == null) {
+			free = Profiles.get().create(Profiles.get().suggestName());
+			if (free == null) {
+				throw new IllegalStateException("Could not save the test profile");
+			}
+		}
+
+		Guests.requestAdd(free);
 	}
 
 	/** Whether there are that many, all of them in the world with no screen open. */
