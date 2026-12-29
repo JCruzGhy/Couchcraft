@@ -12,6 +12,7 @@ import dev.couchcraft.profile.Profiles;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -54,6 +55,10 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	@Override
 	protected void addOptions() {
 		this.addSettings();
+		if (this.profile != null) {
+			this.addOwnOptions();
+		}
+
 		this.addButtons();
 	}
 
@@ -118,6 +123,26 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 				.width(150)
 				.build()
 		);
+	}
+
+	/** What Minecraft's options have for everyone. P1 changes it there. */
+	private void addOwnOptions() {
+		ControlSettings controls = this.edited;
+		this.list.addHeader(Component.translatable("couchcraft.controls.own_options"));
+		this.list.addSmall(
+			CycleButton.<Optional<Boolean>>builder(ControlsScreen::autoJumpLabel, Optional.ofNullable(controls.autoJump))
+				.withValues(Optional.empty(), Optional.of(true), Optional.of(false))
+				.create(Component.translatable("options.autoJump"), (button, value) -> controls.autoJump = value.orElse(null)),
+			new CouchSlider(Component.translatable("options.fov"), ControlSettings.FOV, controls.fov, value -> controls.fov = value, ControlsScreen::fovLabel)
+		);
+	}
+
+	private static Component autoJumpLabel(final Optional<Boolean> value) {
+		return value.map(CommonComponents::optionStatus).orElse(Component.translatable("couchcraft.controls.as_everyone"));
+	}
+
+	private static String fovLabel(final float value) {
+		return value < ControlSettings.MIN_FOV ? Component.translatable("couchcraft.controls.as_everyone").getString() : String.valueOf(Math.round(value));
 	}
 
 	private void addButtons() {

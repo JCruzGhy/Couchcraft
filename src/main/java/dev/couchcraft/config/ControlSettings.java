@@ -13,6 +13,10 @@ public final class ControlSettings {
 	public static final Range STICK_DEADZONE = new Range(0.05F, 0.40F);
 	public static final Range CURSOR_SPEED = new Range(100.0F, 800.0F);
 
+	/** Below this, a player sees as Minecraft's options say. */
+	public static final int MIN_FOV = 30;
+	public static final Range FOV = new Range(MIN_FOV - 1.0F, 110.0F);
+
 	/** Turn speed with the stick fully tilted, degrees per second. */
 	public float lookSpeedYaw = 280.0F;
 	public float lookSpeedPitch = 190.0F;
@@ -29,6 +33,10 @@ public final class ControlSettings {
 	public boolean buttonHints = true;
 	/** Crafting tables open a list of what can be made, instead of their slots. */
 	public boolean craftFromList = true;
+	/** Climb blocks by walking into them. Null for what Minecraft's options say. */
+	public @Nullable Boolean autoJump;
+	/** Field of view in degrees, or less than {@link #MIN_FOV} for what Minecraft's options say. */
+	public float fov = FOV.min();
 	/** Every action has a button, and no button has two. */
 	private Map<PadAction, PadButton> buttons = defaultButtons();
 
@@ -59,6 +67,16 @@ public final class ControlSettings {
 		this.buttons.put(action, button);
 	}
 
+	/** @param minecrafts what the options say */
+	public boolean autoJump(final boolean minecrafts) {
+		return this.autoJump != null ? this.autoJump : minecrafts;
+	}
+
+	/** @param minecrafts what the options say */
+	public int fov(final int minecrafts) {
+		return this.fov < MIN_FOV ? minecrafts : Math.round(this.fov);
+	}
+
 	public ControlSettings copy() {
 		return ConfigFiles.GSON.fromJson(ConfigFiles.GSON.toJsonTree(this), ControlSettings.class);
 	}
@@ -74,6 +92,7 @@ public final class ControlSettings {
 		this.lookSpeedPitch = LOOK_SPEED_PITCH.clamp(this.lookSpeedPitch, defaults.lookSpeedPitch);
 		this.stickDeadzone = STICK_DEADZONE.clamp(this.stickDeadzone, defaults.stickDeadzone);
 		this.cursorSpeed = CURSOR_SPEED.clamp(this.cursorSpeed, defaults.cursorSpeed);
+		this.fov = FOV.clamp(this.fov, defaults.fov);
 
 		Map<PadAction, PadButton> saved = this.buttons;
 		this.buttons = defaults.buttons;

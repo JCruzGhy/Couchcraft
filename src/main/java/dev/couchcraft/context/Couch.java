@@ -71,10 +71,12 @@ public final class Couch {
 	static void add(final PlayerContext guest) {
 		CONTEXTS.add(guest);
 		CONTEXTS.sort(Comparator.comparingInt(context -> context.slot));
+		ScreenLayout.share();
 	}
 
 	static void remove(final PlayerContext guest) {
 		CONTEXTS.remove(guest);
+		ScreenLayout.share();
 	}
 
 	// ---------------------------------------------------------------- scopes
@@ -144,6 +146,15 @@ public final class Couch {
 				}
 			}
 		}
+	}
+
+	/** Like {@link #forEachGuest}, for what only matters to those who can be seen. */
+	public static void forEachVisibleGuest(final Runnable action) {
+		forEachGuest(() -> {
+			if (!ScreenLayout.isHidden(current)) {
+				action.run();
+			}
+		});
 	}
 
 	/** Runs {@code action} as the primary player, inside its viewport when split. */

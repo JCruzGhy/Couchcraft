@@ -161,6 +161,10 @@ public abstract class MinecraftMixin {
 				minecraft.level.update();
 			}
 
+			if (ScreenLayout.isHidden(Couch.current())) {
+				return;
+			}
+
 			minecraft.gameRenderer.update(deltaTracker);
 			((MinecraftAccessor)minecraft).couchcraft$pick(deltaTracker.getGameTimeDeltaPartialTick(false));
 			minecraft.gameRenderer.gameRenderState().framerateLimit = framerateLimit;
@@ -172,7 +176,7 @@ public abstract class MinecraftMixin {
 	private void couchcraft$renderEveryPlayer(final GameRenderer instance, final Operation<Void> original) {
 		Couch.asPrimary(() -> original.call(instance));
 		if (Couch.isSplit()) {
-			Couch.forEachGuest(() -> original.call(Minecraft.getInstance().gameRenderer));
+			Couch.forEachVisibleGuest(() -> original.call(Minecraft.getInstance().gameRenderer));
 			Compositor.composite(Couch.contexts(), this.window.getWidth(), this.window.getHeight());
 		}
 	}

@@ -3,6 +3,7 @@
 	"package": "dev.couchcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"CameraMixin",
 		"ClientCommonPacketListenerImplMixin",
 		"ClientConfigurationPacketListenerImplMixin",
 		"ClientHandshakePacketListenerImplMixin",
@@ -15,6 +16,7 @@
 		"MenuScreensMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"MultiPlayerGameModeMixin",
 		"OptionsMixin",
 		"PauseScreenMixin",
 		"PacketProcessorMixin",

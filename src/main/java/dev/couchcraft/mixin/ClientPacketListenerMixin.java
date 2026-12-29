@@ -4,14 +4,18 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.input.CouchInput;
+import dev.couchcraft.input.Rumble;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.sounds.MusicManager;
+import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin {
@@ -28,6 +32,11 @@ public abstract class ClientPacketListenerMixin {
 	@WrapWithCondition(method = "handleLogin", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/server/IntegratedServer;setUUID(Ljava/util/UUID;)V"))
 	private boolean couchcraft$hostStaysOwner(final IntegratedServer instance, final UUID uuid) {
 		return !Couch.isGuestActive();
+	}
+
+	@Inject(method = "handleExplosion", at = @At("TAIL"))
+	private void couchcraft$feelTheExplosion(final ClientboundExplodePacket packet, final CallbackInfo ci) {
+		Rumble.onExplosion(packet.center(), packet.radius());
 	}
 
 	/** A guest changing dimension must not cut the host's music. */

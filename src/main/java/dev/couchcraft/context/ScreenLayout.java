@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /** Which {@link ScreenPart} of the window each player has. */
@@ -16,6 +17,8 @@ public final class ScreenLayout {
 		.thenComparingInt(player -> player.slot);
 	private static final Logger LOGGER = LogUtils.getLogger();
 
+	/** Who has the whole window for a while, with the others still playing out of sight. */
+	private static @Nullable PlayerContext alone;
 	private static boolean dirty = true;
 	private static int lastWidth = -1;
 	private static int lastHeight = -1;
@@ -30,7 +33,7 @@ public final class ScreenLayout {
 	}
 
 	private static List<ScreenPart> partsFor(final int players) {
-		return ScreenPart.forPlayers(players, CouchConfig.get().twoPlayerLayout);
+		return ScreenPart.forPlayers(players, CouchConfig.get().twoPlayerLayout, CouchConfig.get().threePlayerLayout);
 	}
 
 	/** Everyone, in the order of their {@link #parts()}. */
@@ -69,6 +72,27 @@ public final class ScreenLayout {
 		order.get(b).screenOrder = a;
 	}
 
+	/** Gives {@code player} the whole window until one of the others touches their controller, or anybody comes or goes. */
+	public static void giveWindowTo(final PlayerContext player) {
+		if (Couch.isSplit()) {
+			alone = player;
+			dirty = true;
+		}
+	}
+
+	/** Somebody out of sight is back, or who is here has changed. */
+	public static void share() {
+		if (alone != null) {
+			alone = null;
+			dirty = true;
+		}
+	}
+
+	/** Whether {@code player} is playing out of sight, because someone else has the whole window. */
+	public static boolean isHidden(final PlayerContext player) {
+		return alone != null && alone != player;
+	}
+
 	/** Players, their order or the two-player layout changed: lay everything out again before the next frame. */
 	public static void markDirty() {
 		dirty = true;
@@ -104,7 +128,7 @@ public final class ScreenLayout {
 		List<ScreenPart> parts = parts();
 		for (int i = 0; i < players.size(); i++) {
 			PlayerContext player = players.get(i);
-			player.viewport = viewport(minecraft, parts.get(i));
+			player.viewport = viewport(minecraft, player == alone ? ScreenPart.FULL : parts.get(i));
 			player.frame = frame(minecraft, player.viewport);
 		}
 

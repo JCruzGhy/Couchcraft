@@ -11,14 +11,14 @@ import net.minecraft.client.gui.screens.Screen;
  * the controller is back, they get another one, they leave, or somebody decides not to wait.
  */
 public final class LostControllers {
-	/** P1 has a keyboard too. If their controller had been idle for this long, it only went to sleep. */
+	/** Whoever is out of sight is away, so their controller only went to sleep. P1 has a keyboard too. If their controller had been idle for this long, it only went to sleep. */
 	private static final long IDLE_MILLIS = 60_000L;
 
 	private LostControllers() {
 	}
 
 	static void lost(final Minecraft minecraft, final PlayerContext player, final Gamepad pad) {
-		if (canStop(minecraft) && player.isInWorld() && (!player.primary || pad.wasActiveInLast(IDLE_MILLIS))) {
+		if (canStop(minecraft) && player.isInWorld() && !ScreenLayout.isHidden(player) && (!player.primary || pad.wasActiveInLast(IDLE_MILLIS))) {
 			player.missingPad = pad;
 		}
 	}
