@@ -56,8 +56,11 @@ final class MenusSuite extends Suite {
 	private void renamingASword() {
 		this.at(300L, "P2 stands on an anvil, with a sword", () -> {
 			String name = Players.name(1);
+			// The last time in this world left them high up and in survival, and an anvil falls.
+			Harness.command("gamemode creative " + name);
 			Harness.command("execute as " + name + " at @s run tp @s ~ ~ ~ 0 90");
 			Harness.command("execute at " + name + " run fill ~-1 ~ ~-1 ~1 ~2 ~1 air");
+			Harness.command("execute at " + name + " run setblock ~ ~-2 ~ stone");
 			Harness.command("execute at " + name + " run setblock ~ ~-1 ~ anvil");
 			Harness.command("item replace entity " + name + " weapon.mainhand with minecraft:stone_sword");
 		});

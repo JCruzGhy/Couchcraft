@@ -55,7 +55,8 @@ final class ControllersSuite extends Suite {
 	}
 
 	private void choosingAProfile() {
-		this.at(500L, "make more profiles than fit", () -> {
+		this.at(500L, "make more profiles than fit, that nobody has played with", () -> {
+			Profiles.get().all().forEach(Profiles.get()::delete);
 			while (Profiles.get().all().size() < PROFILES) {
 				Profiles.get().create(Profiles.get().suggestName());
 			}
