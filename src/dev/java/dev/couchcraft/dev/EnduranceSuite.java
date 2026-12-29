@@ -53,10 +53,7 @@ final class EnduranceSuite extends Suite {
 	private void play(final String lap) {
 		// The longest frame of these two is the freeze that whoever was already playing notices.
 		this.at(100L, "measure how they join, " + lap, () -> FrameTimes.begin("4p-joining"));
-		for (int slot = 1; slot < Couch.MAX_PLAYERS; slot++) {
-			this.at(100L, Players.tag(slot) + " joins, " + lap, Players::addGuest);
-		}
-
+		this.at(100L, "three guests join at once, " + lap, () -> Players.addGuests(Couch.MAX_PLAYERS - 1));
 		this.at(500L, "wait for four players", () -> Harness.holdUntil("4 players in the world", 90_000L, () -> Players.areIn(4)));
 		this.at(300L, "P3 to the End and P4 to the Nether", () -> {
 			FrameTimes.end();

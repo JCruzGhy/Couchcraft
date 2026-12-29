@@ -136,6 +136,13 @@ public final class Guests {
 			return;
 		}
 
+		if (Couch.contexts().stream().anyMatch(other -> other.stage() == GuestStage.CONNECTING)) {
+			// One at a time: Fabric API keeps "the" connection that is on its way in, and two at once throw each other out.
+			showJoining(minecraft, guest, profile);
+			REQUESTS.add(() -> connect(minecraft, guest, profile));
+			return;
+		}
+
 		// The profile screen already says why; this is for the moment between choosing and getting here.
 		Component problem = profileProblem(minecraft, profile);
 		if (problem != null) {
@@ -150,14 +157,20 @@ public final class Guests {
 			CouchToast.show(minecraft, Profiles.saveFailure());
 		}
 
-		try (Couch.Scope ignored = Couch.enter(guest)) {
-			minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", guest.name())));
-		}
-
+		showJoining(minecraft, guest, profile);
 		Connection connection = GuestConnector.connect(minecraft, guest);
 		guest.setConnection(connection);
 		CONNECTIONS.add(connection);
 		LOGGER.info("[Couchcraft] {} is joining as player {}", guest.name(), guest.slot + 1);
+	}
+
+	/** Until they are in the world they need a screen: without one, vanilla takes for granted that there is a player. */
+	private static void showJoining(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
+		if (!(guest.gui.screen() instanceof GenericMessageScreen)) {
+			try (Couch.Scope ignored = Couch.enter(guest)) {
+				minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", profile.name())));
+			}
+		}
 	}
 
 	/** Notices who has got into the world. Runs in the resting state. */

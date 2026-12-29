@@ -82,6 +82,18 @@ final class Players {
 		Guests.requestAdd(free);
 	}
 
+	/** All of them in the same frame, each with a profile of their own. */
+	static void addGuests(final int count) {
+		while (Profiles.get().all().size() < count) {
+			Profiles.get().create(Profiles.get().suggestName());
+		}
+
+		Profiles.get().all().stream().limit(count).forEach(profile -> {
+			Profiles.get().markKnowsController(profile);
+			Guests.requestAdd(profile);
+		});
+	}
+
 	/** So the picture of the controller doesn't come up in the scripts that aren't about it. */
 	static void skipGuides() {
 		Profiles.get().all().forEach(Profiles.get()::markKnowsController);

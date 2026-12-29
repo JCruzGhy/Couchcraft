@@ -386,6 +386,9 @@ All three are All Rights Reserved: only their class and method signatures were r
   0.6 to 84 fps. Open: its map tasks run on its own executor, and the bytecode shows them reading `Minecraft.level`
   (`BaseMapTask#performTask`, null checks) and `Minecraft.player` (`MapPlayerTask#isTaskObsolete`) there, which can be a guest at
   that instant. Not seen to put a guest's chunks into the host's map, but not ruled out either.
+- **Fabric API knows one connection on its way in.** `ClientNetworkingImpl.currentConfigurationAddon` is static, and whoever finishes sets it to
+  null. With two guests logging in at once, the other gets a `NullPointerException` in "c:register" and is thrown out. It takes a
+  coincidence of milliseconds. Fix: `Guests#connect` lets the next one in when the one before is in the world.
 - **Dynamic Crosshair shares one crosshair.** (9.16, LGPL-3.0.) `CrosshairHandler#tick`, on END_CLIENT_TICK, decides whether to
   show the crosshair and which one, and keeps that in statics (`shouldShowCrosshair`, `activeCrosshair`, `forceShowCrosshair`,
   `crosshairVisibleFor`, `state`) that its `Hud#extractCrosshair` Mixin reads. `checkShowCrosshair` also drops its cached `State`
