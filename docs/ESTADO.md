@@ -1,9 +1,27 @@
 # Estado de Couchcraft
 
-**0.4.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.4.0` · 29 de diciembre de 2026
+**0.5.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.5.0` · 29 de diciembre de 2026
 
-**Todo desde el sofá.** Se puede abrir el último mundo, jugar, escribir, configurar y salir solo con los mandos. Está probada con mandos
-virtuales en Mac. Falta jugarla en Windows y con mandos físicos: es lo que decide la [0.4.0 estable](#040-estable--probada-en-el-salón).
+**Como en consola.** Se fabrica desde una lista, sin mover ingredientes, y cada perfil tiene su aspecto. Está probada con mandos virtuales en
+Mac. Falta jugarla en Windows y con mandos físicos: es lo que decide la [0.5.0 estable](#050-estable--probada-en-el-salón).
+
+## Cambios de la 0.5.0-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Fabricar desde una lista | En la mesa, o en cualquier sitio con la cruceta izquierda. A fabrica uno y X todo lo posible. Usa los menús y las órdenes de Minecraft, así que el servidor no nota nada nuevo. | `crafting`: de seis troncos a un pico de piedra, sin tocar una casilla |
+| Skin por perfil | Las 18 de Minecraft o imágenes propias. Se nota al momento. | [ProfileStoreTest](../src/test/java/dev/couchcraft/profile/ProfileStoreTest.java) y `together`, con una de cada |
+| Pantallas | La ancha de tres jugadores va en el lado que se quiera. Uno puede tener toda la ventana hasta que otro pulse un botón. | [ScreenPartTest](../src/test/java/dev/couchcraft/context/ScreenPartTest.java) y `together` |
+| Opciones por jugador | Salto automático y campo de visión de cada invitado. | `together` |
+| Más vibración | Al picar, al romper un bloque, con el arco y con las explosiones, menos cuanto más lejos. | [RumbleTest](../src/test/java/dev/couchcraft/input/RumbleTest.java) y `together`, que mide la fuerza. Falta sentirla en un mando real |
+| Ir con un compañero | En el menú de pausa, también entre dimensiones. | `together` |
+
+Decisiones tomadas:
+
+- **Recetas sin desbloquear:** no salen, porque el servidor no las coloca. Se aprenden al coger un ingrediente, así que casi nunca se nota.
+- **Skins y LAN:** quien entra por LAN ve la skin que Minecraft asigna a cada invitado. Para enseñarle la elegida haría falta que también
+  tuviera el mod.
+- **Otros mods:** no se ha copiado código. Legacy4J (MIT) es el más parecido a la idea, pero su versión más nueva en Modrinth es para 26.1.2.
 
 ## Cambios de la 0.4.0-beta.1
 
@@ -59,6 +77,9 @@ virtuales en Mac. Falta jugarla en Windows y con mandos físicos: es lo que deci
 
 | Alcance | Resultado registrado |
 | --- | --- |
+| 0.5.0-beta.1 en macOS, Java 25 | `./gradlew build --offline`. Pasaron 592 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
+| Partidas de la 0.5.0-beta.1 | macOS, sin Sodium ni Iris y con mandos virtuales. Sin fallos en la última de cada una: 16 comprobaciones de `crafting`, 18 de `together`, 18 de la sesión, 25 de `return`, 24 de `controllers`, 27 de `menus` y 53 de `gameplay` (`screens`, `views`, `blocks` y `leaving`). `crafting` también en español. |
+| JAR de la 0.5.0-beta.1 | `couchcraft-0.5.0-beta.1.jar` verificado sin las herramientas de pruebas o despliegue. |
 | 0.4.0-beta.1 en macOS, Java 25 | `./gradlew build --offline`. Pasaron 293 ejecuciones de `test` y 108 de `compatTest`, sin omisiones. |
 | Partidas de la 0.4.0-beta.1 | macOS, sin Sodium ni Iris y con mandos virtuales. Sin fallos: 18 comprobaciones de la sesión, 25 de `return`, 24 de `controllers`, 27 de `menus` y 53 de `gameplay` (`screens`, `views`, `blocks` y `leaving`). `controllers` y `menus` también en español. |
 | JAR de la 0.4.0-beta.1 | `couchcraft-0.4.0-beta.1.jar` verificado sin las herramientas de pruebas o despliegue. |
@@ -72,8 +93,8 @@ virtuales en Mac. Falta jugarla en Windows y con mandos físicos: es lo que deci
 | Partidas anteriores de esta rama | Mac, Vulkan, mandos virtuales y un paquete mínimo de shaders con cuatro jugadores en tres dimensiones. |
 | [Port anterior, 24 de diciembre](PORTING-26.4.1.md) | Se documentaron 18 configuraciones, Vulkan y OpenGL, doce paquetes de shaders y dos mandos físicos en Prism. |
 
-Para repetir la partida, ejecutar `./gradlew runClient -PcouchDev=Sesion` con Java 25. Con `-PcouchSuite=controllers`, `menus` o `return`
-se juega cada una de las otras en un minuto. Los guiones se mueven por los menús con la cruceta o el stick, así que lo que no se alcanza
+Para repetir la partida, ejecutar `./gradlew runClient -PcouchDev=Sesion` con Java 25. Con `-PcouchSuite=controllers`, `menus`, `return`,
+`crafting` o `together` se juega cada una de las otras en un minuto más o menos. Los guiones se mueven por los menús con la cruceta o el stick, así que lo que no se alcanza
 con el mando cuenta como fallo. Las capturas se guardan en `run/automated/couchcraft-dev/` y el registro en
 `run/automated/logs/latest.log`. Los datos de este directorio son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo
 para `gameplay` y `shaders`.
@@ -138,7 +159,7 @@ superarlo al fabricar.
 Las versiones van por orden de importancia: si falta tiempo, se recorta por el final. Este plan sustituye al de la
 [revisión de la alfa](REVISION-26.4.1.md#plan-de-versiones-propuesto).
 
-### 0.4.0 estable · Probada en el salón
+### 0.5.0 estable · Probada en el salón
 
 **Terminada cuando** dos personas jueguen una tarde entera en Windows, en la tele y con sus mandos, sin tocar el teclado ni el ratón y sin
 fallos que corten la partida.
@@ -154,27 +175,17 @@ Qué probar esa tarde, con los dos mandos y sin mods de mando como Controlify:
 - [ ] **Avisos.** Ver si los botones en pantalla se leen desde el sofá, si ayudan o estorban, y si los símbolos son los de cada mando.
 - [ ] **Dibujo del mando.** Crear un perfil nuevo y ver si se entiende desde el sofá.
 - [ ] **Apuntar.** Probar con la ayuda y sin ella, con espada y con arco.
-- [ ] **Mandos.** Vibración, luces y batería.
+- [ ] **Fabricar.** Empezar un mundo y llegar a las herramientas de piedra solo con la lista. Ver si se entiende sin explicarla.
+- [ ] **Aspecto.** Elegir una skin para cada invitado y añadir una propia.
+- [ ] **Encontrarse.** Alejarse e ir con el otro desde el menú de pausa. Dar toda la ventana a uno y volver.
+- [ ] **Mandos.** Luces y batería, y si la vibración al picar gusta o cansa.
 - [ ] **Salir.** Guardar y salir desde el mando, y volver al día siguiente con todo en su sitio.
 
 Después:
 
-- [ ] Apuntar aquí lo que falle o moleste. Lo que moleste decide el orden de la 0.5.0.
+- [ ] Apuntar aquí lo que falle o moleste. Lo que moleste va antes que la 0.6.0.
 - [ ] Completar las [validaciones pendientes](#validaciones-pendientes-en-la-rama-actual) de Windows y de mandos físicos.
 - [ ] Publicar la versión verificada.
-
-### 0.5.0 · Como en consola
-
-**Terminada cuando** se pueda fabricar sin arrastrar objetos y cada perfil tenga su aspecto.
-
-- [ ] **Fabricar desde una lista.** Elegir la receta por categorías y fabricarla con A, en el inventario y en la mesa de trabajo. Con ratón
-  sigue la pantalla de siempre. Empezar por un prototipo sobre el libro de recetas de Minecraft, que ya sabe qué se puede fabricar y coloca
-  los ingredientes. Decidir si se ven también las recetas sin desbloquear.
-- [ ] **Skin por perfil.** Decidir qué ve quien entra por LAN.
-- [ ] **Pantallas.** Más distribuciones para tres jugadores y pantalla completa temporal para uno.
-- [ ] **Opciones por jugador.** Salto automático y campo de visión. Hoy las opciones de Minecraft son las mismas para todos.
-- [ ] **Más vibración.** Al picar, con las explosiones y con el arco. Hoy, en la partida, solo vibra al recibir daño.
-- [ ] **Ir con un compañero.** En el menú de pausa, para reencontrarse. Se puede desactivar.
 
 ### 0.6.0 · Rendimiento y calidad
 

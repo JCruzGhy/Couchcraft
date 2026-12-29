@@ -15,6 +15,7 @@
   `ScreenLayout` (who has each part of the window), `PlayerContext` (everything one player owns)
 - `input`: controllers. `Gamepad` reads one, `WorldControls` and `MenuControls` turn it into actions
 - `gui`: screens, notices and `Translations`. `render`: joining the views, and the overlay. `sound`: one pair of speakers for everyone
+- `crafting`: what a player can make, for the crafting list
 - `profile` and `config`: what is saved on disk. `net`: how guests connect to the integrated server
 - `mixin`: hooks into Minecraft, `mixin/access` for accessors. `compat/<mod id>`: one package for each supported mod
 
