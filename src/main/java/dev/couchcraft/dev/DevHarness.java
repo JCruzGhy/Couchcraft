@@ -11,6 +11,8 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Layouts;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.dev.DevScript.Step;
+import dev.couchcraft.gui.NameEntryScreen;
+import dev.couchcraft.profile.Profile;
 import dev.couchcraft.render.Compositor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,6 +29,7 @@ import dev.couchcraft.input.Gamepads;
 import org.lwjgl.sdl.SDLGamepad;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
@@ -169,9 +172,10 @@ public final class DevHarness {
 			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
 		}));
 		steps.add(new Step(37_000L, "capture 4p quad", () -> capture("04-4p-quad")));
-		steps.add(new Step(37_100L, "P3 opens the rename keyboard", () -> asGuest(2, minecraft -> minecraft.gui.setScreen(new dev.couchcraft.gui.NameEntryScreen(
-			null, net.minecraft.network.chat.Component.literal("Rename Player3"), "Player3", null, name -> {}, () -> {}
-		)))));
+		steps.add(new Step(37_100L, "P3 opens the rename keyboard", () -> asGuest(2, minecraft -> {
+			Profile profile = slot(2).profile;
+			minecraft.gui.setScreen(new NameEntryScreen(null, Component.literal("Rename " + profile.name()), profile.name(), profile, name -> {}, () -> {}));
+		})));
 		steps.add(new Step(37_400L, "capture rename keyboard in a quarter", () -> capture("04b-rename-keyboard")));
 		steps.add(new Step(37_450L, "P3 closes the keyboard", () -> asGuest(2, minecraft -> minecraft.gui.setScreen(null))));
 		steps.add(new Step(37_500L, "remember P2's save state", () -> asGuest(1, minecraft -> {

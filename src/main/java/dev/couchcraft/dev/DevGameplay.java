@@ -10,6 +10,7 @@ import static dev.couchcraft.dev.DevHarness.perfEnd;
 import static dev.couchcraft.dev.DevHarness.serverCommand;
 import static dev.couchcraft.dev.DevHarness.slot;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
@@ -35,11 +36,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.Musics;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -78,6 +83,12 @@ final class DevGameplay {
 	private static @Nullable BlockPos placedAt;
 	private static @Nullable BlockPos brokenAt;
 	private static final Map<PlayerContext, Object> SAMPLERS = new IdentityHashMap<>();
+	private static int songs;
+	private static final SoundEventListener SONG_COUNTER = (sound, event, range, loaded) -> {
+		if (sound.getSource() == SoundSource.MUSIC) {
+			songs++;
+		}
+	};
 
 	private DevGameplay() {
 	}
@@ -240,7 +251,7 @@ final class DevGameplay {
 			serverCommand("spectate @e[tag=couch_enderman,limit=1] " + name(3));
 		});
 		at(2_500L, "capture spectating and third person", () -> {
-			capture("g04-4p-spectate-third-person");
+			capture("g04-p2-third-person-p3-as-creeper-p4-as-enderman");
 			asGuest(1, minecraft -> check("third-person-P2", minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK, "P2 camera " + minecraft.options.getCameraType()));
 			asGuest(0, minecraft -> check("first-person-P1", minecraft.options.getCameraType() == CameraType.FIRST_PERSON, "P1 camera " + minecraft.options.getCameraType()));
 			asGuest(2, minecraft -> check("spectate-P3", cameraIs(minecraft, EntityTypes.CREEPER), "P3 camera entity " + minecraft.getCameraEntity()));
@@ -257,6 +268,7 @@ final class DevGameplay {
 		at(200L, "", () -> DevHarness.PAD.button(Gamepad.DPAD_UP, false));
 		at(300L, "", () -> DevHarness.PAD.button(Gamepad.DPAD_UP, true));
 		at(200L, "", () -> DevHarness.PAD.button(Gamepad.DPAD_UP, false));
+		// A title, a boss bar and a toast sent to one player must not show on the others' screens.
 		at(500L, "per-player HUD: title P3, actionbar P4, boss bar P2, toast P4, chat from P2, sidebar", () -> {
 			tp(2, -15.5, 0, 0.5, 0.5, 1.0, 0.5);
 			tp(3, 0.5, 0, 16.5, 0.5, 1.0, 0.5);
@@ -275,7 +287,7 @@ final class DevGameplay {
 			asGuest(0, minecraft -> check("third-person-restored-P1", minecraft.options.getCameraType() == CameraType.FIRST_PERSON, "P1 camera " + minecraft.options.getCameraType()));
 			asGuest(1, minecraft -> check("third-person-restored-P2", minecraft.options.getCameraType() == CameraType.FIRST_PERSON, "P2 camera " + minecraft.options.getCameraType()));
 		});
-		at(1_500L, "capture per-player HUD", () -> capture("g05-4p-hud"));
+		at(1_500L, "capture per-player HUD", () -> capture("g05-title-for-p3-bossbar-for-p2-toast-for-p4"));
 		at(500L, "clear HUD extras", () -> {
 			serverCommand("bossbar remove couch:p2");
 			serverCommand("scoreboard objectives remove couch");
@@ -302,7 +314,7 @@ final class DevGameplay {
 		at(100L, "", () -> logAim("LT released"));
 		at(900L, "check the placed block everywhere", () -> {
 			checkBlockEverywhere("pad-place", placedAt, state -> state.is(Blocks.STONE), "stone");
-			capture("g06-p2-placed");
+			capture("g06-p2-places-stone");
 		});
 		at(300L, "P2 presses RT (break)", () -> {
 			// Whatever P2 aims at now: at a low frame rate LT can stay down past the use delay and place a second block in front.
@@ -311,6 +323,7 @@ final class DevGameplay {
 		});
 		at(120L, "P2 releases RT", () -> DevHarness.PAD.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false));
 		at(1_000L, "check the block is gone everywhere", () -> checkBlockEverywhere("pad-break", brokenAt, BlockState::isAir, "air"));
+		// Planks, not the stone from before: by hand, stone takes too long to crack.
 		at(300L, "survival P2 starts breaking planks", () -> {
 			serverCommand("gamemode survival " + name(1));
 			if (brokenAt != null) {
@@ -318,7 +331,7 @@ final class DevGameplay {
 			}
 		});
 		at(500L, "P2 holds RT", () -> DevHarness.PAD.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, true));
-		at(1_300L, "capture the crack overlay mid-break", () -> capture("g07-p2-breaking"));
+		at(1_300L, "capture the crack overlay mid-break", () -> capture("g07-p2-breaks-planks"));
 		at(300L, "P2 releases RT", () -> {
 			DevHarness.PAD.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false);
 			serverCommand("gamemode creative " + name(1));
@@ -345,13 +358,21 @@ final class DevGameplay {
 		});
 		at(300L, "P2 presses LT (make a map)", () -> DevHarness.PAD.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true));
 		at(120L, "P2 releases LT", () -> DevHarness.PAD.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false));
-		at(2_000L, "capture the map in P2's hand", () -> {
-			capture("g09-p2-map");
-			// Creative keeps the empty map in hand and puts the filled one in another slot.
+		at(2_000L, "check the map, look down", () -> {
+			// Creative keeps the empty map in hand and puts the filled one in the next slot.
 			asGuest(1, minecraft -> check(
 				"pad-use-map", minecraft.player.getInventory().contains(stack -> stack.is(Items.FILLED_MAP)), "P2 holds " + minecraft.player.getMainHandItem()
 			));
+			tp(1, 16.5, 0, 0.5, 15.5, 0.0, 0.5);
 		});
+		at(300L, "P2 presses RB (the filled map)", () -> DevHarness.PAD.button(Gamepad.RB, true));
+		at(120L, "P2 releases RB", () -> DevHarness.PAD.button(Gamepad.RB, false));
+		at(2_000L, "capture the map in P2's hands", () -> capture("g09-p2-reads-map"));
+		at(300L, "P2 looks up, presses LB (back to the empty map)", () -> {
+			tp(1, 16.5, 0, 0.5, 6.5, 6.0, 0.5);
+			DevHarness.PAD.button(Gamepad.LB, true);
+		});
+		at(120L, "P2 releases LB", () -> DevHarness.PAD.button(Gamepad.LB, false));
 
 		// World changes everyone sees: TNT, lightning, fireworks.
 		at(500L, "TNT at the north-west corner, lightning and fireworks", () -> {
@@ -398,26 +419,39 @@ final class DevGameplay {
 			checkDimension(0, Level.END);
 		});
 		at(300L, "the dragon takes a fatal explosion", () -> serverCommand("execute in minecraft:the_end run damage @e[type=minecraft:ender_dragon,limit=1] 1000 minecraft:explosion"));
-		at(3_000L, "capture the dragon dying", () -> capture("g13-dragon-dying"));
+		at(2_700L, "P1 next to the dragon", () -> serverCommand(
+			"execute at @e[type=minecraft:ender_dragon,limit=1] run tp " + name(0) + " ~12 ~5 ~12 facing entity @e[type=minecraft:ender_dragon,limit=1]"
+		));
+		at(300L, "capture the dragon dying", () -> capture("g13-dragon-dying"));
 		at(9_000L, "P3 drops into the exit portal", () -> {
 			serverCommand("execute in minecraft:the_end run kill @e[type=minecraft:ender_dragon]");
+			serverCommand("execute in minecraft:the_end run tp " + name(0) + " 30.5 80 30.5 facing 0 70 0");
 			serverCommand("execute in minecraft:the_end run tp " + name(2) + " 1.5 90 0.5");
 		});
-		at(1_000L, "wait for P3's credits", () -> holdUntil("P3 credits", 20_000L, () -> {
-			boolean[] credits = new boolean[1];
-			asGuest(2, minecraft -> credits[0] = minecraft.gui.screen() instanceof WinScreen);
-			return credits[0];
-		}));
-		at(2_000L, "capture P3's credits", () -> {
-			capture("g14-p3-credits");
-			asGuest(2, minecraft -> check("credits-P3", minecraft.gui.screen() instanceof WinScreen, "P3 screen " + minecraft.gui.screen()));
-			asGuest(0, minecraft -> check("no-credits-P1", !(minecraft.gui.screen() instanceof WinScreen), "P1 screen " + minecraft.gui.screen()));
+		at(1_000L, "wait for the credits", () -> holdUntil("P3 credits", 20_000L, () -> atCredits(2)));
+		// They start on an empty background: speed them up, like holding Space, until there is something to read.
+		at(500L, "P1 and P3 speed up the credits", () -> {
+			songs = 0;
+			Minecraft.getInstance().getSoundManager().addListener(SONG_COUNTER);
+			pressSpace(0);
+			pressSpace(2);
 		});
-		at(500L, "P3 skips the credits", () -> asGuest(2, minecraft -> {
-			if (minecraft.gui.screen() != null) {
-				minecraft.gui.screen().onClose();
-			}
-		}));
+		at(5_500L, "capture the credits", () -> {
+			capture("g14-credits-for-everyone-in-the-end");
+			check("credits-P3", atCredits(2), "P3 left through the portal, reading " + atCredits(2));
+			check("credits-P1", atCredits(0), "P1 is in the End too, reading " + atCredits(0));
+			check("no-credits-P2-P4", !atCredits(1) && !atCredits(3), "P2 and P4 are elsewhere, reading " + atCredits(1) + " and " + atCredits(3));
+		});
+		at(500L, "P1 closes the credits", () -> closeScreen(0));
+		at(2_000L, "P1 is still in the End, P3 keeps reading", () -> {
+			check("credits-P1-closed", !atCredits(0), "P1 reading " + atCredits(0));
+			check("credits-P3-goes-on", atCredits(2), "P3 reading " + atCredits(2));
+			checkDimension(0, Level.END);
+			Minecraft.getInstance().getSoundManager().removeListener(SONG_COUNTER);
+			boolean playing = Minecraft.getInstance().getMusicManager().isPlayingMusic(Musics.CREDITS);
+			check("credits-one-song", playing && songs == 0, "credits music playing " + playing + ", restarted " + songs + " times (expected 0)");
+		});
+		at(500L, "P3 closes the credits", () -> closeScreen(2));
 		at(3_000L, "everyone back to the arena", () -> {
 			tp(0, 0.5, 0, -15.5, 0.5, 1.0, 0.5);
 			tp(1, 16.5, 0, 0.5, 0.5, 1.0, 0.5);
@@ -531,10 +565,11 @@ final class DevGameplay {
 			perfEnd();
 			cmd("fill %d %d %d %d %d %d minecraft:tnt", ox - 4, fy, oz + 28, ox + 4, fy + 1, oz + 32);
 			cmd("setblock %d %d %d minecraft:redstone_block", ox, fy + 2, oz + 30);
+			tp(3, 0.5, 0, 16.5, 0.5, 1.0, 30.5);
 		});
 		at(500L, "perf TNT chain", () -> perfBegin("4p-tnt-chain"));
-		at(3_500L, "capture TNT chain", () -> capture("g24-4p-tnt-chain"));
-		at(4_000L, "perf end, clean up", () -> {
+		at(4_000L, "capture TNT chain", () -> capture("g24-4p-tnt-chain"));
+		at(3_500L, "perf end, clean up", () -> {
 			perfEnd();
 			serverCommand("kill @e[tag=couch_stress]");
 			serverCommand("kill @e[type=minecraft:item]");
@@ -740,6 +775,26 @@ final class DevGameplay {
 
 		cmd("summon minecraft:wither %d %d %d {%s,Health:150f,Rotation:[0f,0f]}", ox + 7, fy, oz + 15, MOB);
 		cmd("summon minecraft:ghast %d %d %d {%s}", ox - 8, fy + 7, oz + 19, MOB);
+	}
+
+	private static boolean atCredits(final int slot) {
+		return slot(slot).gui.screen() instanceof WinScreen;
+	}
+
+	private static void pressSpace(final int slot) {
+		asGuest(slot, minecraft -> {
+			if (minecraft.gui.screen() != null) {
+				minecraft.gui.screen().keyPressed(new KeyEvent(InputConstants.KEY_SPACE, ' ', 0, false));
+			}
+		});
+	}
+
+	private static void closeScreen(final int slot) {
+		asGuest(slot, minecraft -> {
+			if (minecraft.gui.screen() != null) {
+				minecraft.gui.screen().onClose();
+			}
+		});
 	}
 
 	private static int minChunks() {
