@@ -1,9 +1,20 @@
 # Estado de Couchcraft
 
-**0.5.0-beta.1** · Minecraft 26.4.1 · Rama `fix/windows-0.5.0-beta.1` · 29 de diciembre de 2026
+**0.6.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.6.0` · 29 de diciembre de 2026
 
-**Como en consola.** Se fabrica desde una lista, sin mover ingredientes, y cada perfil tiene su aspecto. Está probada con mandos virtuales en
-Mac y en Windows. Falta jugarla con mandos físicos: es lo que decide la [0.5.0 estable](#050-estable--probada-en-el-salón).
+**Rendimiento y calidad.** Se ha medido dónde se va el tiempo, los sonidos ya no se cortan entre jugadores, y un comando juega todas las
+combinaciones. Falta jugarla con mandos físicos: es lo que decide la [versión estable](#estable--probada-en-el-salón).
+
+## Cambios de la 0.6.0-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Sonidos de cada mundo | Un sonido suena mientras quede alguien en alguno de los mundos donde está. Antes, cuando P1 cambiaba de dimensión, los demás dejaban de oír el agua, las vagonetas o un tocadiscos. | `gameplay` y [SoundCopiesTest](../src/test/java/dev/couchcraft/sound/SoundCopiesTest.java) |
+| Viajar con shaders | Cada vez que alguien cambiaba de dimensión se paraba la imagen de todos más de un segundo. Ahora casi no se nota: de 2,1 s a 0,18 con dos viajando a la vez, en Vulkan. | `endurance` con Iris y Complementary |
+| Entrar a la vez | Con Fabric API, si dos invitados entraban en el mismo instante, uno podía salir expulsado. Ahora entran de uno en uno, cada uno con su perfil ya reservado. | [GuestStageTest](../src/test/java/dev/couchcraft/context/GuestStageTest.java) y `endurance`, donde entran tres de golpe |
+| Copiar diagnóstico | En los ajustes. Copia versiones, gráfica, shaders, mandos y mods. No dice quién juega, ni carpetas ni números de serie. | `return` |
+| Todas las combinaciones con un comando | `gradlew.bat matrix` juega 18 partidas, de dos en dos, y deja una tabla con los resultados. | [PlayMatrixTest](../src/test/java/dev/couchcraft/tools/PlayMatrixTest.java) y la [tabla de abajo](#qué-se-ha-comprobado) |
+| Reglas de estilo | Las de `.claude/rules/code.md` que se pueden comprobar rompen la compilación. | Un archivo mal escrito a propósito |
 
 ## Primera ronda en Windows, después de la 0.5.0-beta.1
 
@@ -94,6 +105,9 @@ Decisiones tomadas:
 
 | Alcance | Resultado registrado |
 | --- | --- |
+| 0.6.0-beta.1 en Windows 11, Java 25 | `gradlew.bat build`. Pasaron 620 ejecuciones de `test` y 126 de `compatTest`, sin omisiones. |
+| Partidas de la 0.6.0-beta.1 | Windows 11, RTX 5080, Vulkan y mandos virtuales. Sin fallos en la última de cada una: 18 comprobaciones de la sesión, 27 de `controllers`, 27 de `menus`, 26 de `return`, 16 de `crafting`, 18 de `together`, 85 de `gameplay` y 9 de `endurance`. Con todos los mods de la [tabla de dependencias](REVISION-26.4.1.md#dependencias-de-la-revisión) a la vez, 89 de `gameplay` y 9 de `endurance`. Con Iris y Complementary, en Vulkan y OpenGL, `endurance` y 28 de `shaders` en cada uno. |
+| Sin repetir en la 0.6.0-beta.1 | `keyboard`, `lan`, y `gameplay` con Sodium, con Iris o en OpenGL: se jugaron por última vez en la rama de Windows. |
 | Rama `fix/windows-0.5.0-beta.1` en Windows 11, Java 25 | `gradlew.bat build` en cada commit. Al final, 604 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
 | Partidas de `fix/windows-0.5.0-beta.1` | Windows 11, RTX 5080, mandos virtuales y un 8BitDo real conectado sin usarlo. Sin fallos en la última de cada una: 18 comprobaciones de la sesión, 25 de `return`, 27 de `controllers`, 27 de `menus`, 16 de `crafting`, 18 de `together`, 29 de `keyboard`, 6 de `lan` y 9 de `endurance`. `controllers` y `menus` también en `es_mx`, con la fuente Unicode y Fabric API. |
 | Motores gráficos en Windows | `gameplay` entero, 81 comprobaciones: sin mods y con Sodium, en Vulkan y OpenGL, y con Iris y Complementary en Vulkan. Después de arreglar los sonidos solo se ha repetido sin mods en Vulkan, con una comprobación más. `shaders`, 28 comprobaciones, en Vulkan y OpenGL. |
@@ -123,8 +137,8 @@ para `gameplay` y `shaders`.
 
 - [x] Jugar en Windows. La selección de pantalla con mando va en `gameplay` y `together`.
 - [ ] Jugar en Linux.
-- [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces y la reconexión sin pulsar nada. En Windows se ha visto un
-  8BitDo real en la lista, con su batería, pero nadie ha jugado aún con él. Apagarlo y encenderlo en mitad de la partida es lo primero.
+- [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces y la reconexión sin pulsar nada. En Windows ya se ha usado
+  un 8BitDo real: entra con START y A, se mueve por los menús y se ve su batería. Falta apagarlo y encenderlo en mitad de la partida.
 - [ ] Ver los símbolos con un mando real de PlayStation y con uno de Nintendo. Los de PlayStation ya se han visto con un mando virtual.
 - [x] Escribir un cartel colgante y un comando con sugerencias desde el mando. Los dos van en `controllers`.
 - [x] Repetir Vulkan y OpenGL donde estén disponibles, sin mods adicionales, con Sodium y con Sodium e Iris.
@@ -138,8 +152,8 @@ para `gameplay` y `shaders`.
 - [x] Medir memoria, VRAM y tiempos de fotograma en una partida larga con entradas, salidas y cambios de dimensión. En `endurance`, tras ocho
   vueltas con cuatro jugadores: 780 MB en uso, y 725 tras la primera. La memoria gráfica sube hasta 1252 MB y vuelve a 483 cuando P1 se queda
   solo. El 95 % de los fotogramas tarda menos de 6 ms, a 1600 × 900 y sin shaders. Una tarde de verdad sigue sin medirse.
-- [ ] Sonidos que siguen a algo, como una vagoneta o el agua. Visto en el código, sin reproducir: cuando P1 cambia de dimensión se cortan
-  también los de los invitados, y si dos jugadores oyen la misma vagoneta y se va quien la oyó primero, el otro deja de oírla.
+- [x] Sonidos que siguen a algo, como una vagoneta o el agua. Cuando P1 viaja, los invitados conservan los suyos. Si dos oyen la misma
+  vagoneta y se va uno, el otro la sigue oyendo. Va en `gameplay`: con el código anterior, P2 se quedaba en silencio.
 
 ## Mejoras ya incorporadas
 
@@ -163,7 +177,7 @@ para `gameplay` y `shaders`.
 - La carga filtra duplicados y migra los nombres antiguos conservando sus identificadores. Las operaciones desde menús abiertos se revisan en R1.
 - Se limitan los valores fuera de rango y se intenta copiar el contenido inválido a `.broken.json`. Si no se puede escribir, se descarta la edición y se muestra un aviso.
 - Iris identifica en el registro al jugador y la dimensión cuando falla un paquete. Una prueba verifica los campos que necesita Dynamic Crosshair.
-- El README avisa de que la convivencia con Controlify sigue sin comprobarse.
+- El README avisa de que no se use junto a Controlify.
 
 ### Desarrollo
 
@@ -185,7 +199,7 @@ superarlo al fabricar.
 Las versiones van por orden de importancia: si falta tiempo, se recorta por el final. Este plan sustituye al de la
 [revisión de la alfa](REVISION-26.4.1.md#plan-de-versiones-propuesto).
 
-### 0.5.0 estable · Probada en el salón
+### Estable · Probada en el salón
 
 **Terminada cuando** dos personas jueguen una tarde entera en Windows, en la tele y con sus mandos, sin tocar el teclado ni el ratón y sin
 fallos que corten la partida.
@@ -209,18 +223,28 @@ Qué probar esa tarde, con los dos mandos y sin mods de mando como Controlify:
 
 Después:
 
-- [ ] Apuntar aquí lo que falle o moleste. Lo que moleste va antes que la 0.6.0.
+- [ ] Apuntar aquí lo que falle o moleste. Lo que moleste va antes que la 0.7.0.
 - [ ] Completar las [validaciones pendientes](#validaciones-pendientes-en-la-rama-actual) de Windows y de mandos físicos.
 - [ ] Publicar la versión verificada.
 
 ### 0.6.0 · Rendimiento y calidad
 
-- [ ] Medir el coste de cambiar de contexto, procesar sonidos, dibujar el cursor y mantener una vista de Iris por jugador.
-- [ ] Probar resolución interna, distancia y partículas por jugador conservando la interfaz a resolución nativa.
-- [ ] Separar las operaciones de perfiles del almacenamiento y reducir el estado estático compartido.
-- [ ] Evaluar formato, análisis estático y cobertura. Los datos del menú ya usan tipos explícitos.
-- [ ] Automatizar la [matriz de compatibilidad](REVISION-26.4.1.md#compatibilidad) con un comando.
-- [ ] Añadir diagnóstico exportable de mods, versiones, motor gráfico y shaders. Evaluar primero Controlify.
+- [x] Medir el coste de cambiar de contexto, procesar sonidos y dibujar el cursor. El código del mod ocupa el 1,9 % del tiempo de cada
+  fotograma, y la gráfica va al 17 %: el resto es Minecraft dibujando el mundo una vez por jugador. No hay nada que optimizar en el mod.
+  Los [números](PORTING-26.4.1.md#where-the-time-goes-2026-12-29).
+- [x] Medir lo que cuesta mantener una vista de Iris por jugador. Unos 500 MB de memoria gráfica cada una, que se recuperan al salir. Lo que
+  fallaba eran los viajes, y está arreglado. El primero a cada dimensión todavía para la imagen unos segundos, mientras Iris traduce el
+  paquete por primera vez.
+- [x] Probar distancia y partículas por jugador. Descartado, y el mod no limita ninguna de las dos: todos tienen las de Minecraft. Solo se
+  bajaron para medir: con la mitad de distancia para los cuatro se gana un 19 %, y con las partículas al mínimo, un 10 %. Para un invitado,
+  la cuarta parte. La resolución tampoco se toca: siempre la del juego, al 100 %.
+- [x] Separar las operaciones de perfiles del almacenamiento. Ya lo estaban, y se ha quitado lo que se repetía. El estado estático compartido
+  se queda: cambiarlo tocaría casi todo el mod y no arregla ningún fallo conocido.
+- [x] Evaluar formato, análisis estático y cobertura. Las reglas de estilo se comprueban al compilar, con Checkstyle. Error Prone, NullAway y
+  SpotBugs se descartan: 147 avisos y ningún fallo real, porque no entienden los mixins. La cobertura de las pruebas es del 17 %: lo que se
+  guarda en disco está al 76-86 %, y casi todo lo demás lo comprueban las partidas, que no cuentan ahí.
+- [x] Automatizar la [matriz de compatibilidad](REVISION-26.4.1.md#compatibilidad) con un comando: `gradlew.bat matrix`.
+- [x] Añadir diagnóstico exportable de mods, versiones, motor gráfico y shaders: **Copiar diagnóstico**, en los ajustes.
 
 ### 0.7.0 · Con mods
 
@@ -236,3 +260,5 @@ Después:
 ### Fuera del plan
 
 Otras versiones de Minecraft, giroscopio y gatillos adaptativos. Es mucho mantenimiento y aporta poco a una partida en el sofá.
+
+Convivir con Controlify: con lo que ya hace el mod no hace falta. Cambiar la resolución del juego: siempre es la suya, al 100 %.
