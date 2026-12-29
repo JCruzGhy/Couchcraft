@@ -54,7 +54,7 @@ Son [medidas](PORTING-26.4.1.md#where-the-time-goes-2026-12-29) en un sitio desp
 
 ## Más adelante
 
-- **Radiante.** Trazado de rayos para dos jugadores. Va por su lado, con su propio [plan](RADIANTE.md).
+- **Radiante.** Trazado de rayos para dos jugadores. Se modifica Radiante, y aquí va en la rama `feat/compatibility-radiante`: [plan](RADIANTE.md).
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).
 

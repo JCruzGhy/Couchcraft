@@ -9,7 +9,7 @@ Read before changing code:
 - `docs/ESTADO.md` : what is left to do, what hasn't been tested and what was discarded
 - `docs/CAMBIOS.md` : what was solved in each version, and how it was checked
 - `docs/PERFILES.md` : the proposal for 0.8.0, that anyone can start the game with their own profile
-- `docs/RADIANTE.md` : what is known of Radiante with two players, and what is left. Apart from 0.8.0
+- `docs/RADIANTE.md` : what this branch is for: Radiante with two players, what was measured and what is left here
 
 ## Commands (Windows, run from the repo root)
 
