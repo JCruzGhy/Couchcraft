@@ -6,6 +6,7 @@
 		"ClientCommonPacketListenerImplMixin",
 		"ClientConfigurationPacketListenerImplMixin",
 		"ClientHandshakePacketListenerImplMixin",
+		"ClientLanguageMixin",
 		"ClientPacketListenerMixin",
 		"GuiMixin",
 		"IntegratedServerMixin",

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.couchcraft.context.Layouts;
+import dev.couchcraft.context.TwoPlayerLayout;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,14 +41,14 @@ class CouchConfigTest {
 	@Test
 	void savedSettingsAreReadBack() {
 		CouchConfig config = new CouchConfig();
-		config.twoPlayerLayout = Layouts.TwoPlayer.SIDE_BY_SIDE;
+		config.twoPlayerLayout = TwoPlayerLayout.SIDE_BY_SIDE;
 		config.stickDeadzone = 0.25F;
 		config.rumble = false;
 		config.write(this.file);
 
 		CouchConfig read = CouchConfig.read(this.file);
 
-		assertEquals(Layouts.TwoPlayer.SIDE_BY_SIDE, read.twoPlayerLayout);
+		assertEquals(TwoPlayerLayout.SIDE_BY_SIDE, read.twoPlayerLayout);
 		assertEquals(0.25F, read.stickDeadzone);
 		assertFalse(read.rumble);
 	}

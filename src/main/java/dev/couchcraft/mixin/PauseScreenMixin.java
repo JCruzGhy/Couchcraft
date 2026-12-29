@@ -26,7 +26,7 @@ public abstract class PauseScreenMixin extends Screen {
 	private void couchcraft$addCouchButton(final CallbackInfo ci, @Local final GridLayout.RowHelper helper) {
 		helper.addChild(
 			Button.builder(
-					Component.translatableWithFallback("couchcraft.screen.open", "Couch Co-op…"),
+					Component.translatable("couchcraft.menu.open"),
 					button -> this.minecraft.gui.setScreen(new CouchScreen(this))
 				)
 				.width(204)

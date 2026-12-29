@@ -15,21 +15,21 @@ class SwapScreensTest {
 
 	private List<PlayerContext> byScreen() {
 		List<PlayerContext> order = new ArrayList<>(List.of(this.p1, this.p2, this.p3, this.p4));
-		order.sort(Couch.SCREEN_ORDER);
+		order.sort(ScreenLayout.ORDER);
 		return order;
 	}
 
 	@Test
 	void onlyTheTwoPlayersMove() {
-		Couch.swapScreens(this.byScreen(), 0, 2);
+		ScreenLayout.swap(this.byScreen(), 0, 2);
 
 		assertEquals(List.of(this.p3, this.p2, this.p1, this.p4), this.byScreen());
 	}
 
 	@Test
 	void swappingBackRestoresTheOrder() {
-		Couch.swapScreens(this.byScreen(), 0, 3);
-		Couch.swapScreens(this.byScreen(), 3, 0);
+		ScreenLayout.swap(this.byScreen(), 0, 3);
+		ScreenLayout.swap(this.byScreen(), 3, 0);
 
 		assertEquals(List.of(this.p1, this.p2, this.p3, this.p4), this.byScreen());
 	}
@@ -40,7 +40,7 @@ class SwapScreensTest {
 		this.p2.screenOrder = 2;
 		this.p3.screenOrder = 2;
 
-		Couch.swapScreens(this.byScreen(), 1, 2);
+		ScreenLayout.swap(this.byScreen(), 1, 2);
 
 		assertEquals(List.of(this.p1, this.p3, this.p2, this.p4), this.byScreen());
 	}

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -80,22 +81,22 @@ public final class Profiles {
 	}
 
 	/** Why {@code name} can't be used for {@code profile} (null to create), or null if it's fine. */
-	public static @Nullable String problemWith(final String name, final @Nullable Profile profile) {
+	public static @Nullable Component problemWith(final String name, final @Nullable Profile profile) {
 		if (name.length() < 3) {
-			return "At least 3 characters";
+			return Component.translatable("couchcraft.name.too_short");
 		}
 
 		if (name.length() > MAX_NAME_LENGTH || !name.chars().allMatch(Profiles::isNameChar)) {
-			return "Letters, numbers and _ only";
+			return Component.translatable("couchcraft.name.invalid");
 		}
 
 		if (name.equalsIgnoreCase(Minecraft.getInstance().getUser().getName())) {
-			return "That's the host's name";
+			return Component.translatable("couchcraft.name.host");
 		}
 
 		for (Profile other : all()) {
 			if (other != profile && other.name.equalsIgnoreCase(name)) {
-				return "Another profile has that name";
+				return Component.translatable("couchcraft.name.taken");
 			}
 		}
 

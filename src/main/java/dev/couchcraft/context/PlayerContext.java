@@ -26,7 +26,10 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.extract.LevelExtractor;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.entity.Entity;
@@ -71,7 +74,7 @@ public final class PlayerContext {
 
 	Viewport viewport = new Viewport(0, 0, 1, 1);
 	VirtualWindow.@Nullable Frame frame;
-	/** Where this player sits in the layout: viewports go out in this order, ties broken by slot. Starts at the slot; see {@link Couch#moveToScreen}. */
+	/** Where this player sits in the layout: viewports go out in this order, ties broken by slot. Starts at the slot; see {@link ScreenLayout#move}. */
 	int screenOrder;
 
 	public @Nullable Gamepad pad;
@@ -79,9 +82,8 @@ public final class PlayerContext {
 	@Nullable String lastDevice;
 	public final PadController controller;
 	@Nullable Connection connection;
-	public final long createdAtMillis = System.currentTimeMillis();
 	/** When the name badge was last (re)shown: on joining and whenever this player picks up a controller. */
-	public long badgeSince = this.createdAtMillis;
+	public long badgeSince = System.currentTimeMillis();
 	boolean removed;
 
 	PlayerContext(
@@ -129,7 +131,9 @@ public final class PlayerContext {
 	}
 
 	/** Builds a guest's private engines. Must run on the render thread, inside a virtual window of the guest's size. */
-	static PlayerContext guest(final Minecraft minecraft, final int slot, final String name, final UUID profileId) {
+	static PlayerContext guest(final Minecraft minecraft, final int slot) {
+		// Until they pick a profile.
+		String name = "Player" + (slot + 1);
 		GameRenderer gameRenderer = new GameRenderer(
 			minecraft, new FirstPersonHandsAndItemsRenderer(minecraft), minecraft.getModelManager(), minecraft.getItemModelResolver()
 		);
@@ -150,7 +154,7 @@ public final class PlayerContext {
 		((HudAccessor)hud).couchcraft$setWaypointStyles(((HudAccessor)minecraft.gui.hud).couchcraft$waypointStyles());
 		Gui gui = new Gui(minecraft, hud, gameRenderer.gameRenderState().guiRenderState);
 		PlayerContext context = new PlayerContext(
-			slot, name, profileId, gameRenderer, levelRenderer, levelExtractor, particleEngine, gui, new MouseHandler(minecraft)
+			slot, name, UUIDUtil.createOfflinePlayerUUID(name), gameRenderer, levelRenderer, levelExtractor, particleEngine, gui, new MouseHandler(minecraft)
 		);
 		context.reloadResources(minecraft);
 		Compat.create(context);
@@ -208,6 +212,19 @@ public final class PlayerContext {
 		Compat.load(this);
 	}
 
+	/** Takes this guest, who must be live, out of the world they were in. */
+	void leaveWorld(final Minecraft minecraft) {
+		this.levelExtractor.setLevel(null);
+		this.particleEngine.setLevel(null);
+		this.gameRenderer.setLevel(null);
+		this.gameRenderer.resetData();
+		minecraft.player = null;
+		minecraft.level = null;
+		minecraft.gameMode = null;
+		minecraft.hitResult = null;
+		minecraft.crosshairPickEntity = null;
+	}
+
 	/** Frees GPU resources. Only for guests, after their state has been unloaded from the singleton. */
 	void destroy() {
 		if (this.primary) {
@@ -236,6 +253,11 @@ public final class PlayerContext {
 
 	public int color() {
 		return COLORS[this.slot % COLORS.length];
+	}
+
+	/** "P1", in the player's color. */
+	public MutableComponent tag() {
+		return Component.literal("P" + (this.slot + 1)).withColor(this.color() & 0xFFFFFF);
 	}
 
 	public boolean isRemoved() {

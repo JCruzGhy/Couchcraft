@@ -4,20 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.couchcraft.context.Layouts.TwoPlayer;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-class LayoutsTest {
-	private record Split(int players, int width, int height, TwoPlayer twoPlayer) {
-		List<Viewport> viewports() {
-			return Layouts.compute(this.players, this.width, this.height, this.twoPlayer);
+class ScreenPartTest {
+	private record Split(int players, int width, int height, TwoPlayerLayout twoPlayerLayout) {
+		List<ScreenPart> parts() {
+			return ScreenPart.forPlayers(this.players, this.twoPlayerLayout);
 		}
 
-		List<String> names() {
-			return Layouts.screenNames(this.players, this.twoPlayer).stream().map(Layouts.ScreenName::key).toList();
+		List<Viewport> viewports() {
+			return this.parts().stream().map(part -> part.in(this.width, this.height)).toList();
 		}
 	}
 
@@ -25,9 +24,9 @@ class LayoutsTest {
 		int[][] windows = {{854, 480}, {1280, 720}, {1366, 768}, {1921, 1081}, {3440, 1440}, {1080, 1920}};
 		List<Split> splits = new ArrayList<>();
 		for (int[] window : windows) {
-			for (TwoPlayer twoPlayer : TwoPlayer.values()) {
+			for (TwoPlayerLayout twoPlayerLayout : TwoPlayerLayout.values()) {
 				for (int players = 1; players <= Couch.MAX_PLAYERS; players++) {
-					splits.add(new Split(players, window[0], window[1], twoPlayer));
+					splits.add(new Split(players, window[0], window[1], twoPlayerLayout));
 				}
 			}
 		}
@@ -57,18 +56,14 @@ class LayoutsTest {
 
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("splits")
-	void namesSayWhereEachScreenIs(final Split split) {
-		List<Viewport> viewports = split.viewports();
-		List<String> names = split.names();
-
-		assertEquals(viewports.size(), names.size());
-		for (int i = 0; i < names.size(); i++) {
-			Viewport viewport = viewports.get(i);
-			String name = names.get(i);
-			assertEquals(name.contains("bottom"), viewport.y() > 0, name);
-			assertEquals(name.contains("right"), viewport.x() > 0, name);
-			assertEquals(name.contains("top"), viewport.y() == 0 && viewport.height() < split.height, name);
-			assertEquals(name.contains("left"), viewport.x() == 0 && viewport.width() < split.width, name);
+	void namesSayWhereEachPartIs(final Split split) {
+		for (ScreenPart part : split.parts()) {
+			Viewport viewport = part.in(split.width, split.height);
+			String name = part.name();
+			assertEquals(name.contains("BOTTOM"), viewport.y() > 0, name);
+			assertEquals(name.contains("RIGHT"), viewport.x() > 0, name);
+			assertEquals(name.contains("TOP"), viewport.y() == 0 && viewport.height() < split.height, name);
+			assertEquals(name.contains("LEFT"), viewport.x() == 0 && viewport.width() < split.width, name);
 		}
 	}
 }

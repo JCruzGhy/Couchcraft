@@ -3,7 +3,7 @@ package dev.couchcraft.input;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.CouchConfig;
-import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.VirtualWindow;
 import dev.couchcraft.gui.CursorHint;
@@ -128,7 +128,7 @@ public final class PadController {
 				this.leaveComboSince = -1L;
 				pad.consumeAll();
 				pad.rumble(0.6F, 0.2F, 250);
-				Couch.requestRemove(this.context);
+				Guests.requestRemove(this.context);
 				return true;
 			}
 		} else {

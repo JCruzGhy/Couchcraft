@@ -8,11 +8,15 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.context.Layouts;
+import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.dev.DevScript.Step;
 import dev.couchcraft.gui.NameEntryScreen;
 import dev.couchcraft.profile.Profile;
+import dev.couchcraft.profile.Profiles;
 import dev.couchcraft.render.Compositor;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -147,8 +151,8 @@ public final class DevHarness {
 			asGuest(1, minecraft -> check("pad-closes-menu", minecraft.gui.screen() == null, "P2 screen after B = " + minecraft.gui.screen()));
 		}));
 		steps.add(new Step(22_500L, "layout side by side", () -> {
-			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.SIDE_BY_SIDE;
-			Couch.markLayoutDirty();
+			CouchConfig.get().twoPlayerLayout = TwoPlayerLayout.SIDE_BY_SIDE;
+			ScreenLayout.markDirty();
 		}));
 		steps.add(new Step(22_600L, "pad clicks R3 (sneak)", () -> PAD.button(Gamepad.R3, true)));
 		steps.add(new Step(22_800L, "pad releases R3", () -> PAD.button(Gamepad.R3, false)));
@@ -167,10 +171,10 @@ public final class DevHarness {
 		steps.add(new Step(24_600L, "P2 stands", () -> checkSneaking("sneak-off", false)));
 		steps.add(new Step(25_000L, "capture 2p side by side", () -> capture("03-2p-side")));
 		steps.add(new Step(26_000L, "add two keyboard-less guests", () -> {
-			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.STACKED;
-			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
-			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
+			CouchConfig.get().twoPlayerLayout = TwoPlayerLayout.STACKED;
+			addGuest();
 		}));
+		steps.add(new Step(26_100L, "and another", DevHarness::addGuest));
 		steps.add(new Step(37_000L, "capture 4p quad", () -> capture("04-4p-quad")));
 		steps.add(new Step(37_100L, "P3 opens the rename keyboard", () -> asGuest(2, minecraft -> {
 			Profile profile = slot(2).profile;
@@ -204,9 +208,9 @@ public final class DevHarness {
 			check("leave-combo", Couch.contexts().size() == 3, Couch.contexts().size() + " players (expected 3)");
 		}));
 		steps.add(new Step(44_500L, "rename P2's profile to Steve", () -> {
-			for (var profile : dev.couchcraft.profile.Profiles.all()) {
+			for (var profile : Profiles.all()) {
 				if (profile.name().equals(savedName)) {
-					dev.couchcraft.profile.Profiles.rename(profile, "Steve");
+					Profiles.rename(profile, "Steve");
 				}
 			}
 		}));
@@ -316,12 +320,12 @@ public final class DevHarness {
 		steps.add(new Step(32_000L, "P1 takes P2's controller (swap)", () -> {
 			var p1Before = Couch.primary().pad;
 			var p2Before = slot(1).pad;
-			Couch.assignPad(Couch.primary(), p2Before);
+			PadOwners.assign(Couch.primary(), p2Before);
 			check("swap-pads", Couch.primary().pad == p2Before && slot(1).pad == p1Before, "P1 and P2 have each other's pad");
 		}));
 		steps.add(new Step(33_000L, "P1 switches to keyboard only (None)", () -> {
 			var freed = Couch.primary().pad;
-			Couch.assignPad(Couch.primary(), null);
+			PadOwners.assign(Couch.primary(), null);
 			check("free-pad", Couch.primary().pad == null && freed.owner() == null, "P1 has no pad and the one they had is free");
 		}));
 		steps.add(new Step(34_000L, "capture settings after changes", () -> capture("14-settings-after")));
@@ -347,6 +351,12 @@ public final class DevHarness {
 			markZ = minecraft.player.getZ();
 			markYaw = minecraft.player.getYRot();
 		});
+	}
+
+	/** Adds a guest with the first free profile, or a new one. One for each step: the profile is taken once they join. */
+	static void addGuest() {
+		Profile free = Profiles.firstFree();
+		Guests.requestAdd(free != null ? free : Profiles.create(Profiles.suggestName()));
 	}
 
 	static PlayerContext slot(final int slot) {

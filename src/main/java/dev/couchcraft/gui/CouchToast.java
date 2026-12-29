@@ -12,6 +12,6 @@ public final class CouchToast {
 	}
 
 	public static void show(final Minecraft minecraft, final Component message) {
-		SystemToast.addOrUpdate(minecraft.gui.toastManager(), ID, Component.translatableWithFallback("couchcraft.toast.title", "Couch Co-op"), message);
+		SystemToast.addOrUpdate(minecraft.gui.toastManager(), ID, Component.translatable("couchcraft.menu.title"), message);
 	}
 }

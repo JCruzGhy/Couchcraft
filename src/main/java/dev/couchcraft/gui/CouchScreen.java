@@ -2,8 +2,11 @@ package dev.couchcraft.gui;
 
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.context.Layouts;
+import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.profile.Profile;
@@ -35,11 +38,7 @@ public final class CouchScreen extends OptionsSubScreen {
 	private String signature = "";
 
 	public CouchScreen(final @Nullable Screen lastScreen) {
-		super(lastScreen, Minecraft.getInstance().options, text("couchcraft.screen.title", "Couch Co-op · Controllers"));
-	}
-
-	private static MutableComponent text(final String key, final String fallback, final Object... args) {
-		return Component.translatableWithFallback(key, fallback, args);
+		super(lastScreen, Minecraft.getInstance().options, Component.translatable("couchcraft.settings.title"));
 	}
 
 	/** A pad option for the per-player selector; a null pad means "no controller". */
@@ -59,7 +58,7 @@ public final class CouchScreen extends OptionsSubScreen {
 	// ---------------------------------------------------------------- players
 
 	private void addPlayers() {
-		this.list.addHeader(text("couchcraft.screen.players", "Players"));
+		this.list.addHeader(Component.translatable("couchcraft.settings.players"));
 		if (!Couch.ready()) {
 			return;
 		}
@@ -68,12 +67,12 @@ public final class CouchScreen extends OptionsSubScreen {
 			this.addPlayer(context);
 		}
 
-		Component problem = Couch.seatProblem(this.minecraft);
+		Component problem = Guests.seatProblem(this.minecraft);
 		if (problem == null) {
 			this.list.addSmall(
-				label(text("couchcraft.screen.add_hint", "or START on a free pad")),
-				Button.builder(text("couchcraft.screen.add", "Add player"), button -> this.minecraft.gui.setScreen(new ProfileSelectScreen(this, null, null, profile -> {
-					Couch.requestAddGuest(null, profile);
+				label(Component.translatable("couchcraft.settings.add_hint")),
+				Button.builder(Component.translatable("couchcraft.settings.add"), button -> this.minecraft.gui.setScreen(new ProfileSelectScreen(this, null, null, profile -> {
+					Guests.requestAdd(profile);
 					this.minecraft.gui.setScreen(new CouchScreen(this.lastScreen));
 				}, () -> this.minecraft.gui.setScreen(this)))).width(150).build()
 			);
@@ -85,9 +84,9 @@ public final class CouchScreen extends OptionsSubScreen {
 	private void addPlayer(final PlayerContext context) {
 		StringWidget name = label(playerLabel(context));
 		AbstractWidget right = context.primary
-			? label(text("couchcraft.screen.keyboard", "+ Keyboard & mouse").withStyle(ChatFormatting.GRAY))
-			: Button.builder(text("couchcraft.screen.remove", "Remove %s", context.name), button -> {
-				Couch.requestRemove(context);
+			? label(Component.translatable("couchcraft.settings.keyboard").withStyle(ChatFormatting.GRAY))
+			: Button.builder(Component.translatable("couchcraft.settings.remove", context.name), button -> {
+				Guests.requestRemove(context);
 				button.active = false;
 			}).width(150).build();
 		this.list.addSmall(name, right);
@@ -100,8 +99,8 @@ public final class CouchScreen extends OptionsSubScreen {
 
 		CycleButton<PadChoice> selector = CycleButton.<PadChoice>builder(choice -> choiceLabel(choice, context), new PadChoice(context.pad))
 			.withValues(choices)
-			.create(text("couchcraft.screen.controller", "Controller"), (button, choice) -> Couch.assignPad(context, choice.pad()));
-		Button vibrate = Button.builder(text("couchcraft.screen.vibrate", "Vibrate"), button -> {
+			.create(Component.translatable("couchcraft.settings.controller"), (button, choice) -> PadOwners.assign(context, choice.pad()));
+		Button vibrate = Button.builder(Component.translatable("couchcraft.settings.vibrate"), button -> {
 			if (context.pad != null) {
 				context.pad.identify();
 			}
@@ -109,10 +108,8 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addSmall(selector, vibrate);
 
 		if (Couch.isSplit()) {
-			List<Layouts.ScreenName> names = Layouts.screenNames(Couch.contexts().size(), CouchConfig.get().twoPlayerLayout);
-			Component current = ScreenSelectScreen.positionName(names.get(Couch.screenOf(context)));
 			Button screen = Button.builder(
-					CommonComponents.optionNameValue(text("couchcraft.screen.screen", "Screen"), current),
+					CommonComponents.optionNameValue(Component.translatable("couchcraft.settings.screen"), ScreenLayout.partOf(context).label()),
 					button -> this.minecraft.gui.setScreen(new ScreenSelectScreen(this, context))
 				)
 				.width(150)
@@ -128,17 +125,17 @@ public final class CouchScreen extends OptionsSubScreen {
 	}
 
 	private static Component playerLabel(final PlayerContext context) {
-		MutableComponent label = Component.literal("P" + (context.slot + 1)).withColor(context.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD);
+		MutableComponent label = context.tag().withStyle(ChatFormatting.BOLD).append("  ");
 		if (!context.primary && context.profile == null) {
-			return label.append(text("couchcraft.screen.choosing", "  choosing a profile…").withStyle(ChatFormatting.GRAY));
+			return label.append(Component.translatable("couchcraft.settings.choosing").withStyle(ChatFormatting.GRAY));
 		}
 
-		return label.append(Component.literal("  " + context.name).withStyle(ChatFormatting.WHITE));
+		return label.append(Component.literal(context.name).withStyle(ChatFormatting.WHITE));
 	}
 
 	private static Component choiceLabel(final PadChoice choice, final PlayerContext context) {
 		if (choice.pad() == null) {
-			return context.primary ? text("couchcraft.screen.none_p1", "Keyboard only") : text("couchcraft.screen.none", "None");
+			return context.primary ? Component.translatable("couchcraft.settings.keyboard_only") : Component.translatable("couchcraft.settings.no_controller");
 		}
 
 		MutableComponent label = Component.literal(Gamepads.number(choice.pad()) + " · " + choice.pad().name());
@@ -153,17 +150,17 @@ public final class CouchScreen extends OptionsSubScreen {
 	// ---------------------------------------------------------------- profiles
 
 	private void addProfiles() {
-		this.list.addHeader(text("couchcraft.screen.profiles", "Profiles · each keeps its own save in every world"));
+		this.list.addHeader(Component.translatable("couchcraft.settings.profiles"));
 		for (Profile profile : Profiles.all()) {
 			PlayerContext user = Profiles.playerUsing(profile);
 			MutableComponent label = Component.literal(profile.name()).withStyle(ChatFormatting.WHITE);
 			if (user != null) {
-				label.append(Component.literal("  playing as P" + (user.slot + 1)).withColor(user.color() & 0xFFFFFF));
+				label.append("  ").append(Component.translatable("couchcraft.profiles.playing_as", user.tag()).withColor(user.color() & 0xFFFFFF));
 			}
 
-			Button rename = Button.builder(text("couchcraft.profiles.rename", "Rename"), button -> this.minecraft.gui.setScreen(new NameEntryScreen(
+			Button rename = Button.builder(Component.translatable("couchcraft.profiles.rename"), button -> this.minecraft.gui.setScreen(new NameEntryScreen(
 				this,
-				text("couchcraft.profiles.rename_title", "Rename %s", profile.name()),
+				Component.translatable("couchcraft.profiles.rename_title", profile.name()),
 				profile.name(),
 				profile,
 				name -> {
@@ -178,8 +175,8 @@ public final class CouchScreen extends OptionsSubScreen {
 
 						this.minecraft.gui.setScreen(new CouchScreen(this.lastScreen));
 					},
-					text("couchcraft.profiles.delete_title", "Delete %s?", profile.name()),
-					text("couchcraft.profiles.delete_body", "The profile is removed from this list. Whatever it saved in your worlds stays in those worlds.")
+					Component.translatable("couchcraft.profiles.delete_title", profile.name()),
+					Component.translatable("couchcraft.profiles.delete_body")
 				))
 			))).width(150).build();
 			// A profile that's playing keeps its name until that player leaves.
@@ -188,10 +185,10 @@ public final class CouchScreen extends OptionsSubScreen {
 		}
 
 		this.list.addSmall(
-			label(text("couchcraft.screen.profiles_hint", "Joining players pick one").withStyle(ChatFormatting.GRAY)),
-			Button.builder(text("couchcraft.profiles.new", "New profile"), button -> this.minecraft.gui.setScreen(new NameEntryScreen(
+			label(Component.translatable("couchcraft.settings.profiles_hint").withStyle(ChatFormatting.GRAY)),
+			Button.builder(Component.translatable("couchcraft.profiles.new"), button -> this.minecraft.gui.setScreen(new NameEntryScreen(
 				this,
-				text("couchcraft.profiles.new_title", "New profile"),
+				Component.translatable("couchcraft.profiles.new"),
 				Profiles.suggestName(),
 				null,
 				name -> {
@@ -206,16 +203,16 @@ public final class CouchScreen extends OptionsSubScreen {
 	// ---------------------------------------------------------------- controllers
 
 	private void addControllers() {
-		this.list.addHeader(text("couchcraft.screen.controllers", "Controllers · press a button to light up its row"));
+		this.list.addHeader(Component.translatable("couchcraft.settings.controllers"));
 		List<Gamepad> pads = Gamepads.connected();
 		if (pads.isEmpty()) {
-			this.list.addSmall(label(text("couchcraft.screen.no_controllers", "No controllers connected").withStyle(ChatFormatting.GRAY)), null);
+			this.list.addSmall(label(Component.translatable("couchcraft.settings.no_controllers").withStyle(ChatFormatting.GRAY)), null);
 			return;
 		}
 
 		for (Gamepad pad : pads) {
 			StringWidget row = label(controllerLabel(pad));
-			Button vibrate = Button.builder(text("couchcraft.screen.vibrate", "Vibrate"), button -> pad.identify()).width(150).build();
+			Button vibrate = Button.builder(Component.translatable("couchcraft.settings.vibrate"), button -> pad.identify()).width(150).build();
 			this.list.addSmall(row, vibrate);
 			this.refreshers.add(() -> row.setMessage(controllerLabel(pad)));
 		}
@@ -227,9 +224,9 @@ public final class CouchScreen extends OptionsSubScreen {
 		label.append(Component.literal(Gamepads.number(pad) + " · " + pad.name() + "  ").withStyle(ChatFormatting.WHITE));
 		PlayerContext owner = pad.owner();
 		if (owner == null) {
-			label.append(text("couchcraft.screen.free", "free").withStyle(ChatFormatting.GRAY));
+			label.append(Component.translatable("couchcraft.settings.free").withStyle(ChatFormatting.GRAY));
 		} else {
-			label.append(Component.literal("P" + (owner.slot + 1)).withColor(owner.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
+			label.append(owner.tag().withStyle(ChatFormatting.BOLD));
 		}
 
 		return label;
@@ -239,10 +236,10 @@ public final class CouchScreen extends OptionsSubScreen {
 
 	private void addSettings() {
 		CouchConfig config = CouchConfig.get();
-		this.list.addHeader(text("couchcraft.screen.settings", "Controller settings"));
+		this.list.addHeader(Component.translatable("couchcraft.settings.options"));
 		this.list.addSmall(
 			new CouchSlider(
-				text("couchcraft.screen.look_speed", "Look speed"),
+				Component.translatable("couchcraft.settings.look_speed"),
 				CouchConfig.LOOK_SPEED_YAW,
 				() -> config.lookSpeedYaw,
 				value -> {
@@ -252,33 +249,33 @@ public final class CouchScreen extends OptionsSubScreen {
 				value -> Math.round(value) + "°/s"
 			),
 			CycleButton.onOffBuilder(config.invertLookY)
-				.create(text("couchcraft.screen.invert", "Invert look"), (button, value) -> config.invertLookY = value)
+				.create(Component.translatable("couchcraft.settings.invert_look"), (button, value) -> config.invertLookY = value)
 		);
 		this.list.addSmall(
 			new CouchSlider(
-				text("couchcraft.screen.deadzone", "Stick deadzone"), CouchConfig.STICK_DEADZONE, () -> config.stickDeadzone, value -> config.stickDeadzone = (float)value,
+				Component.translatable("couchcraft.settings.deadzone"), CouchConfig.STICK_DEADZONE, () -> config.stickDeadzone, value -> config.stickDeadzone = (float)value,
 				value -> Math.round(value * 100.0) + "%"
 			),
 			new CouchSlider(
-				text("couchcraft.screen.cursor_speed", "Menu cursor speed"), CouchConfig.CURSOR_SPEED, () -> config.cursorSpeed, value -> config.cursorSpeed = (float)value,
+				Component.translatable("couchcraft.settings.cursor_speed"), CouchConfig.CURSOR_SPEED, () -> config.cursorSpeed, value -> config.cursorSpeed = (float)value,
 				value -> String.valueOf(Math.round(value))
 			)
 		);
 		this.list.addSmall(
-			CycleButton.onOffBuilder(config.rumble).create(text("couchcraft.screen.rumble", "Rumble on damage"), (button, value) -> config.rumble = value),
-			CycleButton.onOffBuilder(config.showJoinHint).create(text("couchcraft.screen.join_hint", "Join hint"), (button, value) -> config.showJoinHint = value)
+			CycleButton.onOffBuilder(config.rumble).create(Component.translatable("couchcraft.settings.rumble"), (button, value) -> config.rumble = value),
+			CycleButton.onOffBuilder(config.showJoinHint).create(Component.translatable("couchcraft.settings.join_hint"), (button, value) -> config.showJoinHint = value)
 		);
 		this.list.addSmall(
-			CycleButton.<Layouts.TwoPlayer>builder(
-					layout -> layout == Layouts.TwoPlayer.STACKED
-						? text("couchcraft.screen.stacked", "Stacked")
-						: text("couchcraft.screen.side_by_side", "Side by side"),
+			CycleButton.<TwoPlayerLayout>builder(
+					layout -> layout == TwoPlayerLayout.STACKED
+						? Component.translatable("couchcraft.settings.stacked")
+						: Component.translatable("couchcraft.settings.side_by_side"),
 					config.twoPlayerLayout
 				)
-				.withValues(Layouts.TwoPlayer.values())
-				.create(text("couchcraft.screen.two_players", "2 players"), (button, value) -> {
+				.withValues(TwoPlayerLayout.values())
+				.create(Component.translatable("couchcraft.settings.two_players"), (button, value) -> {
 					config.twoPlayerLayout = value;
-					Couch.markLayoutDirty();
+					ScreenLayout.markDirty();
 				}),
 			null
 		);
@@ -299,7 +296,7 @@ public final class CouchScreen extends OptionsSubScreen {
 			}
 
 			builder.append(CouchConfig.get().twoPlayerLayout).append(':');
-			for (PlayerContext context : Couch.byScreen()) {
+			for (PlayerContext context : ScreenLayout.players()) {
 				builder.append(context.slot).append(',');
 			}
 		}

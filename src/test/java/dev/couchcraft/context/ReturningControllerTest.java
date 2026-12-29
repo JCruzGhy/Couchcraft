@@ -19,18 +19,18 @@ class ReturningControllerTest {
 		this.ana.lastDevice = "pad-1";
 		this.ben.lastDevice = "pad-2";
 
-		assertSame(this.ben, Couch.guestWaitingFor(this.players, "pad-2"));
+		assertSame(this.ben, PadOwners.guestWaitingFor(this.players, "pad-2"));
 	}
 
 	@Test
 	void aNewControllerGoesToTheFirstGuestWithoutOne() {
-		assertSame(this.ana, Couch.guestWaitingFor(this.players, "pad-9"));
+		assertSame(this.ana, PadOwners.guestWaitingFor(this.players, "pad-9"));
 	}
 
 	@Test
 	void itNeverGoesToTheHost() {
 		this.host.lastDevice = "pad-1";
 
-		assertNull(Couch.guestWaitingFor(List.of(this.host), "pad-1"));
+		assertNull(PadOwners.guestWaitingFor(List.of(this.host), "pad-1"));
 	}
 }

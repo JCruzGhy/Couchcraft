@@ -1,6 +1,6 @@
 package dev.couchcraft.gui;
 
-import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
@@ -49,11 +49,10 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 
 	private static Component title(final @Nullable PlayerContext joining) {
 		if (joining == null) {
-			return Component.translatableWithFallback("couchcraft.profiles.title_add", "Add a player · who's playing?");
+			return Component.translatable("couchcraft.profiles.title_add");
 		}
 
-		return Component.translatableWithFallback("couchcraft.profiles.title", "Who's playing?  ")
-			.append(Component.literal("P" + (joining.slot + 1)).withColor(joining.color() & 0xFFFFFF).withStyle(ChatFormatting.BOLD));
+		return Component.translatable("couchcraft.profiles.title", joining.tag().withStyle(ChatFormatting.BOLD));
 	}
 
 	private Screen copy() {
@@ -64,7 +63,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 	protected void addOptions() {
 		Profile suggested = Profiles.suggestFor(this.deviceKey);
 		if (suggested != null) {
-			MutableComponent play = Component.translatableWithFallback("couchcraft.profiles.play", "Play as %s", suggested.name());
+			MutableComponent play = Component.translatable("couchcraft.profiles.play", suggested.name());
 			if (this.deviceKey != null && this.deviceKey.equals(suggested.lastDevice())) {
 				play = play.append(Component.literal("  ★").withStyle(ChatFormatting.GOLD));
 			}
@@ -74,24 +73,24 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 			this.cursorTarget = playButton;
 		}
 
-		this.list.addHeader(Component.translatableWithFallback("couchcraft.profiles.saved", "Saved profiles"));
+		this.list.addHeader(Component.translatable("couchcraft.profiles.saved"));
 		for (Profile profile : Profiles.all()) {
 			PlayerContext user = Profiles.playerUsing(profile);
 			MutableComponent label = Component.literal(profile.name());
 			if (user != null) {
-				label.append(Component.literal("  · P" + (user.slot + 1)).withColor(user.color() & 0xFFFFFF));
+				label.append("  · ").append(user.tag());
 			}
 
 			Button pick = Button.builder(label, button -> this.choose(profile)).width(150).build();
 			pick.active = user == null;
-			Button rename = Button.builder(Component.translatableWithFallback("couchcraft.profiles.rename", "Rename"), button -> this.rename(profile))
+			Button rename = Button.builder(Component.translatable("couchcraft.profiles.rename"), button -> this.rename(profile))
 				.width(150)
 				.build();
 			rename.active = user == null;
 			this.list.addSmall(pick, rename);
 		}
 
-		Button create = Button.builder(Component.translatableWithFallback("couchcraft.profiles.new", "New profile"), button -> this.createNew())
+		Button create = Button.builder(Component.translatable("couchcraft.profiles.new"), button -> this.createNew())
 			.width(150)
 			.build();
 		if (this.cursorTarget == null) {
@@ -124,14 +123,14 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 
 	private @Nullable Component problemJoiningAs(final Profile profile) {
 		// Someone who is joining already has their place; a new player needs one.
-		Component seatProblem = this.joining == null ? Couch.seatProblem(this.minecraft) : null;
-		return seatProblem != null ? seatProblem : Couch.profileProblem(this.minecraft, profile);
+		Component seatProblem = this.joining == null ? Guests.seatProblem(this.minecraft) : null;
+		return seatProblem != null ? seatProblem : Guests.profileProblem(this.minecraft, profile);
 	}
 
 	private void createNew() {
 		this.minecraft.gui.setScreen(new NameEntryScreen(
 			this,
-			Component.translatableWithFallback("couchcraft.profiles.new_title", "New profile"),
+			Component.translatable("couchcraft.profiles.new"),
 			Profiles.suggestName(),
 			null,
 			name -> this.choose(Profiles.create(name)),
@@ -142,7 +141,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 	private void rename(final Profile profile) {
 		this.minecraft.gui.setScreen(new NameEntryScreen(
 			this,
-			Component.translatableWithFallback("couchcraft.profiles.rename_title", "Rename %s", profile.name()),
+			Component.translatable("couchcraft.profiles.rename_title", profile.name()),
 			profile.name(),
 			profile,
 			name -> {
@@ -157,11 +156,8 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 
 					this.minecraft.gui.setScreen(this.copy());
 				},
-				Component.translatableWithFallback("couchcraft.profiles.delete_title", "Delete %s?", profile.name()),
-				Component.translatableWithFallback(
-					"couchcraft.profiles.delete_body",
-					"The profile is removed from this list. Whatever it saved in your worlds stays in those worlds."
-				)
+				Component.translatable("couchcraft.profiles.delete_title", profile.name()),
+				Component.translatable("couchcraft.profiles.delete_body")
 			))
 		));
 	}

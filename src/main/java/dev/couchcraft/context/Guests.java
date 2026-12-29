@@ -1,0 +1,223 @@
+package dev.couchcraft.context;
+
+import com.mojang.logging.LogUtils;
+import dev.couchcraft.gui.ProfileSelectScreen;
+import dev.couchcraft.input.Gamepad;
+import dev.couchcraft.net.GuestConnector;
+import dev.couchcraft.net.GuestIds;
+import dev.couchcraft.profile.Profile;
+import dev.couchcraft.profile.Profiles;
+import dev.couchcraft.render.Compositor;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.stream.IntStream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.PlayerList;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * Guests joining and leaving. Both change whose state can be live, so what is asked for in the middle of a frame (from a
+ * screen, a packet or a controller) waits for the next one to start.
+ */
+public final class Guests {
+	private static final Logger LOGGER = LogUtils.getLogger();
+	private static final List<Runnable> REQUESTS = new ArrayList<>();
+	/** Every connection a guest ever had, including those of guests who left. */
+	private static final Set<Connection> CONNECTIONS = Collections.newSetFromMap(new WeakHashMap<>());
+
+	private Guests() {
+	}
+
+	/** Runs in the resting state. What a request asks for in turn waits for the next frame. */
+	static void processRequests() {
+		List<Runnable> requests = List.copyOf(REQUESTS);
+		REQUESTS.clear();
+		requests.forEach(Runnable::run);
+	}
+
+	// ---------------------------------------------------------------- who can join
+
+	/** Why nobody else can join now, or null if someone can. */
+	public static @Nullable Component seatProblem(final Minecraft minecraft) {
+		if (!Couch.ready() || !minecraft.hasSingleplayerServer()) {
+			return Component.translatable("couchcraft.join.no_world");
+		}
+
+		if (Couch.contexts().size() >= Couch.MAX_PLAYERS) {
+			return Component.translatable("couchcraft.join.full", Couch.MAX_PLAYERS);
+		}
+
+		return null;
+	}
+
+	/** Why nobody can join as {@code profile} now, or null if someone can. */
+	public static @Nullable Component profileProblem(final Minecraft minecraft, final Profile profile) {
+		IntegratedServer server = minecraft.getSingleplayerServer();
+		if (server == null) {
+			return Component.translatable("couchcraft.join.no_world");
+		}
+
+		if (Profiles.inUse(profile)) {
+			return Component.translatable("couchcraft.join.in_use", profile.name());
+		}
+
+		// Never log in over someone already on the server (a LAN friend with the same name or ID would be kicked).
+		PlayerList players = server.getPlayerList();
+		if (players.getPlayerByName(profile.name()) != null || players.getPlayer(profile.id()) != null) {
+			return Component.translatable("couchcraft.join.on_server", profile.name());
+		}
+
+		return null;
+	}
+
+	// ---------------------------------------------------------------- joining
+
+	/** A free pad pressed START: the new player gets their screen straight away and picks who they are there. */
+	static void beginJoin(final Minecraft minecraft, final Gamepad pad) {
+		if (seatProblem(minecraft) != null) {
+			return;
+		}
+
+		PlayerContext guest = create(minecraft);
+		PadOwners.attach(guest, pad);
+		try (Couch.Scope ignored = Couch.enter(guest)) {
+			minecraft.gui.setScreen(new ProfileSelectScreen(
+				null, guest, pad.deviceKey(), profile -> REQUESTS.add(() -> connect(minecraft, guest, profile)), () -> requestRemove(guest)
+			));
+		}
+
+		LOGGER.info("[Couchcraft] Player {} is choosing a profile", guest.slot + 1);
+	}
+
+	/** Adds a guest who plays as {@code profile}, without a controller. */
+	public static void requestAdd(final Profile profile) {
+		REQUESTS.add(() -> {
+			Minecraft minecraft = Minecraft.getInstance();
+			if (seatProblem(minecraft) == null) {
+				connect(minecraft, create(minecraft), profile);
+			}
+		});
+	}
+
+	/** Creates a guest's screen and engines, without logging in yet. */
+	private static PlayerContext create(final Minecraft minecraft) {
+		int slot = IntStream.range(1, Couch.MAX_PLAYERS)
+			.filter(free -> Couch.contexts().stream().noneMatch(player -> player.slot == free))
+			.findFirst()
+			.orElseThrow();
+		// The engines take their size from the window, so it is already the guest's own while they are created.
+		PlayerContext guest;
+		VirtualWindow.set(ScreenLayout.frameForNew(minecraft, slot));
+		try {
+			guest = PlayerContext.guest(minecraft, slot);
+		} finally {
+			VirtualWindow.set(null);
+		}
+
+		Couch.add(guest);
+		ScreenLayout.markDirty();
+		ScreenLayout.update(minecraft);
+		return guest;
+	}
+
+	/** Logs {@code guest} into the world as {@code profile}: the server saves them under the profile's fixed ID. */
+	private static void connect(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
+		if (guest.removed) {
+			return;
+		}
+
+		// The profile screen already says why; this is for the moment between choosing and getting here.
+		if (profileProblem(minecraft, profile) != null) {
+			LOGGER.warn("[Couchcraft] {} can't join any more", profile.name());
+			requestRemove(guest);
+			return;
+		}
+
+		guest.profile = profile;
+		guest.name = profile.name();
+		guest.profileId = profile.id();
+		guest.badgeSince = System.currentTimeMillis();
+		GuestIds.add(guest.name, guest.profileId);
+		Profiles.markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null);
+		try (Couch.Scope ignored = Couch.enter(guest)) {
+			minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", guest.name)));
+		}
+
+		guest.connection = GuestConnector.connect(minecraft, guest);
+		CONNECTIONS.add(guest.connection);
+		LOGGER.info("[Couchcraft] {} joined as player {}", guest.name, guest.slot + 1);
+	}
+
+	// ---------------------------------------------------------------- leaving
+
+	/** Also safe from inside the guest's own scope. */
+	public static void requestRemove(final PlayerContext guest) {
+		REQUESTS.add(() -> remove(Minecraft.getInstance(), guest));
+	}
+
+	/** Leaves P1 alone with the real window, also from inside P1's scope: quitting starts from their menu. */
+	public static void removeAll(final Minecraft minecraft) {
+		for (PlayerContext player : List.copyOf(Couch.contexts())) {
+			if (!player.primary) {
+				remove(minecraft, player);
+			}
+		}
+
+		VirtualWindow.set(null);
+		ScreenLayout.update(minecraft);
+	}
+
+	private static void remove(final Minecraft minecraft, final PlayerContext guest) {
+		if (guest.removed) {
+			return;
+		}
+
+		LOGGER.info("[Couchcraft] {} left", guest.name);
+		try (Couch.Scope ignored = Couch.enter(guest)) {
+			if (guest.connection != null && guest.connection.isConnected()) {
+				guest.connection.disconnect(Component.translatable("couchcraft.join.left"));
+			}
+
+			guest.leaveWorld(minecraft);
+		}
+
+		guest.removed = true;
+		Couch.remove(guest);
+		if (guest.connection != null) {
+			GuestIds.remove(guest.name);
+		}
+
+		PadOwners.detach(guest);
+		guest.destroy();
+		ScreenLayout.markDirty();
+		if (!Couch.isSplit()) {
+			Compositor.release();
+		}
+	}
+
+	// ---------------------------------------------------------------- connections
+
+	/** The guest playing through {@code connection}, or null if it's the host's or the guest left. */
+	public static @Nullable PlayerContext byConnection(final Connection connection) {
+		for (PlayerContext player : Couch.contexts()) {
+			if (player.connection == connection) {
+				return player;
+			}
+		}
+
+		return null;
+	}
+
+	/** True for any connection that ever belonged to a guest, including ones that already left. */
+	public static boolean isGuestConnection(final @Nullable Connection connection) {
+		return CONNECTIONS.contains(connection);
+	}
+}

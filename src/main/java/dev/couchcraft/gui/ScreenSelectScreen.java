@@ -1,9 +1,9 @@
 package dev.couchcraft.gui;
 
-import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.context.Layouts;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.context.ScreenPart;
 import dev.couchcraft.context.Viewport;
 import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -29,13 +29,9 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 	private @Nullable AbstractWidget currentPart;
 
 	public ScreenSelectScreen(final Screen parent, final PlayerContext player) {
-		super(Component.translatableWithFallback("couchcraft.screen.choose", "Screen for %s", player.name));
+		super(Component.translatable("couchcraft.settings.choose_screen", player.name));
 		this.parent = parent;
 		this.player = player;
-	}
-
-	static Component positionName(final Layouts.ScreenName name) {
-		return Component.translatableWithFallback("couchcraft.screen.position." + name.key(), name.fallback());
 	}
 
 	@Override
@@ -49,15 +45,13 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 		title.setPosition((this.width - title.getWidth()) / 2, top - MARGIN - this.font.lineHeight);
 		this.addRenderableWidget(title);
 
-		List<PlayerContext> players = Couch.byScreen();
-		Layouts.TwoPlayer twoPlayer = CouchConfig.get().twoPlayerLayout;
-		List<Viewport> parts = Layouts.compute(players.size(), mapWidth, mapHeight, twoPlayer);
-		List<Layouts.ScreenName> names = Layouts.screenNames(players.size(), twoPlayer);
+		List<PlayerContext> players = ScreenLayout.players();
+		List<ScreenPart> parts = ScreenLayout.parts();
 		for (int i = 0; i < players.size(); i++) {
 			int screen = i;
-			Viewport part = parts.get(i);
-			Button button = Button.builder(label(names.get(i), players.get(i)), pressed -> this.choose(screen))
-				.bounds(left + part.x(), top + part.y(), part.width(), part.height())
+			Viewport place = parts.get(i).in(mapWidth, mapHeight);
+			Button button = Button.builder(label(parts.get(i), players.get(i)), pressed -> this.choose(screen))
+				.bounds(left + place.x(), top + place.y(), place.width(), place.height())
 				.build();
 			this.addRenderableWidget(button);
 			if (players.get(i) == this.player) {
@@ -70,15 +64,12 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 		);
 	}
 
-	private static Component label(final Layouts.ScreenName name, final PlayerContext holder) {
-		return Component.empty()
-			.append(positionName(name))
-			.append(" · ")
-			.append(Component.literal("P" + (holder.slot + 1)).withColor(holder.color() & 0xFFFFFF));
+	private static Component label(final ScreenPart part, final PlayerContext holder) {
+		return Component.empty().append(part.label()).append(" · ").append(holder.tag());
 	}
 
 	private void choose(final int screen) {
-		Couch.moveToScreen(this.player, screen);
+		ScreenLayout.move(this.player, screen);
 		this.onClose();
 	}
 

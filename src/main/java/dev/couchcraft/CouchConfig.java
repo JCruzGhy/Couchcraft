@@ -1,7 +1,7 @@
 package dev.couchcraft;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.context.Layouts;
+import dev.couchcraft.context.TwoPlayerLayout;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -25,7 +25,7 @@ public final class CouchConfig {
 	private static CouchConfig instance = new CouchConfig();
 
 	/** STACKED (P1 on top, the console default) or SIDE_BY_SIDE. */
-	public Layouts.TwoPlayer twoPlayerLayout = Layouts.TwoPlayer.STACKED;
+	public TwoPlayerLayout twoPlayerLayout = TwoPlayerLayout.STACKED;
 	/** What guests were called before profiles existed. Only read to create the first profiles. */
 	public String[] guestNames = {"Player2", "Player3", "Player4"};
 	/** When the world has cheats enabled, guests may use commands too. */

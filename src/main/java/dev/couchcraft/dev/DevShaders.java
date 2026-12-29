@@ -9,7 +9,6 @@ import static dev.couchcraft.dev.DevHarness.perfBegin;
 import static dev.couchcraft.dev.DevHarness.serverCommand;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.context.Couch;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.Level;
 import org.slf4j.Logger;
 
@@ -50,12 +48,11 @@ final class DevShaders {
 		at(0L, "remember the Iris settings", DevShaders::rememberSettings);
 		at(500L, "world rules, origin, forceload Nether and End", DevGameplay::setupWorld);
 		at(1_500L, "build the arena", DevGameplay::buildArena);
-		at(2_500L, "host to the north viewpoint; three guests join", () -> {
-			DevGameplay.tp(0, 0.5, 0, -15.5, 0.5, 1.0, 0.5);
-			for (int i = 0; i < 3; i++) {
-				Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
-			}
-		});
+		at(2_500L, "host to the north viewpoint", () -> DevGameplay.tp(0, 0.5, 0, -15.5, 0.5, 1.0, 0.5));
+		for (int i = 0; i < 3; i++) {
+			at(100L, "a guest joins", DevHarness::addGuest);
+		}
+
 		at(1_000L, "wait for four players in the world", () -> holdUntil("4 players in world", 120_000L, DevGameplay::allInWorld));
 		at(500L, "P2 east, P3 to the End, P4 to a room in the Nether", () -> {
 			DevGameplay.tp(1, 16.5, 0, 0.5, 0.5, 1.0, 0.5);

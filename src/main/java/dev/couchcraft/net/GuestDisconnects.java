@@ -1,7 +1,7 @@
 package dev.couchcraft.net;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
@@ -20,14 +20,14 @@ public final class GuestDisconnects {
 
 	/** @return true if the disconnect belonged to a guest and has been handled */
 	public static boolean handle(final @Nullable Connection connection, final DisconnectionDetails details) {
-		if (!Couch.isGuestConnection(connection)) {
+		if (!Guests.isGuestConnection(connection)) {
 			return false;
 		}
 
-		PlayerContext guest = Couch.byConnection(connection);
+		PlayerContext guest = Guests.byConnection(connection);
 		if (guest != null) {
 			LOGGER.info("[Couchcraft] {} disconnected: {}", guest.name, details.reason().getString());
-			Couch.requestRemove(guest);
+			Guests.requestRemove(guest);
 		}
 
 		return true;

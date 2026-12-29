@@ -9,11 +9,12 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.dev.DevHarness;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.render.Compositor;
-import dev.couchcraft.CouchReloadListener;
 import dev.couchcraft.sound.CreditsMusic;
 import dev.couchcraft.sound.SoundRouter;
 import net.minecraft.client.Camera;
@@ -31,6 +32,7 @@ import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.sounds.Music;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -56,7 +58,7 @@ public abstract class MinecraftMixin {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void couchcraft$registerReloadListener(final GameConfig gameConfig, final CallbackInfo ci) {
-		this.resourceManager.registerReloadListener(new CouchReloadListener());
+		this.resourceManager.registerReloadListener((ResourceManagerReloadListener)resources -> Couch.reloadResources((Minecraft)(Object)this));
 	}
 
 	// ---------------------------------------------------------------- runTick
@@ -243,23 +245,23 @@ public abstract class MinecraftMixin {
 		}
 
 		if (Couch.isGuestActive()) {
-			Couch.requestRemove(Couch.current());
+			Guests.requestRemove(Couch.current());
 			ci.cancel();
 		} else if (Couch.isSplit()) {
-			Couch.removeAllGuests((Minecraft)(Object)this);
+			Guests.removeAll((Minecraft)(Object)this);
 		}
 	}
 
 	@Inject(method = "disconnectFromWorld", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$guestSaveAndQuit(final Component message, final CallbackInfo ci) {
 		if (Couch.ready() && Couch.isGuestActive()) {
-			Couch.requestRemove(Couch.current());
+			Guests.requestRemove(Couch.current());
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "resizeGui", at = @At("TAIL"))
 	private void couchcraft$relayoutOnResize(final CallbackInfo ci) {
-		Couch.markLayoutDirty();
+		ScreenLayout.markDirty();
 	}
 }

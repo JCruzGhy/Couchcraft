@@ -4,6 +4,7 @@ import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -69,7 +70,7 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 		this.addRenderableWidget(titleWidget);
 		y += 12;
 
-		EditBox box = new EditBox(this.font, left, y, keyboardWidth, 20, Component.translatableWithFallback("couchcraft.name.label", "Name"));
+		EditBox box = new EditBox(this.font, left, y, keyboardWidth, 20, Component.translatable("couchcraft.name.label"));
 		box.setMaxLength(Profiles.MAX_NAME_LENGTH);
 		box.setValue(keep);
 		box.setResponder(this::onTyped);
@@ -93,7 +94,7 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 				int wide = (keyboardWidth - (x - left) - GAP) / 2;
 				this.addRenderableWidget(Button.builder(Component.literal("aA"), button -> this.toggleCase()).bounds(x, y, wide, KEY).build());
 				this.addRenderableWidget(
-					Button.builder(Component.translatableWithFallback("couchcraft.name.backspace", "Del"), button -> this.backspace()).bounds(x + wide + GAP, y, keyboardWidth - (x - left) - wide - GAP, KEY).build()
+					Button.builder(Component.translatable("couchcraft.name.backspace"), button -> this.backspace()).bounds(x + wide + GAP, y, keyboardWidth - (x - left) - wide - GAP, KEY).build()
 				);
 			}
 
@@ -110,7 +111,7 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 		if (this.onDelete != null) {
 			x += buttonWidth + GAP;
 			this.addRenderableWidget(
-				Button.builder(Component.translatableWithFallback("couchcraft.name.delete", "Delete").withStyle(ChatFormatting.RED), button -> this.onDelete.run())
+				Button.builder(Component.translatable("couchcraft.name.delete").withStyle(ChatFormatting.RED), button -> this.onDelete.run())
 					.bounds(x, y, buttonWidth, 20)
 					.build()
 			);
@@ -158,7 +159,7 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 	private void applyCase() {
 		for (Button key : this.letterKeys) {
 			String label = key.getMessage().getString();
-			key.setMessage(Component.literal(this.upperCase ? label.toUpperCase(java.util.Locale.ROOT) : label.toLowerCase(java.util.Locale.ROOT)));
+			key.setMessage(Component.literal(this.upperCase ? label.toUpperCase(Locale.ROOT) : label.toLowerCase(Locale.ROOT)));
 		}
 	}
 
@@ -167,9 +168,9 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 			return;
 		}
 
-		String issue = Profiles.problemWith(this.box.getValue(), this.editing);
+		Component issue = Profiles.problemWith(this.box.getValue(), this.editing);
 		this.done.active = issue == null;
-		this.problem.setMessage(issue == null ? Component.empty() : Component.literal(issue).withStyle(ChatFormatting.RED));
+		this.problem.setMessage(issue == null ? Component.empty() : issue.copy().withStyle(ChatFormatting.RED));
 	}
 
 	private void finish() {

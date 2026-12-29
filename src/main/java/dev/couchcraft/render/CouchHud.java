@@ -2,6 +2,8 @@ package dev.couchcraft.render;
 
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
@@ -103,16 +105,16 @@ public final class CouchHud {
 			return null;
 		}
 
-		PlayerContext waiting = Couch.guestWaitingFor(free);
+		PlayerContext waiting = PadOwners.guestWaitingFor(free);
 		if (waiting != null) {
-			return Component.translatableWithFallback("couchcraft.hint.resume", "Controller: START to play as %s · BACK to play as P1", waiting.name);
+			return Component.translatable("couchcraft.hint.resume", waiting.name);
 		}
 
-		if (Couch.canAddGuest(minecraft)) {
-			return Component.translatableWithFallback("couchcraft.hint.join", "Controller: START to join · BACK to play as P1");
+		if (Guests.seatProblem(minecraft) == null) {
+			return Component.translatable("couchcraft.hint.join");
 		}
 
-		return primary.pad == null ? Component.translatableWithFallback("couchcraft.hint.p1", "Controller: BACK to play as P1") : null;
+		return primary.pad == null ? Component.translatable("couchcraft.hint.p1") : null;
 	}
 
 	/** In the bottom right corner, on as many lines as it takes to stay clear of the hotbar. */
