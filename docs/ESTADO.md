@@ -1,8 +1,23 @@
 # Estado de Couchcraft
 
-**0.6.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.6.1` · 29 de diciembre de 2026
+**0.7.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.7.0` · 29 de diciembre de 2026
 
-**Mantenimiento.** Falta jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+**Con mods.** Falta jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+
+## Cambios de la 0.7.0-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Teclas de otros mods | Mantener **BACK** saca una rueda con las teclas que añaden los mods, una página por mod. El stick de mirar elige y al soltar se pulsa, solo para ese jugador. Sin mods con teclas no cambia nada. | [KeyWheelTest](../src/test/java/dev/couchcraft/input/KeyWheelTest.java), [ModKeysTest](../src/test/java/dev/couchcraft/input/ModKeysTest.java), `controllers` y todas las teclas de los mods probados |
+| Distant Horizons | Cada jugador tiene su horizonte. Antes, si se separaban, ninguno lo tenía; si uno iba al End, el del otro se quedaba a oscuras; y a veces, al entrar un invitado, la hierba lejana se quedaba gris para todos. | `mods`, parte `horizon`, que mide cuánto horizonte tiene cada uno, y `gameplay` con cuatro jugadores en tres mundos |
+| Mapa del mundo de Xaero | Al entrar un invitado se cerraba el mapa de P1. Ahora sigue abierto, y los invitados ven ese mismo mapa: el mod no deja tener dos del mismo mundo. | `gradlew.bat compatTest` y una prueba aparte, con P2 lejos y en el Nether |
+| Mods de contenido y gráficos | Probados con dos jugadores: [cuáles y qué se ha visto](MODS.md). No han necesitado cambios. | Partida nueva `mods`, que encuentra sola lo que añade cada mod |
+
+Decisiones tomadas:
+
+- **La lista de partida era para la 26.3.** Macaw's, Alex's Mobs y Caves, Create Fly, Sophisticated Backpacks, Naturalist y Better Combat no han
+  salido para la 26.4. Donde había algo parecido se ha probado eso.
+- **Teclas que hay que mantener:** la rueda da un toque. Mantener una pediría otro botón, y no queda ninguno libre.
 
 ## Cambios de la 0.6.1-beta.1
 
@@ -262,12 +277,14 @@ Después:
 
 **Terminada cuando** dos jugadores usen con mando los mods elegidos y esté escrito qué funciona y qué no en cada uno.
 
-- [ ] **Menú radial.** Acceso desde el mando a las teclas que añaden otros mods. Hoy un invitado no puede usarlas.
-- [ ] **Lista de mods.** Elegir los que se van a jugar y comprobar que existen para Fabric y Minecraft 26.4.1.
-- [ ] **Mods de contenido.** Probar con dos jugadores animales, bloques, biomas y estructuras. Deberían dar pocos problemas.
-- [ ] **Mods complicados.** Armas, Epic Fight, Create, Distant Horizons y parecidos. Suelen dar por hecho que hay un solo jugador.
-  Ir de uno en uno y apuntar aquí los que pidan demasiado trabajo.
-- [ ] Evaluar el resto de [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar).
+- [x] **Menú radial.** Mantener BACK saca las teclas que añaden otros mods, y cada jugador pulsa las suyas.
+- [x] **Lista de mods.** Buscados uno a uno para la 26.4.1. Están en [config/mods](../config/mods), y los que faltan, en [MODS.md](MODS.md#no-están-para-la-2641).
+- [x] **Mods de contenido.** Trece, con dos jugadores: muebles, cocina, mochilas, viajes, biomas, criaturas y una dimensión.
+- [x] **Mods complicados.** Distant Horizons, arreglado. Epic Fight, Better Combat y Create no están para esta versión.
+- [x] Evaluar el resto de [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar). ReplayMod y Figura no están. Las
+  demás funcionan, con los límites que dice [MODS.md](MODS.md#mapas-inventario-y-otros).
+- [ ] Jugar una tarde con ellos y con mandos de verdad. Es lo único que falta para darla por terminada.
+- [ ] Volver a buscar Macaw's, Alex's Mobs y Caves, Create Fly y Serene Seasons cuando salgan para la 26.4.1.
 
 ### Fuera del plan
 
