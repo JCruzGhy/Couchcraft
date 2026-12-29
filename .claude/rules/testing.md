@@ -3,7 +3,7 @@
 - `build` must pass before every commit. It runs `test` and `compatTest`.
 - A bug that can be reproduced without the game gets a test that fails before the fix.
 - What can only be seen in the game gets a check in the scripts of `src/dev`. Changes to joining, controllers, menus or drawing are
-  played with the session script, and with the parts of `gameplay` they affect.
+  played with the session script, and with the parts of `gameplay` they affect. The `controllers` script takes half a minute: play it often.
 - Look at the captures as well as the checks. Some mistakes only show in the picture.
 - Change versions in `gradle.properties` one at a time, and run `compatTest` after each.
 - Test names say what is expected: `aLateStepPushesTheOthersBack`.

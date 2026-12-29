@@ -1,11 +1,25 @@
 # Estado de Couchcraft
 
-**0.3.0-beta.1** · Minecraft 26.4.1 · Rama `fix/revision-26.4.1` · 29 de diciembre de 2026
+**0.3.0-beta.2** · Minecraft 26.4.1 · Rama `feat/0.3.0-beta.2` · 29 de diciembre de 2026
 
-**Beta local de estabilidad.** Se han corregido los cinco fallos reproducidos en la [revisión de la alfa](REVISION-26.4.1.md). También se ha reproducido y corregido una reconexión que entregaba el mando de P2 a P3.
-La validación de teclado en Windows y Linux y la prueba con otra persona por LAN siguen abiertas.
+**Beta local de la experiencia con mando.** Un invitado ya puede entrar, elegir perfil, configurar su mando y escribir sin el teclado de P1.
+Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, en Windows y en Linux.
 
-## Cambios de la beta
+## Cambios de la beta 2
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Controles por perfil | Velocidad en cada eje, inversión, sticks intercambiados, zona muerta, cursor y vibración. Un perfil sin cambios usa los de P1. Los ajustes de versiones anteriores se conservan. | [CouchConfigTest](../src/test/java/dev/couchcraft/config/CouchConfigTest.java), [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) y en partida |
+| Botones a elegir | Si el botón ya tiene una acción, se intercambian. START es fijo. | [ControlSettingsTest](../src/test/java/dev/couchcraft/config/ControlSettingsTest.java) y en partida |
+| Símbolos del mando | Los avisos y los controles muestran los de Xbox, PlayStation o Nintendo, según el mando que detecta SDL. | [PadButtonTest](../src/test/java/dev/couchcraft/input/PadButtonTest.java). En partida solo se han visto los de Xbox. |
+| Cruceta en los menús | Va al botón más cercano en esa dirección y desplaza las listas. En los inventarios sigue yendo de casilla en casilla. | [MenuTargetsTest](../src/test/java/dev/couchcraft/input/MenuTargetsTest.java) y en partida, con ocho perfiles |
+| Teclado en pantalla | El de los nombres sirve también para el chat y los carteles, con acentos y signos. | En partida: P1 lee el mensaje de P2, y el cartel guarda lo escrito |
+| Reconexión | Un mando que se desconecta vuelve solo a su jugador, también a P1. Si se le quitó en los ajustes, queda libre. | [ReturningControllerTest](../src/test/java/dev/couchcraft/context/ReturningControllerTest.java) y en partida |
+| Segundo plano | Ajuste para que los mandos no hagan nada con otra ventana delante. De fábrica siguen funcionando. | En partida, avisando al juego de que la ventana pierde el foco |
+| Batería | Se ve en la lista de mandos si el mando la indica. | Sin probar: los mandos virtuales no tienen batería |
+| Créditos | Mantener A los acelera. | En partida |
+
+## Cambios de la beta 1
 
 | Incidencia | Cambio | Comprobación |
 | --- | --- | --- |
@@ -17,7 +31,7 @@ La validación de teclado en Windows y Linux y la prueba con otra persona por LA
 | [R8 · Prism](REVISION-26.4.1.md#r8-el-despliegue-en-prism-puede-sobrescribir-otro-mod-con-el-mismo-nombre-de-archivo) | Se comprueba el JAR de destino antes de copiar y se usa un archivo provisional único. | [DeployModTest](../src/test/java/dev/couchcraft/tools/DeployModTest.java) verifica que otro mod, una versión superior y un archivo no identificable quedan intactos. |
 | [R9 · Mundos de prueba](REVISION-26.4.1.md#r9-la-sesión-automática-puede-actuar-en-un-mundo-existente) | Los guiones usan `run/automated/` con sus propios ajustes, perfiles y mundos. Solo reabren mundos marcados para sesión o para arena, según corresponda. | [TestWorldTest](../src/test/java/dev/couchcraft/dev/TestWorldTest.java) comprueba marcas ausentes, incompletas e incompatibles. La sesión reabrió su propio mundo y rechazó otro sin marca. Los archivos de ese mundo y de perfiles conservaron el mismo SHA-256. |
 
-### Cambios pendientes de comprobar en su entorno
+### Cambios de la beta 1 pendientes de comprobar en su entorno
 
 - [ ] **[R4 · Teclado](REVISION-26.4.1.md#r4-el-teclado-de-p1-podría-afectar-a-un-invitado-en-windows-y-linux).** Solo el ratón real de P1 restaura las teclas físicas al cerrar un menú.
   Reproducido en Mac imitando a Windows: sin el cambio, P2 se quedaba andando al cerrar el inventario si P1 mantenía W; con él, no.
@@ -31,21 +45,28 @@ La validación de teclado en Windows y Linux y la prueba con otra persona por LA
 
 | Alcance | Resultado registrado |
 | --- | --- |
-| Beta local en macOS, Java 25 | `./gradlew build --offline --rerun-tasks`. Pasaron 241 ejecuciones de `test` y 98 de `compatTest`, sin omisiones. Las tareas comparten pruebas de mixins. |
-| Sesión de la beta | 33 comprobaciones correctas, 0 fallos en macOS, Vulkan y `es_mx`, con hasta cuatro jugadores y mandos SDL virtuales. Tras salir y volver a entrar, P2 conservó el UUID y la ranura seleccionada con el nuevo nombre Steve. |
-| JAR de la beta | `couchcraft-0.3.0-beta.1.jar` verificado sin las herramientas de pruebas o despliegue. |
+| Beta 2 en macOS, Java 25 | `./gradlew build --offline --rerun-tasks`. Pasaron 268 ejecuciones de `test` y 102 de `compatTest`, sin omisiones. |
+| Partidas de la beta 2 | macOS, Vulkan, en español, sin Sodium ni Iris y con mandos virtuales. Sin fallos: 33 comprobaciones de la sesión, 16 de `controllers` y 53 de `gameplay` (`blocks`, `views` y `dimensions`). |
+| JAR de la beta 2 | `couchcraft-0.3.0-beta.2.jar` verificado sin las herramientas de pruebas o despliegue. |
+| Beta 1 en macOS, Java 25 | `./gradlew build --offline --rerun-tasks`. Pasaron 241 ejecuciones de `test` y 98 de `compatTest`, sin omisiones. Las tareas comparten pruebas de mixins. |
+| Sesión de la beta 1 | 33 comprobaciones correctas, 0 fallos en macOS, Vulkan y `es_mx`, con hasta cuatro jugadores y mandos SDL virtuales. Tras salir y volver a entrar, P2 conservó el UUID y la ranura seleccionada con el nuevo nombre Steve. |
+| JAR de la beta 1 | `couchcraft-0.3.0-beta.1.jar` verificado sin las herramientas de pruebas o despliegue. |
 | Revisión de la alfa `ac46d3c` | Pasaron 228 ejecuciones de `test` y 96 de `compatTest`. Las cinco reproducciones temporales de entonces ya tienen pruebas en el repositorio. |
 | Partidas anteriores de esta rama | Mac, Vulkan, mandos virtuales y un paquete mínimo de shaders con cuatro jugadores en tres dimensiones. |
 | [Port anterior, 24 de diciembre](PORTING-26.4.1.md) | Se documentaron 18 configuraciones, Vulkan y OpenGL, doce paquetes de shaders y dos mandos físicos en Prism. |
 
-Para repetir la partida, ejecutar `./gradlew runClient -PcouchDev=BetaSession` con Java 25. Las capturas se guardan en
+Para repetir la partida, ejecutar `./gradlew runClient -PcouchDev=BetaSession` con Java 25. Con `-PcouchSuite=controllers` se juega
+en medio minuto lo que P2 puede hacer solo con el mando. Las capturas se guardan en
 `run/automated/couchcraft-dev/` y el registro en `run/automated/logs/latest.log`. Los datos de este directorio
 son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo para `gameplay` y `shaders`.
 
 ### Validaciones pendientes en la rama actual
 
 - [ ] Jugar en Windows y Linux. Comprobar la selección de pantalla con mando.
-- [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces y la reconexión.
+- [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces, la batería y la reconexión sin pulsar nada.
+  En Windows, comprobar que un mando sin número de serie se reconoce al volver a conectarlo.
+- [ ] Ver los símbolos de un mando de PlayStation y de uno de Nintendo.
+- [ ] Escribir un cartel colgante y un comando con sugerencias desde el mando.
 - [ ] Repetir Vulkan y OpenGL donde estén disponibles, sin mods adicionales, con Sodium y con Sodium e Iris.
 - [ ] Probar un paquete real de shaders y otro que falle en una sola dimensión. Comprobar que los demás conservan los shaders.
 - [ ] Escuchar el sonido en varias dimensiones y la música de los créditos. Las sesiones automáticas anteriores iban en silencio.
@@ -58,7 +79,7 @@ son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo para
 
 ### Partida y mandos
 
-- Con cuatro jugadores, START permite recuperar un mando desconectado después de que se detecte la baja. R6 cubre los casos simultáneos.
+- Con cuatro jugadores, START permite sustituir un mando desconectado por otro. R6 cubre los casos simultáneos.
 - El selector avisa de conflictos de perfil al intentar entrar. El estado de agachado se conserva al abrir menús y se limpia al perder el mando.
 - La selección de pantalla intercambia solo las dos vistas elegidas mientras ambos jugadores siguen presentes.
 - El español regional respeta las traducciones del paquete de recursos del jugador.
@@ -93,20 +114,13 @@ son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo para
 
 El [plan de versiones](REVISION-26.4.1.md#plan-de-versiones-propuesto) es orientativo.
 
-### 0.3.0-beta.2 · Experiencia con mando
-
-- [ ] Guardar sensibilidad, ejes, inversión, zona muerta, vibración y asignación de botones por perfil.
-- [ ] Mostrar símbolos de Xbox, PlayStation o Nintendo y permitir navegar y elegir perfil con la cruceta.
-- [ ] Reutilizar el teclado en pantalla para chat y carteles de invitados.
-- [ ] Recuperar automáticamente mandos conocidos y ofrecer una opción para ignorarlos en segundo plano.
-- [ ] Mostrar batería cuando el mando lo permita y acelerar los créditos con el mando.
-
 ### 0.3.0 estable · Calidad y compatibilidad
 
 - [ ] Encapsular el estado de cada invitado, modelar las etapas de conexión y separar las operaciones de perfiles del almacenamiento.
 - [ ] Reducir el estado estático compartido y evaluar formato, análisis estático y cobertura. Los datos del menú ya usan tipos explícitos.
 - [ ] Publicar versiones verificadas y automatizar la [matriz de compatibilidad](REVISION-26.4.1.md#compatibilidad) con un comando.
 - [ ] Añadir diagnóstico exportable de mods, versiones, motor gráfico y shaders. Evaluar primero Controlify.
+- [ ] Llevar el teclado en pantalla a los demás sitios donde se escribe: yunque, libros y buscadores.
 - [ ] Completar las validaciones de plataforma, hardware y partidas largas indicadas arriba.
 
 ### 0.4.0 · Personalización y rendimiento
