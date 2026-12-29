@@ -47,8 +47,14 @@ public final class CouchConfig {
 
 	/** What went wrong, or null if they were saved. */
 	public static @Nullable Component changeControls(final ControlSettings controls) {
+		JsonObject changed = ConfigFiles.GSON.toJsonTree(instance).getAsJsonObject();
+		changed.add("controls", ConfigFiles.GSON.toJsonTree(controls));
+		if (!ConfigFiles.write(ConfigFiles.path(FILE_NAME), changed)) {
+			return saveFailure();
+		}
+
 		instance.controls = controls;
-		return save() ? null : saveFailure();
+		return null;
 	}
 
 	public static Component saveFailure() {
