@@ -140,6 +140,9 @@ Las versiones van por orden de importancia: si falta tiempo, se recorta por el f
 - [ ] **Inventario con casillas.** La cruceta va a la casilla de al lado y se repite al mantenerla. Al soltar el stick, el cursor se queda
   en la casilla más cercana. Hoy la cruceta avanza una distancia fija y puede acabar entre dos.
 - [ ] **Ayuda de apuntado.** La cámara frena al pasar por una criatura. Solo con mando, por perfil y apagada de fábrica.
+- [ ] **Pausa al perder un mando.** La partida se detiene hasta que vuelve o se sustituye. Hoy sigue y ese jugador queda indefenso.
+- [ ] **Botones en pantalla.** Qué hace cada botón en ese momento, como «A Coger · B Volver». Se puede quitar en los ajustes.
+- [ ] **Dibujo del mando.** Los controles, la primera vez que entra un perfil. Hacer una muestra y seguir solo si queda bien.
 
 ### 0.5.0 · Como en consola
 
@@ -150,6 +153,9 @@ Las versiones van por orden de importancia: si falta tiempo, se recorta por el f
   los ingredientes. Decidir si se ven también las recetas sin desbloquear.
 - [ ] **Skin por perfil.** Decidir qué ve quien entra por LAN.
 - [ ] **Pantallas.** Más distribuciones para tres jugadores y pantalla completa temporal para uno.
+- [ ] **Opciones por jugador.** Salto automático y campo de visión. Hoy las opciones de Minecraft son las mismas para todos.
+- [ ] **Más vibración.** Al picar, con las explosiones y con el arco. Hoy, en la partida, solo vibra al recibir daño.
+- [ ] **Ir con un compañero.** En el menú de pausa, para reencontrarse. Se puede desactivar.
 
 ### 0.6.0 · Rendimiento y calidad
 
@@ -159,9 +165,18 @@ Las versiones van por orden de importancia: si falta tiempo, se recorta por el f
 - [ ] Evaluar formato, análisis estático y cobertura. Los datos del menú ya usan tipos explícitos.
 - [ ] Automatizar la [matriz de compatibilidad](REVISION-26.4.1.md#compatibilidad) con un comando.
 - [ ] Añadir diagnóstico exportable de mods, versiones, motor gráfico y shaders. Evaluar primero Controlify.
-- [ ] Evaluar las [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar) según la disponibilidad de versiones.
+
+### 0.7.0 · Con mods
+
+**Terminada cuando** dos jugadores usen con mando los mods elegidos y esté escrito qué funciona y qué no en cada uno.
+
+- [ ] **Menú radial.** Acceso desde el mando a las teclas que añaden otros mods. Hoy un invitado no puede usarlas.
+- [ ] **Lista de mods.** Elegir los que se van a jugar y comprobar que existen para Fabric y Minecraft 26.4.1.
+- [ ] **Mods de contenido.** Probar con dos jugadores animales, bloques, biomas y estructuras. Deberían dar pocos problemas.
+- [ ] **Mods complicados.** Armas, Epic Fight, Create, Distant Horizons y parecidos. Suelen dar por hecho que hay un solo jugador.
+  Ir de uno en uno y apuntar aquí los que pidan demasiado trabajo.
+- [ ] Evaluar el resto de [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar).
 
 ### Fuera del plan
 
-Mods grandes como Create, otras versiones de Minecraft, giroscopio y gatillos adaptativos. Es mucho mantenimiento y aporta poco a una
-partida en el sofá.
+Otras versiones de Minecraft, giroscopio y gatillos adaptativos. Es mucho mantenimiento y aporta poco a una partida en el sofá.
