@@ -1,30 +1,32 @@
 # Ajustes de Couchcraft
 
-Se abren con **Ctrl + Mayús + C** o desde el menú de pausa, en **Couch Co-op…**. Se guardan al cerrar la pantalla.
+Se abren con **Ctrl + Mayús + C** o desde el menú de pausa, en **Cooperativo local…**. Se guardan al cerrar la pantalla.
 
-**Players** · quién juega
-- **Controller**: el mando de cada jugador. Si ya lo tiene otro, se los intercambian.
-- **Vibrate**: hace vibrar ese mando, para saber cuál es.
-- **Screen**: qué parte de la pantalla le toca. Se cambia con quien la tenga.
-- **Add player** / **Remove**: añadir o quitar jugadores.
+Los menús salen en español si Minecraft está en español; en cualquier otro idioma, en inglés.
 
-**Profiles** · cada perfil guarda su inventario y su progreso en cada mundo
-- **New profile**: crear uno.
-- **Rename**: cambiarle el nombre, sin perder nada, o borrarlo. No se puede mientras alguien juega con él.
+**Jugadores** · quién juega
+- **Mando**: el mando de cada jugador. Si ya lo tiene otro, se los intercambian.
+- **Vibrar**: hace vibrar ese mando, para saber cuál es.
+- **Pantalla**: qué parte de la pantalla le toca. Se cambia con quien la tenga.
+- **Añadir jugador** / **Quitar**: añadir o quitar jugadores.
 
-**Controllers** · los mandos conectados. El punto se pone verde al pulsar un botón.
+**Perfiles** · cada perfil guarda su inventario y su progreso en cada mundo
+- **Nuevo perfil**: crear uno.
+- **Renombrar**: cambiarle el nombre, sin perder nada, o borrarlo. No se puede mientras alguien juega con él.
 
-**Controller settings** · iguales para todos los jugadores
+**Mandos** · los mandos conectados. El punto se pone verde al pulsar un botón.
+
+**Ajustes de los mandos** · iguales para todos los jugadores
 
 | Ajuste | Qué hace | De fábrica |
 | --- | --- | --- |
-| Look speed | Velocidad al mirar | 280°/s |
-| Invert look | Invierte arriba y abajo | No |
-| Stick deadzone | Súbela si la cámara se mueve sola | 16 % |
-| Menu cursor speed | Velocidad del cursor en los menús | 300 |
-| Rumble on damage | Vibrar al recibir daño | Sí |
-| Join hint | Aviso de «START to join» | Sí |
-| 2 players | Stacked: arriba y abajo. Side by side: lado a lado | Stacked |
+| Velocidad al mirar | Lo rápido que gira la cámara | 280°/s |
+| Invertir cámara | Invierte arriba y abajo | No |
+| Zona muerta | Súbela si la cámara se mueve sola | 16 % |
+| Velocidad del cursor | La del cursor en los menús | 300 |
+| Vibrar con el daño | El mando vibra al recibir daño | Sí |
+| Aviso para entrar | Muestra «START para entrar» | Sí |
+| 2 jugadores | Una pantalla encima de otra o lado a lado | Arriba/abajo |
 
 Las opciones de Minecraft (distancia de visión, volumen, gráficos…) también son las mismas para todos. Si va lento con
 varios jugadores, baja primero la distancia de visión.
