@@ -10,8 +10,9 @@
 ## Git
 
 - Work on a branch (`feat/...`, `fix/...`), never straight on `main`. It gets there through a PR.
+- The user opens and merges the PRs. Write the title and description when asked, but never create or merge one.
 - Commit after each working step, one topic per commit. Each commit builds and passes the tests on its own.
-- Never push, tag, release or open a PR unless the user asks.
+- Never push, tag or release unless the user asks.
 - The author comes from this repo's git config. Don't change it.
 - Subject: `Area: what changes for whoever plays or develops`, with no final period. Body: what was wrong and why it is done this way.
 
