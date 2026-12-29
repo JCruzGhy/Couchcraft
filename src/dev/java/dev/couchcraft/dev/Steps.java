@@ -1,5 +1,6 @@
 package dev.couchcraft.dev;
 
+import dev.couchcraft.input.PadButton;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -31,7 +32,7 @@ abstract class Steps {
 	}
 
 	/** Presses a button and lets go. */
-	final void tap(final long delay, final VirtualPad pad, final int button, final String label) {
+	final void tap(final long delay, final VirtualPad pad, final PadButton button, final String label) {
 		this.at(delay, label, () -> pad.button(button, true));
 		this.at(PRESS_MILLIS, label + " (released)", () -> pad.button(button, false));
 	}

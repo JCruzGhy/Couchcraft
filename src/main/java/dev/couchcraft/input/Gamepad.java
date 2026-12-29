@@ -1,42 +1,24 @@
 package dev.couchcraft.input;
 
 import dev.couchcraft.context.PlayerContext;
-import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLGamepad;
 
 /**
- * One physical controller, read through SDL3's gamepad API (standard Xbox-style layout for every brand).
- * Triggers are exposed as two extra digital buttons so bindings treat them like any other button.
+ * One physical controller, read through SDL3's gamepad API, which gives every brand the same layout.
  */
 public final class Gamepad {
-	public static final int A = SDLGamepad.SDL_GAMEPAD_BUTTON_SOUTH;
-	public static final int B = SDLGamepad.SDL_GAMEPAD_BUTTON_EAST;
-	public static final int X = SDLGamepad.SDL_GAMEPAD_BUTTON_WEST;
-	public static final int Y = SDLGamepad.SDL_GAMEPAD_BUTTON_NORTH;
-	public static final int BACK = SDLGamepad.SDL_GAMEPAD_BUTTON_BACK;
-	public static final int START = SDLGamepad.SDL_GAMEPAD_BUTTON_START;
-	public static final int L3 = SDLGamepad.SDL_GAMEPAD_BUTTON_LEFT_STICK;
-	public static final int R3 = SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_STICK;
-	public static final int LB = SDLGamepad.SDL_GAMEPAD_BUTTON_LEFT_SHOULDER;
-	public static final int RB = SDLGamepad.SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER;
-	public static final int DPAD_UP = SDLGamepad.SDL_GAMEPAD_BUTTON_DPAD_UP;
-	public static final int DPAD_DOWN = SDLGamepad.SDL_GAMEPAD_BUTTON_DPAD_DOWN;
-	public static final int DPAD_LEFT = SDLGamepad.SDL_GAMEPAD_BUTTON_DPAD_LEFT;
-	public static final int DPAD_RIGHT = SDLGamepad.SDL_GAMEPAD_BUTTON_DPAD_RIGHT;
-	private static final int SDL_BUTTONS = 15;
-	public static final int LT = SDL_BUTTONS;
-	public static final int RT = SDL_BUTTONS + 1;
-	private static final int BUTTON_COUNT = SDL_BUTTONS + 2;
-
 	private final int instanceId;
 	private final long handle;
 	private final String name;
 	private final String deviceKey;
-	private final boolean[] down = new boolean[BUTTON_COUNT];
-	private final boolean[] previous = new boolean[BUTTON_COUNT];
+	private final PadBrand brand;
+	private final Set<PadButton> down = EnumSet.noneOf(PadButton.class);
+	private final Set<PadButton> previous = EnumSet.noneOf(PadButton.class);
 	/** Buttons whose current press was used for something else (joining, claiming) and must be released first. */
-	private final boolean[] consumed = new boolean[BUTTON_COUNT];
+	private final Set<PadButton> consumed = EnumSet.noneOf(PadButton.class);
 	private float leftX;
 	private float leftY;
 	private float rightX;
@@ -53,6 +35,7 @@ public final class Gamepad {
 		this.instanceId = instanceId;
 		this.handle = handle;
 		this.name = name;
+		this.brand = PadBrand.ofType(SDLGamepad.SDL_GetGamepadType(handle));
 		String serial = SDLGamepad.SDL_GetGamepadSerial(handle);
 		if (serial != null && !serial.isBlank()) {
 			this.deviceKey = "serial:" + serial;
@@ -73,32 +56,40 @@ public final class Gamepad {
 	}
 
 	void update() {
-		System.arraycopy(this.down, 0, this.previous, 0, BUTTON_COUNT);
-		for (int button = 0; button < SDL_BUTTONS; button++) {
-			this.down[button] = SDLGamepad.SDL_GetGamepadButton(this.handle, button);
-		}
-
+		this.previous.clear();
+		this.previous.addAll(this.down);
 		this.leftX = axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX);
 		this.leftY = axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY);
 		this.rightX = axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX);
 		this.rightY = axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY);
 		this.leftTrigger = Math.max(0.0F, axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
 		this.rightTrigger = Math.max(0.0F, axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
-		// Hysteresis so a trigger resting near the threshold doesn't chatter.
-		this.down[LT] = this.leftTrigger > (this.previous[LT] ? 0.35F : 0.5F);
-		this.down[RT] = this.rightTrigger > (this.previous[RT] ? 0.35F : 0.5F);
-
-		for (int button = 0; button < BUTTON_COUNT; button++) {
-			if (this.consumed[button] && !this.down[button]) {
-				this.consumed[button] = false;
+		this.down.clear();
+		for (PadButton button : PadButton.values()) {
+			if (this.readButton(button)) {
+				this.down.add(button);
 			}
 		}
 
+		this.consumed.retainAll(this.down);
 		if (this.isActive()) {
 			this.lastActiveMillis = System.currentTimeMillis();
 		}
 
 		this.updateIdentifyBlink();
+	}
+
+	private boolean readButton(final PadButton button) {
+		return switch (button) {
+			case LT -> this.isPulled(button, this.leftTrigger);
+			case RT -> this.isPulled(button, this.rightTrigger);
+			default -> SDLGamepad.SDL_GetGamepadButton(this.handle, button.sdlButton());
+		};
+	}
+
+	/** Hysteresis so a trigger resting near the threshold doesn't chatter. */
+	private boolean isPulled(final PadButton trigger, final float value) {
+		return value > (this.previous.contains(trigger) ? 0.35F : 0.5F);
 	}
 
 	/**
@@ -159,23 +150,18 @@ public final class Gamepad {
 		return Math.max(-1.0F, SDLGamepad.SDL_GetGamepadAxis(this.handle, axis) / 32767.0F);
 	}
 
-	public boolean pressed(final int button) {
-		return this.down[button] && !this.previous[button] && !this.consumed[button];
+	public boolean pressed(final PadButton button) {
+		return this.held(button) && !this.previous.contains(button);
 	}
 
-	public boolean held(final int button) {
-		return this.down[button] && !this.consumed[button];
+	public boolean held(final PadButton button) {
+		return this.down.contains(button) && !this.consumed.contains(button);
 	}
 
 	/** Any button held or any stick/trigger off-centre: someone is playing on this pad. */
 	public boolean isActive() {
-		for (boolean button : this.down) {
-			if (button) {
-				return true;
-			}
-		}
-
-		return Math.abs(this.leftX) > 0.25F
+		return !this.down.isEmpty()
+			|| Math.abs(this.leftX) > 0.25F
 			|| Math.abs(this.leftY) > 0.25F
 			|| Math.abs(this.rightX) > 0.25F
 			|| Math.abs(this.rightY) > 0.25F
@@ -188,20 +174,12 @@ public final class Gamepad {
 	}
 
 	public boolean anyPressed() {
-		for (int button = 0; button < BUTTON_COUNT; button++) {
-			if (this.pressed(button)) {
-				return true;
-			}
-		}
-
-		return false;
+		return this.down.stream().anyMatch(this::pressed);
 	}
 
 	/** Ignores every currently held button until it is released, so the press that claimed a pad does nothing else. */
 	public void consumeAll() {
-		for (int button = 0; button < BUTTON_COUNT; button++) {
-			this.consumed[button] = this.down[button];
-		}
+		this.consumed.addAll(this.down);
 	}
 
 	public float leftX() {
@@ -224,6 +202,11 @@ public final class Gamepad {
 		return this.name;
 	}
 
+	/** What is printed on that button of this controller. */
+	public String symbol(final PadButton button) {
+		return button.symbol(this.brand);
+	}
+
 	int instanceId() {
 		return this.instanceId;
 	}
@@ -238,7 +221,7 @@ public final class Gamepad {
 
 	void markDisconnected() {
 		this.connected = false;
-		Arrays.fill(this.down, false);
+		this.down.clear();
 	}
 
 	public @Nullable PlayerContext owner() {

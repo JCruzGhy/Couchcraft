@@ -27,7 +27,6 @@ public final class MenuControls {
 	/** How long to wait for a {@link CursorHint} target to get its position: list rows are placed when they are drawn. */
 	private static final int HINT_FRAMES = 20;
 	private static final long USING_PAD_MILLIS = 600L;
-	private static final int NONE = -1;
 
 	private final boolean usesRealCursor;
 	private @Nullable Screen screen;
@@ -36,7 +35,7 @@ public final class MenuControls {
 	private double cursorY;
 	private int hintFramesLeft;
 	private double pendingScroll;
-	private int heldButton = NONE;
+	private @Nullable PadButton heldButton;
 
 	MenuControls(final boolean usesRealCursor) {
 		this.usesRealCursor = usesRealCursor;
@@ -56,24 +55,24 @@ public final class MenuControls {
 		}
 
 		this.moveWithPad(minecraft, pad, seconds);
-		this.click(minecraft, pad, Gamepad.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
-		this.click(minecraft, pad, Gamepad.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
-		this.click(minecraft, pad, Gamepad.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
+		this.click(minecraft, pad, PadButton.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
+		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
+		this.click(minecraft, pad, PadButton.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
 		this.scroll(minecraft, pad, seconds);
-		if (pad.pressed(Gamepad.B) || pad.pressed(Gamepad.START) && screen instanceof PauseScreen) {
+		if (pad.pressed(PadButton.B) || pad.pressed(PadButton.START) && screen instanceof PauseScreen) {
 			screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, SDLKeycode.SDLK_ESCAPE, 0, false));
 		}
 	}
 
 	/** End a drag even if the old controller will never report another button event. */
 	void release(final Minecraft minecraft) {
-		if (this.heldButton != NONE && this.screen != null && this.screen == minecraft.gui.screen()) {
-			int button = this.heldButton == Gamepad.Y ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
-			int modifiers = this.heldButton == Gamepad.X ? InputConstants.MOD_SHIFT : 0;
+		if (this.heldButton != null && this.screen != null && this.screen == minecraft.gui.screen()) {
+			int button = this.heldButton == PadButton.Y ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
+			int modifiers = this.heldButton == PadButton.X ? InputConstants.MOD_SHIFT : 0;
 			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(button, modifiers), InputConstants.RELEASE);
 		}
 
-		this.heldButton = NONE;
+		this.heldButton = null;
 		this.pendingScroll = 0.0;
 		this.close();
 	}
@@ -120,8 +119,8 @@ public final class MenuControls {
 		CouchConfig config = CouchConfig.get();
 		Window window = minecraft.getWindow();
 		double speed = config.cursorSpeed * seconds;
-		double dx = PadMath.curve(pad.leftX(), config.stickDeadzone) * speed + dpad(pad, Gamepad.DPAD_LEFT, Gamepad.DPAD_RIGHT) * SLOT;
-		double dy = PadMath.curve(pad.leftY(), config.stickDeadzone) * speed + dpad(pad, Gamepad.DPAD_UP, Gamepad.DPAD_DOWN) * SLOT;
+		double dx = PadMath.curve(pad.leftX(), config.stickDeadzone) * speed + dpad(pad, PadButton.DPAD_LEFT, PadButton.DPAD_RIGHT) * SLOT;
+		double dy = PadMath.curve(pad.leftY(), config.stickDeadzone) * speed + dpad(pad, PadButton.DPAD_UP, PadButton.DPAD_DOWN) * SLOT;
 		if (dx != 0.0 || dy != 0.0) {
 			double scale = screenPerGuiPixel(window);
 			this.moveTo(
@@ -132,7 +131,7 @@ public final class MenuControls {
 		}
 	}
 
-	private static int dpad(final Gamepad pad, final int back, final int forward) {
+	private static int dpad(final Gamepad pad, final PadButton back, final PadButton forward) {
 		return (pad.pressed(forward) ? 1 : 0) - (pad.pressed(back) ? 1 : 0);
 	}
 
@@ -157,12 +156,12 @@ public final class MenuControls {
 	// ---------------------------------------------------------------- buttons
 
 	/** The mouse button is down for as long as the pad's, so dragging items works. Only one at a time. */
-	private void click(final Minecraft minecraft, final Gamepad pad, final int padButton, final int mouseButton, final int modifiers) {
-		if (pad.pressed(padButton) && this.heldButton == NONE) {
+	private void click(final Minecraft minecraft, final Gamepad pad, final PadButton padButton, final int mouseButton, final int modifiers) {
+		if (pad.pressed(padButton) && this.heldButton == null) {
 			this.heldButton = padButton;
 			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), InputConstants.PRESS);
 		} else if (this.heldButton == padButton && !pad.held(padButton)) {
-			this.heldButton = NONE;
+			this.heldButton = null;
 			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), InputConstants.RELEASE);
 		}
 	}

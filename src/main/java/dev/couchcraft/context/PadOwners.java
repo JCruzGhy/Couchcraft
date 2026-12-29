@@ -3,6 +3,7 @@ package dev.couchcraft.context;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
@@ -39,14 +40,14 @@ public final class PadOwners {
 	private static void offer(final Minecraft minecraft, final Gamepad pad) {
 		PlayerContext primary = Couch.primary();
 		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
-		if (pad.pressed(Gamepad.START) && inCouchWorld) {
+		if (pad.pressed(PadButton.START) && inCouchWorld) {
 			PlayerContext waiting = guestWaitingFor(pad);
 			if (waiting != null) {
 				attach(waiting, pad);
 			} else {
 				Guests.beginJoin(minecraft, pad);
 			}
-		} else if (pad.pressed(Gamepad.BACK)) {
+		} else if (pad.pressed(PadButton.BACK)) {
 			// BACK on any free pad hands it to P1, also when P1 already has one: P1 switches controllers and the
 			// old pad becomes free. The keyboard and mouse keep working for P1 either way.
 			attach(primary, pad);

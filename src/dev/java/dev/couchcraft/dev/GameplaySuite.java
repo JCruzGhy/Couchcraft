@@ -2,7 +2,7 @@ package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.input.Gamepad;
+import dev.couchcraft.input.PadButton;
 import dev.couchcraft.input.Gamepads;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -66,10 +66,10 @@ final class GameplaySuite extends Suite {
 			this.pad.attach();
 			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
 		});
-		this.tap(500L, this.pad, Gamepad.START, "it presses START");
+		this.tap(500L, this.pad, PadButton.START, "it presses START");
 		this.at(100L, "wait for the profiles", () ->
 			Harness.holdUntil("P2's profile picker", 30_000L, () -> Couch.isSplit() && Players.get(1).gui.screen() != null));
-		this.tap(500L, this.pad, Gamepad.A, "it presses A (play as the suggested profile)");
+		this.tap(500L, this.pad, PadButton.A, "it presses A (play as the suggested profile)");
 		this.at(1_000L, "P3 joins without a pad", Players::addGuest);
 		this.at(100L, "P4 joins without a pad", Players::addGuest);
 		this.at(1_000L, "wait for four players", () -> Harness.holdUntil("4 players in the world", 90_000L, () -> Players.areIn(4)));

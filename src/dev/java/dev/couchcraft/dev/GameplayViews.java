@@ -3,7 +3,7 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.input.Gamepad;
+import dev.couchcraft.input.PadButton;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -120,7 +120,7 @@ final class GameplayViews extends Steps {
 	}
 
 	private void spectating() {
-		this.tap(200L, this.pad, Gamepad.DPAD_UP, "P2 switches to third person");
+		this.tap(200L, this.pad, PadButton.DPAD_UP, "P2 switches to third person");
 		this.at(100L, "P3 and P4 spectate", () -> {
 			Harness.command("gamemode spectator " + Players.name(2));
 			Harness.command("gamemode spectator " + Players.name(3));
@@ -143,8 +143,8 @@ final class GameplayViews extends Steps {
 			Harness.command("gamemode creative " + Players.name(2));
 			Harness.command("gamemode creative " + Players.name(3));
 		});
-		this.tap(100L, this.pad, Gamepad.DPAD_UP, "P2 switches to the front view");
-		this.tap(300L, this.pad, Gamepad.DPAD_UP, "P2 switches back to first person");
+		this.tap(100L, this.pad, PadButton.DPAD_UP, "P2 switches to the front view");
+		this.tap(300L, this.pad, PadButton.DPAD_UP, "P2 switches back to first person");
 		this.at(300L, "check the cameras are back", () -> {
 			Arena.toViewpoints();
 			checkCamera("third-person-restored-P1", 0, CameraType.FIRST_PERSON);

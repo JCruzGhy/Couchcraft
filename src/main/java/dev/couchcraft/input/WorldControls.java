@@ -21,21 +21,21 @@ final class WorldControls {
 	private final Set<Binding> holding = EnumSet.noneOf(Binding.class);
 
 	private enum Binding {
-		JUMP(Gamepad.A, options -> options.keyJump),
-		DROP(Gamepad.B, options -> options.keyDrop),
-		PICK(Gamepad.X, options -> options.keyPickItem),
-		INVENTORY(Gamepad.Y, options -> options.keyInventory),
-		ATTACK(Gamepad.RT, options -> options.keyAttack),
-		USE(Gamepad.LT, options -> options.keyUse),
-		SPRINT(Gamepad.L3, options -> options.keySprint),
-		PLAYER_LIST(Gamepad.BACK, options -> options.keyPlayerList),
-		PERSPECTIVE(Gamepad.DPAD_UP, options -> options.keyTogglePerspective),
-		SWAP_HANDS(Gamepad.DPAD_DOWN, options -> options.keySwapOffhand);
+		JUMP(PadButton.A, options -> options.keyJump),
+		DROP(PadButton.B, options -> options.keyDrop),
+		PICK(PadButton.X, options -> options.keyPickItem),
+		INVENTORY(PadButton.Y, options -> options.keyInventory),
+		ATTACK(PadButton.RT, options -> options.keyAttack),
+		USE(PadButton.LT, options -> options.keyUse),
+		SPRINT(PadButton.L3, options -> options.keySprint),
+		PLAYER_LIST(PadButton.BACK, options -> options.keyPlayerList),
+		PERSPECTIVE(PadButton.DPAD_UP, options -> options.keyTogglePerspective),
+		SWAP_HANDS(PadButton.DPAD_DOWN, options -> options.keySwapOffhand);
 
-		private final int button;
+		private final PadButton button;
 		private final Function<Options, KeyMapping> mapping;
 
-		Binding(final int button, final Function<Options, KeyMapping> mapping) {
+		Binding(final PadButton button, final Function<Options, KeyMapping> mapping) {
 			this.button = button;
 			this.mapping = mapping;
 		}
@@ -50,17 +50,17 @@ final class WorldControls {
 			}
 		}
 
-		if (pad.pressed(Gamepad.R3) && player.input instanceof CouchInput input) {
+		if (pad.pressed(PadButton.R3) && player.input instanceof CouchInput input) {
 			input.toggleSneak();
 		}
 
-		if (pad.pressed(Gamepad.RB)) {
+		if (pad.pressed(PadButton.RB)) {
 			moveSelection(minecraft, player, 1);
-		} else if (pad.pressed(Gamepad.LB)) {
+		} else if (pad.pressed(PadButton.LB)) {
 			moveSelection(minecraft, player, -1);
 		}
 
-		if (pad.pressed(Gamepad.START)) {
+		if (pad.pressed(PadButton.START)) {
 			minecraft.pauseGame(false);
 		} else {
 			look(player, pad, seconds);

@@ -71,7 +71,7 @@ public final class PadController {
 
 	/** A guest leaves by holding BACK and START. */
 	private boolean isLeaving(final Gamepad pad, final long now) {
-		if (!pad.held(Gamepad.BACK) || !pad.held(Gamepad.START)) {
+		if (!pad.held(PadButton.BACK) || !pad.held(PadButton.START)) {
 			this.leaveHeldSince = NOT_HELD;
 			return false;
 		}
