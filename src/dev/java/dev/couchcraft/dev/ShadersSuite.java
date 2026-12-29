@@ -10,14 +10,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
  * Four players in the {@link Arena} (two in the overworld, one in the End, one in the Nether), then every pack in {@code shaderpacks/}
- * is selected in turn while they play, as from Iris's pack screen. Ends with shaders off and on again, a reload started from a guest's
- * context, and the Iris settings from the start. Needs Iris; Iris classes are only touched in {@link IrisControl}.
+ * is selected in turn while they play, as from Iris's pack screen, and the {@link HalfBrokenPack} after them. Ends with shaders off and
+ * on again, a reload started from a guest's context, and the Iris settings from the start. Needs Iris; Iris classes are only touched in
+ * {@link IrisControl}.
  */
 final class ShadersSuite extends Suite {
 	private static final Logger LOGGER = LogUtils.getLogger();
@@ -50,6 +52,11 @@ final class ShadersSuite extends Suite {
 			this.measure(200L, "4p-" + slug(pack), 3_000L);
 		}
 
+		this.at(500L, "select a pack that fails in one dimension", () -> {
+			HalfBrokenPack.writeIn(directory());
+			IrisControl.select(HalfBrokenPack.NAME, true);
+		});
+		this.checkAndCapture("half-broken", HalfBrokenPack.NAME, HalfBrokenPack.BROKEN_IN, "s89-half-broken");
 		this.at(500L, "shaders off (K)", () -> IrisControl.setEnabled(false));
 		this.checkAndCapture("shaders-off", null, "s90-shaders-off");
 		this.at(500L, "shaders on again", () -> IrisControl.select(packs.getFirst(), true));
@@ -89,8 +96,12 @@ final class ShadersSuite extends Suite {
 
 	/** Waits for every player's pipeline, then checks they all use {@code pack}, or none with null. */
 	private void checkAndCapture(final String name, final @Nullable String pack, final String capture) {
+		this.checkAndCapture(name, pack, null, capture);
+	}
+
+	private void checkAndCapture(final String name, final @Nullable String pack, final @Nullable ResourceKey<Level> brokenIn, final String capture) {
 		this.at(1_000L, "wait for every pipeline", () -> Harness.holdUntilStable(name, PIPELINES_TIMEOUT_MILLIS));
-		this.at(3_000L, "check " + name, () -> IrisControl.checkActive(name, pack));
+		this.at(3_000L, "check " + name, () -> IrisControl.checkActive(name, pack, brokenIn));
 		this.capture(0L, capture);
 	}
 
@@ -107,16 +118,20 @@ final class ShadersSuite extends Suite {
 		}, "couchcraft-dev-iris-settings"));
 	}
 
+	private static Path directory() {
+		return FabricLoader.getInstance().getGameDir().resolve("shaderpacks");
+	}
+
 	/** Zips and folders in {@code shaderpacks/}, by name. */
 	private static List<String> packs() {
-		Path directory = FabricLoader.getInstance().getGameDir().resolve("shaderpacks");
-		try (Stream<Path> files = Files.list(directory)) {
+		try (Stream<Path> files = Files.list(directory())) {
 			return files.filter(path -> Files.isDirectory(path) || path.getFileName().toString().endsWith(".zip"))
 				.map(path -> path.getFileName().toString())
+				.filter(name -> !name.equals(HalfBrokenPack.NAME))
 				.sorted(String.CASE_INSENSITIVE_ORDER)
 				.toList();
 		} catch (IOException e) {
-			LOGGER.warn("[Couchcraft/dev] Could not list {}", directory, e);
+			LOGGER.warn("[Couchcraft/dev] Could not list {}", directory(), e);
 			return List.of();
 		}
 	}
