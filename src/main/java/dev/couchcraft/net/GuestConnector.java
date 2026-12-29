@@ -2,6 +2,7 @@ package dev.couchcraft.net;
 
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.mixin.access.MinecraftAccessor;
 import java.net.SocketAddress;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -10,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
+import net.minecraft.network.ServerConnectionDetails;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 
 /**
@@ -34,10 +36,10 @@ public final class GuestConnector {
 			ClientHandshakePacketListenerImpl listener = new ClientHandshakePacketListenerImpl(
 				connection, minecraft, null, null, false, null, status -> {}, new LevelLoadTracker(), null
 			);
-			connection.initiateServerboundPlayConnection(address.toString(), 0, listener);
+			connection.initiateServerboundPlayConnection(ServerConnectionDetails.local(address), listener);
 			connection.send(new ServerboundHelloPacket(guest.name, guest.profileId));
 			// Vanilla ticks a connection that is still logging in through Minecraft.pendingConnection.
-			((dev.couchcraft.mixin.access.MinecraftAccessor)minecraft).couchcraft$setPendingConnection(connection);
+			((MinecraftAccessor)minecraft).couchcraft$setPendingConnection(connection);
 		}
 
 		return connection;

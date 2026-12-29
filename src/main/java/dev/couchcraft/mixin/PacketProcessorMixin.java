@@ -3,6 +3,7 @@ package dev.couchcraft.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.mixin.access.ClientCommonPacketListenerImplAccessor;
 import dev.couchcraft.mixin.access.ClientHandshakePacketListenerImplAccessor;
@@ -32,9 +33,9 @@ public abstract class PacketProcessorMixin {
 			default -> null;
 		};
 
-		if (Couch.isGuestConnection(connection)) {
-			PlayerContext guest = Couch.byConnection(connection);
-			if (guest == null || guest.isRemoved()) {
+		if (Guests.isGuestConnection(connection)) {
+			PlayerContext guest = Guests.byConnection(connection);
+			if (guest == null) {
 				// Late packet for a player who already left: their state no longer exists.
 				return;
 			}

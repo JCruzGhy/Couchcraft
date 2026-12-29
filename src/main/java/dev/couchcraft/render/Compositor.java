@@ -37,10 +37,6 @@ public final class Compositor {
 		encoder.clearColorTexture(output, DIVIDER);
 
 		for (PlayerContext context : contexts) {
-			if (context.isRemoved()) {
-				continue;
-			}
-
 			RenderTarget source = context.gameRenderer.mainRenderTarget();
 			GpuTexture color = source.getColorTexture();
 			if (color == null) {

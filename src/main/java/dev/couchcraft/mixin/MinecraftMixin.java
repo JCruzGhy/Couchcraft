@@ -1,5 +1,6 @@
 package dev.couchcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -8,11 +9,12 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
-import dev.couchcraft.dev.DevHarness;
+import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.render.Compositor;
-import dev.couchcraft.CouchReloadListener;
+import dev.couchcraft.sound.CreditsMusic;
 import dev.couchcraft.sound.SoundRouter;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -29,6 +31,9 @@ import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.sounds.Music;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -52,7 +57,7 @@ public abstract class MinecraftMixin {
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void couchcraft$registerReloadListener(final GameConfig gameConfig, final CallbackInfo ci) {
-		this.resourceManager.registerReloadListener(new CouchReloadListener());
+		this.resourceManager.registerReloadListener((ResourceManagerReloadListener)resources -> Couch.reloadResources((Minecraft)(Object)this));
 	}
 
 	// ---------------------------------------------------------------- runTick
@@ -76,7 +81,7 @@ public abstract class MinecraftMixin {
 		method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;updateSource(Lnet/minecraft/client/Camera;)V")
 	)
 	private void couchcraft$updateEars(final SoundManager instance, final Camera camera, final Operation<Void> original) {
-		if (SoundRouter.active()) {
+		if (Couch.isSplit()) {
 			SoundRouter.updateEars();
 		}
 
@@ -115,9 +120,9 @@ public abstract class MinecraftMixin {
 		return original.call(instance) || current != null && current.pad != null;
 	}
 
-	@WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;update()V"))
-	private void couchcraft$guiUpdateAsPrimary(final Gui instance, final Operation<Void> original) {
-		Couch.asPrimary(() -> original.call(instance));
+	@WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;update(Lnet/minecraft/client/DeltaTracker;)V"))
+	private void couchcraft$guiUpdateAsPrimary(final Gui instance, final DeltaTracker deltaTracker, final Operation<Void> original) {
+		Couch.asPrimary(() -> original.call(instance, deltaTracker));
 	}
 
 	@WrapOperation(method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;update()V"))
@@ -151,7 +156,7 @@ public abstract class MinecraftMixin {
 		int framerateLimit = instance.gameRenderState().framerateLimit;
 		Couch.forEachGuest(() -> {
 			Minecraft minecraft = Minecraft.getInstance();
-			minecraft.gui.update();
+			minecraft.gui.update(deltaTracker);
 			if (minecraft.isGameLoadFinished() && advanceGameTime && minecraft.level != null) {
 				minecraft.level.update();
 			}
@@ -170,8 +175,6 @@ public abstract class MinecraftMixin {
 			Couch.forEachGuest(() -> original.call(Minecraft.getInstance().gameRenderer));
 			Compositor.composite(Couch.contexts(), this.window.getWidth(), this.window.getHeight());
 		}
-
-		DevHarness.afterComposite();
 	}
 
 	@WrapOperation(
@@ -207,6 +210,11 @@ public abstract class MinecraftMixin {
 		return !Couch.isGuestActive();
 	}
 
+	@ModifyReturnValue(method = "getSituationalMusic", at = @At("RETURN"))
+	private @Nullable Music couchcraft$creditsMusicForEveryone(final @Nullable Music music) {
+		return CreditsMusic.insteadOf(music);
+	}
+
 	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;tick(Z)V"))
 	private boolean couchcraft$soundOnce(final SoundManager instance, final boolean paused) {
 		return !Couch.isGuestActive();
@@ -234,23 +242,23 @@ public abstract class MinecraftMixin {
 		}
 
 		if (Couch.isGuestActive()) {
-			Couch.requestRemove(Couch.current());
+			Guests.requestRemove(Couch.current());
 			ci.cancel();
 		} else if (Couch.isSplit()) {
-			Couch.removeAllGuests((Minecraft)(Object)this);
+			Guests.removeAll((Minecraft)(Object)this);
 		}
 	}
 
 	@Inject(method = "disconnectFromWorld", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$guestSaveAndQuit(final Component message, final CallbackInfo ci) {
 		if (Couch.ready() && Couch.isGuestActive()) {
-			Couch.requestRemove(Couch.current());
+			Guests.requestRemove(Couch.current());
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "resizeGui", at = @At("TAIL"))
 	private void couchcraft$relayoutOnResize(final CallbackInfo ci) {
-		Couch.markLayoutDirty();
+		ScreenLayout.markDirty();
 	}
 }

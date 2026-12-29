@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "couchcraft-dev",
+	"version": "1",
+	"name": "Couchcraft dev tools",
+	"description": "Plays scripted sessions to test Couchcraft. Only in the development client.",
+	"environment": "client",
+	"mixins": [
+		"couchcraft-dev.mixins.json"
+	],
+	"depends": {
+		"couchcraft": "*"
+	}
+}

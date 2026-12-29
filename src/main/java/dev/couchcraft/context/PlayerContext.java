@@ -1,5 +1,6 @@
 package dev.couchcraft.context;
 
+import dev.couchcraft.compat.Compat;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.PadController;
 import dev.couchcraft.mixin.access.CloudRendererInvoker;
@@ -7,6 +8,9 @@ import dev.couchcraft.mixin.access.HudAccessor;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.mixin.access.ParticleEngineAccessor;
 import dev.couchcraft.profile.Profile;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -20,8 +24,13 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.extract.LevelExtractor;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
@@ -32,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * Slot 0 is the primary player and owns vanilla's original instances; guests get their own.
  */
 public final class PlayerContext {
-	public static final int[] COLORS = {0xFFFFC400, 0xFF2F5BFF, 0xFFE5372B, 0xFF16A05A};
+	private static final int[] COLORS = {0xFFFFC400, 0xFF2F5BFF, 0xFFE5372B, 0xFF16A05A};
 
 	public final int slot;
 	public final boolean primary;
@@ -48,6 +57,8 @@ public final class PlayerContext {
 	public final ParticleEngine particleEngine;
 	public final Gui gui;
 	public final MouseHandler mouseHandler;
+	/** A guest's own post chains, filled by {@code PostChainCacheMixin} (which says why). Empty for the primary, who uses vanilla's cache. */
+	public final Map<Identifier, Optional<PostChain>> postChains = new HashMap<>();
 
 	private @Nullable LocalPlayer player;
 	private @Nullable ClientLevel level;
@@ -63,16 +74,19 @@ public final class PlayerContext {
 
 	Viewport viewport = new Viewport(0, 0, 1, 1);
 	VirtualWindow.@Nullable Frame frame;
+	/** Screens are given out in this order, and by slot between equals. Starts at the slot; see {@link ScreenLayout#move}. */
+	int screenOrder;
 
 	public @Nullable Gamepad pad;
+	/** The {@link Gamepad#deviceKey} of the last controller this player had, so they get it back if it reconnects. */
+	@Nullable String lastDevice;
 	public final PadController controller;
 	@Nullable Connection connection;
-	public final long createdAtMillis = System.currentTimeMillis();
 	/** When the name badge was last (re)shown: on joining and whenever this player picks up a controller. */
-	public long badgeSince = this.createdAtMillis;
+	public long badgeSince = System.currentTimeMillis();
 	boolean removed;
 
-	private PlayerContext(
+	PlayerContext(
 		final int slot,
 		final String name,
 		final UUID profileId,
@@ -84,6 +98,7 @@ public final class PlayerContext {
 		final MouseHandler mouseHandler
 	) {
 		this.slot = slot;
+		this.screenOrder = slot;
 		this.primary = slot == 0;
 		this.name = name;
 		this.profileId = profileId;
@@ -116,7 +131,9 @@ public final class PlayerContext {
 	}
 
 	/** Builds a guest's private engines. Must run on the render thread, inside a virtual window of the guest's size. */
-	static PlayerContext guest(final Minecraft minecraft, final int slot, final String name, final UUID profileId) {
+	static PlayerContext guest(final Minecraft minecraft, final int slot) {
+		// Until they pick a profile.
+		String name = "Player" + (slot + 1);
 		GameRenderer gameRenderer = new GameRenderer(
 			minecraft, new FirstPersonHandsAndItemsRenderer(minecraft), minecraft.getModelManager(), minecraft.getItemModelResolver()
 		);
@@ -137,9 +154,10 @@ public final class PlayerContext {
 		((HudAccessor)hud).couchcraft$setWaypointStyles(((HudAccessor)minecraft.gui.hud).couchcraft$waypointStyles());
 		Gui gui = new Gui(minecraft, hud, gameRenderer.gameRenderState().guiRenderState);
 		PlayerContext context = new PlayerContext(
-			slot, name, profileId, gameRenderer, levelRenderer, levelExtractor, particleEngine, gui, new MouseHandler(minecraft)
+			slot, name, UUIDUtil.createOfflinePlayerUUID(name), gameRenderer, levelRenderer, levelExtractor, particleEngine, gui, new MouseHandler(minecraft)
 		);
 		context.reloadResources(minecraft);
+		Compat.create(context);
 		return context;
 	}
 
@@ -169,6 +187,7 @@ public final class PlayerContext {
 		this.cameraType = minecraft.options.getCameraType();
 		this.smoothCamera = minecraft.options.smoothCamera;
 		this.keys.saveFromLive();
+		Compat.save(this);
 	}
 
 	void loadInto(final Minecraft minecraft) {
@@ -190,6 +209,20 @@ public final class PlayerContext {
 		minecraft.options.setCameraType(this.cameraType);
 		minecraft.options.smoothCamera = this.smoothCamera;
 		this.keys.loadIntoLive();
+		Compat.load(this);
+	}
+
+	/** Takes this guest, who must be live, out of the world they were in. */
+	void leaveWorld(final Minecraft minecraft) {
+		this.levelExtractor.setLevel(null);
+		this.particleEngine.setLevel(null);
+		this.gameRenderer.setLevel(null);
+		this.gameRenderer.resetData();
+		minecraft.player = null;
+		minecraft.level = null;
+		minecraft.gameMode = null;
+		minecraft.hitResult = null;
+		minecraft.crosshairPickEntity = null;
 	}
 
 	/** Frees GPU resources. Only for guests, after their state has been unloaded from the singleton. */
@@ -200,6 +233,14 @@ public final class PlayerContext {
 
 		this.levelRenderer.close();
 		this.gameRenderer.close();
+		this.closePostChains();
+		Compat.destroy(this);
+	}
+
+	/** Frees this guest's post chains; called when the shared cache they were loaded from is replaced, and on leaving. */
+	public void closePostChains() {
+		this.postChains.values().forEach(chain -> chain.ifPresent(PostChain::close));
+		this.postChains.clear();
 	}
 
 	public Viewport viewport() {
@@ -212,6 +253,11 @@ public final class PlayerContext {
 
 	public int color() {
 		return COLORS[this.slot % COLORS.length];
+	}
+
+	/** "P1", in the player's color. */
+	public MutableComponent tag() {
+		return Component.literal("P" + (this.slot + 1)).withColor(this.color() & 0xFFFFFF);
 	}
 
 	public boolean isRemoved() {

@@ -1,0 +1,115 @@
+package dev.couchcraft.context;
+
+import com.mojang.logging.LogUtils;
+import dev.couchcraft.input.Gamepad;
+import dev.couchcraft.input.Gamepads;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+/** Who plays with each controller, and what the buttons of a free one do. */
+public final class PadOwners {
+	private static final Logger LOGGER = LogUtils.getLogger();
+
+	private PadOwners() {
+	}
+
+	static void update(final Minecraft minecraft) {
+		// SDL can report a replacement with START already down in the same poll as the loss.
+		for (PlayerContext player : Couch.contexts()) {
+			if (player.pad != null && !player.pad.isConnected()) {
+				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
+				detach(player);
+			}
+		}
+
+		for (Gamepad pad : Gamepads.connected()) {
+			if (pad.isActive()) {
+				// Vanilla only counts keyboard/mouse as activity and throttles to 30 (then 10) FPS when "AFK".
+				minecraft.getFramerateLimitTracker().onInputReceived();
+			}
+
+			if (pad.owner() == null) {
+				offer(minecraft, pad);
+			}
+		}
+	}
+
+	private static void offer(final Minecraft minecraft, final Gamepad pad) {
+		PlayerContext primary = Couch.primary();
+		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
+		if (pad.pressed(Gamepad.START) && inCouchWorld) {
+			PlayerContext waiting = guestWaitingFor(pad);
+			if (waiting != null) {
+				attach(waiting, pad);
+			} else {
+				Guests.beginJoin(minecraft, pad);
+			}
+		} else if (pad.pressed(Gamepad.BACK)) {
+			// BACK on any free pad hands it to P1, also when P1 already has one: P1 switches controllers and the
+			// old pad becomes free. The keyboard and mouse keep working for P1 either way.
+			attach(primary, pad);
+		} else if (primary.pad == null && pad.anyPressed() && !inCouchWorld) {
+			// Outside a couch world (title screen, remote server) any button claims a pad for a padless P1.
+			attach(primary, pad);
+		}
+	}
+
+	/** The guest who lost their controller and gets {@code pad}, if any. */
+	public static @Nullable PlayerContext guestWaitingFor(final Gamepad pad) {
+		return guestWaitingFor(Couch.contexts(), pad.deviceKey());
+	}
+
+	/** Whoever last played with that controller, or else the first guest without one. */
+	static @Nullable PlayerContext guestWaitingFor(final List<PlayerContext> players, final String deviceKey) {
+		List<PlayerContext> waiting = players.stream().filter(player -> !player.primary && player.pad == null).toList();
+		return waiting.stream()
+			.filter(player -> deviceKey.equals(player.lastDevice))
+			.findFirst()
+			.or(() -> waiting.stream().findFirst())
+			.orElse(null);
+	}
+
+	/** Gives {@code player} a free controller. The one they had becomes free. */
+	static void attach(final PlayerContext player, final Gamepad pad) {
+		detach(player);
+		player.pad = pad;
+		player.lastDevice = pad.deviceKey();
+		player.badgeSince = System.currentTimeMillis();
+		pad.claim(player);
+		pad.consumeAll();
+		LOGGER.info("[Couchcraft] {} is now using controller '{}'", player.name, pad.name());
+	}
+
+	static void detach(final PlayerContext player) {
+		if (player.pad != null) {
+			player.pad.release();
+			player.pad = null;
+		}
+	}
+
+	/** Gives {@code player} that controller, or none. If someone else has it, the two swap. */
+	public static void assign(final PlayerContext player, final @Nullable Gamepad pad) {
+		Gamepad previous = player.pad;
+		if (pad == previous) {
+			return;
+		}
+
+		detach(player);
+		if (pad == null) {
+			LOGGER.info("[Couchcraft] {} no longer uses a controller", player.name);
+			return;
+		}
+
+		PlayerContext other = pad.owner();
+		if (other != null) {
+			detach(other);
+			if (previous != null) {
+				attach(other, previous);
+			}
+		}
+
+		attach(player, pad);
+	}
+}
