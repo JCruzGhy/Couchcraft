@@ -66,6 +66,8 @@ Minecraft already ships SDL3, so there's nothing extra to install.
 
 ## Play
 
+*En español: [controles](docs/CONTROLES.md) · [ajustes](docs/AJUSTES.md).*
+
 1. Open a singleplayer world.
 2. Plug in a controller and press **START**. The screen splits and asks *Who's playing?*
 3. Pick your profile and press **A**. The profile you used last time on that controller is already selected, so
