@@ -70,7 +70,12 @@ public final class ButtonHints {
 
 		List<Hint> hints = new ArrayList<>();
 		if (screen instanceof AbstractContainerScreen<?> container) {
-			addSlotHints(hints, container.getMenu().getCarried(), ((AbstractContainerScreenInvoker)container).couchcraft$hoveredSlot());
+			if (menu.isOnButton()) {
+				hints.add(hint(PadButton.A, "couchcraft.does.choose"));
+			} else {
+				addSlotHints(hints, container.getMenu().getCarried(), ((AbstractContainerScreenInvoker)container).couchcraft$hoveredSlot());
+			}
+
 			hints.add(hint(PadButton.B, "couchcraft.does.close"));
 			return hints;
 		}

@@ -2,23 +2,27 @@ package dev.couchcraft.dev;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
-import dev.couchcraft.dev.mixin.MenuControlsInvoker;
+import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.context.TwoPlayerLayout;
+import dev.couchcraft.gui.FloatingKeyboard;
 import dev.couchcraft.input.MenuControls;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
-import net.minecraft.client.gui.components.events.GuiEventListener;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -88,65 +92,76 @@ final class Players {
 		return "P" + (slot + 1);
 	}
 
+	static void layOut(final TwoPlayerLayout layout) {
+		CouchConfig.get().twoPlayerLayout = layout;
+		ScreenLayout.markDirty();
+	}
+
 	/** Opens it for them, or closes the one they have. */
 	static void openScreen(final int slot, final @Nullable Screen screen) {
 		as(slot, minecraft -> minecraft.gui.setScreen(screen));
 	}
 
-	/** Clicks the first button on their screen with that text. */
-	static void click(final int slot, final Component text) {
-		as(slot, minecraft -> buttons(minecraft.gui.screen())
-			.filter(button -> button.active && button.getMessage().getString().equals(text.getString()))
-			.findFirst()
-			.orElseThrow(() -> new IllegalStateException("No button says " + text.getString()))
-			.onPress(new KeyEvent(InputConstants.KEY_RETURN, SDLKeycode.SDLK_RETURN, 0, false)));
-	}
-
-	/** What the button under their controller's cursor says. */
-	static String textUnderCursor(final int slot) {
-		String[] text = {"nothing"};
-		as(slot, minecraft -> buttons(minecraft.gui.screen())
-			.filter(button -> isUnderCursor(slot, button))
-			.findFirst()
-			.ifPresent(button -> text[0] = button.getMessage().getString()));
-		return text[0];
-	}
-
-	/** Only with that player live. */
-	static boolean isUnderCursor(final int slot, final AbstractWidget widget) {
-		Window window = Minecraft.getInstance().getWindow();
-		MenuControls menu = get(slot).controller.menu();
-		return widget.getRectangle().containsPoint((int)menu.cursorGuiX(window), (int)menu.cursorGuiY(window));
-	}
-
-	/** To a place in GUI pixels, as if the stick had taken it there. */
-	static void moveCursor(final int slot, final int x, final int y) {
-		as(slot, minecraft -> ((MenuControlsInvoker)(Object)get(slot).controller.menu()).couchcraft$moveToMiddle(minecraft, new ScreenRectangle(x, y, 1, 1)));
-	}
-
-	/** Puts their cursor on the first widget of that kind. */
-	static <T extends AbstractWidget> void pointAt(final int slot, final Class<T> kind, final Predicate<T> which) {
+	/** Where the cursor of their controller is, in GUI pixels. */
+	static ScreenPosition cursor(final int slot) {
+		ScreenPosition[] position = new ScreenPosition[1];
 		as(slot, minecraft -> {
-			T widget = widgets(minecraft.gui.screen(), kind).filter(AbstractWidget::isActive).filter(which).findFirst()
-				.orElseThrow(() -> new IllegalStateException("No such " + kind.getSimpleName()));
-			moveCursor(slot, widget.getX() + widget.getWidth() / 2, widget.getY() + widget.getHeight() / 2);
+			Window window = minecraft.getWindow();
+			MenuControls menu = get(slot).controller.menu();
+			position[0] = new ScreenPosition((int)menu.cursorGuiX(window), (int)menu.cursorGuiY(window));
+		});
+		return position[0];
+	}
+
+	static boolean isUnderCursor(final int slot, final AbstractWidget widget) {
+		ScreenPosition cursor = cursor(slot);
+		return widget.getRectangle().containsPoint(cursor.x(), cursor.y());
+	}
+
+	/** What the button under the cursor says. */
+	static String textUnderCursor(final int slot) {
+		return widgets(slot).stream()
+			.filter(widget -> widget instanceof AbstractButton && isUnderCursor(slot, widget))
+			.findFirst()
+			.map(widget -> widget.getMessage().getString())
+			.orElse("nothing");
+	}
+
+	/** Everything a controller can click right now, and can be seen: the keys on screen if there are any, or else what is on their screen. */
+	static List<AbstractWidget> widgets(final int slot) {
+		FloatingKeyboard keyboard = get(slot).controller.menu().keyboard();
+		if (keyboard != null) {
+			return keyboard.keys();
+		}
+
+		Screen screen = get(slot).gui.screen();
+		return screen == null ? List.of() : widgetsIn(screen, screen.getRectangle()).toList();
+	}
+
+	/** Not those of a row that has been scrolled away: they still say they are where they were last drawn. */
+	private static Stream<AbstractWidget> widgetsIn(final ContainerEventHandler container, final ScreenRectangle visible) {
+		return container.children().stream().flatMap(child -> {
+			ScreenRectangle place = child.getRectangle();
+			if (child instanceof AbstractWidget widget && !widget.isActive()) {
+				return Stream.empty();
+			}
+
+			if (child instanceof ContainerEventHandler inner) {
+				return visible.intersects(place) ? widgetsIn(inner, inner instanceof AbstractScrollArea ? place : visible) : Stream.empty();
+			}
+
+			return child instanceof AbstractWidget widget && visible.encompasses(place) ? Stream.of(widget) : Stream.empty();
 		});
 	}
 
-	static Stream<SlotWidget> slots(final GuiEventListener widget) {
-		return widgets(widget, SlotWidget.class);
-	}
-
-	private static Stream<AbstractButton> buttons(final GuiEventListener widget) {
-		return widgets(widget, AbstractButton.class);
-	}
-
-	private static <T extends AbstractWidget> Stream<T> widgets(final GuiEventListener widget, final Class<T> kind) {
-		if (kind.isInstance(widget)) {
-			return Stream.of(kind.cast(widget));
-		}
-
-		return widget instanceof ContainerEventHandler container ? container.children().stream().flatMap(child -> widgets(child, kind)) : Stream.empty();
+	/** Clicks a button straight away, for what only P1's mouse does or takes too many steps to be worth it. */
+	static void click(final int slot, final Component text) {
+		as(slot, minecraft -> widgets(slot).stream()
+			.filter(widget -> widget instanceof AbstractButton && widget.getMessage().getString().equals(text.getString()))
+			.map(AbstractButton.class::cast)
+			.findFirst()
+			.orElseThrow(() -> new IllegalStateException("No button says " + text.getString()))
+			.onPress(new KeyEvent(InputConstants.KEY_RETURN, SDLKeycode.SDLK_RETURN, 0, false)));
 	}
 
 	/** As P1 does from the menu. */

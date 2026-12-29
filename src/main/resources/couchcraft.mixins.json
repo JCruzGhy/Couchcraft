@@ -29,6 +29,7 @@
 		"WinScreenMixin",
 		"WindowMixin",
 		"access.AbstractContainerScreenInvoker",
+		"access.AbstractSliderButtonAccessor",
 		"access.ClientCommonPacketListenerImplAccessor",
 		"access.ClientHandshakePacketListenerImplAccessor",
 		"access.CloudRendererInvoker",

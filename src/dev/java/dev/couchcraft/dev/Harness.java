@@ -25,6 +25,8 @@ public final class Harness {
 	/** What to run once the host is in the test world; null when there is nothing left to start. */
 	private static @Nullable Suite nextSuite = WORLD == null ? null : Suite.fromProperties();
 	private static boolean worldRequested;
+	/** Opens the world itself, from the title screen, frame by frame. */
+	private static @Nullable Runnable wayBack;
 	private static int guestsToAdd = Integer.getInteger("couchcraft.devGuests", 0);
 	private static long lastFrame;
 	private static long smoothSince;
@@ -71,6 +73,10 @@ public final class Harness {
 				finish();
 			}
 		} else if (nextSuite != null) {
+			if (wayBack != null) {
+				wayBack.run();
+			}
+
 			// Any menu will do (first launch shows accessibility onboarding instead of the title screen).
 			if (!worldRequested && minecraft.level == null && minecraft.gui.overlay() == null && minecraft.gui.screen() != null) {
 				worldRequested = true;
@@ -101,10 +107,10 @@ public final class Harness {
 		SCRIPT.start(suite.steps(), server, Util.getMillis());
 	}
 
-	/** The script left the test world on purpose: opens it again and goes on with {@code suite}. */
-	static void reopenWorld(final Suite suite) {
+	/** The script left the test world on purpose: {@code way} opens it again, and it goes on with {@code suite}. */
+	static void comeBack(final Runnable way, final Suite suite) {
 		SCRIPT.stop();
-		worldRequested = false;
+		wayBack = way;
 		nextSuite = suite;
 	}
 

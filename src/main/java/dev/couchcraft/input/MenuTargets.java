@@ -7,25 +7,42 @@ import java.util.Optional;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractStringWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 
 /**
- * What the D-pad can take the cursor to in a menu. Vanilla has something like it for the arrow keys, but it moves the keyboard
+ * What the cursor can go to in a menu. Vanilla has something like it for the arrow keys, but it moves the keyboard
  * focus, which would leave P1 typing nowhere, and it doesn't know where the cursor is.
  */
 final class MenuTargets {
+	/** Something to click, and where it is now. */
+	record Target(GuiEventListener widget, ScreenRectangle place) {
+		static Target of(final AbstractWidget widget) {
+			return new Target(widget, widget.getRectangle());
+		}
+
+		/** Zero if the point is on it. */
+		private double distanceTo(final double x, final double y) {
+			double dx = Math.max(Math.max(this.place.left() - x, x - this.place.right()), 0.0);
+			double dy = Math.max(Math.max(this.place.top() - y, y - this.place.bottom()), 0.0);
+			return Math.hypot(dx, dy);
+		}
+	}
+
 	private MenuTargets() {
 	}
 
-	/** The place of everything that can be clicked, and can be seen whole. */
-	static List<ScreenRectangle> visibleIn(final Screen screen) {
-		List<ScreenRectangle> targets = new ArrayList<>();
+	/** Everything that can be clicked, and can be seen whole. */
+	static List<Target> visibleIn(final Screen screen) {
+		List<Target> targets = new ArrayList<>();
 		addFrom(whatTakesClicks(screen), screen.getRectangle(), targets);
 		return targets;
 	}
@@ -40,7 +57,7 @@ final class MenuTargets {
 			.orElse(screen);
 	}
 
-	private static void addFrom(final ContainerEventHandler container, final ScreenRectangle visible, final List<ScreenRectangle> targets) {
+	private static void addFrom(final ContainerEventHandler container, final ScreenRectangle visible, final List<Target> targets) {
 		for (GuiEventListener child : container.children()) {
 			ScreenRectangle place = child.getRectangle();
 			if (child instanceof AbstractWidget widget && !widget.isActive() || child instanceof AbstractStringWidget) {
@@ -53,7 +70,7 @@ final class MenuTargets {
 					addFrom(inner, inner instanceof AbstractScrollArea ? place : visible, targets);
 				}
 			} else if (visible.encompasses(place) && place.width() > 0) {
-				targets.add(place);
+				targets.add(new Target(child, place));
 			}
 		}
 	}
@@ -67,27 +84,43 @@ final class MenuTargets {
 			.findFirst();
 	}
 
+	/** Where to start on a screen that doesn't say it. */
+	static Optional<Target> first(final Screen screen, final List<Target> targets) {
+		if (screen instanceof AbstractContainerScreen<?>) {
+			return nearest(targets, screen.width / 2.0, screen.height / 2.0, Double.MAX_VALUE);
+		}
+
+		if (screen instanceof ConfirmScreen) {
+			// The last one is "No", or "Cancel".
+			return targets.isEmpty() ? Optional.empty() : Optional.of(targets.getLast());
+		}
+
+		return topmost(targets);
+	}
+
+	/** Not a text box: opening the keyboard is hardly ever the first thing to do. */
+	static Optional<Target> topmost(final List<Target> targets) {
+		return targets.stream()
+			.filter(target -> !(target.widget() instanceof EditBox))
+			.min(Comparator.<Target>comparingInt(target -> target.place().top()).thenComparingInt(target -> target.place().left()));
+	}
+
 	/** The nearest target in that direction from a point, or from the target it is on. Those straight ahead go first, in reading order. */
-	static Optional<ScreenRectangle> next(final List<ScreenRectangle> targets, final int x, final int y, final ScreenDirection direction) {
-		ScreenRectangle from = targets.stream().filter(target -> target.containsPoint(x, y)).findFirst().orElse(new ScreenRectangle(x, y, 1, 1));
+	static Optional<Target> next(final List<Target> targets, final int x, final int y, final ScreenDirection direction) {
+		ScreenRectangle from = targets.stream()
+			.map(Target::place)
+			.filter(place -> place.containsPoint(x, y))
+			.findFirst()
+			.orElse(new ScreenRectangle(x, y, 1, 1));
 		ScreenAxis across = direction.getAxis().orthogonal();
 		return targets.stream()
-			.filter(target -> gapAhead(from, target, direction) > 0)
-			.min(Comparator.comparingInt(target -> gapAhead(from, target, direction) + 2 * gapBetween(from, target, across)));
+			.filter(target -> gapAhead(from, target.place(), direction) > 0)
+			.min(Comparator.comparingInt(target -> gapAhead(from, target.place(), direction) + 2 * gapBetween(from, target.place(), across)));
 	}
 
-	/** The target that point is on, or else the nearest one if its middle is within {@code distance}. */
-	static Optional<ScreenRectangle> nearest(final List<ScreenRectangle> targets, final int x, final int y, final int distance) {
-		return targets.stream()
-			.filter(target -> target.containsPoint(x, y))
-			.findFirst()
-			.or(() -> targets.stream()
-				.filter(target -> distanceToMiddle(target, x, y) <= distance)
-				.min(Comparator.comparingDouble(target -> distanceToMiddle(target, x, y))));
-	}
-
-	private static double distanceToMiddle(final ScreenRectangle target, final int x, final int y) {
-		return Math.hypot(target.left() + target.width() / 2.0 - x, target.top() + target.height() / 2.0 - y);
+	/** The target that point is on, or else the nearest one within {@code distance}. */
+	static Optional<Target> nearest(final List<Target> targets, final double x, final double y, final double distance) {
+		return targets.stream().filter(target -> target.distanceTo(x, y) <= distance).min(Comparator.comparingDouble(target -> target.distanceTo(x, y)));
 	}
 
 	/** How far {@code target} starts after {@code from} ends. Zero or less if it isn't ahead. */

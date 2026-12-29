@@ -94,17 +94,17 @@ public final class FloatingKeyboard {
 		}
 	}
 
-	/** The place of every key, for the D-pad. */
-	public List<ScreenRectangle> targets() {
-		return this.keyboard.keys().stream().map(AbstractWidget::getRectangle).toList();
+	public List<AbstractWidget> keys() {
+		return this.keyboard.keys();
 	}
 
-	public ScreenRectangle middleKey() {
-		return this.keyboard.middleKey().getRectangle();
+	public AbstractWidget middleKey() {
+		return this.keyboard.middleKey();
 	}
 
-	public ScreenRectangle box() {
-		return this.box.getRectangle();
+	/** What it writes in. */
+	public AbstractWidget box() {
+		return this.box;
 	}
 
 	public void extract(final GuiGraphicsExtractor graphics) {

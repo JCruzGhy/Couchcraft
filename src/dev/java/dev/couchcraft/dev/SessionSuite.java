@@ -4,10 +4,8 @@ import static dev.couchcraft.dev.Checks.check;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PadOwners;
-import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.dev.mixin.MouseButtonAccessor;
 import dev.couchcraft.gui.CouchScreen;
@@ -20,7 +18,6 @@ import dev.couchcraft.profile.Profiles;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
@@ -95,7 +92,7 @@ final class SessionSuite extends Suite {
 	}
 
 	private void sneaking() {
-		this.at(700L, "side by side", () -> layOut(TwoPlayerLayout.SIDE_BY_SIDE));
+		this.at(700L, "side by side", () -> Players.layOut(TwoPlayerLayout.SIDE_BY_SIDE));
 		this.tap(100L, this.pad, PadButton.R3, "P2 clicks R3 (sneak)");
 		this.at(300L, "check P2 sneaks", () -> checkSneaking("sneak", true));
 		this.tap(100L, this.pad, PadButton.Y, "P2 opens the inventory");
@@ -108,7 +105,7 @@ final class SessionSuite extends Suite {
 
 	private void fourPlayers() {
 		this.at(1_000L, "stacked again, P3 joins without a pad", () -> {
-			layOut(TwoPlayerLayout.STACKED);
+			Players.layOut(TwoPlayerLayout.STACKED);
 			Players.addGuest();
 		});
 		this.at(100L, "P4 joins without a pad", Players::addGuest);
@@ -215,12 +212,16 @@ final class SessionSuite extends Suite {
 			// In P1's scope, like a click on their pause menu.
 			Players.as(0, minecraft -> minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE));
 			checkTitle(Minecraft.getInstance());
-			Harness.reopenWorld(new ComingBack());
+			ComingBack next = new ComingBack();
+			next.first.attach();
+			Harness.comeBack(new Continuing(next.first, this.pad), next);
 		});
 	}
 
 	/** After the host quit: everyone's saves must be there. Then P1 plays on controllers too. */
 	private final class ComingBack extends Suite {
+		/** The one P1 opens the world with. */
+		private final VirtualPad first = new VirtualPad("Virtual Pad D");
 		private final VirtualPad second = new VirtualPad("Virtual Pad B");
 		private final VirtualPad third = new VirtualPad("Virtual Pad C");
 		private String profileName = "";
@@ -239,7 +240,8 @@ final class SessionSuite extends Suite {
 		}
 
 		private void rejoining() {
-			this.tap(3_000L, SessionSuite.this.pad, PadButton.START, "the first pad presses START");
+			this.at(1_000L, "check P2 has come in without pressing anything else", () ->
+				check("joins-when-the-world-opens", Couch.isSplit() && Players.get(1).isChoosing(), Couch.contexts().size() + " players"));
 			this.capture(1_100L, "09b-picker-suggests-p2");
 			this.tap(500L, SessionSuite.this.pad, PadButton.A, "it presses A");
 			this.capture(8_000L, "10-rejoined");
@@ -280,12 +282,16 @@ final class SessionSuite extends Suite {
 		}
 
 		private void goingOnWithoutAController() {
-			// Virtual pads all look the same, so P1 would get the free one straight away.
-			this.at(300L, "the free pad goes", this.second::detach);
+			// Virtual pads all look the same, so P1 would get a free one straight away.
+			this.at(300L, "the free pads go", () -> {
+				this.first.detach();
+				this.second.detach();
+			});
 			this.at(800L, "P1's controller disconnects", this.third::detach);
 			this.at(1_400L, "check the game waits for P1", () ->
 				check("p1-lost-pad-pauses", Minecraft.getInstance().isPaused(), "paused = " + Minecraft.getInstance().isPaused()));
-			this.at(100L, "P1 goes on with the keyboard", () -> Players.click(0, Component.translatable("couchcraft.lost.go_on")));
+			// The button doesn't work straight away, for whoever was pressing something.
+			this.at(1_800L, "P1 goes on with the keyboard", () -> Players.click(0, Component.translatable("couchcraft.lost.go_on")));
 			this.at(300L, "check the game goes on", () -> {
 				boolean paused = Minecraft.getInstance().isPaused();
 				check("go-on-without-pad", !paused && Players.areIn(2), "paused = " + paused + ", nobody in a menu = " + Players.areIn(2));
@@ -301,17 +307,12 @@ final class SessionSuite extends Suite {
 		}
 
 		private void settings() {
-			this.at(900L, "P1 opens the Couch Co-op settings", () -> Players.openScreen(0, new CouchScreen(null)));
-			this.at(1_000L, "P2's controller vibrates (identify)", () -> {
-				Gamepad p2 = Players.get(1).pad;
-				p2.identify();
-				check("identify", p2.isIdentifying(), "P2's pad is identifying");
-			});
+			this.tap(900L, this.third, PadButton.START, "P1 pauses");
+			this.press(this.third, 0, Component.translatable("couchcraft.menu.open"));
+			this.press(this.third, 0, Component.translatable("couchcraft.settings.vibrate"), 1);
+			this.at(100L, "check it was P2's controller", () -> check("identify", Players.get(1).pad.isIdentifying(), "P2's pad is identifying"));
 			this.capture(400L, "13-settings");
-			this.at(300L, "P1 scrolls to the end", () -> Players.as(0, minecraft -> {
-				Screen settings = minecraft.gui.screen();
-				settings.mouseScrolled(settings.width / 2.0, settings.height / 2.0, 0.0, -100.0);
-			}));
+			this.push(300L, this.third, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY, 1.0F, 1_500L, "P1 scrolls to the end");
 			this.capture(300L, "13b-settings-options");
 			this.at(300L, "P1 takes P2's controller (swap)", () -> {
 				Gamepad p1Before = Players.get(0).pad;
@@ -319,49 +320,46 @@ final class SessionSuite extends Suite {
 				PadOwners.assign(Players.get(0), p2Before);
 				check("swap-pads", Players.get(0).pad == p2Before && Players.get(1).pad == p1Before, "P1 and P2 have each other's pad");
 			});
-			this.at(1_000L, "P1 goes back to the keyboard", () -> {
-				Gamepad freed = Players.get(0).pad;
-				PadOwners.assign(Players.get(0), null);
-				check("free-pad", Players.get(0).pad == null && freed.owner() == null, "P1 has no pad and the one they had is free");
-			});
-			this.at(500L, "P1 opens the settings again", () -> Players.openScreen(0, new CouchScreen(null)));
 			this.capture(500L, "14-settings-after");
 		}
 
-		/** With the buttons of the settings screen. The list starts with the newest profile, which is the one this makes. */
+		/** From the settings screen, with the controller P1 has now. The list starts with the newest profile, which is the one this makes. */
 		private void profiles() {
+			VirtualPad host = SessionSuite.this.pad;
 			Component rename = Component.translatable("couchcraft.profiles.rename");
-			this.at(500L, "P1 makes a profile", () -> Players.click(0, Component.translatable("couchcraft.profiles.new")));
-			this.at(300L, "with the suggested name", () -> {
-				this.profileName = Profiles.get().suggestName();
-				Players.click(0, CommonComponents.GUI_DONE);
-			});
+			this.at(100L, "a name for a new profile", () -> this.profileName = Profiles.get().suggestName());
+			this.press(host, 0, Component.translatable("couchcraft.profiles.new"));
+			this.press(host, 0, CommonComponents.GUI_DONE);
 			this.at(300L, "check it's there", () -> checkNewestProfile("profile-created", this.profileName));
-			this.at(100L, "P1 renames it", () -> Players.click(0, rename));
-			this.at(300L, "types an x", () -> Players.click(0, Component.literal("x")));
-			this.at(300L, "and saves it", () -> Players.click(0, CommonComponents.GUI_DONE));
+			this.press(host, 0, rename);
+			this.type(host, 0, "x");
+			this.press(host, 0, CommonComponents.GUI_DONE);
 			this.at(300L, "check its name", () -> checkNewestProfile("profile-renamed", this.profileName + "x"));
-			this.at(100L, "P1 deletes it", () -> Players.click(0, rename));
-			this.at(300L, "with the red button", () -> Players.click(0, Component.translatable("couchcraft.name.delete")));
-			this.at(300L, "and is sure", () -> Players.click(0, CommonComponents.GUI_YES));
+			this.press(host, 0, rename);
+			this.press(host, 0, Component.translatable("couchcraft.name.delete"));
+			this.at(300L, "check the cursor isn't on Yes", () -> {
+				String text = Players.textUnderCursor(0);
+				check("delete-starts-on-no", text.equals(CommonComponents.GUI_NO.getString()), "P1's cursor is on '" + text + "'");
+			});
+			this.press(host, 0, CommonComponents.GUI_YES);
 			this.at(300L, "check it's gone", () -> {
 				boolean gone = Profiles.get().all().stream().noneMatch(profile -> profile.name().equals(this.profileName + "x"));
 				check("profile-deleted", gone && Players.get(0).gui.screen() instanceof CouchScreen, "gone = " + gone + ", P1 screen " + Players.get(0).gui.screen());
 			});
-			this.at(500L, "P1 closes the settings, P2 pauses", () -> {
-				Players.openScreen(0, null);
-				Players.as(1, minecraft -> minecraft.pauseGame(false));
+			this.tap(300L, host, PadButton.B, "P1 closes the settings");
+			this.tap(300L, host, PadButton.B, "and the pause menu");
+			this.at(300L, "check P1 is in the world", () -> checkNoScreen("p1-back-in-the-world", 0));
+			this.at(300L, "P1 goes back to the keyboard", () -> {
+				Gamepad freed = Players.get(0).pad;
+				PadOwners.assign(Players.get(0), null);
+				check("free-pad", Players.get(0).pad == null && freed.owner() == null, "P1 has no pad and the one they had is free");
 			});
+			this.tap(300L, this.third, PadButton.START, "P2 pauses, with the controller they have now");
 			this.capture(1_000L, "15-guest-pause");
 		}
 	}
 
 	// ---------------------------------------------------------------- helpers
-
-	private static void layOut(final TwoPlayerLayout layout) {
-		CouchConfig.get().twoPlayerLayout = layout;
-		ScreenLayout.markDirty();
-	}
 
 	private void lift(final int slot) {
 		Harness.command("execute as " + Players.name(slot) + " at @s run tp @s ~ 200 ~");
