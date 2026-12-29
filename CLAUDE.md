@@ -36,5 +36,6 @@ Read before changing code:
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.
+  They play in a window of 2560x1440.
 - Backend for dev runs: `preferredGraphicsBackend:"vulkan"` or `"opengl"` in `run/options.txt`
 - Iris in dev runs: shader packs go in `run/shaderpacks/`, selection in `run/config/iris.properties` (`enableShaders`, `shaderPack`)

@@ -56,7 +56,7 @@ loom {
 				runDir "run/${project.findProperty('couchFolder') ?: 'automated'}"
 				// Opens or creates the world named by couchDev, plays a script in it and closes the game. See dev.couchcraft.dev.Harness.
 				vmArg "-Dcouchcraft.devWorld=${project.property('couchDev')}"
-				programArgs "--width", "1600", "--height", "900"
+				programArgs "--width", "2560", "--height", "1440"
 			}
 			if (project.hasProperty("couchSuite")) {
 				// Which script: session (default), or any other in dev.couchcraft.dev.Suite.
