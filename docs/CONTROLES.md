@@ -14,11 +14,16 @@ Los nombres de los botones son los de un mando de Xbox. En otros mandos cuenta l
 
 | Quiero… | Hago esto |
 | --- | --- |
+| Seguir con el último mundo | **Continuar**, en el menú principal. El cursor ya empieza ahí |
 | Entrar en la partida | **START** en un mando libre, elegir perfil y **A** |
+| Entrar en cuanto se abra el mundo | **START** en el menú principal, cuando P1 ya tiene mando, o mientras carga. Otra vez para cancelarlo |
 | Que un invitado salga | Mantener **BACK + START** algo más de un segundo |
 | Recuperar un mando desconectado | Conectarlo: vuelve solo a quien lo tenía |
 | Sustituirlo por otro mando | Conectar el otro y pulsar **START** |
 | Que P1 juegue con mando | **BACK** en un mando libre |
+
+Si un mando se desconecta, la partida se detiene hasta que vuelve, se sustituye o alguien elige **Seguir sin esperar**. En un mundo
+abierto a LAN no se puede detener.
 
 Solo se puede entrar en mundos de un jugador, también si están abiertos a LAN. P1 no pierde nunca el teclado y el ratón.
 
@@ -43,12 +48,21 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | **START** | Pausa |
 | **BACK** (mantener) | Lista de jugadores |
 
+En la esquina de abajo a la izquierda se ve qué hacen los botones en cada momento. Se puede quitar en los
+[controles](AJUSTES.md#controles-de-cada-jugador) de cada jugador.
+
 ## En los menús
+
+El cursor salta de un botón o una casilla a otro, y va con ellos si se mueven. P1 tiene el suyo: el puntero del ratón se esconde
+mientras usa el mando y vuelve al mover el ratón.
+
+Para tirar algo, cógelo y sigue hacia fuera del inventario.
 
 | Botón | Acción |
 | --- | --- |
-| Stick izquierdo | Mover el cursor |
-| Cruceta | Ir al botón o a la casilla de al lado |
+| Stick izquierdo o cruceta | Ir al botón o a la casilla de al lado; mantener para seguir |
+| **L3** | Cursor libre con el stick, por si el menú de otro mod lo necesita. Otra vez para volver |
+| Mantener **A** e ir a los lados | Cambiar el valor de una barra |
 | **A** | Clic (mantener para arrastrar); en los créditos, mantener para acelerar |
 | **X** | Mayús + clic: mover el montón entero |
 | **Y** | Clic derecho: coger la mitad o dejar uno |
@@ -57,10 +71,11 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 
 ## Escribir con el mando
 
-El chat y los carteles se abren con un teclado en pantalla. Se mueve el cursor con la cruceta o el stick, y **A** pulsa la tecla.
-**aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los acentos y los signos.
+El chat y los carteles se abren con un teclado en pantalla. En los demás sitios, como el yunque, los libros, los buscadores o el nombre de
+un mundo, sale al pulsar **A** sobre el texto, y **B** lo cierra.
 
-En los demás sitios, como el yunque, los libros o los buscadores, los invitados aún no pueden escribir.
+**A** pulsa la tecla. **aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los
+acentos y los signos.
 
 ## Atajos de teclado de P1
 

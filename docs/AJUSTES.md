@@ -34,11 +34,15 @@ Un perfil que no ha cambiado nada usa los de P1.
 | Invertir cámara | Invierte arriba y abajo | No |
 | Intercambiar sticks | Mirar con el izquierdo y moverse con el derecho | No |
 | Zona muerta | Súbela si la cámara se mueve sola | 16 % |
-| Velocidad del cursor | La del cursor en los menús | 300 |
+| Velocidad del cursor | La del cursor libre de los menús (L3) | 300 |
 | Vibrar con el daño | El mando vibra al recibir daño | Sí |
+| Ayuda para apuntar | La cámara frena al pasar por una criatura. Nunca se mueve sola | No |
+| Mostrar los botones | Dice en pantalla qué hacen los botones en cada momento | Sí |
 
 Debajo están los **botones**: elige una acción y pulsa el botón que quieras para ella. Si ya lo usa otra acción, se los
 intercambian. **START** no se puede cambiar, y sirve para dejarlo como estaba. Los botones de los menús son fijos.
+
+**Ver el mando** enseña un dibujo con lo que hace cada botón. Sale solo la primera vez que se juega con un perfil.
 
 **Usar los de P1** quita los cambios de un perfil. En los de P1, ese botón es **Valores de fábrica**.
 

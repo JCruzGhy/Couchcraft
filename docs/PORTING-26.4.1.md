@@ -446,3 +446,13 @@ Frame rates, average fps over 3-5 s (the 400 entities and particles numbers vary
 Four players cost 3-4.5x one player in the arena: each player renders the world again, and with shaders every pass runs per player.
 With Complementary, four players run at roughly 45 fps in the arena; the 12 packs ran at 77-195 fps on Vulkan and 77-162 fps on
 OpenGL with four players in a lighter view (two in the overworld, one in the End, one in the Nether).
+
+## Found while making 0.4.0
+
+- The slots of an inventory (`SlotWidget`, in a `SlotGroup`), the creative tabs and the recipe book are widgets now, in
+  `Screen.children()`. So are the choices of the stonecutter, the loom and the enchanting table. Nothing needs to know the layout of a menu.
+- The recipe book is drawn instead of the slots if the view is under 379 GUI pixels wide, like half a 1080p window side by side.
+- Any text box says `capturesInput()` while it can be written in. Text goes in through `Screen.charTyped`: searches only notice it there.
+- Textures are loaded by `TextureProvider`, and there is no `DynamicTexture`. Without Fabric API the resources of a mod aren't loaded, so
+  the picture of the controller is drawn with `fill`.
+- Rows of a list are placed when they are drawn: a screen has to be drawn once before asking what is on it.

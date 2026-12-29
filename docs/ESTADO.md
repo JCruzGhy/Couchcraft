@@ -1,11 +1,25 @@
 # Estado de Couchcraft
 
-**0.3.0-beta.2** · Minecraft 26.4.1 · Rama `main` · 29 de diciembre de 2026
+**0.4.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.4.0` · 29 de diciembre de 2026
 
-**Beta local de la experiencia con mando.** Un invitado ya puede entrar, elegir perfil, configurar su mando y escribir sin el teclado de P1.
-Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, en Windows y en Linux.
+**Todo desde el sofá.** Se puede abrir el último mundo, jugar, escribir, configurar y salir solo con los mandos. Está probada con mandos
+virtuales en Mac. Falta jugarla en Windows y con mandos físicos: es lo que decide la [0.4.0 estable](#040-estable--probada-en-el-salón).
 
-## Cambios de la beta 2
+## Cambios de la 0.4.0-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Continuar | Botón en el menú principal que abre el último mundo. Un mando libre puede pulsar START antes o mientras carga, y elige perfil en cuanto el mundo está abierto. | `return`: P1 sale, pulsa Continuar y P2 aparece sin tocar nada más |
+| Cursor de los menús | El stick y la cruceta van de un botón o casilla al siguiente. El cursor sigue a lo que tiene debajo si se mueve, y empieza en el primer botón, o en No si hay que confirmar algo. L3 lo suelta. | [MenuTargetsTest](../src/test/java/dev/couchcraft/input/MenuTargetsTest.java), [MenuCursorTest](../src/test/java/dev/couchcraft/input/MenuCursorTest.java) y `menus`, que se juega con el stick |
+| Cursor de P1 | Tiene el suyo cuando usa mando. El puntero del ratón se esconde y vuelve al moverlo. | `return` y `controllers`. Falta comprobar en Windows que el puntero se esconde y vuelve |
+| Teclado en todas partes | Sale al pulsar A en cualquier texto: yunque, libros, buscadores y, en principio, los de otros mods. | [FloatingKeyboardTest](../src/test/java/dev/couchcraft/gui/FloatingKeyboardTest.java), `menus` y `return`, que escribe el nombre de un mundo nuevo |
+| Pausa al perder un mando | La partida se detiene hasta que vuelve, se sustituye con START o alguien sigue sin esperar. No en un mundo abierto a LAN. Si el mando de P1 llevaba un minuto quieto, no cuenta. | Sesión y `return` |
+| Botones en pantalla | Qué hace cada botón en ese momento, con los botones y símbolos de cada jugador. Se quita en sus controles. | `menus` |
+| Ayuda para apuntar | La cámara gira a menos de la mitad de velocidad sobre una criatura, hasta 24 bloques y sin paredes por medio. Apagada de fábrica. | `menus`: 2,3 grados con ella y 5,0 sin ella en el mismo gesto |
+| Dibujo del mando | Sale la primera vez que se juega con un perfil, y en sus controles. **Es una muestra: falta decidir si se queda.** | [ProfileStoreTest](../src/test/java/dev/couchcraft/profile/ProfileStoreTest.java) y `controllers`, con los dos dibujos |
+| Etapas de cada invitado | Eligiendo, entrando, jugando y fuera. Nombre, perfil e identificador cambian juntos. | [GuestStageTest](../src/test/java/dev/couchcraft/context/GuestStageTest.java) y todas las partidas |
+
+## Cambios de la 0.3.0-beta.2
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
@@ -19,7 +33,7 @@ Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, e
 | Batería | Se ve en la lista de mandos si el mando la indica. | Sin probar: los mandos virtuales no tienen batería |
 | Créditos | Mantener A los acelera. | En partida |
 
-## Cambios de la beta 1
+## Cambios de la 0.3.0-beta.1
 
 | Incidencia | Cambio | Comprobación |
 | --- | --- | --- |
@@ -31,7 +45,7 @@ Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, e
 | [R8 · Prism](REVISION-26.4.1.md#r8-el-despliegue-en-prism-puede-sobrescribir-otro-mod-con-el-mismo-nombre-de-archivo) | Se comprueba el JAR de destino antes de copiar y se usa un archivo provisional único. | [DeployModTest](../src/test/java/dev/couchcraft/tools/DeployModTest.java) verifica que otro mod, una versión superior y un archivo no identificable quedan intactos. |
 | [R9 · Mundos de prueba](REVISION-26.4.1.md#r9-la-sesión-automática-puede-actuar-en-un-mundo-existente) | Los guiones usan `run/automated/` con sus propios ajustes, perfiles y mundos. Solo reabren mundos marcados para sesión o para arena, según corresponda. | [TestWorldTest](../src/test/java/dev/couchcraft/dev/TestWorldTest.java) comprueba marcas ausentes, incompletas e incompatibles. La sesión reabrió su propio mundo y rechazó otro sin marca. Los archivos de ese mundo y de perfiles conservaron el mismo SHA-256. |
 
-### Cambios de la beta 1 pendientes de comprobar en su entorno
+### Cambios de la 0.3.0-beta.1 pendientes de comprobar en su entorno
 
 - [ ] **[R4 · Teclado](REVISION-26.4.1.md#r4-el-teclado-de-p1-podría-afectar-a-un-invitado-en-windows-y-linux).** Solo el ratón real de P1 restaura las teclas físicas al cerrar un menú.
   Reproducido en Mac imitando a Windows: sin el cambio, P2 se quedaba andando al cerrar el inventario si P1 mantenía W; con él, no.
@@ -45,6 +59,9 @@ Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, e
 
 | Alcance | Resultado registrado |
 | --- | --- |
+| 0.4.0-beta.1 en macOS, Java 25 | `./gradlew build --offline`. Pasaron 293 ejecuciones de `test` y 108 de `compatTest`, sin omisiones. |
+| Partidas de la 0.4.0-beta.1 | macOS, sin Sodium ni Iris y con mandos virtuales. Sin fallos: 18 comprobaciones de la sesión, 25 de `return`, 24 de `controllers`, 27 de `menus` y 53 de `gameplay` (`screens`, `views`, `blocks` y `leaving`). `controllers` y `menus` también en español. |
+| JAR de la 0.4.0-beta.1 | `couchcraft-0.4.0-beta.1.jar` verificado sin las herramientas de pruebas o despliegue. |
 | Beta 2 en macOS, Java 25 | `./gradlew build --offline --rerun-tasks`. Pasaron 268 ejecuciones de `test` y 102 de `compatTest`, sin omisiones. |
 | Partidas de la beta 2 | macOS, Vulkan, en español, sin Sodium ni Iris y con mandos virtuales. Sin fallos: 33 comprobaciones de la sesión, 17 de `controllers` y 53 de `gameplay` (`blocks`, `views` y `dimensions`). |
 | JAR de la beta 2 | `couchcraft-0.3.0-beta.2.jar` verificado sin las herramientas de pruebas o despliegue. |
@@ -55,17 +72,18 @@ Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, e
 | Partidas anteriores de esta rama | Mac, Vulkan, mandos virtuales y un paquete mínimo de shaders con cuatro jugadores en tres dimensiones. |
 | [Port anterior, 24 de diciembre](PORTING-26.4.1.md) | Se documentaron 18 configuraciones, Vulkan y OpenGL, doce paquetes de shaders y dos mandos físicos en Prism. |
 
-Para repetir la partida, ejecutar `./gradlew runClient -PcouchDev=BetaSession` con Java 25. Con `-PcouchSuite=controllers` se juega
-en medio minuto lo que P2 puede hacer solo con el mando. Las capturas se guardan en
-`run/automated/couchcraft-dev/` y el registro en `run/automated/logs/latest.log`. Los datos de este directorio
-son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo para `gameplay` y `shaders`.
+Para repetir la partida, ejecutar `./gradlew runClient -PcouchDev=Sesion` con Java 25. Con `-PcouchSuite=controllers`, `menus` o `return`
+se juega cada una de las otras en un minuto. Los guiones se mueven por los menús con la cruceta o el stick, así que lo que no se alcanza
+con el mando cuenta como fallo. Las capturas se guardan en `run/automated/couchcraft-dev/` y el registro en
+`run/automated/logs/latest.log`. Los datos de este directorio son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo
+para `gameplay` y `shaders`.
 
 ### Validaciones pendientes en la rama actual
 
 - [ ] Jugar en Windows y Linux. Comprobar la selección de pantalla con mando.
 - [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces, la batería y la reconexión sin pulsar nada.
   En Windows, comprobar que un mando sin número de serie se reconoce al volver a conectarlo.
-- [ ] Ver los símbolos de un mando de PlayStation y de uno de Nintendo.
+- [ ] Ver los símbolos con un mando real de PlayStation y con uno de Nintendo. Los de PlayStation ya se han visto con un mando virtual.
 - [ ] Escribir un cartel colgante y un comando con sugerencias desde el mando.
 - [ ] Repetir Vulkan y OpenGL donde estén disponibles, sin mods adicionales, con Sodium y con Sodium e Iris.
 - [ ] Probar un paquete real de shaders y otro que falle en una sola dimensión. Comprobar que los demás conservan los shaders.
@@ -120,29 +138,30 @@ superarlo al fabricar.
 Las versiones van por orden de importancia: si falta tiempo, se recorta por el final. Este plan sustituye al de la
 [revisión de la alfa](REVISION-26.4.1.md#plan-de-versiones-propuesto).
 
-### 0.3.0 estable · Probada en el salón
+### 0.4.0 estable · Probada en el salón
 
-**Terminada cuando** dos personas jueguen una tarde entera en Windows, en la tele y con sus mandos, sin fallos que corten la partida.
+**Terminada cuando** dos personas jueguen una tarde entera en Windows, en la tele y con sus mandos, sin tocar el teclado ni el ratón y sin
+fallos que corten la partida.
 
-- [ ] Jugar esa tarde y apuntar aquí lo que falle o moleste. Lo que moleste decide el orden de la 0.4.0.
+Qué probar esa tarde, con los dos mandos y sin mods de mando como Controlify:
+
+- [ ] **Empezar.** Encender el mando de P1, pulsar un botón en el menú principal y abrir el mundo con Continuar. Pulsar START en el otro
+  mientras carga.
+- [ ] **Inventario.** Coger, mover, partir y tirar cosas, cambiar de pestaña y usar el libro de recetas, con el stick y con la cruceta.
+- [ ] **Puntero de P1.** Comprobar que no se ve mientras usa el mando, y que vuelve al mover el ratón.
+- [ ] **Escribir.** En un yunque, un libro y un buscador, y el nombre al crear un mundo.
+- [ ] **Perder un mando.** Apagarlo en mitad de la partida y encenderlo otra vez. Repetir y seguir con START en otro, si hay.
+- [ ] **Avisos.** Ver si los botones en pantalla se leen desde el sofá, si ayudan o estorban, y si los símbolos son los de cada mando.
+- [ ] **Dibujo del mando.** Crear un perfil nuevo para verlo, y decidir si se queda.
+- [ ] **Apuntar.** Probar con la ayuda y sin ella, con espada y con arco.
+- [ ] **Mandos.** Vibración, luces y batería.
+- [ ] **Salir.** Guardar y salir desde el mando, y volver al día siguiente con todo en su sitio.
+
+Después:
+
+- [ ] Apuntar aquí lo que falle o moleste. Lo que moleste decide el orden de la 0.5.0.
 - [ ] Completar las [validaciones pendientes](#validaciones-pendientes-en-la-rama-actual) de Windows y de mandos físicos.
 - [ ] Publicar la versión verificada.
-
-### 0.4.0 · Todo desde el sofá
-
-**Terminada cuando** se pueda abrir un mundo, jugar y salir sin tocar el teclado ni el ratón.
-
-- [ ] **Etapas de conexión.** Encapsular el estado de cada invitado y modelar cómo entra y sale. Va primero porque «Continuar» lo necesita.
-- [ ] **Continuar.** Un botón en el menú principal que abre el último mundo. El segundo mando puede pulsar START mientras carga y entra
-  en cuanto está listo. Hoy solo se puede entrar con el mundo ya abierto.
-- [ ] **Teclado en pantalla en todas partes.** Yunque, libros, buscadores y los campos al crear un mundo. Puede que alguna pantalla
-  necesite su propia versión, como los carteles.
-- [ ] **Inventario con casillas.** La cruceta va a la casilla de al lado y se repite al mantenerla. Al soltar el stick, el cursor se queda
-  en la casilla más cercana. Hoy la cruceta avanza una distancia fija y puede acabar entre dos.
-- [ ] **Ayuda de apuntado.** La cámara frena al pasar por una criatura. Solo con mando, por perfil y apagada de fábrica.
-- [ ] **Pausa al perder un mando.** La partida se detiene hasta que vuelve o se sustituye. Hoy sigue y ese jugador queda indefenso.
-- [ ] **Botones en pantalla.** Qué hace cada botón en ese momento, como «A Coger · B Volver». Se puede quitar en los ajustes.
-- [ ] **Dibujo del mando.** Los controles, la primera vez que entra un perfil. Hacer una muestra y seguir solo si queda bien.
 
 ### 0.5.0 · Como en consola
 
