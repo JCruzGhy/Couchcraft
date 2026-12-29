@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.util.Util;
@@ -25,6 +27,9 @@ public final class Harness {
 	/** What to run once the host is in the test world; null when there is nothing left to start. */
 	private static @Nullable Suite nextSuite = WORLD == null ? null : Suite.fromProperties();
 	private static boolean worldRequested;
+	/** Opens the world itself, from the title screen, frame by frame. */
+	private static @Nullable Runnable wayBack;
+	private static @Nullable Consumer<Minecraft> whenClosed;
 	private static int guestsToAdd = Integer.getInteger("couchcraft.devGuests", 0);
 	private static long lastFrame;
 	private static long smoothSince;
@@ -71,13 +76,22 @@ public final class Harness {
 				finish();
 			}
 		} else if (nextSuite != null) {
+			if (whenClosed != null && server == null && minecraft.gui.screen() instanceof TitleScreen) {
+				whenClosed.accept(minecraft);
+				whenClosed = null;
+			}
+
+			if (wayBack != null && whenClosed == null) {
+				wayBack.run();
+			}
+
 			// Any menu will do (first launch shows accessibility onboarding instead of the title screen).
 			if (!worldRequested && minecraft.level == null && minecraft.gui.overlay() == null && minecraft.gui.screen() != null) {
 				worldRequested = true;
 				if (!world.open(minecraft, nextSuite)) {
 					finish();
 				}
-			} else if (server != null && minecraft.player != null && minecraft.gui.screen() == null) {
+			} else if (whenClosed == null && server != null && minecraft.player != null && minecraft.gui.screen() == null) {
 				start(minecraft, server, world, nextSuite);
 			}
 		}
@@ -101,10 +115,15 @@ public final class Harness {
 		SCRIPT.start(suite.steps(), server, Util.getMillis());
 	}
 
-	/** The script left the test world on purpose: opens it again and goes on with {@code suite}. */
-	static void reopenWorld(final Suite suite) {
+	/**
+	 * The script is leaving the test world on purpose: {@code way} opens it again, and it goes on with {@code suite}.
+	 *
+	 * @param check what to look at once it's closed
+	 */
+	static void comeBack(final Runnable way, final Suite suite, final Consumer<Minecraft> check) {
 		SCRIPT.stop();
-		worldRequested = false;
+		wayBack = way;
+		whenClosed = check;
 		nextSuite = suite;
 	}
 

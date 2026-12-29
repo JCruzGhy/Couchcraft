@@ -373,5 +373,5 @@ editar un nombre de jugador. El foco y el envío deben corresponder al invitado 
 | **0.3.0 estable** | Compatibilidad y confianza | Documentar resultados en Windows, Linux y macOS, con mandos reales, Vulkan y OpenGL donde estén disponibles, LAN, audio, partidas largas, diagnóstico y versiones verificadas. |
 | **0.4.0** | Personalización y rendimiento | Validar skins, nuevas distribuciones, escalado y ajustes gráficos individuales con mediciones comparables. Incorporar integraciones según los resultados. |
 
-Las versiones son una propuesta de orden de trabajo. Las tareas abiertas y las comprobaciones concretas se siguen en
-[ESTADO.md](ESTADO.md).
+Este plan es el que propuso la revisión. El vigente, las tareas abiertas y las comprobaciones concretas se siguen en
+[ESTADO.md](ESTADO.md#plan-de-versiones).

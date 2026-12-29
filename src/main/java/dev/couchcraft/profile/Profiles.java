@@ -53,7 +53,7 @@ public final class Profiles {
 
 	/** The player currently using {@code profile}, if any. */
 	public static @Nullable PlayerContext playerUsing(final Profile profile) {
-		return Couch.contexts().stream().filter(player -> player.profile != null && player.profile.id.equals(profile.id)).findFirst().orElse(null);
+		return Couch.contexts().stream().filter(player -> player.profile() != null && player.profile().id.equals(profile.id)).findFirst().orElse(null);
 	}
 
 	public static boolean inUse(final Profile profile) {
@@ -189,6 +189,14 @@ public final class Profiles {
 
 		profile.controls = changed.controls;
 		return null;
+	}
+
+	/** So the picture of the controller comes up once. If it can't be saved, it will come up again another day. */
+	public void markKnowsController(final Profile profile) {
+		if (this.profiles.contains(profile)) {
+			profile.knowsController = true;
+			ProfileStore.save(this.path, null, this.profiles);
+		}
 	}
 
 	private List<Profile> replacing(final Profile profile, final Profile changed) {

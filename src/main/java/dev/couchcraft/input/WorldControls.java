@@ -101,7 +101,8 @@ final class WorldControls {
 			return;
 		}
 
-		float time = seconds * (player.isScoping() ? SPYGLASS_LOOK_SPEED : 1.0F);
+		float speed = (player.isScoping() ? SPYGLASS_LOOK_SPEED : 1.0F) * (controls.aimAssist ? AimAssist.lookSpeed(player) : 1.0F);
+		float time = seconds * speed;
 		double yaw = x * controls.lookSpeedYaw * time;
 		double pitch = y * controls.lookSpeedPitch * time * (controls.invertLookY ? -1.0F : 1.0F);
 		player.turn(yaw / DEGREES_PER_MOUSE_UNIT, pitch / DEGREES_PER_MOUSE_UNIT);

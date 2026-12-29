@@ -33,6 +33,8 @@ public final class Gamepad {
 	private long lastActiveMillis;
 	private boolean connected = true;
 	private @Nullable PlayerContext owner;
+	/** START was pressed before there was a world to join. */
+	private boolean waitingToJoin;
 	private long identifyUntil;
 	private boolean ledLit;
 	private OptionalInt battery = OptionalInt.empty();
@@ -245,10 +247,19 @@ public final class Gamepad {
 	/** Gives the pad to a player and lights its player LED / light bar in their color. */
 	public void claim(final PlayerContext context) {
 		this.owner = context;
+		this.waitingToJoin = false;
 		if (this.connected) {
 			this.applyOwnerLights();
 			this.rumble(0.35F, 0.35F, 160);
 		}
+	}
+
+	public boolean isWaitingToJoin() {
+		return this.waitingToJoin;
+	}
+
+	public void setWaitingToJoin(final boolean waiting) {
+		this.waitingToJoin = waiting;
 	}
 
 	public void release() {

@@ -1,18 +1,21 @@
 package dev.couchcraft.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.sdl.SDLKeycode;
 
 /**
- * Keys to press with a controller's cursor. They write in the focused text box of the screen they are on, and never take the focus
- * from it, so a real keyboard can be used at the same time.
+ * Keys to press with a controller's cursor. What they write reaches the screen as if it had been typed, so it goes to the focused text
+ * box, and they never take the focus from it: a real keyboard can be used at the same time.
  */
 final class OnScreenKeyboard {
 	private static final int COLUMNS = 10;
@@ -71,6 +74,11 @@ final class OnScreenKeyboard {
 		this.showCharacters();
 	}
 
+	/** Whether that screen already has keys of its own. */
+	static boolean isOn(final Screen screen) {
+		return screen.children().stream().anyMatch(Key.class::isInstance);
+	}
+
 	/** Adds one to the bottom row, whose keys share its width. */
 	OnScreenKeyboard addKey(final Component label, final Runnable action) {
 		this.bottomRow.add(new Key(label, key -> {
@@ -124,14 +132,10 @@ final class OnScreenKeyboard {
 	}
 
 	private void type(final String text) {
-		if (this.screen.getFocused() instanceof EditBox box) {
-			box.insertText(text);
-		}
+		text.codePoints().forEach(codepoint -> this.screen.charTyped(new CharacterEvent(codepoint)));
 	}
 
 	private void delete() {
-		if (this.screen.getFocused() instanceof EditBox box) {
-			box.deleteChars(EditBox.BACKWARDS);
-		}
+		this.screen.keyPressed(new KeyEvent(InputConstants.KEY_BACKSPACE, SDLKeycode.SDLK_BACKSPACE, 0, false));
 	}
 }

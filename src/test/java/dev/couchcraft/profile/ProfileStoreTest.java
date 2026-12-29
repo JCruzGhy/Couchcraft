@@ -1,6 +1,7 @@
 package dev.couchcraft.profile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -56,6 +57,17 @@ class ProfileStoreTest {
 		assertEquals("Ana", read.name());
 		assertEquals("pad-1", read.lastDevice());
 		assertEquals(42L, read.lastPlayed());
+	}
+
+	/** Those saved by earlier versions don't say it. */
+	@Test
+	void whoeverHasSeenTheControllerIsRemembered() throws IOException {
+		assertFalse(this.read(entry(ANA, "Ana")).getFirst().knowsController());
+
+		Profile ana = new Profile(ANA, "Ana");
+		ana.knowsController = true;
+		ProfileStore.write(this.file, List.of(ana));
+		assertTrue(ProfileStore.read(this.file).getFirst().knowsController());
 	}
 
 	@Test

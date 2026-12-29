@@ -141,9 +141,10 @@ jar {
 	from("LICENSE")
 }
 
-// Fabric Loader unpacks the mods it finds into the game directory, so the tests get one of their own.
-def testGameDir = layout.buildDirectory.dir("test-game").get().asFile
+// Fabric Loader unpacks the mods it finds into the game directory, so the tests get one of their own. One for each task: they can
+// run at the same time, and Fabric Loader fails if another one creates its folders first.
 tasks.withType(Test).configureEach {
+	def testGameDir = layout.buildDirectory.dir("test-game/$name").get().asFile
 	workingDir = testGameDir
 	doFirst { workingDir.mkdirs() }
 	testLogging {

@@ -16,6 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -99,10 +100,20 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 		this.list.addSmall(
 			CycleButton.onOffBuilder(controls.rumble)
 				.create(Component.translatable("couchcraft.controls.rumble"), (button, value) -> controls.rumble = value),
+			CycleButton.onOffBuilder(controls.aimAssist)
+				.withTooltip(value -> Tooltip.create(Component.translatable("couchcraft.controls.aim_assist_hint")))
+				.create(Component.translatable("couchcraft.controls.aim_assist"), (button, value) -> controls.aimAssist = value)
+		);
+		this.list.addSmall(
+			CycleButton.onOffBuilder(controls.buttonHints)
+				.create(Component.translatable("couchcraft.controls.button_hints"), (button, value) -> controls.buttonHints = value),
+			Button.builder(Component.translatable("couchcraft.controls.guide"), button -> this.showController()).width(150).build()
+		);
+		this.list.addBig(
 			Button.builder(
 					Component.translatable(this.profile == null ? "couchcraft.controls.reset" : "couchcraft.controls.same_as_p1"), button -> this.reset()
 				)
-				.width(150)
+				.width(310)
 				.build()
 		);
 	}
@@ -130,11 +141,22 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 			this.choosing = null;
 		}
 
-		PadBrand brand = pad == null ? PadBrand.XBOX : pad.brand();
+		PadBrand brand = this.brand();
 		this.buttons.forEach((action, button) -> {
 			button.active = pad != null;
 			button.setMessage(CommonComponents.optionNameValue(action.label(), this.buttonLabel(action, brand)));
 		});
+	}
+
+	/** With the changes that aren't saved yet. */
+	private void showController() {
+		String name = this.profile == null ? Couch.primary().name() : this.profile.name();
+		this.minecraft.gui.setScreen(new ControllerGuideScreen(this, name, this.edited, this.brand()));
+	}
+
+	private PadBrand brand() {
+		Gamepad pad = Couch.current().pad;
+		return pad == null ? PadBrand.XBOX : pad.brand();
 	}
 
 	private Component buttonLabel(final PadAction action, final PadBrand brand) {

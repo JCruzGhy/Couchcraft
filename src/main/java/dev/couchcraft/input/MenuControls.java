@@ -3,42 +3,27 @@ package dev.couchcraft.input;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.ControlSettings;
-import dev.couchcraft.context.VirtualWindow;
 import dev.couchcraft.gui.ButtonPrompt;
-import dev.couchcraft.gui.CursorHint;
-import dev.couchcraft.mixin.access.MouseHandlerAccessor;
+import dev.couchcraft.gui.FloatingKeyboard;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractScrollArea;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
-import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLKeycode;
-import org.lwjgl.sdl.SDLMouse;
 
-/**
- * A controller while its player has a screen open: a cursor that does what the mouse does. A guest's cursor is their own; P1's is
- * the real one, which the mouse can move too.
- */
+/** A controller while its player has a screen open: it does what a mouse would, with a {@link MenuCursor}. */
 public final class MenuControls {
-	/** The distance between two inventory slots, in GUI pixels. */
-	private static final int SLOT = 18;
 	private static final double SCROLL_STEPS_PER_SECOND = 14.0;
-	/** How long to wait for a {@link CursorHint} target to get its position: list rows are placed when they are drawn. */
-	private static final int HINT_FRAMES = 20;
 	private static final long USING_PAD_MILLIS = 600L;
-	/** The height of a row in vanilla's lists of options. */
-	private static final int LIST_ROW = 25;
 	private static final Map<PadButton, ScreenDirection> DPAD = Map.of(
 		PadButton.DPAD_UP, ScreenDirection.UP,
 		PadButton.DPAD_DOWN, ScreenDirection.DOWN,
@@ -46,33 +31,26 @@ public final class MenuControls {
 		PadButton.DPAD_RIGHT, ScreenDirection.RIGHT
 	);
 
-	private final boolean usesRealCursor;
+	/** P1's, who has a mouse too. */
+	private final boolean primary;
+	private final MenuCursor cursor;
+	private final Map<PadButton, ButtonRepeat> dpadRepeats = new EnumMap<>(PadButton.class);
 	private @Nullable Screen screen;
-	/** The cursor, in screen coordinates from the corner of the player's view. */
-	private double cursorX;
-	private double cursorY;
-	private int hintFramesLeft;
-	/** Where the D-pad is going, while a list scrolls to show it. */
-	private @Nullable Jump jump;
 	private double pendingScroll;
 	private @Nullable PadButton heldButton;
+	private @Nullable FloatingKeyboard keyboard;
 	private boolean speedingUpCredits;
 
-	/** From a point in GUI pixels. */
-	private record Jump(ScreenDirection direction, int x, int y) {
-	}
-
-	MenuControls(final boolean usesRealCursor) {
-		this.usesRealCursor = usesRealCursor;
+	MenuControls(final boolean primary) {
+		this.primary = primary;
+		this.cursor = new MenuCursor(primary);
+		DPAD.keySet().forEach(button -> this.dpadRepeats.put(button, new ButtonRepeat()));
 	}
 
 	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final Screen screen, final float seconds) {
-		if (this.usesRealCursor) {
-			this.followMouse(minecraft);
-		}
-
+		this.cursor.followMouse(minecraft);
 		if (this.screen != screen) {
-			this.open(minecraft, screen);
+			this.open(minecraft, pad, screen);
 		}
 
 		if (screen instanceof ButtonPrompt prompt && prompt.isWaitingForButton()) {
@@ -80,23 +58,33 @@ public final class MenuControls {
 			return;
 		}
 
-		if (this.hintFramesLeft > 0 && screen instanceof CursorHint hint) {
-			this.goToHint(minecraft, pad, hint);
-		}
-
 		if (screen instanceof WinScreen) {
 			this.speedUpCredits(screen, pad.held(PadButton.A));
 		}
 
-		this.moveWithStick(minecraft, pad, controls, seconds);
-		this.moveWithDpad(minecraft, pad, screen);
+		this.updateKeyboard(minecraft, screen);
+		this.moveCursor(minecraft, pad, controls, screen, seconds);
 		this.click(minecraft, pad, PadButton.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
 		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
 		this.click(minecraft, pad, PadButton.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
 		this.scroll(minecraft, pad, controls, seconds);
-		if (pad.pressed(PadButton.B) || pad.pressed(PadButton.START) && screen instanceof PauseScreen) {
+		if (pad.pressed(PadButton.A)) {
+			this.openKeyboard(minecraft);
+		}
+
+		if (pad.pressed(PadButton.B) && this.keyboard != null) {
+			this.closeKeyboard(minecraft);
+		} else if (pad.pressed(PadButton.B) || pad.pressed(PadButton.START) && screen instanceof PauseScreen) {
 			screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, SDLKeycode.SDLK_ESCAPE, 0, false));
 		}
+	}
+
+	private void open(final Minecraft minecraft, final Gamepad pad, final Screen screen) {
+		this.screen = screen;
+		this.keyboard = null;
+		this.speedingUpCredits = false;
+		this.dpadRepeats.values().forEach(ButtonRepeat::stop);
+		this.cursor.open(minecraft, this.isUsing(pad));
 	}
 
 	/** End a drag even if the old controller will never report another button event. */
@@ -119,137 +107,93 @@ public final class MenuControls {
 	/** Back in the world. */
 	void close() {
 		this.screen = null;
-	}
-
-	// ---------------------------------------------------------------- the cursor
-
-	private void open(final Minecraft minecraft, final Screen screen) {
-		this.screen = screen;
-		this.jump = null;
-		this.speedingUpCredits = false;
-		this.hintFramesLeft = screen instanceof CursorHint ? HINT_FRAMES : 0;
-		if (!this.usesRealCursor) {
-			Window window = minecraft.getWindow();
-			this.cursorX = window.getScreenWidth() / 2.0;
-			this.cursorY = window.getScreenHeight() / 2.0;
-			minecraft.mouseHandler.onMove(window.handle(), this.cursorX, this.cursorY, 0.0, 0.0);
-		}
-	}
-
-	private void followMouse(final Minecraft minecraft) {
-		MouseHandlerAccessor mouse = (MouseHandlerAccessor)minecraft.mouseHandler;
-		this.cursorX = mouse.couchcraft$xpos() - VirtualWindow.originX();
-		this.cursorY = mouse.couchcraft$ypos() - VirtualWindow.originY();
+		this.keyboard = null;
+		this.cursor.close();
 	}
 
 	/** P1 can have a controller and be on the keyboard and mouse. */
 	boolean isUsing(final Gamepad pad) {
-		return !this.usesRealCursor || pad.wasActiveInLast(USING_PAD_MILLIS);
+		return !this.primary || pad.wasActiveInLast(USING_PAD_MILLIS);
 	}
 
-	/** Starts on the widget the screen suggests, unless P1 is using the mouse. */
-	private void goToHint(final Minecraft minecraft, final Gamepad pad, final CursorHint hint) {
-		this.hintFramesLeft--;
-		AbstractWidget target = hint.couchcraft$cursorTarget();
-		if (target == null || !this.isUsing(pad)) {
-			this.hintFramesLeft = 0;
-		} else if (target.getWidth() > 0 && (target.getX() != 0 || target.getY() != 0)) {
-			this.hintFramesLeft = 0;
-			this.moveToMiddle(minecraft, target.getRectangle());
+	// ---------------------------------------------------------------- the cursor
+
+	private void moveCursor(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final Screen screen, final float seconds) {
+		List<MenuTargets.Target> targets = this.keyboard != null
+			? this.keyboard.keys().stream().map(MenuTargets.Target::of).toList()
+			: MenuTargets.visibleIn(screen);
+		boolean dragging = this.heldButton != null;
+		if (!dragging) {
+			this.cursor.settle(minecraft, screen, targets);
 		}
-	}
 
-	private void moveWithStick(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final float seconds) {
-		double distance = controls.cursorSpeed * seconds;
-		double dx = PadMath.curve(pad.leftStick().x(), controls.stickDeadzone) * distance;
-		double dy = PadMath.curve(pad.leftStick().y(), controls.stickDeadzone) * distance;
-		if (dx != 0.0 || dy != 0.0) {
-			this.jump = null;
-			this.moveBy(minecraft, dx, dy);
+		if (pad.pressed(PadButton.L3)) {
+			this.cursor.toggleFree();
 		}
-	}
 
-	private void moveWithDpad(final Minecraft minecraft, final Gamepad pad, final Screen screen) {
+		this.cursor.moveWithStick(minecraft, pad.leftStick(), controls, seconds, targets, dragging);
 		DPAD.forEach((button, direction) -> {
-			if (pad.pressed(button)) {
-				Window window = minecraft.getWindow();
-				this.jump = new Jump(direction, (int)this.cursorGuiX(window), (int)this.cursorGuiY(window));
+			if (this.dpadRepeats.get(button).acts(pad.pressed(button), pad.held(button), Util.getMillis())) {
+				this.cursor.step(minecraft, direction, dragging);
 			}
 		});
-
-		if (this.jump != null) {
-			Jump next = this.jump;
-			this.jump = null;
-			this.jump(minecraft, screen, next);
-		}
+		this.cursor.jump(minecraft, screen, targets, this.keyboard == null);
 	}
 
-	/** To the next slot of an inventory, or the next thing to click in any other menu. */
-	private void jump(final Minecraft minecraft, final Screen screen, final Jump from) {
-		List<ScreenRectangle> targets = MenuTargets.visibleIn(screen);
-		if (screen instanceof AbstractContainerScreen<?> || targets.isEmpty()) {
-			int step = from.direction.isPositive() ? SLOT : -SLOT;
-			boolean sideways = from.direction.getAxis() == ScreenAxis.HORIZONTAL;
-			this.moveBy(minecraft, sideways ? step : 0.0, sideways ? 0.0 : step);
-			return;
-		}
+	// ---------------------------------------------------------------- the keyboard on screen
 
-		Optional<ScreenRectangle> target = MenuTargets.next(targets, from.x, from.y, from.direction);
-		if (!this.scrollTowards(screen, from, target)) {
-			target.ifPresent(place -> this.moveToMiddle(minecraft, place));
-		}
+	/** The keys that are on top of this player's screen, if any. */
+	public @Nullable FloatingKeyboard keyboard() {
+		return this.keyboard;
 	}
 
-	/** What comes next in a list can be out of sight. Its place is known once the list has been drawn again, so the jump goes on then. */
-	private boolean scrollTowards(final Screen screen, final Jump from, final Optional<ScreenRectangle> target) {
-		AbstractScrollArea list = MenuTargets.listAt(screen, from.x, from.y).orElse(null);
-		boolean sideways = from.direction.getAxis() == ScreenAxis.HORIZONTAL;
-		if (list == null || sideways || target.filter(list.getRectangle()::encompasses).isPresent()) {
-			return false;
-		}
-
-		double before = list.scrollAmount();
-		list.setScrollAmount(before + (from.direction.isPositive() ? LIST_ROW : -LIST_ROW));
-		int scrolled = (int)(list.scrollAmount() - before);
-		if (scrolled == 0) {
-			return false;
-		}
-
-		this.jump = new Jump(from.direction, from.x, from.y - scrolled);
-		return true;
-	}
-
-	private void moveBy(final Minecraft minecraft, final double guiX, final double guiY) {
+	/** After clicking on a text box. */
+	private void openKeyboard(final Minecraft minecraft) {
 		Window window = minecraft.getWindow();
-		double scale = screenPerGuiPixel(window);
-		this.moveTo(
-			minecraft,
-			Math.clamp(this.cursorX + guiX * scale, 0.0, window.getScreenWidth() - 1),
-			Math.clamp(this.cursorY + guiY * scale, 0.0, window.getScreenHeight() - 1)
-		);
-	}
-
-	private void moveToMiddle(final Minecraft minecraft, final ScreenRectangle place) {
-		double scale = screenPerGuiPixel(minecraft.getWindow());
-		this.moveTo(minecraft, (place.left() + place.width() / 2.0) * scale, (place.top() + place.height() / 2.0) * scale);
-	}
-
-	private static double screenPerGuiPixel(final Window window) {
-		return (double)window.getScreenWidth() / Math.max(1, window.getGuiScaledWidth());
-	}
-
-	private void moveTo(final Minecraft minecraft, final double x, final double y) {
-		long window = minecraft.getWindow().handle();
-		double dx = x - this.cursorX;
-		double dy = y - this.cursorY;
-		this.cursorX = x;
-		this.cursorY = y;
-		if (this.usesRealCursor) {
-			// SDL reports the motion, as if the mouse had moved.
-			SDLMouse.SDL_WarpMouseInWindow(window, (float)(VirtualWindow.originX() + x), (float)(VirtualWindow.originY() + y));
-		} else {
-			minecraft.mouseHandler.onMove(window, x, y, dx, dy);
+		if (this.keyboard == null && this.screen != null && this.screen == minecraft.gui.screen()) {
+			this.keyboard = FloatingKeyboard.forBoxAt(this.screen, (int)this.cursorGuiX(window), (int)this.cursorGuiY(window));
+			if (this.keyboard != null) {
+				this.keyboard.layOut();
+				this.cursor.goTo(minecraft, MenuTargets.Target.of(this.keyboard.middleKey()));
+			}
 		}
+	}
+
+	private void updateKeyboard(final Minecraft minecraft, final Screen screen) {
+		if (this.keyboard != null) {
+			if (this.keyboard.isUsable(screen)) {
+				this.keyboard.layOut();
+			} else {
+				this.closeKeyboard(minecraft);
+			}
+		}
+	}
+
+	private void closeKeyboard(final Minecraft minecraft) {
+		this.cursor.goTo(minecraft, MenuTargets.Target.of(this.keyboard.box()));
+		this.keyboard = null;
+	}
+
+	/**
+	 * A mouse button, also of P1's real mouse, before the screen gets it.
+	 *
+	 * @return whether it was on the keyboard, so the screen must not get it
+	 */
+	public boolean clickKeyboard(final MouseButtonEvent event, final boolean pressed) {
+		if (this.keyboard == null) {
+			return false;
+		}
+
+		if (pressed && !this.keyboard.contains(event.x(), event.y())) {
+			this.keyboard = null;
+			return false;
+		}
+
+		if (pressed) {
+			this.keyboard.click(event);
+		}
+
+		return true;
 	}
 
 	// ---------------------------------------------------------------- buttons
@@ -287,18 +231,27 @@ public final class MenuControls {
 		}
 	}
 
-	// ---------------------------------------------------------------- for drawing a guest's cursor
+	boolean isOnButton() {
+		return this.cursor.isOnButton();
+	}
 
-	public boolean isOpen() {
-		return this.screen != null;
+	/** Whether P1's mouse may move, or the controller has the cursor. */
+	public boolean letsMouseMove(final double mouseX, final double mouseY) {
+		return this.cursor.letsMouseMove(mouseX, mouseY);
+	}
+
+	// ---------------------------------------------------------------- for drawing the cursor
+
+	public boolean isCursorVisible() {
+		return this.screen != null && this.cursor.isByController();
 	}
 
 	/** In GUI pixels. */
 	public double cursorGuiX(final Window window) {
-		return this.cursorX * window.getGuiScaledWidth() / Math.max(1, window.getScreenWidth());
+		return this.cursor.guiX(window);
 	}
 
 	public double cursorGuiY(final Window window) {
-		return this.cursorY * window.getGuiScaledHeight() / Math.max(1, window.getScreenHeight());
+		return this.cursor.guiY(window);
 	}
 }

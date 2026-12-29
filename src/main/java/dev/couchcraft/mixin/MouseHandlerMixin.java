@@ -3,11 +3,15 @@ package dev.couchcraft.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.VirtualWindow;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +34,12 @@ public abstract class MouseHandlerMixin {
 	@Shadow
 	private double ypos;
 
+	@Shadow
+	public abstract double getScaledXPos(Window window);
+
+	@Shadow
+	public abstract double getScaledYPos(Window window);
+
 	private boolean couchcraft$isReal() {
 		return !Couch.ready() || Couch.primary().mouseHandler == (Object)this;
 	}
@@ -47,6 +57,29 @@ public abstract class MouseHandlerMixin {
 		VirtualWindow.Frame frame = VirtualWindow.active();
 		if (frame != null && this.couchcraft$isReal()) {
 			cir.setReturnValue((this.ypos - frame.screenY()) * frame.guiScaledHeight() / frame.screenHeight());
+		}
+	}
+
+	/** P1 can play with a controller while the mouse is on the table, or in use in another window. */
+	@Inject(method = "onMove", at = @At("HEAD"), cancellable = true)
+	private void couchcraft$controllerKeepsTheCursor(
+		final long handle, final double xpos, final double ypos, final double xrel, final double yrel, final CallbackInfo ci
+	) {
+		if (Couch.ready() && this.couchcraft$isReal() && !Couch.primary().controller.menu().letsMouseMove(xpos, ypos)) {
+			ci.cancel();
+		}
+	}
+
+	/** The keyboard on screen is on top of the menu. The button isn't even down for the menu, or it could drag something. */
+	@Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
+	private void couchcraft$clickKeyboardFirst(final long handle, final MouseButtonInfo button, final int action, final CallbackInfo ci) {
+		PlayerContext player = Couch.current();
+		if (player != null && player.mouseHandler == (Object)this) {
+			Window window = Minecraft.getInstance().getWindow();
+			MouseButtonEvent event = new MouseButtonEvent(this.getScaledXPos(window), this.getScaledYPos(window), button);
+			if (player.controller.menu().clickKeyboard(event, action == InputConstants.PRESS)) {
+				ci.cancel();
+			}
 		}
 	}
 

@@ -6,6 +6,9 @@ import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -20,9 +23,11 @@ public final class PadOwners {
 		// SDL can report a replacement with START already down in the same poll as the loss.
 		for (PlayerContext player : Couch.contexts()) {
 			if (player.pad != null && !player.pad.isConnected()) {
-				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
+				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name());
+				Gamepad lost = player.pad;
 				detach(player);
 				player.lostPad = true;
+				LostControllers.lost(minecraft, player, lost);
 			}
 		}
 
@@ -38,6 +43,12 @@ public final class PadOwners {
 		}
 	}
 
+	/** Whether a world of our own is on its way, from the moment it was chosen until P1 is in it. */
+	public static boolean isWorldLoading(final Minecraft minecraft) {
+		Screen screen = minecraft.gui.screen();
+		return screen instanceof LevelLoadingScreen || minecraft.level == null && (minecraft.hasSingleplayerServer() || screen instanceof GenericMessageScreen);
+	}
+
 	private static void offer(final Minecraft minecraft, final Gamepad pad) {
 		PlayerContext loser = whoLost(Couch.contexts(), pad.deviceKey());
 		if (loser != null) {
@@ -46,9 +57,18 @@ public final class PadOwners {
 		}
 
 		PlayerContext primary = Couch.primary();
+		boolean loading = isWorldLoading(minecraft);
 		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
-		if (pad.pressed(PadButton.START) && inCouchWorld) {
-			PlayerContext waiting = guestWaitingFor(pad);
+		if (minecraft.player != null && !loading && pad.isWaitingToJoin()) {
+			pad.setWaitingToJoin(false);
+			if (inCouchWorld) {
+				Guests.beginJoin(minecraft, pad);
+			}
+		} else if (pad.pressed(PadButton.START) && (loading || minecraft.level == null && primary.pad != null)) {
+			// They come in as soon as there is a world. Pressing it again changes their mind.
+			pad.setWaitingToJoin(!pad.isWaitingToJoin());
+		} else if (pad.pressed(PadButton.START) && inCouchWorld) {
+			PlayerContext waiting = LostControllers.waitingFor().orElse(guestWaitingFor(pad));
 			if (waiting != null) {
 				attach(waiting, pad);
 			} else {
@@ -92,11 +112,12 @@ public final class PadOwners {
 		player.badgeSince = System.currentTimeMillis();
 		pad.claim(player);
 		pad.consumeAll();
-		LOGGER.info("[Couchcraft] {} is now using controller '{}'", player.name, pad.name());
+		LOGGER.info("[Couchcraft] {} is now using controller '{}'", player.name(), pad.name());
 	}
 
 	static void detach(final PlayerContext player) {
 		player.lostPad = false;
+		player.missingPad = null;
 		if (player.pad != null) {
 			player.pad.release();
 			player.pad = null;
@@ -112,7 +133,7 @@ public final class PadOwners {
 
 		detach(player);
 		if (pad == null) {
-			LOGGER.info("[Couchcraft] {} no longer uses a controller", player.name);
+			LOGGER.info("[Couchcraft] {} no longer uses a controller", player.name());
 			return;
 		}
 

@@ -1,6 +1,7 @@
 package dev.couchcraft.context;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.gui.ControllerGuideScreen;
 import dev.couchcraft.gui.CouchToast;
 import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.Gamepad;
@@ -131,7 +132,7 @@ public final class Guests {
 
 	/** Logs {@code guest} into the world as {@code profile}: the server saves them under the profile's fixed ID. */
 	private static void connect(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
-		if (guest.removed) {
+		if (guest.stage() != GuestStage.CHOOSING) {
 			return;
 		}
 
@@ -143,22 +144,42 @@ public final class Guests {
 			return;
 		}
 
-		guest.profile = profile;
-		guest.name = profile.name();
-		guest.profileId = profile.id();
-		guest.badgeSince = System.currentTimeMillis();
-		GuestIds.add(guest.name, guest.profileId);
+		guest.startConnecting(profile);
+		GuestIds.add(guest.name(), guest.profileId());
 		if (!Profiles.get().markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null)) {
 			CouchToast.show(minecraft, Profiles.saveFailure());
 		}
 
 		try (Couch.Scope ignored = Couch.enter(guest)) {
-			minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", guest.name)));
+			minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", guest.name())));
 		}
 
-		guest.connection = GuestConnector.connect(minecraft, guest);
-		CONNECTIONS.add(guest.connection);
-		LOGGER.info("[Couchcraft] {} joined as player {}", guest.name, guest.slot + 1);
+		Connection connection = GuestConnector.connect(minecraft, guest);
+		guest.setConnection(connection);
+		CONNECTIONS.add(connection);
+		LOGGER.info("[Couchcraft] {} is joining as player {}", guest.name(), guest.slot + 1);
+	}
+
+	/** Notices who has got into the world. Runs in the resting state. */
+	static void update(final Minecraft minecraft) {
+		for (PlayerContext guest : Couch.contexts()) {
+			if (guest.stage() == GuestStage.CONNECTING && guest.player() != null) {
+				guest.advanceTo(GuestStage.PLAYING);
+				LOGGER.info("[Couchcraft] {} is in the world", guest.name());
+			}
+
+			if (guest.profile() != null && !guest.profile().knowsController() && guest.isInWorld() && guest.pad != null && guest.gui.screen() == null) {
+				showController(minecraft, guest, guest.profile());
+			}
+		}
+	}
+
+	/** The first time someone plays with that profile. */
+	private static void showController(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
+		Profiles.get().markKnowsController(profile);
+		try (Couch.Scope ignored = Couch.enter(guest)) {
+			minecraft.gui.setScreen(new ControllerGuideScreen(null, profile.name(), guest.controls(), guest.pad.brand()));
+		}
 	}
 
 	// ---------------------------------------------------------------- leaving
@@ -171,7 +192,7 @@ public final class Guests {
 	/** Show a late rejection on P1's surviving view. A deliberate removal may already have won the race. */
 	public static void disconnected(final PlayerContext guest, final Component reason) {
 		REQUESTS.add(() -> {
-			if (!guest.removed) {
+			if (!guest.isGone()) {
 				Minecraft minecraft = Minecraft.getInstance();
 				remove(minecraft, guest);
 				CouchToast.show(minecraft, reason);
@@ -192,23 +213,24 @@ public final class Guests {
 	}
 
 	private static void remove(final Minecraft minecraft, final PlayerContext guest) {
-		if (guest.removed) {
+		if (guest.isGone()) {
 			return;
 		}
 
-		LOGGER.info("[Couchcraft] {} left", guest.name);
+		LOGGER.info("[Couchcraft] {} left", guest.name());
+		Connection connection = guest.connection();
 		try (Couch.Scope ignored = Couch.enter(guest)) {
-			if (guest.connection != null && guest.connection.isConnected()) {
-				guest.connection.disconnect(Component.translatable("couchcraft.join.left"));
+			if (connection != null && connection.isConnected()) {
+				connection.disconnect(Component.translatable("couchcraft.join.left"));
 			}
 
 			guest.leaveWorld(minecraft);
 		}
 
-		guest.removed = true;
+		guest.advanceTo(GuestStage.GONE);
 		Couch.remove(guest);
-		if (guest.connection != null) {
-			GuestIds.remove(guest.name);
+		if (connection != null) {
+			GuestIds.remove(guest.name());
 		}
 
 		PadOwners.detach(guest);
@@ -224,7 +246,7 @@ public final class Guests {
 	/** The guest playing through {@code connection}, or null if it's the host's or the guest left. */
 	public static @Nullable PlayerContext byConnection(final Connection connection) {
 		for (PlayerContext player : Couch.contexts()) {
-			if (player.connection == connection) {
+			if (player.connection() == connection) {
 				return player;
 			}
 		}

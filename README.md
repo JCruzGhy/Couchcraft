@@ -69,7 +69,8 @@ Minecraft already ships SDL3, so there's nothing extra to install.
 The menus follow Minecraft's language, in English or Spanish.
 *En español: [controles](docs/CONTROLES.md) · [ajustes](docs/AJUSTES.md).*
 
-1. Open a singleplayer world.
+1. Open a singleplayer world. **Continue**, on the title screen, opens the last one, and a controller can press **START** before the
+   world is ready to come in as soon as it is.
 2. Plug in a controller and press **START**. The screen splits and asks *Who's playing?*
 3. Pick your profile and press **A**. The profile you used last time on that controller is already selected, so
    it's usually just START, A. Player 2 spawns next to you with everything they had last time.
@@ -77,8 +78,8 @@ The menus follow Minecraft's language, in English or Spanish.
    wide top view and two below; four get a quad. Anyone can take another player's spot: pick a **Screen** for them
    in the Couch Co-op settings and the two swap, without moving anyone else.
 5. To leave, hold **BACK + START**. Everyone else keeps playing.
-6. If a controller disconnects, connect it again and it goes back to its player. To carry on with a different one,
-   press **START** on it.
+6. If a controller disconnects, the game pauses until it's back. Connect it again and it goes back to its player, or
+   press **START** on a different one to carry on with it. Anyone can also choose not to wait.
 
 | Action | Controller |
 | --- | --- |
@@ -89,7 +90,7 @@ The menus follow Minecraft's language, in English or Spanish.
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
 | Perspective · Swap hands · Chat | D-pad ↑ · D-pad ↓ · D-pad → |
-| **In menus** | Stick moves a cursor, A click, X shift-click, Y right-click, B back, D-pad jumps to the next button or slot |
+| **In menus** | Stick or D-pad to the next button or slot, A click, X shift-click, Y right-click, B back, L3 free cursor |
 | **Leave the game** | Hold BACK + START |
 
 **Player 1** can play on keyboard and mouse, a controller, or both at once. Press **BACK** on any free
@@ -112,7 +113,9 @@ These are captures from the game running the mod.
 ![Player 2 browsing the creative inventory with a controller cursor in the bottom half of the screen, while Player 1 keeps playing in the top half.](docs/assets/readme/guest-inventory.jpg)
 
 Each player has their own inventory, chests, pause menu and death screen, drawn in their part of the screen.
-Controller players get a cursor in their own colour, and an on-screen keyboard for the chat and signs.
+Controller players get a cursor in their own colour that goes from slot to slot and stays on the buttons, and an on-screen
+keyboard for the chat, signs, anvils, books, searches and any other text box. A corner of the screen says what the buttons do right now,
+and a picture of the controller comes up the first time someone plays with a profile.
 
 ### Different worlds, same couch
 
@@ -189,8 +192,8 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
   turns green while you press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
-  cursor speed, rumble on damage and which button does what. Choosing a button that is taken swaps the two actions, and
-  START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
+  cursor speed, rumble on damage, aim assist, whether the screen says what the buttons do, and which button does what. Choosing
+  a button that is taken swaps the two actions, and START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
 - **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another
   window.
 
@@ -217,8 +220,10 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `invertLookY` | `false` | Invert vertical look |
 | `swapSticks` | `false` | Look with the left stick and walk with the right one |
 | `stickDeadzone` | `0.16` | Stick deadzone |
-| `cursorSpeed` | `300` | Menu cursor speed, GUI pixels per second |
+| `cursorSpeed` | `300` | Speed of the free cursor of the menus (L3), GUI pixels per second |
 | `rumble` | `true` | Rumble on damage |
+| `aimAssist` | `false` | The camera slows down while it passes over a creature |
+| `buttonHints` | `true` | Say on screen what the buttons do right now |
 | `buttons` | | The button of each action, called as on an Xbox controller |
 
 </details>
@@ -278,12 +283,13 @@ Use a fresh world name for each type of script. The session can only reopen a ma
 shader suites share marked arena worlds. Use `-PcouchWorld` and `-PcouchGuests` only for manual runs.
 
 `-PcouchDev=<world>` creates or reopens that test world, plugs in virtual SDL controllers and plays a scripted session:
-joining, walking, looking, menus, two-, three- and four-player layouts, death, the Nether, resizing, leaving, the host
-quitting, rejoining, P1 on a controller, switching controllers and the settings screen. It writes captures to
+joining, walking, looking, menus, two-, three- and four-player layouts, losing a controller, death, the Nether, resizing and leaving. It writes captures to
 `run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
 
-Add `-PcouchSuite=controllers` for a short script of what P2 can do with a controller and nothing else: choosing a profile
-with the D-pad, writing in the chat and on a sign, and changing their controls.
+Every script plays with controllers: it reaches buttons and slots with the D-pad or the stick, so what a controller can't reach fails.
+Add `-PcouchSuite=controllers` for a short one about choosing a profile, writing in the chat and on a sign, and everyone's
+controls, `-PcouchSuite=menus` for inventories, the recipe book, anvils, books and searches, and `-PcouchSuite=return` for quitting,
+continuing from the title screen and P1 on controllers.
 
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
@@ -316,7 +322,6 @@ what is missing.
   own can misbehave in split screen; the ones listed under [Works with](#works-with) have been handled.
 - If a shader pack uses different block lighting settings per dimension, everyone's terrain uses the settings of the
   pipeline that was built last.
-- On a controller you can type names, chat and signs with the on-screen keyboard, but not yet in anvils, books or search boxes.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
 ## Contributing
