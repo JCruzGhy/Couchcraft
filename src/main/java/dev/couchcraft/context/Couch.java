@@ -48,6 +48,7 @@ public final class Couch {
 		Guests.update();
 		Gamepads.poll(minecraft.isWindowActive() || CouchConfig.get().padsInBackground);
 		PadOwners.update(minecraft);
+		LostControllers.update(minecraft);
 		KeyboardShortcuts.poll(minecraft);
 		ScreenLayout.update(minecraft);
 		forEachPlayer(() -> current.controller.frame(minecraft));
@@ -159,8 +160,9 @@ public final class Couch {
 
 	// ---------------------------------------------------------------- the whole couch
 
-	public static boolean allPausing() {
-		return CONTEXTS.stream().allMatch(context -> context.gui.isPausing());
+	/** Pausing is a vote, except when somebody has lost their controller. */
+	public static boolean isPausing() {
+		return LostControllers.isWaiting() || CONTEXTS.stream().allMatch(context -> context.gui.isPausing());
 	}
 
 	/** Guests' renderers aren't registered with the resource manager: this passes them its reloads (F3+T, changing packs). */

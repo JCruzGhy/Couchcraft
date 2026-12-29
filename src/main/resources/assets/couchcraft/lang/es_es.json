@@ -13,6 +13,11 @@
 	"couchcraft.join.in_use": "%s ya está jugando",
 	"couchcraft.join.on_server": "%s ya está en este mundo",
 
+	"couchcraft.lost.title": "Mando desconectado",
+	"couchcraft.lost.whose": "%sSe ha desconectado el mando de %s",
+	"couchcraft.lost.help": "La partida está en pausa. Conéctalo otra vez, o pulsa %s en otro mando.",
+	"couchcraft.lost.go_on": "Seguir sin esperar",
+
 	"couchcraft.settings.title": "Cooperativo local · Mandos",
 	"couchcraft.settings.players": "Jugadores",
 	"couchcraft.settings.keyboard": "+ Teclado y ratón",

@@ -100,7 +100,7 @@ public abstract class MinecraftMixin {
 
 	@WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;isPausing()Z"))
 	private boolean couchcraft$pauseIsAVote(final Gui instance, final Operation<Boolean> original) {
-		return Couch.isSplit() ? Couch.allPausing() : original.call(instance);
+		return Couch.isSplit() ? Couch.isPausing() : original.call(instance);
 	}
 
 	// ---------------------------------------------------------------- renderFrame

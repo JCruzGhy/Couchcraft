@@ -13,6 +13,11 @@
 	"couchcraft.join.in_use": "%s is already playing",
 	"couchcraft.join.on_server": "%s is already in this world",
 
+	"couchcraft.lost.title": "Controller disconnected",
+	"couchcraft.lost.whose": "%s%s's controller has disconnected",
+	"couchcraft.lost.help": "The game is paused. Connect it again, or press %s on another one.",
+	"couchcraft.lost.go_on": "Go on without waiting",
+
 	"couchcraft.settings.title": "Couch Co-op · Controllers",
 	"couchcraft.settings.players": "Players",
 	"couchcraft.settings.keyboard": "+ Keyboard & mouse",

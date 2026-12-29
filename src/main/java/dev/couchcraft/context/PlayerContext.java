@@ -84,6 +84,8 @@ public final class PlayerContext {
 	@Nullable String lastDevice;
 	/** Their controller disconnected, and they haven't got another one since. */
 	boolean lostPad;
+	/** The controller the game is waiting for, see {@link LostControllers}. */
+	@Nullable Gamepad missingPad;
 	public final PadController controller;
 	/** When the name badge was last (re)shown: on joining and whenever this player picks up a controller. */
 	public long badgeSince = System.currentTimeMillis();
@@ -276,6 +278,14 @@ public final class PlayerContext {
 	/** A guest who hasn't chosen a profile yet. */
 	public boolean isChoosing() {
 		return this.stage == GuestStage.CHOOSING;
+	}
+
+	public boolean isInWorld() {
+		return this.stage == GuestStage.PLAYING && this.player() != null;
+	}
+
+	public @Nullable Gamepad missingPad() {
+		return this.missingPad;
 	}
 
 	public boolean isGone() {

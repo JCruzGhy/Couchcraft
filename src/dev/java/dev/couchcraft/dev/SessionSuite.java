@@ -11,6 +11,7 @@ import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.dev.mixin.MouseButtonAccessor;
 import dev.couchcraft.gui.CouchScreen;
+import dev.couchcraft.gui.LostControllerScreen;
 import dev.couchcraft.gui.NameEntryScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
@@ -135,14 +136,19 @@ final class SessionSuite extends Suite {
 			check("drag-start", dragging(), "P2 holds a mouse button");
 			this.pad.detach();
 		});
-		this.at(1_400L, "it connects again, with four players in", () -> {
+		this.at(1_400L, "check what happens, with four players in", () -> {
 			check("lost-pad", Players.get(1).pad == null, "P2 has no pad");
 			check("drag-ended", !dragging(), "P2 no longer holds a mouse button");
+			checkWaiting("lost-pad-pauses", true);
+		});
+		this.capture(100L, "04c-waiting-for-p2");
+		this.at(100L, "it connects again", () -> {
 			this.pad.attach();
 		});
 		this.at(1_000L, "check it is P2's again, without pressing anything", () -> check(
 			"recovered-pad", Players.get(1).pad != null && Couch.contexts().size() == 4, "P2 has a pad, " + Couch.contexts().size() + " players (expected 4)"
 		));
+		this.at(0L, "check the game goes on", () -> checkWaiting("recovered-pad-resumes", false));
 		this.tap(300L, this.pad, PadButton.B, "P2 closes the inventory");
 		this.at(500L, "replace the controller with START already pressed", () -> {
 			this.pad.detach();
@@ -153,6 +159,13 @@ final class SessionSuite extends Suite {
 			this.pad.button(PadButton.START, false);
 			check("same-poll-reconnect", Players.get(1).pad != null && Players.get(1).pad.isConnected(), "P2 has the replacement");
 		});
+	}
+
+	/** P1 and P3 have nothing else open. */
+	private static void checkWaiting(final String name, final boolean expected) {
+		boolean paused = Minecraft.getInstance().isPaused();
+		boolean told = Players.get(0).gui.screen() instanceof LostControllerScreen && Players.get(2).gui.screen() instanceof LostControllerScreen;
+		check(name, paused == expected && told == expected, "paused = " + paused + ", P1 and P3 are told = " + told + " (expected " + expected + ")");
 	}
 
 	private static boolean dragging() {
@@ -263,6 +276,22 @@ final class SessionSuite extends Suite {
 				double moved = SessionSuite.this.moved(0);
 				check("p1-old-pad-is-free", moved < 0.01, String.format("the old pad moved P1 %.2f blocks (expected 0)", moved));
 			});
+			this.goingOnWithoutAController();
+		}
+
+		private void goingOnWithoutAController() {
+			// Virtual pads all look the same, so P1 would get the free one straight away.
+			this.at(300L, "the free pad goes", this.second::detach);
+			this.at(800L, "P1's controller disconnects", this.third::detach);
+			this.at(1_400L, "check the game waits for P1", () ->
+				check("p1-lost-pad-pauses", Minecraft.getInstance().isPaused(), "paused = " + Minecraft.getInstance().isPaused()));
+			this.at(100L, "P1 goes on with the keyboard", () -> Players.click(0, Component.translatable("couchcraft.lost.go_on")));
+			this.at(300L, "check the game goes on", () -> {
+				boolean paused = Minecraft.getInstance().isPaused();
+				check("go-on-without-pad", !paused && Players.areIn(2), "paused = " + paused + ", nobody in a menu = " + Players.areIn(2));
+			});
+			this.at(100L, "it connects again", this.third::attach);
+			this.at(1_400L, "check P1 has it", () -> checkPrimaryHasNewestPad("p1-recovers-pad"));
 		}
 
 		private void walk(final VirtualPad pad, final String check) {

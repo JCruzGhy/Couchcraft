@@ -21,8 +21,10 @@ public final class PadOwners {
 		for (PlayerContext player : Couch.contexts()) {
 			if (player.pad != null && !player.pad.isConnected()) {
 				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name());
+				Gamepad lost = player.pad;
 				detach(player);
 				player.lostPad = true;
+				LostControllers.lost(minecraft, player, lost);
 			}
 		}
 
@@ -48,7 +50,7 @@ public final class PadOwners {
 		PlayerContext primary = Couch.primary();
 		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
 		if (pad.pressed(PadButton.START) && inCouchWorld) {
-			PlayerContext waiting = guestWaitingFor(pad);
+			PlayerContext waiting = LostControllers.waitingFor().orElse(guestWaitingFor(pad));
 			if (waiting != null) {
 				attach(waiting, pad);
 			} else {
@@ -97,6 +99,7 @@ public final class PadOwners {
 
 	static void detach(final PlayerContext player) {
 		player.lostPad = false;
+		player.missingPad = null;
 		if (player.pad != null) {
 			player.pad.release();
 			player.pad = null;
