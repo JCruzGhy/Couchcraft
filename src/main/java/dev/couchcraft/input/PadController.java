@@ -155,10 +155,8 @@ public final class PadController {
 			}
 		}
 
-		if (pad.pressed(Gamepad.R3)) {
-			// Sneak is a toggle on a pad regardless of the keyboard option: holding a stick down is miserable.
-			KeyMappingAccessor sneak = (KeyMappingAccessor)options.keyShift;
-			sneak.couchcraft$setDownRaw(!sneak.couchcraft$isDownRaw());
+		if (pad.pressed(Gamepad.R3) && player.input instanceof CouchInput input) {
+			input.toggleSneak();
 		}
 
 		if (pad.pressed(Gamepad.LB) || pad.pressed(Gamepad.RB)) {
