@@ -126,6 +126,10 @@ public final class ButtonHints {
 	// ---------------------------------------------------------------- the world
 
 	private static List<Hint> inWorld(final Minecraft minecraft, final PlayerContext context, final LocalPlayer player) {
+		if (context.controller.wheel().isOpen()) {
+			return List.of();
+		}
+
 		List<Hint> hints = new ArrayList<>();
 		HitResult target = minecraft.hitResult;
 		if (target != null && target.getType() != HitResult.Type.MISS) {
@@ -142,6 +146,10 @@ public final class ButtonHints {
 		}
 
 		hints.add(hint(context.controls().button(PadAction.INVENTORY), "couchcraft.does.inventory"));
+		if (ModKeys.exist(minecraft.options)) {
+			hints.add(hint(context.controls().button(PadAction.PLAYER_LIST), "couchcraft.does.mod_keys"));
+		}
+
 		return hints;
 	}
 

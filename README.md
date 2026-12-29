@@ -63,6 +63,7 @@ The menus follow Minecraft's language, in English or Spanish.
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
 | Perspective · Swap hands · Chat · Craft | D-pad ↑ · D-pad ↓ · D-pad → · D-pad ← |
+| Keys of other mods | Hold BACK, point with the right stick, let go. LB / RB for the next mod |
 | **In menus** | Stick or D-pad to the next button or slot, A click, X shift-click, Y right-click, B back, L3 free cursor |
 | **Leave the game** | Hold BACK + START |
 
@@ -96,6 +97,11 @@ and a picture of the controller comes up the first time someone plays with a pro
 On a controller, a crafting table opens a list of what you know how to make: what you have enough for first, and what is missing in red for
 the rest. **A** makes one, **X** as many as possible, **LB** / **RB** change the category. **D-pad ←** opens it anywhere for what doesn't
 need a table. Vanilla's slots are one button away, and the mouse still opens them.
+
+### The keys of other mods
+
+Mods add keys to the keyboard, like the one that opens a backpack. Hold **BACK** and they are around a wheel, with a page for each mod: point
+at one with the stick you look with and let go of **BACK** to press it. It only counts for whoever pressed it, guests included.
 
 ### Different worlds, same couch
 
@@ -310,6 +316,7 @@ what is missing.
   own can misbehave in split screen; the ones listed under [Works with](#works-with) have been handled.
 - If a shader pack uses different block lighting settings per dimension, everyone's terrain uses the settings of the
   pipeline that was built last.
+- The wheel of mod keys presses a key for a moment. One that has to be held, like push-to-talk, needs the keyboard.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
 ## Troubleshooting

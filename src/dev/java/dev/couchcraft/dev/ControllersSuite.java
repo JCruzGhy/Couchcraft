@@ -2,8 +2,10 @@ package dev.couchcraft.dev;
 
 import static dev.couchcraft.dev.Checks.check;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.dev.mixin.OptionsAccessor;
 import dev.couchcraft.dev.mixin.WinScreenAccessor;
 import dev.couchcraft.gui.ControllerGuideScreen;
 import dev.couchcraft.gui.ControlsScreen;
@@ -14,14 +16,18 @@ import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
+import org.apache.commons.lang3.ArrayUtils;
 import org.lwjgl.sdl.SDLEvents;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLVideo;
@@ -44,6 +50,7 @@ final class ControllersSuite extends Suite {
 		this.givingACommand();
 		this.writingASign();
 		this.writingAHangingSign();
+		this.pressingTheKeysOfAMod();
 		this.ownControls();
 		this.controlsOpenTwice();
 		this.readingTheCredits();
@@ -164,6 +171,25 @@ final class ControllersSuite extends Suite {
 			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
 			Harness.holdUntil("P2's sign", 10_000L, () -> Players.get(1).gui.screen() instanceof PadSignScreen);
 		});
+	}
+
+	/** Of one that has more than fit on the wheel. */
+	private void pressingTheKeysOfAMod() {
+		KeyMapping[] before = Minecraft.getInstance().options.keyMappings;
+		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("couchcraft-dev", "test"));
+		List<KeyMapping> keys = IntStream.range(0, 10).mapToObj(i -> new KeyMapping("Test key " + i, InputConstants.UNKNOWN.getValue(), category)).toList();
+		this.at(300L, "a mod adds its keys", () -> setKeys(ArrayUtils.addAll(before, keys.toArray(KeyMapping[]::new))));
+		this.include(new KeysOnTheWheel(this.pad, () -> List.of(keys.getFirst(), keys.get(3), keys.getLast())));
+		this.at(100L, "check what the mod gets", () -> {
+			List<Integer> clicks = keys.stream().map(key -> KeysOnTheWheel.clicks(1, key)).toList();
+			check("mod-keys-pressed-once", clicks.equals(List.of(1, 0, 0, 1, 0, 0, 0, 0, 0, 1)), "P2 pressed them " + clicks + " times");
+			check("mod-keys-released", Players.is(1, minecraft -> keys.stream().noneMatch(KeyMapping::isDown)), "none is still down");
+		});
+		this.at(100L, "the mod goes", () -> setKeys(before));
+	}
+
+	private static void setKeys(final KeyMapping[] keys) {
+		((OptionsAccessor)Minecraft.getInstance().options).couchcraft$setKeyMappings(keys);
 	}
 
 	/** From the pause menu to the controls of P2. */
