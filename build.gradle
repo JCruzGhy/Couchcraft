@@ -86,9 +86,20 @@ repositories {
 }
 
 configurations {
-	// Every mod Couchcraft has compat code for. Only the compatTest task runs with them installed.
+	// Only the compatTest task runs with them installed.
 	compatMods
 }
+
+// Every mod Couchcraft has compat code for.
+def supportedMods = [
+	"maven.modrinth:sodium:${project.sodium_version}",
+	"maven.modrinth:iris:${project.iris_version}",
+	"maven.modrinth:fabric-api:${project.fabric_api_version}",
+	"maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}",
+	"maven.modrinth:journeymap:${project.journeymap_version}",
+	"maven.modrinth:sound-physics-remastered:${project.sound_physics_version}",
+	"maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}",
+]
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -107,6 +118,10 @@ dependencies {
 	if (project.hasProperty("withIris")) {
 		runtimeOnly "maven.modrinth:iris:${project.iris_version}"
 	}
+	// ./gradlew runClient -PwithAllMods -> with all of them.
+	if (project.hasProperty("withAllMods")) {
+		supportedMods.each { runtimeOnly it }
+	}
 
 	// Runs the tests inside Fabric Loader, with Couchcraft's mixins applied to the game classes.
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
@@ -114,13 +129,7 @@ dependencies {
 	testImplementation sourceSets.dev.output
 	testImplementation sourceSets.tools.output
 
-	compatMods "maven.modrinth:sodium:${project.sodium_version}"
-	compatMods "maven.modrinth:iris:${project.iris_version}"
-	compatMods "maven.modrinth:fabric-api:${project.fabric_api_version}"
-	compatMods "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
-	compatMods "maven.modrinth:journeymap:${project.journeymap_version}"
-	compatMods "maven.modrinth:sound-physics-remastered:${project.sound_physics_version}"
-	compatMods "maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}"
+	supportedMods.each { compatMods it }
 }
 
 processResources {
@@ -177,6 +186,14 @@ tasks.register("compatTest", Test) {
 }
 
 check.dependsOn "compatTest"
+
+// ./gradlew matrix -> plays the scripts with every graphics backend and set of mods that has to work, one after another, and leaves how
+// each went in run/matrix/. Only some of them: -Ponly=opengl,menus.
+tasks.register("matrix", JavaExec) {
+	classpath = sourceSets.tools.runtimeClasspath
+	mainClass = "dev.couchcraft.tools.PlayMatrix"
+	args project.projectDir, project.findProperty("only") ?: ""
+}
 
 // ./gradlew deployToPrism -> builds the jar and puts it in the Prism instance's mods folder, replacing older Couchcraft jars.
 // Other folders, and anywhere but Windows: -PprismModsDir="/path/to/instance/minecraft/mods".
