@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.distanthorizons.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractDhTintGetterMixin",
+		"ClientApiMixin",
+		"ClientLevelModuleMixin",
+		"DhClientServerLevelMixin",
+		"LodQuadTreeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

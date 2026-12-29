@@ -102,16 +102,18 @@ def supportedMods = [
 	"maven.modrinth:journeymap:${project.journeymap_version}",
 	"maven.modrinth:sound-physics-remastered:${project.sound_physics_version}",
 	"maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}",
+	"maven.modrinth:distanthorizons:${project.distant_horizons_version}",
 ]
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Compat code (dev.couchcraft.compat) compiles against Sodium and Iris in every build.
-	// Couchcraft must keep working with neither installed, so compat code may only touch them behind a FabricLoader.isModLoaded check.
+	// Compat code (dev.couchcraft.compat) compiles against Sodium, Iris and Distant Horizons in every build.
+	// Couchcraft must keep working with none of them installed, so compat code may only touch them behind a FabricLoader.isModLoaded check.
 	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	compileOnly "maven.modrinth:iris:${project.iris_version}"
+	compileOnly "maven.modrinth:distanthorizons:${project.distant_horizons_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.

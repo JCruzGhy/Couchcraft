@@ -401,6 +401,23 @@ All three are All Rights Reserved: only their class and method signatures were r
   viewport drew the last ticked player's result. Fix: `compat/dynamiccrosshair` (a `ContextCompat`, no Mixin) swaps a per-player
   copy of those statics through VarHandles; `defaultCrosshair` (the configured style) stays shared. Checked by the gameplay suite's
   `dynamic-crosshair-P*` checks and capture `g01e-4p-crosshairs`.
+- **Distant Horizons has one player in mind.** (3.5.0, LGPL-3.0, decompiled to read it.) Fixed in `compat/distanthorizons`, where the code
+  compiles against the mod:
+  - Each dimension (`DhClientServerLevel`) keeps the far terrain in one tree (`ClientLevelModule` → `LodQuadTree`), and a timer on another
+    thread moves it every 100 ms to wherever `Minecraft`'s player is at that instant. With two players far apart it went back and forth, so
+    neither had a horizon and coarse blocks covered the near terrain. Now each guest has a `ClientLevelModule` in each dimension they are in
+    (`PlayerHorizons`), moved by the same timer around their own camera, which doesn't depend on who is live.
+  - `ClientApi.RENDER_STATE.clientLevelWrapper` says whose light map it is taking, but it is only updated afterwards, in `renderLevel`. With
+    players in different dimensions they got each other's light: the Overworld went dark while someone was in the End. It is kept
+    for each player (`DistantHorizonsCompat`). It can't just be forgotten: turning shaders on makes everyone live in the middle of a frame, and
+    the mod stops the game if there is none.
+  - It measures the speed of the camera from one view to the next, and generates nothing over 20 blocks per second. Between two players
+    that speed is their distance.
+  - Its threads also ask for the color of a biome in the live player's world, which a guest who is coming in hasn't got. A block that fails once
+    is left without color until the game closes, so in one game of every three all the grass far away turned grey.
+  - Trees share the threads that load and the queue that generates, and whoever asked first took all the room: with P1 always first, P2 had
+    nothing after 40 s. They take turns to go first, and each has its part of the queue. Two players far apart in new places get their
+    whole horizons at once, in 50 s. One alone takes 25 (RTX 5080, nothing else running).
 - The other extra mods went through both suites with no compat code, no errors and no failed checks (not inspected feature by
   feature): Jade, AppleSkin, Dynamic FPS, LambDynamicLights, JEI, EMF + ETF, 3D Skin Layers, Mouse Tweaks, Sodium Extra, Reese's
   Sodium Options, C2ME, FerriteCore. AppleSkin's JEI integration Mixin fails to apply

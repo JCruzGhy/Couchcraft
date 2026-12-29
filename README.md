@@ -154,6 +154,7 @@ values in place. The host plays as their own Minecraft account.
   Sildur's Vibrant, MakeUp UltraFast, Miniature, PSX-Core, superDuperVanilla and Vanilla-Remake.
 - **Xaero's Minimap.** Every player gets their own minimap.
 - **JourneyMap.** Maps for player 1 and shows its minimap in player 1's view only.
+- **Distant Horizons.** Every player gets their own horizon, near the others or far from them, also in another dimension.
 - **Dynamic Crosshair.** Each player's crosshair follows what that player is looking at.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you
   play alone.
@@ -286,6 +287,9 @@ portals and mobs, status effects and screen overlays, spectating mobs, block int
 the End (dragon fight and credits), graphics settings changes and a stress pass. To play only some parts, name them:
 `-PcouchParts=screens,views,blocks,dimensions,options,stress,leaving`. The dragon dies once per world, so `dimensions`
 needs a new one each time.
+
+`-PcouchSuite=mods` has two players try whatever mods are installed. `-PwithMods=content` downloads those of `config/mods/content.txt`, and
+`graphics` and `extras` are the other lists.
 
 `-PcouchSuite=shaders` cycles through every shader pack in `run/automated/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
 client, and `-PwithIris` puts Sodium and Iris on it.

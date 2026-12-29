@@ -1,5 +1,6 @@
 package dev.couchcraft.compat;
 
+import dev.couchcraft.compat.distanthorizons.DistantHorizonsCompat;
 import dev.couchcraft.compat.dynamiccrosshair.DynamicCrosshairCompat;
 import dev.couchcraft.compat.iris.IrisCompat;
 import dev.couchcraft.context.PlayerContext;
@@ -25,6 +26,10 @@ public final class Compat {
 
 		if (FabricLoader.getInstance().isModLoaded("dynamiccrosshair")) {
 			DynamicCrosshairCompat.register();
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+			DistantHorizonsCompat.register();
 		}
 	}
 
