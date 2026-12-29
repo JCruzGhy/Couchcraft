@@ -56,7 +56,13 @@ loom {
 				runDir "run/${project.findProperty('couchFolder') ?: 'automated'}"
 				// Opens or creates the world named by couchDev, plays a script in it and closes the game. See dev.couchcraft.dev.Harness.
 				vmArg "-Dcouchcraft.devWorld=${project.property('couchDev')}"
-				programArgs "--width", "2560", "--height", "1440"
+				// Another size: -PcouchSize=3840x2160.
+				def size = (project.findProperty("couchSize") ?: "2560x1440").toString().split("x")
+				programArgs "--width", size[0], "--height", size[1]
+			}
+			if (project.hasProperty("couchJvm")) {
+				// Options of Java, separated by spaces, to compare them: -PcouchJvm="-XX:+UseZGC".
+				vmArgs project.property("couchJvm").toString().split(" ")
 			}
 			if (project.hasProperty("couchSuite")) {
 				// Which script: session (default), or any other in dev.couchcraft.dev.Suite.

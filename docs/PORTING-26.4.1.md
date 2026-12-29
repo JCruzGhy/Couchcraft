@@ -323,7 +323,31 @@ With the mods people play with it is the other way round. Two players on the are
 | With Complementary Reimagined | 175 | 155 | 98 % |
 | With every supported mod, Distant Horizons too | 154 | 104 | 95 % |
 
-So the graphics card is the limit there, and nothing in the mod's own code would raise the average. The slowest frames weren't measured.
+So the graphics card is the limit there, and nothing in the mod's own code would raise the average.
+
+### The slowest frames
+
+The `performance` script: two players at 3840x2160 with the content mods, Sodium, Iris and Complementary, render distance 12, on an i7-13700KF and
+an RTX 5080. Four runs with G1, Java's usual garbage collector, and two with ZGC. The slowest frames are the average of the slowest 5 %.
+
+| Part | FPS | Graphics card | Slowest, G1 | Slowest, ZGC |
+|---|---|---|---|---|
+| 120 creatures that move, and the arena | 91 | 54 % | 17.4 ms | 16.5 ms |
+| Flying together over new terrain | 182 | 95 % | 8.6 ms | 7.7 ms |
+| Flying each on their own way | 187 | 95 % | 8.5 ms | 7.0 ms |
+
+- **Flying, the graphics card is the limit**, also while the terrain is being made. Two players together do prepare the same terrain twice, each in
+  their own world and for their own renderer, but on threads that have room to spare: together or apart it goes the same. Sharing it would
+  mean sharing the world of one player with another, which is what everything here avoids.
+- **Among creatures, one thread is the limit**: the one that draws. The processor looks idle because the other threads have nothing to do.
+  66 % of that thread is `GameRenderer#render` (the shadows of Iris alone are 29 %, once per player) and 22 % `extract`. All of it goes
+  through the `Minecraft` singleton, so two players can't be drawn at once from two threads.
+- **The longest frames are Java stopping everything to free memory**: 78 times in one run, 8 ms each and up to 26 ms. ZGC does it on the
+  threads that are idle. It takes 4 % of the FPS among creatures and wants more memory (6.6 GB in use, against 2 to 3).
+- **Tried and left out**: ticking each player's world in a different frame, with a clock for each guest. Both ticks are only 5 % of the thread, and
+  three runs with it and three without gave the same.
+- Of Couchcraft's own code only two things could be seen: copying the keys between players (1.3 %) and looking for the profile of each skin (0.5 %).
+  Neither searches in a map or makes streams any more. That has not been measured again yet.
 
 ## Radiante 1.4.0 and two players (2026-12-29)
 

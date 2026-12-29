@@ -30,6 +30,7 @@ abstract class Suite extends Steps {
 			case "lan" -> new LanSuite();
 			case "endurance" -> new EnduranceSuite();
 			case "gameplay" -> new GameplaySuite();
+			case "performance" -> new PerformanceSuite();
 			case "shaders" -> new ShadersSuite();
 			case "mods" -> new ModsSuite();
 			default -> throw new IllegalArgumentException("No suite called " + name);
