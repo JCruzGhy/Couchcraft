@@ -55,4 +55,25 @@ class MenuTargetsTest {
 		assertEquals(Optional.of(RENAME_ANA), MenuTargets.next(MENU, 200, 70, ScreenDirection.DOWN));
 		assertEquals(Optional.of(CANCEL), MenuTargets.next(MENU, 20, 150, ScreenDirection.DOWN));
 	}
+
+	/** The slots of an inventory touch each other, and the hotbar is a bit further down. */
+	@Test
+	void itGoesFromSlotToSlot() {
+		ScreenRectangle slot = new ScreenRectangle(7, 119, 18, 18);
+		ScreenRectangle beside = new ScreenRectangle(25, 119, 18, 18);
+		ScreenRectangle hotbar = new ScreenRectangle(7, 141, 18, 18);
+		List<ScreenRectangle> slots = List.of(slot, beside, hotbar);
+		assertEquals(Optional.of(beside), MenuTargets.next(slots, 16, 128, ScreenDirection.RIGHT));
+		assertEquals(Optional.of(slot), MenuTargets.next(slots, 34, 128, ScreenDirection.LEFT));
+		assertEquals(Optional.of(hotbar), MenuTargets.next(slots, 16, 128, ScreenDirection.DOWN));
+	}
+
+	@Test
+	void theCursorStopsOnTheNearestTarget() {
+		assertEquals(Optional.of(ANA), MenuTargets.nearest(MENU, 10, 82, 14));
+		List<ScreenRectangle> slots = List.of(new ScreenRectangle(100, 100, 18, 18), new ScreenRectangle(140, 100, 18, 18));
+		assertEquals(Optional.of(slots.getFirst()), MenuTargets.nearest(slots, 120, 109, 14));
+		assertEquals(Optional.of(slots.getLast()), MenuTargets.nearest(slots, 137, 109, 14));
+		assertEquals(Optional.empty(), MenuTargets.nearest(slots, 109, 130, 14));
+	}
 }

@@ -1,9 +1,11 @@
 package dev.couchcraft.dev;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.dev.mixin.MenuControlsInvoker;
 import dev.couchcraft.input.MenuControls;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
@@ -13,8 +15,11 @@ import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.player.LocalPlayer;
@@ -100,24 +105,39 @@ final class Players {
 	/** What the button under their controller's cursor says. */
 	static String textUnderCursor(final int slot) {
 		String[] text = {"nothing"};
-		as(slot, minecraft -> {
-			MenuControls menu = get(slot).controller.menu();
-			int x = (int)menu.cursorGuiX(minecraft.getWindow());
-			int y = (int)menu.cursorGuiY(minecraft.getWindow());
-			buttons(minecraft.gui.screen())
-				.filter(button -> button.getRectangle().containsPoint(x, y))
-				.findFirst()
-				.ifPresent(button -> text[0] = button.getMessage().getString());
-		});
+		as(slot, minecraft -> buttons(minecraft.gui.screen())
+			.filter(button -> isUnderCursor(slot, button))
+			.findFirst()
+			.ifPresent(button -> text[0] = button.getMessage().getString()));
 		return text[0];
 	}
 
+	/** Only with that player live. */
+	static boolean isUnderCursor(final int slot, final AbstractWidget widget) {
+		Window window = Minecraft.getInstance().getWindow();
+		MenuControls menu = get(slot).controller.menu();
+		return widget.getRectangle().containsPoint((int)menu.cursorGuiX(window), (int)menu.cursorGuiY(window));
+	}
+
+	/** To a place in GUI pixels, as if the stick had taken it there. */
+	static void moveCursor(final int slot, final int x, final int y) {
+		as(slot, minecraft -> ((MenuControlsInvoker)(Object)get(slot).controller.menu()).couchcraft$moveToMiddle(minecraft, new ScreenRectangle(x, y, 1, 1)));
+	}
+
+	static Stream<SlotWidget> slots(final GuiEventListener widget) {
+		return widgets(widget, SlotWidget.class);
+	}
+
 	private static Stream<AbstractButton> buttons(final GuiEventListener widget) {
-		return switch (widget) {
-			case AbstractButton button -> Stream.of(button);
-			case ContainerEventHandler container -> container.children().stream().flatMap(Players::buttons);
-			default -> Stream.empty();
-		};
+		return widgets(widget, AbstractButton.class);
+	}
+
+	private static <T extends AbstractWidget> Stream<T> widgets(final GuiEventListener widget, final Class<T> kind) {
+		if (kind.isInstance(widget)) {
+			return Stream.of(kind.cast(widget));
+		}
+
+		return widget instanceof ContainerEventHandler container ? container.children().stream().flatMap(child -> widgets(child, kind)) : Stream.empty();
 	}
 
 	/** As P1 does from the menu. */

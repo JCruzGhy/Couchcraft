@@ -15,10 +15,12 @@ import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import org.lwjgl.sdl.SDLEvents;
@@ -44,6 +46,7 @@ final class ControllersSuite extends Suite {
 		this.choosingAProfile();
 		this.chatting();
 		this.writingASign();
+		this.movingBetweenSlots();
 		this.ownControls();
 		this.controlsOpenTwice();
 		this.readingTheCredits();
@@ -136,6 +139,49 @@ final class ControllersSuite extends Suite {
 			List<String> lines = player.level().getBlockEntity(player.blockPosition()) instanceof SignBlockEntity sign ? linesOf(sign) : List.of();
 			check("sign-written", lines.equals(List.of("H", "X", "", "")), "the sign says " + lines);
 		});
+	}
+
+	private void movingBetweenSlots() {
+		this.at(300L, "P2 in survival with a full hotbar", () -> {
+			Harness.command("gamemode survival " + Players.name(1));
+			for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
+				Harness.command("item replace entity " + Players.name(1) + " hotbar." + slot + " with minecraft:stone " + (slot + 1));
+			}
+		});
+		this.tap(500L, this.pad, PadButton.Y, "P2 opens the inventory");
+		this.at(200L, "the cursor starts between two slots", () -> this.putCursorOnHotbar(0, 7));
+		this.push(100L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, 0.4F, 30L, "a touch of the stick");
+		this.at(200L, "check it stopped on a slot", () -> checkSlot("stick-stops-on-slot", 0));
+		this.tap(100L, this.pad, PadButton.DPAD_RIGHT, "D-pad right");
+		this.at(100L, "check it's on the next one", () -> checkSlot("dpad-next-slot", 1));
+		this.at(100L, "P2 holds D-pad right", () -> this.pad.button(PadButton.DPAD_RIGHT, true));
+		this.at(1_600L, "check it went to the end", () -> {
+			this.pad.button(PadButton.DPAD_RIGHT, false);
+			checkSlot("dpad-repeats", Inventory.getSelectionSize() - 1);
+		});
+		this.capture(100L, "c04b-last-hotbar-slot");
+		this.tap(100L, this.pad, PadButton.B, "P2 closes it");
+	}
+
+	/** The middle of a slot of the hotbar, moved to one side. */
+	private void putCursorOnHotbar(final int slot, final int aside) {
+		Players.as(1, minecraft -> {
+			SlotWidget widget = Players.slots(minecraft.gui.screen()).filter(one -> isHotbar(one, slot)).findFirst().orElseThrow();
+			Players.moveCursor(1, widget.getX() + widget.getWidth() / 2 + aside, widget.getY() + widget.getHeight() / 2 + aside);
+		});
+	}
+
+	private static boolean isHotbar(final SlotWidget widget, final int slot) {
+		return widget.slot().container instanceof Inventory && widget.slot().getContainerSlot() == slot;
+	}
+
+	private static void checkSlot(final String name, final int expected) {
+		String[] found = {"nothing"};
+		Players.as(1, minecraft -> Players.slots(minecraft.gui.screen())
+			.filter(widget -> Players.isUnderCursor(1, widget))
+			.findFirst()
+			.ifPresent(widget -> found[0] = String.valueOf(widget.slot().getContainerSlot())));
+		check(name, found[0].equals(String.valueOf(expected)), "P2's cursor is on slot " + found[0] + " (expected " + expected + ")");
 	}
 
 	private void ownControls() {

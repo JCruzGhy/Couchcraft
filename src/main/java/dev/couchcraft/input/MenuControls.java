@@ -7,7 +7,7 @@ import dev.couchcraft.context.VirtualWindow;
 import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.CursorHint;
 import dev.couchcraft.mixin.access.MouseHandlerAccessor;
-import java.util.List;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLKeycode;
 import org.lwjgl.sdl.SDLMouse;
@@ -31,8 +32,8 @@ import org.lwjgl.sdl.SDLMouse;
  * the real one, which the mouse can move too.
  */
 public final class MenuControls {
-	/** The distance between two inventory slots, in GUI pixels. */
-	private static final int SLOT = 18;
+	/** How near a slot the cursor must stop to go to it, in GUI pixels. Less than from any slot to the edge, to drop things outside. */
+	private static final int SNAP_DISTANCE = 14;
 	private static final double SCROLL_STEPS_PER_SECOND = 14.0;
 	/** How long to wait for a {@link CursorHint} target to get its position: list rows are placed when they are drawn. */
 	private static final int HINT_FRAMES = 20;
@@ -54,6 +55,8 @@ public final class MenuControls {
 	private int hintFramesLeft;
 	/** Where the D-pad is going, while a list scrolls to show it. */
 	private @Nullable Jump jump;
+	private final Map<PadButton, ButtonRepeat> dpadRepeats = new EnumMap<>(PadButton.class);
+	private boolean stickMoving;
 	private double pendingScroll;
 	private @Nullable PadButton heldButton;
 	private boolean speedingUpCredits;
@@ -64,6 +67,7 @@ public final class MenuControls {
 
 	MenuControls(final boolean usesRealCursor) {
 		this.usesRealCursor = usesRealCursor;
+		DPAD.keySet().forEach(button -> this.dpadRepeats.put(button, new ButtonRepeat()));
 	}
 
 	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final Screen screen, final float seconds) {
@@ -88,7 +92,7 @@ public final class MenuControls {
 			this.speedUpCredits(screen, pad.held(PadButton.A));
 		}
 
-		this.moveWithStick(minecraft, pad, controls, seconds);
+		this.moveWithStick(minecraft, pad, controls, screen, seconds);
 		this.moveWithDpad(minecraft, pad, screen);
 		this.click(minecraft, pad, PadButton.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
 		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
@@ -126,6 +130,8 @@ public final class MenuControls {
 	private void open(final Minecraft minecraft, final Screen screen) {
 		this.screen = screen;
 		this.jump = null;
+		this.stickMoving = false;
+		this.dpadRepeats.values().forEach(ButtonRepeat::stop);
 		this.speedingUpCredits = false;
 		this.hintFramesLeft = screen instanceof CursorHint ? HINT_FRAMES : 0;
 		if (!this.usesRealCursor) {
@@ -159,19 +165,32 @@ public final class MenuControls {
 		}
 	}
 
-	private void moveWithStick(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final float seconds) {
+	private void moveWithStick(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final Screen screen, final float seconds) {
 		double distance = controls.cursorSpeed * seconds;
 		double dx = PadMath.curve(pad.leftStick().x(), controls.stickDeadzone) * distance;
 		double dy = PadMath.curve(pad.leftStick().y(), controls.stickDeadzone) * distance;
 		if (dx != 0.0 || dy != 0.0) {
 			this.jump = null;
+			this.stickMoving = true;
 			this.moveBy(minecraft, dx, dy);
+		} else if (this.stickMoving) {
+			this.stickMoving = false;
+			this.stopOnSlot(minecraft, screen);
+		}
+	}
+
+	/** So that it's enough to get near a slot. Not while dragging, which would leave something in it. */
+	private void stopOnSlot(final Minecraft minecraft, final Screen screen) {
+		if (screen instanceof AbstractContainerScreen<?> && this.heldButton == null) {
+			Window window = minecraft.getWindow();
+			MenuTargets.nearest(MenuTargets.visibleIn(screen), (int)this.cursorGuiX(window), (int)this.cursorGuiY(window), SNAP_DISTANCE)
+				.ifPresent(place -> this.moveToMiddle(minecraft, place));
 		}
 	}
 
 	private void moveWithDpad(final Minecraft minecraft, final Gamepad pad, final Screen screen) {
 		DPAD.forEach((button, direction) -> {
-			if (pad.pressed(button)) {
+			if (this.dpadRepeats.get(button).acts(pad.pressed(button), pad.held(button), Util.getMillis())) {
 				Window window = minecraft.getWindow();
 				this.jump = new Jump(direction, (int)this.cursorGuiX(window), (int)this.cursorGuiY(window));
 			}
@@ -184,17 +203,9 @@ public final class MenuControls {
 		}
 	}
 
-	/** To the next slot of an inventory, or the next thing to click in any other menu. */
+	/** To the next thing to click: a slot, a button, a tab... */
 	private void jump(final Minecraft minecraft, final Screen screen, final Jump from) {
-		List<ScreenRectangle> targets = MenuTargets.visibleIn(screen);
-		if (screen instanceof AbstractContainerScreen<?> || targets.isEmpty()) {
-			int step = from.direction.isPositive() ? SLOT : -SLOT;
-			boolean sideways = from.direction.getAxis() == ScreenAxis.HORIZONTAL;
-			this.moveBy(minecraft, sideways ? step : 0.0, sideways ? 0.0 : step);
-			return;
-		}
-
-		Optional<ScreenRectangle> target = MenuTargets.next(targets, from.x, from.y, from.direction);
+		Optional<ScreenRectangle> target = MenuTargets.next(MenuTargets.visibleIn(screen), from.x, from.y, from.direction);
 		if (!this.scrollTowards(screen, from, target)) {
 			target.ifPresent(place -> this.moveToMiddle(minecraft, place));
 		}

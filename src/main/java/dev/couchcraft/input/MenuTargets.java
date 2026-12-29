@@ -13,6 +13,7 @@ import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 
 /**
  * What the D-pad can take the cursor to in a menu. Vanilla has something like it for the arrow keys, but it moves the keyboard
@@ -25,8 +26,18 @@ final class MenuTargets {
 	/** The place of everything that can be clicked, and can be seen whole. */
 	static List<ScreenRectangle> visibleIn(final Screen screen) {
 		List<ScreenRectangle> targets = new ArrayList<>();
-		addFrom(screen, screen.getRectangle(), targets);
+		addFrom(whatTakesClicks(screen), screen.getRectangle(), targets);
 		return targets;
+	}
+
+	/** In a narrow view the recipe book is drawn instead of the slots. */
+	private static ContainerEventHandler whatTakesClicks(final Screen screen) {
+		return screen.children()
+			.stream()
+			.filter(child -> child instanceof RecipeBookComponent<?> book && book.isActive() && book.isWidthTooNarrow())
+			.map(ContainerEventHandler.class::cast)
+			.findFirst()
+			.orElse(screen);
 	}
 
 	private static void addFrom(final ContainerEventHandler container, final ScreenRectangle visible, final List<ScreenRectangle> targets) {
@@ -63,6 +74,20 @@ final class MenuTargets {
 		return targets.stream()
 			.filter(target -> gapAhead(from, target, direction) > 0)
 			.min(Comparator.comparingInt(target -> gapAhead(from, target, direction) + 2 * gapBetween(from, target, across)));
+	}
+
+	/** The target that point is on, or else the nearest one if its middle is within {@code distance}. */
+	static Optional<ScreenRectangle> nearest(final List<ScreenRectangle> targets, final int x, final int y, final int distance) {
+		return targets.stream()
+			.filter(target -> target.containsPoint(x, y))
+			.findFirst()
+			.or(() -> targets.stream()
+				.filter(target -> distanceToMiddle(target, x, y) <= distance)
+				.min(Comparator.comparingDouble(target -> distanceToMiddle(target, x, y))));
+	}
+
+	private static double distanceToMiddle(final ScreenRectangle target, final int x, final int y) {
+		return Math.hypot(target.left() + target.width() / 2.0 - x, target.top() + target.height() / 2.0 - y);
 	}
 
 	/** How far {@code target} starts after {@code from} ends. Zero or less if it isn't ahead. */
