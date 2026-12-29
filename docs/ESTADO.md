@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.5.0-beta.1** · Minecraft 26.4.1 · Rama `fix/windows` · 29 de diciembre de 2026
+**0.5.0-beta.1** · Minecraft 26.4.1 · Rama `fix/windows-0.5.0-beta.1` · 29 de diciembre de 2026
 
 **Como en consola.** Se fabrica desde una lista, sin mover ingredientes, y cada perfil tiene su aspecto. Está probada con mandos virtuales en
 Mac y en Windows. Falta jugarla con mandos físicos: es lo que decide la [0.5.0 estable](#050-estable--probada-en-el-salón).
@@ -94,8 +94,8 @@ Decisiones tomadas:
 
 | Alcance | Resultado registrado |
 | --- | --- |
-| Rama `fix/windows` en Windows 11, Java 25 | `gradlew.bat build` en cada commit. Al final, 604 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
-| Partidas de `fix/windows` | Windows 11, RTX 5080, mandos virtuales y un 8BitDo real conectado sin usarlo. Sin fallos en la última de cada una: 18 comprobaciones de la sesión, 25 de `return`, 27 de `controllers`, 27 de `menus`, 16 de `crafting`, 18 de `together`, 29 de `keyboard`, 6 de `lan` y 9 de `endurance`. `controllers` y `menus` también en `es_mx`, con la fuente Unicode y Fabric API. |
+| Rama `fix/windows-0.5.0-beta.1` en Windows 11, Java 25 | `gradlew.bat build` en cada commit. Al final, 604 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
+| Partidas de `fix/windows-0.5.0-beta.1` | Windows 11, RTX 5080, mandos virtuales y un 8BitDo real conectado sin usarlo. Sin fallos en la última de cada una: 18 comprobaciones de la sesión, 25 de `return`, 27 de `controllers`, 27 de `menus`, 16 de `crafting`, 18 de `together`, 29 de `keyboard`, 6 de `lan` y 9 de `endurance`. `controllers` y `menus` también en `es_mx`, con la fuente Unicode y Fabric API. |
 | Motores gráficos en Windows | `gameplay` entero, 81 comprobaciones: sin mods y con Sodium, en Vulkan y OpenGL, y con Iris y Complementary en Vulkan. Después de arreglar los sonidos solo se ha repetido sin mods en Vulkan, con una comprobación más. `shaders`, 28 comprobaciones, en Vulkan y OpenGL. |
 | 0.5.0-beta.1 en macOS, Java 25 | `./gradlew build --offline`. Pasaron 592 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
 | Partidas de la 0.5.0-beta.1 | macOS, sin Sodium ni Iris y con mandos virtuales. Sin fallos en la última de cada una: 16 comprobaciones de `crafting`, 18 de `together`, 18 de la sesión, 25 de `return`, 24 de `controllers`, 27 de `menus` y 53 de `gameplay` (`screens`, `views`, `blocks` y `leaving`). `crafting` también en español. |
