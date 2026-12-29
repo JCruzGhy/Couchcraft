@@ -85,7 +85,7 @@ final class ControllersSuite extends Suite {
 	}
 
 	private void chatting() {
-		this.at(100L, "P2 with the buttons of the game", () -> Profiles.get().changeControls(Players.get(1).profile, new ControlSettings()));
+		this.at(100L, "P2 with the buttons of the game", () -> Profiles.get().changeControls(Players.get(1).profile(), new ControlSettings()));
 		this.tap(100L, this.pad, PadButton.DPAD_RIGHT, "P2 opens the chat");
 		this.at(300L, "check the cursor is on the keys", () -> checkCursor("chat-cursor", "h"));
 		this.tap(50L, this.pad, PadButton.A, "P2 types the h");
@@ -139,7 +139,7 @@ final class ControllersSuite extends Suite {
 	}
 
 	private void ownControls() {
-		this.at(300L, "P2 opens their controls", () -> Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile)));
+		this.at(300L, "P2 opens their controls", () -> Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile())));
 		this.at(300L, "with the ones of the game", () -> Players.click(1, Component.translatable("couchcraft.controls.same_as_p1")));
 		this.at(300L, "P2 turns the rumble off", () -> Players.click(1, CommonComponents.optionNameValue(
 			Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_ON
@@ -163,8 +163,8 @@ final class ControllersSuite extends Suite {
 	/** P1 can look at the controls of P2 while P2 changes them. */
 	private void controlsOpenTwice() {
 		this.at(300L, "P1 and P2 open P2's controls", () -> {
-			Players.openScreen(0, new ControlsScreen(null, Players.get(1).profile));
-			Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile));
+			Players.openScreen(0, new ControlsScreen(null, Players.get(1).profile()));
+			Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile()));
 		});
 		this.at(300L, "P2 turns the rumble on", () -> Players.click(1, CommonComponents.optionNameValue(
 			Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_OFF

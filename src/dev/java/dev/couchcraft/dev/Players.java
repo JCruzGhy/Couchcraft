@@ -53,7 +53,7 @@ final class Players {
 	/** Their name in the game, which commands need. */
 	static String name(final int slot) {
 		LocalPlayer player = get(slot).player();
-		return player == null ? get(slot).name : player.getGameProfile().name();
+		return player == null ? get(slot).name() : player.getGameProfile().name();
 	}
 
 	/** Adds a guest with a free profile, or a new one. One for each step: the profile is taken once they join. */

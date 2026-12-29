@@ -83,7 +83,7 @@ public final class CouchHud {
 
 	/** A name badge that fades out a few seconds after joining or picking up a controller. */
 	private static void drawBadge(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final PlayerContext context) {
-		if (!context.primary && context.profile == null) {
+		if (context.isChoosing()) {
 			// Still picking a profile: the name isn't theirs yet.
 			return;
 		}
@@ -95,7 +95,7 @@ public final class CouchHud {
 
 		float fade = age < BADGE_MILLIS - 600L ? 1.0F : (BADGE_MILLIS - age) / 600.0F;
 		int alpha = Math.round(fade * 255.0F);
-		String label = "P" + (context.slot + 1) + "  " + context.name + (context.pad != null ? "  ·  " + context.pad.name() : "");
+		String label = "P" + (context.slot + 1) + "  " + context.name() + (context.pad != null ? "  ·  " + context.pad.name() : "");
 		int textWidth = minecraft.font.width(label);
 		graphics.fill(4, 5, 4 + textWidth + 10, 5 + 15, ARGB.color(alpha, context.color()));
 		graphics.text(minecraft.font, label, 9, 9, ARGB.color(alpha, context.slot == 0 ? INK : 0xFFFFFFFF), false);
@@ -112,7 +112,7 @@ public final class CouchHud {
 		String back = PadButton.BACK.symbol(free.brand());
 		PlayerContext waiting = PadOwners.guestWaitingFor(free);
 		if (waiting != null) {
-			return Component.translatable("couchcraft.hint.resume", start, waiting.name, back);
+			return Component.translatable("couchcraft.hint.resume", start, waiting.name(), back);
 		}
 
 		if (Guests.seatProblem(minecraft) == null) {

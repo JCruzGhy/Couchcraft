@@ -37,6 +37,6 @@ public abstract class WinScreenMixin {
 
 	@ModifyExpressionValue(method = "addPoemFile", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/User;getName()Ljava/lang/String;"))
 	private String couchcraft$greetTheReader(final String hostName) {
-		return Couch.isGuestActive() ? Couch.current().name : hostName;
+		return Couch.isGuestActive() ? Couch.current().name() : hostName;
 	}
 }

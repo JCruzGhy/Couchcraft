@@ -89,7 +89,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		StringWidget name = label(playerLabel(player));
 		AbstractWidget keyboardOrRemove = player.primary
 			? label(gray(Component.translatable("couchcraft.settings.keyboard")))
-			: button(Component.translatable("couchcraft.settings.remove", player.name), () -> Guests.requestRemove(player));
+			: button(Component.translatable("couchcraft.settings.remove", player.name()), () -> Guests.requestRemove(player));
 		this.list.addSmall(name, keyboardOrRemove);
 
 		List<Optional<Gamepad>> choices = new ArrayList<>();
@@ -106,9 +106,9 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addSmall(selector, vibrate);
 
 		Button controls = button(
-			Component.translatable("couchcraft.settings.controls"), () -> this.minecraft.gui.setScreen(new ControlsScreen(this, player.profile))
+			Component.translatable("couchcraft.settings.controls"), () -> this.minecraft.gui.setScreen(new ControlsScreen(this, player.profile()))
 		);
-		controls.active = player.primary || player.profile != null;
+		controls.active = !player.isChoosing();
 		this.list.addSmall(controls, Couch.isSplit() ? this.screenButton(player) : null);
 
 		this.refreshers.add(() -> {
@@ -124,11 +124,10 @@ public final class CouchScreen extends OptionsSubScreen {
 	}
 
 	private static Component playerLabel(final PlayerContext player) {
-		boolean choosing = !player.primary && player.profile == null;
 		return player.tag()
 			.withStyle(ChatFormatting.BOLD)
 			.append("  ")
-			.append(choosing ? gray(Component.translatable("couchcraft.settings.choosing")) : white(player.name));
+			.append(player.isChoosing() ? gray(Component.translatable("couchcraft.settings.choosing")) : white(player.name()));
 	}
 
 	private static Component padChoiceLabel(final Optional<Gamepad> choice, final PlayerContext player) {
@@ -242,7 +241,7 @@ public final class CouchScreen extends OptionsSubScreen {
 	/** What decides which rows there are. When it changes (a controller plugged in, a player joined), the screen is built again. */
 	private static Rows rows() {
 		return new Rows(
-			ScreenLayout.players().stream().map(player -> new PlayerRow(player, player.name, player.profile)).toList(),
+			ScreenLayout.players().stream().map(player -> new PlayerRow(player, player.name(), player.profile())).toList(),
 			CouchConfig.get().twoPlayerLayout,
 			Profiles.get().all().stream().map(Profile::name).toList(),
 			Gamepads.connected()

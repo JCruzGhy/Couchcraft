@@ -47,11 +47,11 @@ public final class PlayerContext {
 
 	public final int slot;
 	public final boolean primary;
-	/** The player's name; for a guest it is set when they pick a profile (until then "Player N"). */
-	public String name;
-	public UUID profileId;
-	/** The saved guest profile this player is using; null for the host and for a guest still choosing. */
-	public @Nullable Profile profile;
+	private GuestStage stage;
+	private String name;
+	private UUID profileId;
+	private @Nullable Profile profile;
+	private @Nullable Connection connection;
 
 	public final GameRenderer gameRenderer;
 	public final LevelRenderer levelRenderer;
@@ -85,10 +85,8 @@ public final class PlayerContext {
 	/** Their controller disconnected, and they haven't got another one since. */
 	boolean lostPad;
 	public final PadController controller;
-	@Nullable Connection connection;
 	/** When the name badge was last (re)shown: on joining and whenever this player picks up a controller. */
 	public long badgeSince = System.currentTimeMillis();
-	boolean removed;
 
 	PlayerContext(
 		final int slot,
@@ -104,6 +102,7 @@ public final class PlayerContext {
 		this.slot = slot;
 		this.screenOrder = slot;
 		this.primary = slot == 0;
+		this.stage = this.primary ? GuestStage.PLAYING : GuestStage.CHOOSING;
 		this.name = name;
 		this.profileId = profileId;
 		this.gameRenderer = gameRenderer;
@@ -247,6 +246,62 @@ public final class PlayerContext {
 		this.postChains.clear();
 	}
 
+	// ---------------------------------------------------------------- who they are, and how far they have got
+
+	/** From here on they are {@code profile}: their name, their save and their controls change together. */
+	void startConnecting(final Profile profile) {
+		this.advanceTo(GuestStage.CONNECTING);
+		this.profile = profile;
+		this.name = profile.name();
+		this.profileId = profile.id();
+		this.badgeSince = System.currentTimeMillis();
+	}
+
+	void setConnection(final Connection connection) {
+		this.connection = connection;
+	}
+
+	void advanceTo(final GuestStage next) {
+		if (next.compareTo(this.stage) <= 0) {
+			throw new IllegalStateException(this.name + " can't go from " + this.stage + " to " + next);
+		}
+
+		this.stage = next;
+	}
+
+	GuestStage stage() {
+		return this.stage;
+	}
+
+	/** A guest who hasn't chosen a profile yet. */
+	public boolean isChoosing() {
+		return this.stage == GuestStage.CHOOSING;
+	}
+
+	public boolean isGone() {
+		return this.stage == GuestStage.GONE;
+	}
+
+	/** For a guest who is still choosing, "Player N". */
+	public String name() {
+		return this.name;
+	}
+
+	public UUID profileId() {
+		return this.profileId;
+	}
+
+	/** Null for the host, and for a guest who is still choosing. */
+	public @Nullable Profile profile() {
+		return this.profile;
+	}
+
+	public @Nullable Connection connection() {
+		return this.connection;
+	}
+
+	// ---------------------------------------------------------------- the rest
+
 	public Viewport viewport() {
 		return this.viewport;
 	}
@@ -266,14 +321,6 @@ public final class PlayerContext {
 	/** "P1", in the player's color. */
 	public MutableComponent tag() {
 		return Component.literal("P" + (this.slot + 1)).withColor(this.color() & 0xFFFFFF);
-	}
-
-	public boolean isRemoved() {
-		return this.removed;
-	}
-
-	public @Nullable Connection connection() {
-		return this.connection;
 	}
 
 	/** The player entity, whether or not this context is currently live. */

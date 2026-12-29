@@ -77,7 +77,7 @@ public final class Capture {
 			LOGGER.info(
 				"[Couchcraft/dev]   P{} {} viewport={} frame={} target={}x{} player={} screen={}",
 				context.slot + 1,
-				context.name,
+				context.name(),
 				context.viewport(),
 				context.frame(),
 				context.gameRenderer.mainRenderTarget().width,

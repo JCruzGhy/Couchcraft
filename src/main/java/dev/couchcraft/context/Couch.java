@@ -45,6 +45,7 @@ public final class Couch {
 		}
 
 		Guests.processRequests();
+		Guests.update();
 		Gamepads.poll(minecraft.isWindowActive() || CouchConfig.get().padsInBackground);
 		PadOwners.update(minecraft);
 		KeyboardShortcuts.poll(minecraft);
@@ -136,7 +137,7 @@ public final class Couch {
 	/** Runs {@code action} for every guest, each inside their own scope. */
 	public static void forEachGuest(final Runnable action) {
 		for (PlayerContext context : List.copyOf(CONTEXTS)) {
-			if (!context.primary && !context.removed) {
+			if (!context.primary && !context.isGone()) {
 				try (Scope ignored = enter(context)) {
 					action.run();
 				}

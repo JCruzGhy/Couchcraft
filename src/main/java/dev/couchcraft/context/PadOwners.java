@@ -20,7 +20,7 @@ public final class PadOwners {
 		// SDL can report a replacement with START already down in the same poll as the loss.
 		for (PlayerContext player : Couch.contexts()) {
 			if (player.pad != null && !player.pad.isConnected()) {
-				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
+				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name());
 				detach(player);
 				player.lostPad = true;
 			}
@@ -92,7 +92,7 @@ public final class PadOwners {
 		player.badgeSince = System.currentTimeMillis();
 		pad.claim(player);
 		pad.consumeAll();
-		LOGGER.info("[Couchcraft] {} is now using controller '{}'", player.name, pad.name());
+		LOGGER.info("[Couchcraft] {} is now using controller '{}'", player.name(), pad.name());
 	}
 
 	static void detach(final PlayerContext player) {
@@ -112,7 +112,7 @@ public final class PadOwners {
 
 		detach(player);
 		if (pad == null) {
-			LOGGER.info("[Couchcraft] {} no longer uses a controller", player.name);
+			LOGGER.info("[Couchcraft] {} no longer uses a controller", player.name());
 			return;
 		}
 

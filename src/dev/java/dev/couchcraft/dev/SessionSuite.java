@@ -113,7 +113,7 @@ final class SessionSuite extends Suite {
 		this.at(100L, "P4 joins without a pad", Players::addGuest);
 		this.capture(10_900L, "04-4p-quad");
 		this.at(100L, "P3 opens the rename keyboard", () ->
-			Players.openScreen(2, NameEntryScreen.rename(null, Players.get(2).profile, () -> {})));
+			Players.openScreen(2, NameEntryScreen.rename(null, Players.get(2).profile(), () -> {})));
 		this.capture(300L, "04b-rename-keyboard");
 		this.at(100L, "P3 closes it", () -> Players.openScreen(2, null));
 	}

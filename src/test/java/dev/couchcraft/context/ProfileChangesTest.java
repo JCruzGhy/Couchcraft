@@ -24,7 +24,7 @@ class ProfileChangesTest {
 		Profiles profiles = new Profiles(path, "Host");
 		Profile profile = profiles.create("Steve");
 		PlayerContext guest = PlayerContexts.player(1);
-		guest.profile = profile;
+		guest.startConnecting(profile);
 		Couch.add(guest);
 		try {
 			assertNotNull(profiles.delete(profile));

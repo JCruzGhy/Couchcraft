@@ -31,7 +31,7 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 	private @Nullable AbstractWidget currentPart;
 
 	public ScreenSelectScreen(final Screen parent, final PlayerContext player) {
-		super(Component.translatable("couchcraft.settings.choose_screen", player.name));
+		super(Component.translatable("couchcraft.settings.choose_screen", player.name()));
 		this.parent = parent;
 		this.player = player;
 	}
@@ -80,7 +80,7 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 
 	/** A controller can confirm before the next tick, even after a slot has been refilled. */
 	private boolean stillValid() {
-		return Couch.isSplit() && !this.player.isRemoved() && this.originalOrder.equals(ScreenLayout.players())
+		return Couch.isSplit() && !this.player.isGone() && this.originalOrder.equals(ScreenLayout.players())
 			&& this.originalParts.equals(ScreenLayout.parts());
 	}
 
