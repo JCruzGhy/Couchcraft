@@ -2,11 +2,13 @@ package dev.couchcraft.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.HostRelay;
 import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.Reunion;
 import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.GoToScreen;
+import dev.couchcraft.gui.LeaveWorldScreen;
 import java.util.List;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -61,12 +63,12 @@ public abstract class PauseScreenMixin extends Screen {
 		}
 	}
 
-	/** Only P1, who has the window. */
+	/** Only for P1, who has the window. With somebody else in the world it is on {@link LeaveWorldScreen}: half a window has no room for more. */
 	@Inject(
 		method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/GridLayout;arrangeElements()V")
 	)
 	private void couchcraft$addCloseGame(final CallbackInfo ci, @Local final GridLayout.RowHelper helper) {
-		if (Couch.ready() && !Couch.isGuestActive() && this.minecraft.hasSingleplayerServer()) {
+		if (Couch.ready() && !Couch.isGuestActive() && this.minecraft.hasSingleplayerServer() && HostRelay.heir().isEmpty()) {
 			helper.addChild(Button.builder(Component.translatable("couchcraft.menu.close_game"), button -> HostSeat.closeGame(this.minecraft)).width(204).build(), 2);
 		}
 	}

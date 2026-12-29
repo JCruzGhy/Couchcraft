@@ -141,7 +141,7 @@ on with their own things. It can also open them always as the same profile, for 
 - The account stays the owner of the world, so it can still be opened without Couchcraft.
 - When P1 saves and quits with somebody else playing, they can leave alone: the other player takes P1's place after a few seconds of
   loading, with everything they had and whatever they were riding.
-- P1's pause menu can also save and close Minecraft in one go.
+- P1 can also save and close Minecraft in one go, from the same menu.
 
 ### House rules
 

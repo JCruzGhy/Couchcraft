@@ -21,7 +21,8 @@ public final class LeaveWorldScreen extends QuestionScreen {
 	List<Answer> answers() {
 		return List.of(
 			new Answer(Component.translatable("couchcraft.leave.alone", this.heir.name()), this::leaveAlone),
-			new Answer(Component.translatable("couchcraft.leave.everyone"), () -> HostSeat.closeWorld(this.minecraft))
+			new Answer(Component.translatable("couchcraft.leave.everyone"), () -> HostSeat.closeWorld(this.minecraft)),
+			new Answer(Component.translatable("couchcraft.menu.close_game"), () -> HostSeat.closeGame(this.minecraft))
 		);
 	}
 
