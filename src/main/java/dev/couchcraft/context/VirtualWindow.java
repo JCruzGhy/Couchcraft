@@ -59,19 +59,24 @@ public final class VirtualWindow {
 		/**
 		 * {@code Window.calculateScale} applied to a viewport, with a minimum GUI height of 224 instead of 240: the tallest
 		 * vanilla menu (a six-row chest, 222) still fits, and a half-height viewport keeps a readable scale instead of 1.
+		 * The Unicode font needs an even scale; vanilla rounds up, but here only if the menus still fit.
 		 */
 		public static int calculateScale(final int width, final int height, final int maxScale, final boolean enforceUnicode) {
 			int scale = 1;
 
-			while (scale != maxScale && scale < width && scale < height && width / (scale + 1) >= 320 && height / (scale + 1) >= 224) {
+			while (scale != maxScale && menusFit(width, height, scale + 1)) {
 				scale++;
 			}
 
 			if (enforceUnicode && scale % 2 != 0) {
-				scale++;
+				return menusFit(width, height, scale + 1) ? scale + 1 : Math.max(1, scale - 1);
 			}
 
 			return scale;
+		}
+
+		private static boolean menusFit(final int width, final int height, final int scale) {
+			return width / scale >= 320 && height / scale >= 224;
 		}
 	}
 }

@@ -321,7 +321,8 @@ public final class Couch {
 				current = this.previous;
 			}
 
-			VirtualWindow.set(this.previousFrame);
+			// If the last guest left inside this scope, there is only the real window to go back to.
+			VirtualWindow.set(isSplit() ? this.previousFrame : null);
 		}
 	}
 
@@ -655,6 +656,7 @@ public final class Couch {
 		}
 	}
 
+	/** Leaves P1 alone with the real window, also from inside P1's scope: quitting starts from their menu. */
 	public static void removeAllGuests(final Minecraft minecraft) {
 		for (PlayerContext context : List.copyOf(CONTEXTS)) {
 			if (!context.primary) {
@@ -663,8 +665,11 @@ public final class Couch {
 		}
 
 		PENDING_REMOVALS.clear();
+		VirtualWindow.set(null);
+		updateLayout(minecraft);
 	}
 
+	/** The caller updates the layout, once every guest who is leaving has left. */
 	private static void removeGuestNow(final Minecraft minecraft, final PlayerContext context) {
 		if (context.removed || context.primary) {
 			return;
@@ -709,7 +714,6 @@ public final class Couch {
 
 		context.destroy();
 		layoutDirty = true;
-		updateLayout(minecraft);
 		if (!isSplit()) {
 			Compositor.release();
 		}
