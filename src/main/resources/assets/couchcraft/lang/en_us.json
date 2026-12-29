@@ -169,6 +169,7 @@
 
 	"couchcraft.keyboard.space": "Space",
 	"couchcraft.keyboard.delete": "Del",
+	"couchcraft.keyboard.complete": "Complete",
 	"couchcraft.keyboard.send": "Send",
 	"couchcraft.keyboard.next_line": "Line",
 

@@ -18,9 +18,12 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -135,6 +138,16 @@ final class Players {
 	static boolean isUnderCursor(final int slot, final AbstractWidget widget) {
 		ScreenPosition cursor = cursor(slot);
 		return widget.getRectangle().containsPoint(cursor.x(), cursor.y());
+	}
+
+	/** What it says in the text box they are writing in. */
+	static String focusedText(final int slot) {
+		ComponentPath path = get(slot).gui.screen().getCurrentFocusPath();
+		return switch (path == null ? null : path.leafComponent()) {
+			case EditBox box -> box.getValue();
+			case MultiLineEditBox box -> box.getValue();
+			case null, default -> "";
+		};
 	}
 
 	/** What the button under the cursor says. */

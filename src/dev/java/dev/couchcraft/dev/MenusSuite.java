@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
@@ -149,7 +148,10 @@ final class MenusSuite extends Suite {
 		this.writeIn("book", MultiLineEditBox.class, "m05-book");
 		this.press(this.pad, 1, Component.translatable("couchcraft.keyboard.next_line"));
 		this.type(this.pad, 1, "y");
-		this.at(100L, "check there are two lines", () -> check("book-lines", focusedText().equals("h\ny"), "it says '" + focusedText() + "'"));
+		this.at(100L, "check there are two lines", () -> {
+			String text = Players.focusedText(1);
+			check("book-lines", text.equals("h\ny"), "it says '" + text + "'");
+		});
 		this.tap(100L, this.pad, PadButton.B, "B closes the keys");
 		this.press(this.pad, 1, CommonComponents.GUI_DONE);
 		this.at(200L, "check it closed", () -> check("book-closes", Players.get(1).gui.screen() == null, "P2 screen " + Players.get(1).gui.screen()));
@@ -270,18 +272,10 @@ final class MenusSuite extends Suite {
 		this.tap(100L, this.pad, PadButton.A, "P2 types the h");
 		this.at(100L, "check it's there", () -> {
 			boolean keys = Players.get(1).controller.menu().keyboard() != null;
-			check(name + "-keys", keys && focusedText().endsWith("h"), "keys = " + keys + ", it says '" + focusedText() + "'");
+			String text = Players.focusedText(1);
+			check(name + "-keys", keys && text.endsWith("h"), "keys = " + keys + ", it says '" + text + "'");
 		});
 		this.capture(100L, capture);
-	}
-
-	private static String focusedText() {
-		ComponentPath path = Players.get(1).gui.screen().getCurrentFocusPath();
-		return switch (path == null ? null : path.leafComponent()) {
-			case EditBox box -> box.getValue();
-			case MultiLineEditBox box -> box.getValue();
-			case null, default -> "";
-		};
 	}
 
 	private static Optional<SlotWidget> slotUnderCursor() {

@@ -19,6 +19,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -47,7 +48,9 @@ final class ControllersSuite extends Suite {
 		this.choosingAProfile();
 		this.seeingTheController();
 		this.chatting();
+		this.givingACommand();
 		this.writingASign();
+		this.writingAHangingSign();
 		this.ownControls();
 		this.controlsOpenTwice();
 		this.readingTheCredits();
@@ -119,6 +122,23 @@ final class ControllersSuite extends Suite {
 		this.capture(100L, "c03-chat-sent");
 	}
 
+	/** With the first letters, and what the game suggests. */
+	private void givingACommand() {
+		this.tap(300L, this.pad, PadButton.DPAD_RIGHT, "P2 opens the chat");
+		this.type(this.pad, 1, "/", "s", "e", "e");
+		this.capture(500L, "c03b-command-suggestions");
+		this.press(this.pad, 1, Component.translatable("couchcraft.keyboard.complete"));
+		this.at(200L, "check what it says", () -> {
+			String text = Players.focusedText(1);
+			check("command-completed", text.equals("/seed"), "it says '" + text + "'");
+		});
+		this.press(this.pad, 1, Component.translatable("couchcraft.keyboard.send"));
+		this.at(500L, "check it was sent", () -> {
+			String last = Players.get(1).gui.hud.getChat().getRecentChat().peekLast();
+			check("command-sent", Players.get(1).gui.screen() == null && "/seed".equals(last), "P2 sent '" + last + "'");
+		});
+	}
+
 	private void writingASign() {
 		this.at(300L, "P2 stands on stone with a sign, looking down", () -> {
 			String name = Players.name(1);
@@ -127,21 +147,38 @@ final class ControllersSuite extends Suite {
 			Harness.command("execute as " + name + " at @s run tp @s ~ ~ ~ 0 90");
 			Harness.command("item replace entity " + name + " weapon.mainhand with minecraft:oak_sign");
 		});
-		this.at(700L, "P2 pulls LT (place)", () -> this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true));
-		this.at(120L, "wait for the sign", () -> {
-			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
-			Harness.holdUntil("P2's sign", 10_000L, () -> Players.get(1).gui.screen() instanceof PadSignScreen);
-		});
+		this.placeSign();
 		this.type(this.pad, 1, "aA", "H");
 		this.press(this.pad, 1, Component.translatable("couchcraft.keyboard.next_line"));
 		this.type(this.pad, 1, "X", "Y");
 		this.press(this.pad, 1, Component.translatable("couchcraft.keyboard.delete"));
 		this.capture(200L, "c04-sign-keyboard");
 		this.tap(200L, this.pad, PadButton.B, "P2 presses B (done)");
-		this.at(500L, "check what it says", () -> {
-			LocalPlayer player = Players.get(1).player();
-			List<String> lines = player.level().getBlockEntity(player.blockPosition()) instanceof SignBlockEntity sign ? linesOf(sign) : List.of();
-			check("sign-written", lines.equals(List.of("H", "X", "", "")), "the sign says " + lines);
+		this.at(500L, "check what it says", () -> checkSign("sign-written", 0, List.of("H", "X", "", "")));
+	}
+
+	private void writingAHangingSign() {
+		this.at(300L, "P2 looks up at a stone, with a hanging sign", () -> {
+			String name = Players.name(1);
+			Harness.command("execute at " + name + " run fill ~-1 ~ ~-1 ~1 ~2 ~1 air");
+			Harness.command("execute at " + name + " run setblock ~ ~3 ~ stone");
+			Harness.command("execute as " + name + " at @s run tp @s ~ ~ ~ 0 -90");
+			Harness.command("item replace entity " + name + " weapon.mainhand with minecraft:oak_hanging_sign");
+		});
+		this.placeSign();
+		this.type(this.pad, 1, "o");
+		this.press(this.pad, 1, Component.translatable("couchcraft.keyboard.next_line"));
+		this.type(this.pad, 1, "k");
+		this.capture(200L, "c04b-hanging-sign-keyboard");
+		this.tap(200L, this.pad, PadButton.B, "P2 presses B (done)");
+		this.at(500L, "check what it says", () -> checkSign("hanging-sign-written", 2, List.of("o", "k", "", "")));
+	}
+
+	private void placeSign() {
+		this.at(700L, "P2 pulls LT (place)", () -> this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true));
+		this.at(120L, "wait for the sign", () -> {
+			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
+			Harness.holdUntil("P2's sign", 10_000L, () -> Players.get(1).gui.screen() instanceof PadSignScreen);
 		});
 	}
 
@@ -251,6 +288,14 @@ final class ControllersSuite extends Suite {
 
 	private static boolean isJumping() {
 		return Players.get(1).player().input.keyPresses.jump();
+	}
+
+	/** @param above how many blocks over P2's feet it is */
+	private static void checkSign(final String name, final int above, final List<String> expected) {
+		LocalPlayer player = Players.get(1).player();
+		BlockPos place = player.blockPosition().above(above);
+		List<String> lines = player.level().getBlockEntity(place) instanceof SignBlockEntity sign ? linesOf(sign) : List.of();
+		check(name, lines.equals(expected), "the sign says " + lines);
 	}
 
 	private static List<String> linesOf(final SignBlockEntity sign) {

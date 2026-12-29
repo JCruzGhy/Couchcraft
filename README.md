@@ -114,7 +114,8 @@ These are captures from the game running the mod.
 
 Each player has their own inventory, chests, pause menu and death screen, drawn in their part of the screen.
 Controller players get a cursor in their own colour that goes from slot to slot and stays on the buttons, and an on-screen
-keyboard for the chat, signs, anvils, books, searches and any other text box. A corner of the screen says what the buttons do right now,
+keyboard for the chat, signs, anvils, books, searches and any other text box. In the chat, its **Complete** key writes the command or the
+name that the game suggests, and then the next one. A corner of the screen says what the buttons do right now,
 and a picture of the controller comes up the first time someone plays with a profile.
 
 ### Crafting without slots

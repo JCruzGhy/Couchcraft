@@ -12,6 +12,7 @@ public final class PadChatScreen extends ChatScreen implements CursorHint {
 	private static final int TOP = 6;
 
 	private final OnScreenKeyboard keyboard = new OnScreenKeyboard(this, OnScreenKeyboard.Characters.TEXT)
+		.addKey(Component.translatable("couchcraft.keyboard.complete"), this::complete)
 		.addKey(Component.translatable("couchcraft.keyboard.send"), this::send);
 
 	public PadChatScreen(final String initial, final boolean isDraft) {
@@ -23,6 +24,11 @@ public final class PadChatScreen extends ChatScreen implements CursorHint {
 		super.init();
 		this.keyboard.moveTo((this.width - OnScreenKeyboard.WIDTH) / 2, TOP);
 		this.keyboard.keys().forEach(this::addRenderableWidget);
+	}
+
+	/** Writes the first suggestion, and then each of the others: they are drawn, but a cursor has nothing to go to. */
+	private void complete() {
+		this.keyPressed(new KeyEvent(InputConstants.KEY_TAB, SDLKeycode.SDLK_TAB, 0, false));
 	}
 
 	private void send() {
