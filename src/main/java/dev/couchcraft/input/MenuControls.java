@@ -6,8 +6,10 @@ import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.VirtualWindow;
 import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.CursorHint;
+import dev.couchcraft.gui.FloatingKeyboard;
 import dev.couchcraft.mixin.access.MouseHandlerAccessor;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
@@ -21,6 +23,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -59,6 +62,7 @@ public final class MenuControls {
 	private boolean stickMoving;
 	private double pendingScroll;
 	private @Nullable PadButton heldButton;
+	private @Nullable FloatingKeyboard keyboard;
 	private boolean speedingUpCredits;
 
 	/** From a point in GUI pixels. */
@@ -84,6 +88,10 @@ public final class MenuControls {
 			return;
 		}
 
+		if (this.keyboard != null) {
+			this.updateKeyboard(minecraft, screen);
+		}
+
 		if (this.hintFramesLeft > 0 && screen instanceof CursorHint hint) {
 			this.goToHint(minecraft, pad, hint);
 		}
@@ -98,7 +106,13 @@ public final class MenuControls {
 		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
 		this.click(minecraft, pad, PadButton.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
 		this.scroll(minecraft, pad, controls, seconds);
-		if (pad.pressed(PadButton.B) || pad.pressed(PadButton.START) && screen instanceof PauseScreen) {
+		if (pad.pressed(PadButton.A)) {
+			this.openKeyboard(minecraft);
+		}
+
+		if (pad.pressed(PadButton.B) && this.keyboard != null) {
+			this.closeKeyboard(minecraft);
+		} else if (pad.pressed(PadButton.B) || pad.pressed(PadButton.START) && screen instanceof PauseScreen) {
 			screen.keyPressed(new KeyEvent(InputConstants.KEY_ESCAPE, SDLKeycode.SDLK_ESCAPE, 0, false));
 		}
 	}
@@ -123,6 +137,7 @@ public final class MenuControls {
 	/** Back in the world. */
 	void close() {
 		this.screen = null;
+		this.keyboard = null;
 	}
 
 	// ---------------------------------------------------------------- the cursor
@@ -130,6 +145,7 @@ public final class MenuControls {
 	private void open(final Minecraft minecraft, final Screen screen) {
 		this.screen = screen;
 		this.jump = null;
+		this.keyboard = null;
 		this.stickMoving = false;
 		this.dpadRepeats.values().forEach(ButtonRepeat::stop);
 		this.speedingUpCredits = false;
@@ -181,7 +197,7 @@ public final class MenuControls {
 
 	/** So that it's enough to get near a slot. Not while dragging, which would leave something in it. */
 	private void stopOnSlot(final Minecraft minecraft, final Screen screen) {
-		if (screen instanceof AbstractContainerScreen<?> && this.heldButton == null) {
+		if (screen instanceof AbstractContainerScreen<?> && this.heldButton == null && this.keyboard == null) {
 			Window window = minecraft.getWindow();
 			MenuTargets.nearest(MenuTargets.visibleIn(screen), (int)this.cursorGuiX(window), (int)this.cursorGuiY(window), SNAP_DISTANCE)
 				.ifPresent(place -> this.moveToMiddle(minecraft, place));
@@ -205,8 +221,9 @@ public final class MenuControls {
 
 	/** To the next thing to click: a slot, a button, a tab... */
 	private void jump(final Minecraft minecraft, final Screen screen, final Jump from) {
-		Optional<ScreenRectangle> target = MenuTargets.next(MenuTargets.visibleIn(screen), from.x, from.y, from.direction);
-		if (!this.scrollTowards(screen, from, target)) {
+		List<ScreenRectangle> targets = this.keyboard != null ? this.keyboard.targets() : MenuTargets.visibleIn(screen);
+		Optional<ScreenRectangle> target = MenuTargets.next(targets, from.x, from.y, from.direction);
+		if (this.keyboard != null || !this.scrollTowards(screen, from, target)) {
 			target.ifPresent(place -> this.moveToMiddle(minecraft, place));
 		}
 	}
@@ -261,6 +278,63 @@ public final class MenuControls {
 		} else {
 			minecraft.mouseHandler.onMove(window, x, y, dx, dy);
 		}
+	}
+
+	// ---------------------------------------------------------------- the keyboard on screen
+
+	/** The keys that are on top of this player's screen, if any. */
+	public @Nullable FloatingKeyboard keyboard() {
+		return this.keyboard;
+	}
+
+	/** After clicking on a text box. */
+	private void openKeyboard(final Minecraft minecraft) {
+		Window window = minecraft.getWindow();
+		if (this.keyboard == null && this.screen != null && this.screen == minecraft.gui.screen()) {
+			this.keyboard = FloatingKeyboard.forBoxAt(this.screen, (int)this.cursorGuiX(window), (int)this.cursorGuiY(window));
+			if (this.keyboard != null) {
+				this.keyboard.layOut();
+				this.moveToMiddle(minecraft, this.keyboard.middleKey());
+			}
+		}
+	}
+
+	private void updateKeyboard(final Minecraft minecraft, final Screen screen) {
+		if (this.keyboard.isUsable(screen)) {
+			this.keyboard.layOut();
+		} else {
+			this.closeKeyboard(minecraft);
+		}
+	}
+
+	private void closeKeyboard(final Minecraft minecraft) {
+		if (this.keyboard.contains(this.cursorGuiX(minecraft.getWindow()), this.cursorGuiY(minecraft.getWindow()))) {
+			this.moveToMiddle(minecraft, this.keyboard.box());
+		}
+
+		this.keyboard = null;
+	}
+
+	/**
+	 * A mouse button, also of P1's real mouse, before the screen gets it.
+	 *
+	 * @return whether it was on the keyboard, so the screen must not get it
+	 */
+	public boolean clickKeyboard(final MouseButtonEvent event, final boolean pressed) {
+		if (this.keyboard == null) {
+			return false;
+		}
+
+		if (pressed && !this.keyboard.contains(event.x(), event.y())) {
+			this.keyboard = null;
+			return false;
+		}
+
+		if (pressed) {
+			this.keyboard.click(event);
+		}
+
+		return true;
 	}
 
 	// ---------------------------------------------------------------- buttons

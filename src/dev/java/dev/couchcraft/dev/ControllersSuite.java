@@ -15,12 +15,22 @@ import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.WinScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
 import org.lwjgl.sdl.SDLEvents;
@@ -47,6 +57,7 @@ final class ControllersSuite extends Suite {
 		this.choosingAProfile();
 		this.chatting();
 		this.writingASign();
+		this.writingAnywhere();
 		this.movingBetweenSlots();
 		this.aiming();
 		this.ownControls();
@@ -143,9 +154,83 @@ final class ControllersSuite extends Suite {
 		});
 	}
 
+	/** With the keys that come up over any text box. */
+	private void writingAnywhere() {
+		this.at(300L, "P2 stands on an anvil, with a sword", () -> {
+			String name = Players.name(1);
+			Harness.command("execute at " + name + " run fill ~-1 ~ ~-1 ~1 ~2 ~1 air");
+			Harness.command("execute at " + name + " run setblock ~ ~-1 ~ anvil");
+			Harness.command("item replace entity " + name + " weapon.mainhand with minecraft:stone_sword");
+		});
+		this.pullUse("P2 opens the anvil");
+		this.at(300L, "P2 puts the sword in", () -> Players.as(1, minecraft -> {
+			AbstractContainerMenu menu = minecraft.player.containerMenu;
+			Slot sword = menu.slots.stream().filter(slot -> slot.getItem().is(Items.STONE_SWORD)).findFirst().orElseThrow();
+			minecraft.gameMode.handleContainerInput(menu.containerId, sword.index, 0, ContainerInput.QUICK_MOVE, minecraft.player);
+		}));
+		this.writeIn("anvil", EditBox.class, "c06-anvil");
+		this.at(100L, "check the sword's new name", () -> {
+			String result = Players.get(1).player().containerMenu.getSlot(2).getItem().getHoverName().getString();
+			check("anvil-renames", result.endsWith("h"), "the anvil makes '" + result + "'");
+		});
+		this.tap(100L, this.pad, PadButton.B, "B closes the keys");
+		this.at(100L, "check the anvil is still open", () ->
+			check("keys-close-first", Players.get(1).gui.screen() instanceof AnvilScreen, "P2 screen " + Players.get(1).gui.screen()));
+		this.tap(100L, this.pad, PadButton.B, "B closes the anvil");
+
+		this.tap(300L, this.pad, PadButton.Y, "P2 opens the creative inventory");
+		this.at(300L, "P2 goes to the search tab", () -> Players.pointAt(1, TabButton.class, tab -> tab.getMessage().getString().equals("Search Items")));
+		this.tap(100L, this.pad, PadButton.A, "P2 opens it");
+		this.writeIn("creative-search", EditBox.class, "c07-creative-search");
+		this.at(100L, "P2 closes it", () -> Players.openScreen(1, null));
+
+		this.at(100L, "P2 in survival", () -> Harness.command("gamemode survival " + Players.name(1)));
+		this.tap(500L, this.pad, PadButton.Y, "P2 opens the inventory");
+		this.at(300L, "P2 goes to the recipe book", () -> Players.pointAt(1, ImageButton.class, button -> true));
+		this.tap(100L, this.pad, PadButton.A, "P2 opens it");
+		this.writeIn("recipe-search", EditBox.class, "c08-recipe-search");
+		this.at(100L, "P2 closes it", () -> {
+			Players.openScreen(1, null);
+			Harness.command("execute at " + Players.name(1) + " run setblock ~ ~-1 ~ stone");
+			Harness.command("item replace entity " + Players.name(1) + " weapon.mainhand with minecraft:writable_book");
+		});
+
+		this.pullUse("P2 opens a book");
+		this.writeIn("book", MultiLineEditBox.class, "c09-book");
+		this.at(100L, "P2 closes it", () -> Players.openScreen(1, null));
+	}
+
+	private void pullUse(final String label) {
+		this.at(500L, label, () -> this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, true));
+		this.at(120L, label + " (released)", () -> {
+			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
+			Harness.holdUntil("P2's screen", 10_000L, () -> Players.get(1).gui.screen() != null);
+		});
+	}
+
+	/** Clicks the text box, and the key the cursor goes to. */
+	private void writeIn(final String name, final Class<? extends AbstractWidget> box, final String capture) {
+		this.at(300L, "P2 goes to the text", () -> Players.pointAt(1, box, any -> true));
+		this.tap(100L, this.pad, PadButton.A, "P2 clicks on it");
+		this.tap(100L, this.pad, PadButton.A, "P2 types the h");
+		this.at(100L, "check it's there", () -> {
+			String text = focusedText();
+			boolean keys = Players.get(1).controller.menu().keyboard() != null;
+			check(name + "-keys", keys && text.endsWith("h"), "keys = " + keys + ", it says '" + text + "'");
+		});
+		this.capture(100L, capture);
+	}
+
+	private static String focusedText() {
+		return switch (Players.get(1).gui.screen().getCurrentFocusPath().leafComponent()) {
+			case EditBox box -> box.getValue();
+			case MultiLineEditBox box -> box.getValue();
+			default -> "";
+		};
+	}
+
 	private void movingBetweenSlots() {
-		this.at(300L, "P2 in survival with a full hotbar", () -> {
-			Harness.command("gamemode survival " + Players.name(1));
+		this.at(300L, "a full hotbar", () -> {
 			for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
 				Harness.command("item replace entity " + Players.name(1) + " hotbar." + slot + " with minecraft:stone " + (slot + 1));
 			}

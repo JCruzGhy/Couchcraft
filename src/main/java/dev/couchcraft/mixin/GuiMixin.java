@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.VirtualWindow;
+import dev.couchcraft.gui.FloatingKeyboard;
 import dev.couchcraft.render.CouchHud;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,6 +27,24 @@ public abstract class GuiMixin {
 		CouchHud.extract(graphics);
 		if (!Couch.isGuestActive()) {
 			original.call(graphics, window);
+		}
+	}
+
+	/** What is under the keyboard on screen doesn't notice the cursor that is on a key. */
+	@WrapOperation(
+		method = "extractRenderState",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
+		)
+	)
+	private void couchcraft$keyboardCoversTheScreen(final Screen instance, final GuiGraphicsExtractor graphics, final Operation<Void> original) {
+		PlayerContext player = Couch.current();
+		FloatingKeyboard keyboard = player == null ? null : player.controller.menu().keyboard();
+		if (keyboard != null && keyboard.contains(graphics.mouseX(), graphics.mouseY())) {
+			graphics.extractWithoutMouse(() -> original.call(instance, graphics));
+		} else {
+			original.call(instance, graphics);
 		}
 	}
 

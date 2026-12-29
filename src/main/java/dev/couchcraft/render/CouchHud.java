@@ -74,6 +74,11 @@ public final class CouchHud {
 		}
 
 		MenuControls menu = context.controller.menu();
+		if (menu.keyboard() != null) {
+			menu.keyboard().extract(graphics);
+			graphics.nextStratum();
+		}
+
 		if (!context.primary && minecraft.gui.screen() != null && menu.isOpen()) {
 			int x = (int)menu.cursorGuiX(minecraft.getWindow());
 			int y = (int)menu.cursorGuiY(minecraft.getWindow());

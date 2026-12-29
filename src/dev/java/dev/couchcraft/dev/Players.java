@@ -124,6 +124,15 @@ final class Players {
 		as(slot, minecraft -> ((MenuControlsInvoker)(Object)get(slot).controller.menu()).couchcraft$moveToMiddle(minecraft, new ScreenRectangle(x, y, 1, 1)));
 	}
 
+	/** Puts their cursor on the first widget of that kind. */
+	static <T extends AbstractWidget> void pointAt(final int slot, final Class<T> kind, final Predicate<T> which) {
+		as(slot, minecraft -> {
+			T widget = widgets(minecraft.gui.screen(), kind).filter(AbstractWidget::isActive).filter(which).findFirst()
+				.orElseThrow(() -> new IllegalStateException("No such " + kind.getSimpleName()));
+			moveCursor(slot, widget.getX() + widget.getWidth() / 2, widget.getY() + widget.getHeight() / 2);
+		});
+	}
+
 	static Stream<SlotWidget> slots(final GuiEventListener widget) {
 		return widgets(widget, SlotWidget.class);
 	}
