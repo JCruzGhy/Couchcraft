@@ -6,6 +6,7 @@ import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
+import java.util.Map;
 
 /** A whole script, from opening the world to closing the game. */
 abstract class Suite extends Steps {
@@ -25,6 +26,7 @@ abstract class Suite extends Steps {
 			case "endurance" -> new EnduranceSuite();
 			case "gameplay" -> new GameplaySuite();
 			case "shaders" -> new ShadersSuite();
+			case "mods" -> new ModsSuite();
 			default -> throw new IllegalArgumentException("No suite called " + name);
 		};
 	}
@@ -32,6 +34,19 @@ abstract class Suite extends Steps {
 	/** Whether it builds the {@link Arena}, which needs a world made for that. */
 	boolean usesArena() {
 		return false;
+	}
+
+	/** All of them, or those that {@code -PcouchParts} names. */
+	final void includeChosen(final Map<String, Steps> parts) {
+		String chosen = System.getProperty("couchcraft.devParts");
+		for (String name : chosen == null ? parts.keySet() : List.of(chosen.split(","))) {
+			Steps part = parts.get(name);
+			if (part == null) {
+				throw new IllegalArgumentException("No part called " + name + ", only " + parts.keySet());
+			}
+
+			this.include(part);
+		}
 	}
 
 	final void openProfiles(final VirtualPad pad) {

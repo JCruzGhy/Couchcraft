@@ -160,6 +160,9 @@ values in place. The host plays as their own Minecraft account.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you
   play alone.
 
+Many other mods work without any code for them. [docs/MODS.md](docs/MODS.md) says, in Spanish, which ones were tried with two players and
+what was seen of each. Their versions are in [`config/mods/`](config/mods).
+
 Performance depends on the number of views and the shader pack. Lower the render distance if the frame rate drops.
 See the [performance measurements](docs/PORTING-26.4.1.md#where-the-time-goes-2026-12-29) for the test setup.
 

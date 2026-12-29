@@ -1,0 +1,30 @@
+# Mods with new things for the world, played with -PwithMods=content. Couchcraft has no code for any of them.
+# Each line is a project of Modrinth and one of its versions, or the version's ID if other loaders have the same number.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+cloth-config:26.4.173+fabric
+forge-config-api-port:m3XFVcWH # 26.4.4
+balm:26.4.0.3+fabric-26.4
+shogi:26.4.0.2+fabric-26.4
+glitchcore:SDZAamTT # 26.3.0.0.7
+terrablender:ueuTCkhF # 26.3.0.0.11
+geckolib:bIvIVKMZ # 5.6
+
+# House and kitchen
+farmers-delight-refabricated:26.4-3.6.32
+storage-delight:26.12.22-26.4-fabric
+xercas-kitchen:26.4.1-1.0.0
+xerca-blocks:26.4.1-1.0.0
+beautify-refabricated:3.7.6-fabric+26.4.1
+skniros-furniture:1.7.2-26.4.1-Fabric
+kaleidoscope-tavern-refabricated:1.2.0.18-fabric+mc26.4.1
+
+# Travelling and exploring
+travelersbackpack:26.4.1-11.5.3
+waystones:26.4.0.1+fabric-26.4
+biomes-o-plenty:TbVCBwPK # 26.3.0.0.34
+dungeons-and-taverns:SeFWyzVX # 6.2.0+mod
+friends-and-foes:fabric-5.0.9+mc26.4
+mielons-the-sift:PRCcatAv # 2.0.8
+weaponsexpanded:DshBIG4k # 2.2.0

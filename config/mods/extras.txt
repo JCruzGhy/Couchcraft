@@ -1,0 +1,15 @@
+# Mods with screens, notices and keys of their own, played with -PwithMods=extras. See content.txt for what each line is.
+# Xaero's World Map has code of its own in Couchcraft: -PwithAllMods adds it.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+cloth-config:26.4.173+fabric
+architectury-api:23.3.6+fabric
+placeholder-api:3.3.0+26.4
+
+simple-voice-chat:fabric-2.6.28+26.4.1
+modmenu:22.0.0-rc.3
+jade:26.4.3+fabric
+rei:26.4.827+fabric
+custom-player-models:26.4v0.6.28c-fabric
+# Tried and left out, because it fails with blocks of other mods: physicsmod:HzTxkaTH (3.2.8)

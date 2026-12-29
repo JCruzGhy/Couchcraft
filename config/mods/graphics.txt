@@ -1,0 +1,11 @@
+# Mods that change how the game is drawn or how fast it goes, played with -PwithMods=graphics. See content.txt for what each line is.
+# Sodium, Iris, Distant Horizons and Sound Physics have code of their own in Couchcraft: -PwithAllMods adds them.
+
+fabric-api:0.170.1+26.4.1
+continuity:3.0.1+26.3
+entitytexturefeatures:7.2.11-fabric-26.4
+entity-model-features:3.3.17-fabric-26.4
+immediatelyfast:1.18.1+26.4.1-fabric
+entityculling:kPeEL9g4 # 1.12.3
+ferrite-core:9.0.0-fabric
+lithium:mc26.4-0.27.1-fabric

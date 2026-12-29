@@ -53,11 +53,11 @@ loom {
 				programArgs "--width", "1600", "--height", "900"
 			}
 			if (project.hasProperty("couchSuite")) {
-				// Which script: session (default), controllers, gameplay or shaders.
+				// Which script: session (default), or any other in dev.couchcraft.dev.Suite.
 				vmArg "-Dcouchcraft.devSuite=${project.property('couchSuite')}"
 			}
 			if (project.hasProperty("couchParts")) {
-				// Only some parts of the gameplay script, separated by commas: see GameplaySuite.
+				// Only some parts of the gameplay or mods scripts, separated by commas: see GameplaySuite and ModsSuite.
 				vmArg "-Dcouchcraft.devParts=${project.property('couchParts')}"
 			}
 			if (project.hasProperty("couchFriend")) {
@@ -127,6 +127,12 @@ dependencies {
 	// ./gradlew runClient -PwithAllMods -> with all of them.
 	if (project.hasProperty("withAllMods")) {
 		supportedMods.each { runtimeOnly it }
+	}
+	// ./gradlew runClient -PwithMods=content,graphics -> with those of config/mods/content.txt and graphics.txt, which have no compat code.
+	if (project.hasProperty("withMods")) {
+		project.property("withMods").split(",").each { list ->
+			file("config/mods/${list}.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }.findAll().each { runtimeOnly "maven.modrinth:$it" }
+		}
 	}
 
 	// Runs the tests inside Fabric Loader, with Couchcraft's mixins applied to the game classes.

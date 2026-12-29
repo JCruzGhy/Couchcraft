@@ -21,6 +21,7 @@ final class KeysOnTheWheel extends Steps {
 	private final Supplier<List<KeyMapping>> keys;
 	private boolean turning;
 	private @Nullable KeyMapping chosen;
+	private @Nullable Screen opened;
 
 	/** @param keys asked for once P1 is in the world */
 	KeysOnTheWheel(final VirtualPad pad, final Supplier<List<KeyMapping>> keys) {
@@ -47,14 +48,19 @@ final class KeysOnTheWheel extends Steps {
 		this.at(50L, "P2 lets go of BACK", () -> this.pad.button(PadButton.BACK, false));
 		this.at(50L, "and of the stick", () -> this.tilt(0.0, 0.0));
 		this.at(300L, "check only P2 pressed it", () -> {
-			Screen opened = Players.get(1).gui.screen();
+			this.opened = Players.get(1).gui.screen();
 			boolean onlyP2 = Players.get(0).gui.screen() == null && clicks(0, key) == 0;
-			check("key-" + key.getName(), this.chosen == key && onlyP2, "P2 pressed '" + name + "' and got " + opened);
-			if (opened != null) {
+			check("key-" + key.getName(), this.chosen == key && onlyP2, "P2 pressed '" + name + "' and got " + this.opened);
+			if (this.opened != null) {
 				Capture.request("key-" + key.getName().replaceAll("\\W+", "-"));
 			}
 		});
 		this.at(100L, "close what it opened", () -> Players.openScreen(1, null));
+	}
+
+	/** What the last key opened, if it did. */
+	@Nullable Screen opened() {
+		return this.opened;
 	}
 
 	private static KeyWheel wheel() {
