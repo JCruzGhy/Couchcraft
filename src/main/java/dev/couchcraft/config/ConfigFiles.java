@@ -24,14 +24,16 @@ public final class ConfigFiles {
 	}
 
 	/** Replaces {@code path} in one step: if the game dies halfway, the old file is still whole. */
-	public static void write(final Path path, final JsonElement json) {
+	public static boolean write(final Path path, final JsonElement json) {
 		Path temp = path.resolveSibling(path.getFileName() + ".tmp");
 		try {
 			Files.createDirectories(path.getParent());
 			Files.writeString(temp, GSON.toJson(json));
 			Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+			return true;
 		} catch (IOException e) {
 			LOGGER.warn("[Couchcraft] Could not save {}", path, e);
+			return false;
 		}
 	}
 

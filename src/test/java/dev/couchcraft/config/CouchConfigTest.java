@@ -96,4 +96,19 @@ class CouchConfigTest {
 		assertEquals(DEFAULTS.stickDeadzone, CouchConfig.STICK_DEADZONE.clamp(DEFAULTS.stickDeadzone, 0.0F));
 		assertEquals(DEFAULTS.cursorSpeed, CouchConfig.CURSOR_SPEED.clamp(DEFAULTS.cursorSpeed, 0.0F));
 	}
+
+	@Test
+	void failedSettingsSaveRestoresTheLastValuesAndCanBeRetried() throws IOException {
+		CouchConfig config = this.read("{\"rumble\": false, \"lookSpeedYaw\": 330}");
+		Path obstacle = Files.createDirectory(this.directory.resolve("couchcraft.json.tmp"));
+		config.rumble = true;
+		config.lookSpeedYaw = 400;
+		config.write(this.file);
+		assertFalse(config.rumble);
+		assertEquals(330, config.lookSpeedYaw);
+		Files.delete(obstacle);
+		config.rumble = true;
+		config.write(this.file);
+		assertTrue(CouchConfig.read(this.file).rumble);
+	}
 }

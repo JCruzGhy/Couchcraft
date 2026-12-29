@@ -79,7 +79,10 @@ public final class KeyboardShortcuts {
 	private static void changeTwoPlayerLayout(final Minecraft minecraft) {
 		CouchConfig config = CouchConfig.get();
 		config.twoPlayerLayout = config.twoPlayerLayout.other();
-		CouchConfig.save();
+		if (!CouchConfig.save()) {
+			CouchToast.show(minecraft, Component.translatable("couchcraft.settings.save_failed"));
+		}
+
 		ScreenLayout.markDirty();
 	}
 }

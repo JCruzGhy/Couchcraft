@@ -41,6 +41,7 @@
 	"couchcraft.settings.two_players": "2 players",
 	"couchcraft.settings.stacked": "Stacked",
 	"couchcraft.settings.side_by_side": "Side by side",
+	"couchcraft.settings.save_failed": "Could not save settings. Previous values restored.",
 
 	"couchcraft.position.full": "Full screen",
 	"couchcraft.position.top": "Top",

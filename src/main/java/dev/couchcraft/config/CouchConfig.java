@@ -55,15 +55,15 @@ public final class CouchConfig {
 		instance = read(ConfigFiles.path(FILE_NAME));
 	}
 
-	public static void save() {
-		instance.write(ConfigFiles.path(FILE_NAME));
+	public static boolean save() {
+		return instance.write(ConfigFiles.path(FILE_NAME));
 	}
 
 	/** Reads {@code path}, creating it if it doesn't exist. A file that can't be read is left as it is. */
 	static CouchConfig read(final Path path) {
 		CouchConfig config = new CouchConfig();
 		if (Files.notExists(path)) {
-			config.write(path);
+			ConfigFiles.write(path, ConfigFiles.GSON.toJsonTree(config));
 			return config;
 		}
 
@@ -81,8 +81,24 @@ public final class CouchConfig {
 		return config;
 	}
 
-	void write(final Path path) {
-		ConfigFiles.write(path, ConfigFiles.GSON.toJsonTree(this));
+	boolean write(final Path path) {
+		if (ConfigFiles.write(path, ConfigFiles.GSON.toJsonTree(this))) {
+			return true;
+		}
+
+		// Widgets in another player's open settings screen still hold this instance.
+		CouchConfig saved = Files.notExists(path) ? new CouchConfig() : read(path);
+		this.twoPlayerLayout = saved.twoPlayerLayout;
+		this.guestNames = saved.guestNames;
+		this.guestsInheritCheats = saved.guestsInheritCheats;
+		this.lookSpeedYaw = saved.lookSpeedYaw;
+		this.lookSpeedPitch = saved.lookSpeedPitch;
+		this.invertLookY = saved.invertLookY;
+		this.stickDeadzone = saved.stickDeadzone;
+		this.cursorSpeed = saved.cursorSpeed;
+		this.rumble = saved.rumble;
+		this.showJoinHint = saved.showJoinHint;
+		return false;
 	}
 
 	/** Replaces what someone editing the file by hand can get wrong: nulls, unknown names and numbers out of range. */

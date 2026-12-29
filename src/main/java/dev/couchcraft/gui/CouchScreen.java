@@ -283,6 +283,9 @@ public final class CouchScreen extends OptionsSubScreen {
 	@Override
 	public void removed() {
 		super.removed();
-		CouchConfig.save();
+		if (!CouchConfig.save()) {
+			ScreenLayout.markDirty();
+			CouchToast.show(this.minecraft, Component.translatable("couchcraft.settings.save_failed"));
+		}
 	}
 }
