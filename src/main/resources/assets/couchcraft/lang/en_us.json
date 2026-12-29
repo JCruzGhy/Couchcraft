@@ -141,7 +141,7 @@
 	"couchcraft.craft.misc": "Other things",
 	"couchcraft.craft.redstone": "Redstone",
 	"couchcraft.craft.by_hand": "By hand, with the slots",
-	"couchcraft.craft.nothing": "Nothing here yet. Pick something up to learn what it is for.",
+	"couchcraft.craft.nothing": "Pick something up to learn recipes",
 	"couchcraft.craft.owned": "You have %s",
 
 	"couchcraft.position.full": "Full screen",

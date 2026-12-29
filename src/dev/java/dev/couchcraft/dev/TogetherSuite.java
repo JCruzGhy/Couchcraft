@@ -16,7 +16,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -28,6 +27,8 @@ final class TogetherSuite extends Suite {
 	private static final int LEFT_TRIGGER = SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
 	private static final int RIGHT_TRIGGER = SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
 
+	/** In blocks. */
+	private static final double TOGETHER = 5.0;
 	private static final String SKIN = "couch-test.png";
 
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
@@ -144,7 +145,8 @@ final class TogetherSuite extends Suite {
 			this.pad.takeVibration();
 			Harness.command("execute at " + Players.name(1) + " run summon minecraft:tnt ~ ~ ~6 {fuse:1}");
 		});
-		this.at(500L, "check the explosion is felt", () -> this.checkVibration("explosion", 0.4F, 1.0F));
+		this.at(100L, "wait for the explosion", () -> Harness.holdUntil("an explosion", 5_000L, this.pad::hasVibrated));
+		this.at(100L, "check it's felt", () -> this.checkVibration("explosion", 0.4F, 1.0F));
 		this.at(100L, "P2 with a bow", () -> {
 			Harness.command("item replace entity " + Players.name(1) + " weapon.mainhand with minecraft:bow");
 			Harness.command("give " + Players.name(1) + " minecraft:arrow 4");
@@ -211,7 +213,8 @@ final class TogetherSuite extends Suite {
 			.filter(widget -> widget.getMessage().getString().endsWith(Players.name(2)))
 			.findFirst());
 		this.tap(50L, this.pad, PadButton.A, "P2 presses A on it");
-		this.at(1_000L, "check P2 is with P3", () -> checkTogether("goes-to-p3", 1, 2));
+		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 with P3", 10_000L, () -> distance(1, 2) < TOGETHER));
+		this.at(300L, "check P2 is still with P3", () -> checkTogether("goes-to-p3", 1, 2));
 		this.at(100L, "P1's layout again", () -> {
 			CouchConfig.get().threePlayerLayout = ThreePlayerLayout.WIDE_TOP;
 			ScreenLayout.markDirty();
@@ -248,9 +251,10 @@ final class TogetherSuite extends Suite {
 	}
 
 	private static void checkTogether(final String name, final int a, final int b) {
-		LocalPlayer one = Players.get(a).player();
-		LocalPlayer other = Players.get(b).player();
-		double distance = one.position().distanceTo(other.position());
-		check(name, sameWorld(a, b) && distance < 5.0, String.format("%s is %.1f blocks from %s", Players.tag(a), distance, Players.tag(b)));
+		check(name, sameWorld(a, b) && distance(a, b) < TOGETHER, String.format("%s is %.1f blocks from %s", Players.tag(a), distance(a, b), Players.tag(b)));
+	}
+
+	private static double distance(final int a, final int b) {
+		return Players.get(a).player().position().distanceTo(Players.get(b).player().position());
 	}
 }

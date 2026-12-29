@@ -103,6 +103,10 @@ final class VirtualPad {
 		}
 	}
 
+	boolean hasVibrated() {
+		return this.strongest > 0.0F;
+	}
+
 	/** How hard it has vibrated since the last time this was asked. */
 	float takeVibration() {
 		float felt = this.strongest;
