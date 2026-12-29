@@ -1,23 +1,17 @@
 package dev.couchcraft.gui;
 
-import dev.couchcraft.Report;
 import dev.couchcraft.config.CouchConfig;
-import dev.couchcraft.config.SharedWorld;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
-import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.ScreenPart;
-import dev.couchcraft.context.ThreePlayerLayout;
-import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.profile.PlayerColor;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -29,11 +23,9 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -68,7 +60,7 @@ public final class CouchScreen extends OptionsSubScreen {
 
 		this.addProfiles();
 		this.addControllers();
-		this.addSettings();
+		new CommonSettings(this.minecraft).addTo(this.list);
 	}
 
 	// ---------------------------------------------------------------- players
@@ -80,10 +72,10 @@ public final class CouchScreen extends OptionsSubScreen {
 		Component problem = Guests.seatProblem(this.minecraft);
 		if (problem == null) {
 			this.list.addSmall(
-				this.label(Component.translatable("couchcraft.settings.add_hint")), button(Component.translatable("couchcraft.settings.add"), this::choosePlayerToAdd)
+				label(Component.translatable("couchcraft.settings.add_hint")), button(Component.translatable("couchcraft.settings.add"), this::choosePlayerToAdd)
 			);
 		} else {
-			this.list.addSmall(this.label(gray(problem)), null);
+			this.list.addSmall(label(gray(problem)), null);
 		}
 	}
 
@@ -95,9 +87,9 @@ public final class CouchScreen extends OptionsSubScreen {
 	}
 
 	private void addPlayer(final PlayerContext player) {
-		StringWidget name = this.label(playerLabel(player));
+		StringWidget name = label(playerLabel(player));
 		AbstractWidget keyboardOrRemove = player.primary
-			? this.label(gray(Component.translatable("couchcraft.settings.keyboard")))
+			? label(gray(Component.translatable("couchcraft.settings.keyboard")))
 			: button(Component.translatable("couchcraft.settings.remove", player.name()), () -> Guests.requestRemove(player));
 		this.list.addSmall(name, keyboardOrRemove);
 
@@ -176,7 +168,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addHeader(Component.translatable("couchcraft.settings.profiles"));
 		Profiles.get().all().forEach(this::addProfile);
 		this.list.addSmall(
-			this.label(gray(Component.translatable("couchcraft.settings.profiles_hint"))),
+			label(gray(Component.translatable("couchcraft.settings.profiles_hint"))),
 			button(
 				Component.translatable("couchcraft.profiles.new"), () -> this.minecraft.gui.setScreen(NameEntryScreen.create(this, profile -> this.reopen()))
 			)
@@ -191,7 +183,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		}
 
 		if (profile.isAccount()) {
-			this.list.addSmall(this.label(label), this.label(gray(Component.translatable("couchcraft.settings.account"))));
+			this.list.addSmall(label(label), label(gray(Component.translatable("couchcraft.settings.account"))));
 			return;
 		}
 
@@ -200,7 +192,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		);
 		// A profile that's playing keeps its name until that player leaves.
 		rename.active = user == null;
-		this.list.addSmall(this.label(label), rename);
+		this.list.addSmall(label(label), rename);
 	}
 
 	// ---------------------------------------------------------------- controllers
@@ -209,11 +201,11 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addHeader(Component.translatable("couchcraft.settings.controllers"));
 		List<Gamepad> pads = Gamepads.connected();
 		if (pads.isEmpty()) {
-			this.list.addSmall(this.label(gray(Component.translatable("couchcraft.settings.no_controllers"))), null);
+			this.list.addSmall(label(gray(Component.translatable("couchcraft.settings.no_controllers"))), null);
 		}
 
 		for (Gamepad pad : pads) {
-			StringWidget row = this.label(controllerLabel(pad));
+			StringWidget row = label(controllerLabel(pad));
 			this.list.addSmall(row, button(Component.translatable("couchcraft.settings.vibrate"), pad::identify));
 			this.refreshers.add(() -> row.setMessage(controllerLabel(pad)));
 		}
@@ -228,104 +220,17 @@ public final class CouchScreen extends OptionsSubScreen {
 			.append(owner == null ? gray(Component.translatable("couchcraft.settings.free")) : owner.tag().withStyle(ChatFormatting.BOLD));
 	}
 
-	// ---------------------------------------------------------------- settings
-
-	private void addSettings() {
-		CouchConfig config = CouchConfig.get();
-		this.list.addHeader(Component.translatable("couchcraft.settings.options"));
-		this.list.addBig(this.whoPlaysButton(config));
-		IntegratedServer server = this.minecraft.getSingleplayerServer();
-		if (server != null) {
-			this.list.addBig(this.sharedWorldButton(server.getWorldPath(LevelResource.ROOT)));
-		}
-
-		this.list.addSmall(
-			CycleButton.onOffBuilder(config.showJoinHint)
-				.create(Component.translatable("couchcraft.settings.join_hint"), (button, value) -> config.showJoinHint = value),
-			CycleButton.builder(CouchScreen::layoutLabel, config.twoPlayerLayout)
-				.withValues(TwoPlayerLayout.values())
-				.create(Component.translatable("couchcraft.settings.two_players"), (button, value) -> {
-					config.twoPlayerLayout = value;
-					ScreenLayout.markDirty();
-				})
-		);
-		this.list.addSmall(
-			CycleButton.onOffBuilder(config.canGoToPlayers)
-				.create(Component.translatable("couchcraft.settings.can_go_to_players"), (button, value) -> config.canGoToPlayers = value),
-			CycleButton.builder(CouchScreen::layoutLabel, config.threePlayerLayout)
-				.withValues(ThreePlayerLayout.values())
-				.create(Component.translatable("couchcraft.settings.three_players"), (button, value) -> {
-					config.threePlayerLayout = value;
-					ScreenLayout.markDirty();
-				})
-		);
-		this.list.addBig(
-			CycleButton.onOffBuilder(config.padsInBackground)
-				.create(Component.translatable("couchcraft.settings.background"), (button, value) -> config.padsInBackground = value)
-		);
-		this.list.addSmall(
-			this.label(gray(Component.translatable("couchcraft.settings.report_hint"))),
-			button(Component.translatable("couchcraft.settings.report"), this::copyReport)
-		);
-	}
-
-	/** A profile, or nobody in particular: then it asks. */
-	private CycleButton<Optional<Profile>> whoPlaysButton(final CouchConfig config) {
-		List<Optional<Profile>> choices = new ArrayList<>();
-		choices.add(Optional.of(Profiles.get().account()));
-		choices.add(Optional.empty());
-		Profiles.get().all().stream().filter(profile -> !profile.isAccount()).map(Optional::of).forEach(choices::add);
-		return CycleButton.builder(CouchScreen::whoPlaysLabel, HostSeat.whoPlaysByDefault())
-			.withValues(choices)
-			.create(Component.translatable("couchcraft.settings.who_plays"), (button, profile) -> {
-				config.askWhoPlays = profile.isEmpty();
-				config.whoPlays = profile.filter(chosen -> !chosen.isAccount()).map(Profile::id).orElse(null);
-			});
-	}
-
-	private static Component whoPlaysLabel(final Optional<Profile> choice) {
-		if (choice.isEmpty()) {
-			return Component.translatable("couchcraft.settings.who_plays_ask");
-		}
-
-		Profile profile = choice.get();
-		return profile.isAccount() ? Component.translatable("couchcraft.settings.account") : Component.translatable("couchcraft.settings.who_plays_always", profile.name());
-	}
-
-	/** Saved straight away, and not with the settings: it belongs to the world. */
-	private CycleButton<Boolean> sharedWorldButton(final Path world) {
-		return CycleButton.onOffBuilder(SharedWorld.isMarked(world)).create(Component.translatable("couchcraft.settings.shared_world"), (button, shared) -> {
-			if (!SharedWorld.mark(world, shared)) {
-				button.setValue(!shared);
-				CouchToast.show(this.minecraft, CouchConfig.saveFailure());
-			}
-		});
-	}
-
-	private void copyReport() {
-		this.minecraft.keyboardHandler.setClipboard(Report.of(this.minecraft));
-		CouchToast.show(this.minecraft, Component.translatable("couchcraft.settings.report_copied"));
-	}
-
-	private static Component layoutLabel(final TwoPlayerLayout layout) {
-		return Component.translatable(layout == TwoPlayerLayout.STACKED ? "couchcraft.settings.stacked" : "couchcraft.settings.side_by_side");
-	}
-
-	private static Component layoutLabel(final ThreePlayerLayout layout) {
-		return Component.translatable("couchcraft.settings.wide", ScreenPart.forPlayers(3, TwoPlayerLayout.STACKED, layout).getFirst().label());
-	}
-
 	// ---------------------------------------------------------------- widgets
 
-	private StringWidget label(final Component message) {
-		return new StringWidget(150, 20, message, this.font).setMaxWidth(150, StringWidget.TextOverflow.SCROLLING);
+	static StringWidget label(final Component message) {
+		return new StringWidget(150, 20, message, Minecraft.getInstance().font).setMaxWidth(150, StringWidget.TextOverflow.SCROLLING);
 	}
 
-	private static Button button(final Component message, final Runnable action) {
+	static Button button(final Component message, final Runnable action) {
 		return Button.builder(message, button -> action.run()).width(150).build();
 	}
 
-	private static MutableComponent gray(final Component message) {
+	static MutableComponent gray(final Component message) {
 		return message.copy().withStyle(ChatFormatting.GRAY);
 	}
 
