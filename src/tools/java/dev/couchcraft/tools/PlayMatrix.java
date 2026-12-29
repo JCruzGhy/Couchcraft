@@ -57,7 +57,10 @@ public final class PlayMatrix {
 		Round.of("iris", "shaders", "opengl", "withIris"),
 		Round.of("allmods", "session", "vulkan", "withAllMods"),
 		Round.of("allmods", "gameplay", "vulkan", "withAllMods"),
-		Round.of("allmods", "endurance", "vulkan", "withAllMods")
+		Round.of("allmods", "endurance", "vulkan", "withAllMods"),
+		Round.of("content", "mods", "vulkan", "withMods=content"),
+		Round.of("graphics", "mods", "vulkan", "withMods=graphics", "withAllMods"),
+		Round.of("extras", "mods", "vulkan", "withMods=extras")
 	);
 
 	private final Path project;
@@ -95,7 +98,7 @@ public final class PlayMatrix {
 
 	/** @return whether all of them went well */
 	private boolean play() throws IOException, InterruptedException {
-		// Only once, not in each game at the same time.
+		// Each game compiles for itself. This way a mistake shows up once, before opening any.
 		Process compiling = this.gradle(this.results.resolve("compile.log"), List.of("devClasses"));
 		if (compiling.waitFor() != 0) {
 			System.out.println("It doesn't compile: see " + this.results.resolve("compile.log"));

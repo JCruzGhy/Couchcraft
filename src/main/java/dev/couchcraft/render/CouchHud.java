@@ -22,8 +22,8 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Couchcraft's own overlay, drawn last into each player's GUI: what the buttons do, the name badge, the join hint and
- * the cursor of whoever is in a menu with a controller.
+ * Couchcraft's own overlay, drawn last into each player's GUI: what the buttons do, the keys of other mods, the name badge, the
+ * join hint and the cursor of whoever is in a menu with a controller.
  */
 public final class CouchHud {
 	private static final long BADGE_MILLIS = 4000L;
@@ -77,6 +77,10 @@ public final class CouchHud {
 
 		if (minecraft.gui.screen() != null || !minecraft.gui.hud.isHidden()) {
 			drawButtons(graphics, minecraft, context);
+		}
+
+		if (context.controller.wheel().isOpen()) {
+			KeyWheelPicture.draw(graphics, minecraft.font, context);
 		}
 
 		drawBadge(graphics, minecraft, context);

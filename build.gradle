@@ -8,6 +8,12 @@ base {
 	archivesName = project.archives_base_name
 }
 
+// Loom compiles again when the mods change. A game with a folder of its own has its own classes too, or it would take them from another
+// one that is being played.
+if (project.hasProperty("couchFolder")) {
+	layout.buildDirectory = layout.projectDirectory.dir("build/$couchFolder")
+}
+
 sourceSets {
 	// A second mod that plays scripted sessions to test this one. Only the development client and the tests have it.
 	dev {
@@ -53,11 +59,11 @@ loom {
 				programArgs "--width", "1600", "--height", "900"
 			}
 			if (project.hasProperty("couchSuite")) {
-				// Which script: session (default), controllers, gameplay or shaders.
+				// Which script: session (default), or any other in dev.couchcraft.dev.Suite.
 				vmArg "-Dcouchcraft.devSuite=${project.property('couchSuite')}"
 			}
 			if (project.hasProperty("couchParts")) {
-				// Only some parts of the gameplay script, separated by commas: see GameplaySuite.
+				// Only some parts of the gameplay or mods scripts, separated by commas: see GameplaySuite and ModsSuite.
 				vmArg "-Dcouchcraft.devParts=${project.property('couchParts')}"
 			}
 			if (project.hasProperty("couchFriend")) {
@@ -99,19 +105,22 @@ def supportedMods = [
 	"maven.modrinth:iris:${project.iris_version}",
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
 	"maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}",
+	"maven.modrinth:xaeros-world-map:${project.xaeros_world_map_version}",
 	"maven.modrinth:journeymap:${project.journeymap_version}",
 	"maven.modrinth:sound-physics-remastered:${project.sound_physics_version}",
 	"maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}",
+	"maven.modrinth:distanthorizons:${project.distant_horizons_version}",
 ]
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Compat code (dev.couchcraft.compat) compiles against Sodium and Iris in every build.
-	// Couchcraft must keep working with neither installed, so compat code may only touch them behind a FabricLoader.isModLoaded check.
+	// Compat code (dev.couchcraft.compat) compiles against Sodium, Iris and Distant Horizons in every build.
+	// Couchcraft must keep working with none of them installed, so compat code may only touch them behind a FabricLoader.isModLoaded check.
 	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	compileOnly "maven.modrinth:iris:${project.iris_version}"
+	compileOnly "maven.modrinth:distanthorizons:${project.distant_horizons_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -124,6 +133,12 @@ dependencies {
 	// ./gradlew runClient -PwithAllMods -> with all of them.
 	if (project.hasProperty("withAllMods")) {
 		supportedMods.each { runtimeOnly it }
+	}
+	// ./gradlew runClient -PwithMods=content,graphics -> with those of config/mods/content.txt and graphics.txt, which have no compat code.
+	if (project.hasProperty("withMods")) {
+		project.property("withMods").split(",").each { list ->
+			file("config/mods/${list}.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }.findAll().each { runtimeOnly "maven.modrinth:$it" }
+		}
 	}
 
 	// Runs the tests inside Fabric Loader, with Couchcraft's mixins applied to the game classes.

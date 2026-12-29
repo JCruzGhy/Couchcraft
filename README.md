@@ -63,6 +63,7 @@ The menus follow Minecraft's language, in English or Spanish.
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
 | Perspective · Swap hands · Chat · Craft | D-pad ↑ · D-pad ↓ · D-pad → · D-pad ← |
+| Keys of other mods | Hold BACK, point with the right stick, let go. LB / RB for the next mod |
 | **In menus** | Stick or D-pad to the next button or slot, A click, X shift-click, Y right-click, B back, L3 free cursor |
 | **Leave the game** | Hold BACK + START |
 
@@ -96,6 +97,11 @@ and a picture of the controller comes up the first time someone plays with a pro
 On a controller, a crafting table opens a list of what you know how to make: what you have enough for first, and what is missing in red for
 the rest. **A** makes one, **X** as many as possible, **LB** / **RB** change the category. **D-pad ←** opens it anywhere for what doesn't
 need a table. Vanilla's slots are one button away, and the mouse still opens them.
+
+### The keys of other mods
+
+Mods add keys to the keyboard, like the one that opens a backpack. Hold **BACK** and they are around a wheel, with a page for each mod: point
+at one with the stick you look with and let go of **BACK** to press it. It only counts for whoever pressed it, guests included.
 
 ### Different worlds, same couch
 
@@ -147,10 +153,15 @@ values in place. The host plays as their own Minecraft account.
   Overworld both see the pack as intended. Tested with Complementary Reimagined and Unbound, BSL, Bliss, Photon, Solas,
   Sildur's Vibrant, MakeUp UltraFast, Miniature, PSX-Core, superDuperVanilla and Vanilla-Remake.
 - **Xaero's Minimap.** Every player gets their own minimap.
+- **Xaero's World Map.** It maps for player 1, and the others open that same map.
 - **JourneyMap.** Maps for player 1 and shows its minimap in player 1's view only.
+- **Distant Horizons.** Every player gets their own horizon, near the others or far from them, also in another dimension.
 - **Dynamic Crosshair.** Each player's crosshair follows what that player is looking at.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you
   play alone.
+
+Many other mods work without any code for them. [docs/MODS.md](docs/MODS.md) says, in Spanish, which ones were tried with two players and
+what was seen of each. Their versions are in [`config/mods/`](config/mods).
 
 Performance depends on the number of views and the shader pack. Lower the render distance if the frame rate drops.
 See the [performance measurements](docs/PORTING-26.4.1.md#where-the-time-goes-2026-12-29) for the test setup.
@@ -281,6 +292,9 @@ the End (dragon fight and credits), graphics settings changes and a stress pass.
 `-PcouchParts=screens,views,blocks,dimensions,options,stress,leaving`. The dragon dies once per world, so `dimensions`
 needs a new one each time.
 
+`-PcouchSuite=mods` has two players try whatever mods are installed. `-PwithMods=content` downloads those of `config/mods/content.txt`, and
+`graphics` and `extras` are the other lists.
+
 `-PcouchSuite=shaders` cycles through every shader pack in `run/automated/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
 client, and `-PwithIris` puts Sodium and Iris on it.
 
@@ -310,6 +324,7 @@ what is missing.
   own can misbehave in split screen; the ones listed under [Works with](#works-with) have been handled.
 - If a shader pack uses different block lighting settings per dimension, everyone's terrain uses the settings of the
   pipeline that was built last.
+- The wheel of mod keys presses a key for a moment. One that has to be held, like push-to-talk, needs the keyboard.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
 ## Troubleshooting

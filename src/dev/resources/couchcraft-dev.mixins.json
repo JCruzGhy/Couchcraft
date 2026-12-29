@@ -6,6 +6,7 @@
 		"GamepadsMixin",
 		"HarnessMixin",
 		"MouseButtonAccessor",
+		"OptionsAccessor",
 		"SoundEngineAccessor",
 		"SoundManagerAccessor",
 		"WinScreenAccessor"

@@ -30,4 +30,5 @@
 | A button or a shortcut | `docs/CONTROLES.md` and the README |
 | A setting | `docs/AJUSTES.md` (short and simple) and the README |
 | How Minecraft, Sodium or Iris behave | `docs/PORTING-26.4.1.md` |
+| A mod is tried, or stops working | `docs/MODS.md` and the lists of `config/mods/` |
 | Commands or structure | `CLAUDE.md` and these rules |

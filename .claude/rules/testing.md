@@ -18,3 +18,4 @@
 - Wait for a condition (`Harness.holdUntil`, `holdUntilStable`) instead of a fixed time when the game can take longer.
 - Capture names say what they show, like `g06-p2-places-stone`.
 - `dimensions` needs a new world each time: the dragon dies once.
+- A mod is tried with `-PcouchSuite=mods`, and its captures are looked at. If it goes in the lists of `config/mods/`, `docs/MODS.md` says how it went.

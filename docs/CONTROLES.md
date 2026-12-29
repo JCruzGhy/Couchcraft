@@ -47,10 +47,21 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | **Cruceta →** | Abrir el chat |
 | **Cruceta ←** | Fabricar sin mesa |
 | **START** | Pausa |
-| **BACK** (mantener) | Lista de jugadores |
+| **BACK** (mantener) | Lista de jugadores y, si hay mods con teclas propias, la [rueda](#las-teclas-de-otros-mods) |
 
 En la esquina de abajo a la izquierda se ve qué hacen los botones en cada momento. Se puede quitar en los
 [controles](AJUSTES.md#controles-de-cada-jugador) de cada jugador.
+
+## Las teclas de otros mods
+
+Muchos mods añaden teclas al teclado, como la de abrir una mochila. Con mando están en una rueda, y cada jugador pulsa las suyas:
+
+1. Mantén **BACK**.
+2. Inclina el stick de mirar hacia la que quieras. **LB** / **RB** pasan al mod anterior o al siguiente.
+3. Suelta **BACK** para pulsarla. Si antes sueltas el stick, no pulsa nada.
+
+Es una pulsación corta: las teclas que hay que mantener, como la de hablar en un chat de voz, no sirven desde la rueda. Las que solo valen
+dentro de un menú no salen.
 
 ## En los menús
 

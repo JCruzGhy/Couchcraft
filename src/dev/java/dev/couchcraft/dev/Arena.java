@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -72,10 +73,15 @@ final class Arena {
 
 	// ---------------------------------------------------------------- building
 
-	static void build() {
+	/** Only the floor. */
+	static void clear() {
 		clearEntities();
 		fill(-22, 0, -22, 22, 24, 22, "air");
 		fill(-22, -2, -22, 22, -1, 22, "smooth_stone");
+	}
+
+	static void build() {
+		clear();
 		buildBlockEntities();
 		buildFluidsAndGlass();
 		buildTank();
@@ -228,6 +234,11 @@ final class Arena {
 	/** @param nbt what goes between the braces */
 	static void summon(final String type, final int x, final int y, final int z, final String nbt) {
 		Harness.command("summon minecraft:" + type + " " + coordinates(at(x, y, z)) + " {" + nbt + "}");
+	}
+
+	/** A creature of any mod, as it comes. */
+	static void summonAny(final Identifier type, final int x, final int y, final int z) {
+		Harness.command("summon " + type + " " + coordinates(at(x, y, z)) + " {" + STILL + "}");
 	}
 
 	/** On a wall. It needs its position twice more: summon reads the data first, and block_pos must be within 16 blocks of the entity. */

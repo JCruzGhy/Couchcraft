@@ -25,6 +25,9 @@ Read before changing code:
   `-PcouchSuite=crafting` (the crafting list), `-PcouchSuite=together` (skins, vibration, layouts, going to each other) or `-PcouchSuite=shaders` (every pack in
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
+- `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
+  Everything they add is found by the script itself. Parts: `menus`, `belongings`, `keys`, `creatures`, `worlds` and `horizon`. Mods in
+  `run/automated/mods/` are loaded too, so any other can be tried without changing the project
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
 - `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles

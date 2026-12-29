@@ -24,11 +24,13 @@
 	},
 	"mixins": [
 		"couchcraft.mixins.json",
+		"couchcraft.compat.distanthorizons.mixins.json",
 		"couchcraft.compat.iris.mixins.json",
 		"couchcraft.compat.journeymap.mixins.json",
 		"couchcraft.compat.sound_physics_remastered.mixins.json",
 		"couchcraft.compat.xaerolib.mixins.json",
-		"couchcraft.compat.xaerominimap.mixins.json"
+		"couchcraft.compat.xaerominimap.mixins.json",
+		"couchcraft.compat.xaeroworldmap.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

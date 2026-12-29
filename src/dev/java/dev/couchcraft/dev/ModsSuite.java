@@ -1,0 +1,60 @@
+package dev.couchcraft.dev;
+
+import dev.couchcraft.input.ModKeys;
+import dev.couchcraft.input.PadButton;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Two players on controllers with whatever mods are installed, see {@code config/mods/}. It finds what they add by itself, and checks
+ * that each player only gets their own. That it also looks right has to be seen in the captures.
+ */
+final class ModsSuite extends Suite {
+	/** Where each player stands in the arena, both looking south. The blocks they use go in front of them. */
+	private static final double[] STANDS_AT = {0.5, 7.5};
+
+	private final VirtualPad host = new VirtualPad("Virtual Pad A");
+	private final VirtualPad pad = new VirtualPad("Virtual Pad B");
+	private final Map<String, Steps> parts = new LinkedHashMap<>();
+
+	ModsSuite() {
+		this.parts.put("menus", new ModsMenus(this.host, this.pad));
+		this.parts.put("belongings", new ModsBelongings(this.host, this.pad));
+		this.parts.put("keys", new KeysOnTheWheel(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
+		this.parts.put("creatures", new ModsCreatures());
+		this.parts.put("worlds", new ModsWorlds());
+		this.parts.put("horizon", new ModsHorizon());
+	}
+
+	static boolean isFromAMod(final Identifier id) {
+		return !id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE);
+	}
+
+	/** @param height of the point they look at, two blocks away */
+	static void toTheirPlaces(final double height) {
+		for (int slot = 0; slot < STANDS_AT.length; slot++) {
+			Arena.teleport(slot, STANDS_AT[slot], 0.0, 0.5, STANDS_AT[slot], height, 2.5);
+		}
+	}
+
+	@Override
+	boolean usesArena() {
+		return true;
+	}
+
+	@Override
+	void write() {
+		this.at(0L, "remember the settings of the mods", () -> KeptFiles.restoreOnExit("config"));
+		this.at(500L, "world rules", Arena::prepareWorld);
+		this.at(500L, "an empty arena", Arena::clear);
+		this.padForHost(this.host);
+		this.join(this.pad);
+		this.at(100L, "both to their places", () -> toTheirPlaces(1.0));
+		this.at(500L, "wait for a smooth frame rate", () -> Harness.holdUntilStable("2p with mods", 60_000L));
+		this.includeChosen(this.parts);
+		this.tap(100L, this.pad, PadButton.START, "P2 can still pause");
+		this.at(300L, "check it", () -> Checks.check("still-playing", Players.get(1).gui.screen() != null, "P2 screen " + Players.get(1).gui.screen()));
+	}
+}

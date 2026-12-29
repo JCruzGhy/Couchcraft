@@ -1,23 +1,14 @@
 package dev.couchcraft.dev;
 
-import com.mojang.logging.LogUtils;
 import dev.couchcraft.input.PadButton;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
-import org.slf4j.Logger;
 
 /**
  * Four players in the {@link Arena}. Each part starts and ends with everyone at their viewpoint, so {@code -PcouchParts} can choose
  * some of them. The last one leaves P1 alone.
  */
 final class GameplaySuite extends Suite {
-	private static final Logger LOGGER = LogUtils.getLogger();
-
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
 	private final Map<String, Steps> parts = new LinkedHashMap<>();
 
@@ -38,7 +29,7 @@ final class GameplaySuite extends Suite {
 
 	@Override
 	void write() {
-		this.at(0L, "remember the video settings", GameplaySuite::restoreOptionsOnExit);
+		this.at(0L, "remember the video settings", () -> KeptFiles.restoreOnExit("options.txt"));
 		this.at(500L, "world rules", Arena::prepareWorld);
 		this.at(1_500L, "build the arena", Arena::build);
 		this.at(2_500L, "P1 to their viewpoint", () -> Arena.toViewpoint(0));
@@ -46,16 +37,7 @@ final class GameplaySuite extends Suite {
 		this.capture(1_000L, "g00-1p-arena");
 		this.measure(200L, "1p-arena", 5_000L);
 		this.joining();
-
-		String chosen = System.getProperty("couchcraft.devParts");
-		for (String name : chosen == null ? this.parts.keySet() : List.of(chosen.split(","))) {
-			Steps part = this.parts.get(name);
-			if (part == null) {
-				throw new IllegalArgumentException("No part called " + name + ", only " + this.parts.keySet());
-			}
-
-			this.include(part);
-		}
+		this.includeChosen(this.parts);
 	}
 
 	/** Each press waits for what it needs: with shaders the game can stall for seconds, and a press before the pad is seen is lost. */
@@ -73,22 +55,5 @@ final class GameplaySuite extends Suite {
 		this.at(500L, "wait for a smooth frame rate", () -> Harness.holdUntilStable("4p arena", 90_000L));
 		this.capture(2_000L, "g01-4p-arena");
 		this.measure(200L, "4p-arena", 5_000L);
-	}
-
-	/** The game saves the settings this suite changes. Closing it, at the end or halfway, puts the file back. */
-	private static void restoreOptionsOnExit() {
-		Path file = Minecraft.getInstance().gameDirectory.toPath().resolve("options.txt");
-		try {
-			byte[] before = Files.readAllBytes(file);
-			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-				try {
-					Files.write(file, before);
-				} catch (IOException e) {
-					LOGGER.warn("[Couchcraft/dev] Could not restore {}", file, e);
-				}
-			}, "couchcraft-dev-options"));
-		} catch (IOException e) {
-			LOGGER.warn("[Couchcraft/dev] Could not read {}; the suite's video settings will stay", file, e);
-		}
 	}
 }

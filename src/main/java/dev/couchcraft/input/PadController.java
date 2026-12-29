@@ -34,6 +34,10 @@ public final class PadController {
 		return this.menu;
 	}
 
+	public KeyWheel wheel() {
+		return this.world.wheel();
+	}
+
 	Rumble rumble() {
 		return this.rumble;
 	}

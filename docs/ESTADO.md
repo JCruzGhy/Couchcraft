@@ -1,8 +1,23 @@
 # Estado de Couchcraft
 
-**0.6.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.6.1` · 29 de diciembre de 2026
+**0.7.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.7.0` · 29 de diciembre de 2026
 
-**Mantenimiento.** Falta jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+**Con mods.** Falta jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+
+## Cambios de la 0.7.0-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Teclas de otros mods | Mantener **BACK** saca una rueda con las teclas que añaden los mods, una página por mod. El stick de mirar elige y al soltar se pulsa, solo para ese jugador. Sin mods con teclas no cambia nada. | [KeyWheelTest](../src/test/java/dev/couchcraft/input/KeyWheelTest.java), [ModKeysTest](../src/test/java/dev/couchcraft/input/ModKeysTest.java), `controllers` y todas las teclas de los mods probados |
+| Distant Horizons | Cada jugador tiene su horizonte. Antes, si se separaban, ninguno lo tenía; si uno iba al End, el del otro se quedaba a oscuras; y a veces, al entrar un invitado, la hierba lejana se quedaba gris para todos. | `mods`, parte `horizon`, que mide cuánto horizonte tiene cada uno, y `gameplay` con cuatro jugadores en tres mundos |
+| Mapa del mundo de Xaero | Al entrar un invitado se cerraba el mapa de P1. Ahora sigue abierto, y los invitados ven ese mismo mapa: el mod no deja tener dos del mismo mundo. | `gradlew.bat compatTest` y una prueba aparte, con P2 lejos y en el Nether |
+| Mods de contenido y gráficos | Probados con dos jugadores: [cuáles y qué se ha visto](MODS.md). No han necesitado cambios. | Partida nueva `mods`, que encuentra sola lo que añade cada mod |
+
+Decisiones tomadas:
+
+- **La lista de partida era para la 26.3.** Macaw's, Alex's Mobs y Caves, Create Fly, Sophisticated Backpacks, Naturalist y Better Combat no han
+  salido para la 26.4. Donde había algo parecido se ha probado eso.
+- **Teclas que hay que mantener:** la rueda da un toque. Mantener una pediría otro botón, y no queda ninguno libre.
 
 ## Cambios de la 0.6.1-beta.1
 
@@ -113,6 +128,9 @@ Decisiones tomadas:
 
 | Alcance | Resultado registrado |
 | --- | --- |
+| 0.7.0-beta.1 en Windows 11, Java 25 | `gradlew.bat build` en cada commit. Al final, 634 ejecuciones de `test` y 144 de `compatTest`, sin omisiones. El JAR no lleva las herramientas de pruebas ni de despliegue. |
+| Partidas de la 0.7.0-beta.1 | Windows 11, RTX 5080 y mandos virtuales. `gradlew.bat matrix` entero, 21 rondas: las 18 de siempre y tres con mods, con 236 comprobaciones los de contenido, 68 los gráficos y 43 los extras. Pasaron 20 a la primera. La otra, `gameplay` con Sodium en OpenGL, se cerró porque la segunda partida recompiló las clases que usaba. Repetida, sus 85 sin fallos. Desde entonces cada partida tiene sus propias clases, y con ese cambio no se ha repetido la matriz. |
+| Sin repetir en la 0.7.0-beta.1 | `keyboard` y `lan`. Tampoco se han usado mandos físicos, ni se ha jugado con sonido. |
 | 0.6.1-beta.1 en Windows 11, Java 25 | `gradlew.bat build --rerun-tasks`. Pasaron 623 ejecuciones de `test` y 126 de `compatTest`, sin omisiones. El JAR no lleva las herramientas de pruebas ni de despliegue. |
 | Partidas de la 0.6.1-beta.1 | Windows 11, RTX 5080 y mandos virtuales. `gradlew.bat matrix` entero, 18 de 18 sin fallos: 19 comprobaciones de la sesión, 28 de `controllers`, 27 de `menus`, 26 de `return`, 16 de `crafting`, 19 de `together`, 85 de `gameplay` (89 con todos los mods), 9 de `endurance` y 28 de `shaders`. `gameplay` en Vulkan y OpenGL, sin mods y con Sodium, y en Vulkan con Iris y con todos los mods. Después de juntar la espera de jugadores se repitieron siete, y se jugó `lan`, 6 comprobaciones con las dos copias en el mismo PC. |
 | Un fallo sin explicar en la 0.6.1-beta.1 | En una partida de `together`, P1 tenía la pausa abierta y falló `whole-window`. No se ha repetido en las tres siguientes. El guion no pulsa START en el mando de P1 y la pausa al perder el foco estaba desactivada: lo más probable es un Esc del teclado con esa ventana delante, pero no está demostrado. |
@@ -262,12 +280,14 @@ Después:
 
 **Terminada cuando** dos jugadores usen con mando los mods elegidos y esté escrito qué funciona y qué no en cada uno.
 
-- [ ] **Menú radial.** Acceso desde el mando a las teclas que añaden otros mods. Hoy un invitado no puede usarlas.
-- [ ] **Lista de mods.** Elegir los que se van a jugar y comprobar que existen para Fabric y Minecraft 26.4.1.
-- [ ] **Mods de contenido.** Probar con dos jugadores animales, bloques, biomas y estructuras. Deberían dar pocos problemas.
-- [ ] **Mods complicados.** Armas, Epic Fight, Create, Distant Horizons y parecidos. Suelen dar por hecho que hay un solo jugador.
-  Ir de uno en uno y apuntar aquí los que pidan demasiado trabajo.
-- [ ] Evaluar el resto de [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar).
+- [x] **Menú radial.** Mantener BACK saca las teclas que añaden otros mods, y cada jugador pulsa las suyas.
+- [x] **Lista de mods.** Buscados uno a uno para la 26.4.1. Están en [config/mods](../config/mods), y los que faltan, en [MODS.md](MODS.md#no-están-para-la-2641).
+- [x] **Mods de contenido.** Trece, con dos jugadores: muebles, cocina, mochilas, viajes, biomas, criaturas y una dimensión.
+- [x] **Mods complicados.** Distant Horizons, arreglado. Epic Fight, Better Combat y Create no están para esta versión.
+- [x] Evaluar el resto de [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar). ReplayMod y Figura no están. Las
+  demás funcionan, con los límites que dice [MODS.md](MODS.md#mapas-inventario-y-otros).
+- [ ] Jugar una tarde con ellos y con mandos de verdad. Es lo único que falta para darla por terminada.
+- [ ] Volver a buscar Macaw's, Alex's Mobs y Caves, Create Fly y Serene Seasons cuando salgan para la 26.4.1.
 
 ### Fuera del plan
 

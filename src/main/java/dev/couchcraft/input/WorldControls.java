@@ -13,13 +13,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
+import org.jspecify.annotations.Nullable;
 
 /** A controller while its player is in the world: key bindings, the hotbar and analog look. {@link CouchInput} does the walking. */
 final class WorldControls {
 	/** Entity.turn works in mouse units of 0.15 degrees. */
 	private static final double DEGREES_PER_MOUSE_UNIT = 0.15;
 	private static final float SPYGLASS_LOOK_SPEED = 0.2F;
+	/** Two ticks: mods look at their keys once in each. */
+	private static final long TAP_MILLIS = 100L;
 
 	/** The actions that are a key of Minecraft's, held down for as long as the button. */
 	private static final Map<PadAction, Function<Options, KeyMapping>> KEYS = Map.of(
@@ -37,6 +41,14 @@ final class WorldControls {
 
 	/** Which of those this controller is holding down, so releases always match presses. */
 	private final Set<PadAction> holding = EnumSet.noneOf(PadAction.class);
+	private final KeyWheel wheel = new KeyWheel();
+	/** The key chosen on the wheel, which is down for a moment. */
+	private @Nullable KeyMapping tapped;
+	private long tappedAt;
+
+	KeyWheel wheel() {
+		return this.wheel;
+	}
 
 	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final LocalPlayer player, final float seconds) {
 		for (PadAction action : KEYS.keySet()) {
@@ -51,10 +63,12 @@ final class WorldControls {
 			input.toggleSneak();
 		}
 
-		if (pad.pressed(controls.button(PadAction.NEXT_ITEM))) {
-			moveSelection(minecraft, player, 1);
-		} else if (pad.pressed(controls.button(PadAction.PREVIOUS_ITEM))) {
-			moveSelection(minecraft, player, -1);
+		this.updateWheel(minecraft.options, pad, controls);
+		int step = pad.pressed(controls.button(PadAction.NEXT_ITEM)) ? 1 : pad.pressed(controls.button(PadAction.PREVIOUS_ITEM)) ? -1 : 0;
+		if (step != 0 && this.wheel.isOpen()) {
+			this.wheel.turnPage(step);
+		} else if (step != 0) {
+			moveSelection(minecraft, player, step);
 		}
 
 		if (pad.pressed(PadButton.START)) {
@@ -63,16 +77,49 @@ final class WorldControls {
 			CraftScreen.open(minecraft, player.inventoryMenu);
 		} else if (pad.pressed(controls.button(PadAction.CHAT))) {
 			minecraft.gui.hud.getChat().openScreen(ChatComponent.ChatMethod.MESSAGE, PadChatScreen::new);
+		} else if (this.wheel.isOpen()) {
+			this.wheel.point(lookStick(pad, controls));
 		} else {
 			look(player, pad, controls, seconds);
 		}
 	}
 
-	private void press(final Options options, final PadAction action) {
-		KeyMapping key = KEYS.get(action).apply(options);
+	/** It is on screen together with the list of players, for as long as that button is held. Letting go presses the chosen key. */
+	private void updateWheel(final Options options, final Gamepad pad, final ControlSettings controls) {
+		if (this.tapped != null && Util.getMillis() - this.tappedAt >= TAP_MILLIS) {
+			this.releaseTapped();
+		}
+
+		PadButton button = controls.button(PadAction.PLAYER_LIST);
+		if (pad.pressed(button)) {
+			this.wheel.open(ModKeys.of(options.keyMappings));
+		} else if (!pad.held(button)) {
+			this.wheel.close().ifPresent(this::tap);
+		}
+	}
+
+	private void tap(final KeyMapping key) {
+		this.releaseTapped();
+		press(key);
+		this.tapped = key;
+		this.tappedAt = Util.getMillis();
+	}
+
+	private void releaseTapped() {
+		if (this.tapped != null) {
+			this.tapped.setDown(false);
+			this.tapped = null;
+		}
+	}
+
+	private static void press(final KeyMapping key) {
 		KeyMappingAccessor access = (KeyMappingAccessor)key;
 		key.setDown(true);
 		access.couchcraft$setClickCount(access.couchcraft$clickCount() + 1);
+	}
+
+	private void press(final Options options, final PadAction action) {
+		press(KEYS.get(action).apply(options));
 		this.holding.add(action);
 	}
 
@@ -84,6 +131,8 @@ final class WorldControls {
 
 	void releaseAll(final Options options) {
 		Set.copyOf(this.holding).forEach(action -> this.release(options, action));
+		this.releaseTapped();
+		this.wheel.close();
 	}
 
 	/** To the next hotbar slot, or the next entry of the spectator menu. */
@@ -96,8 +145,12 @@ final class WorldControls {
 		}
 	}
 
+	private static Stick lookStick(final Gamepad pad, final ControlSettings controls) {
+		return controls.swapSticks ? pad.leftStick() : pad.rightStick();
+	}
+
 	private static void look(final LocalPlayer player, final Gamepad pad, final ControlSettings controls, final float seconds) {
-		Stick stick = controls.swapSticks ? pad.leftStick() : pad.rightStick();
+		Stick stick = lookStick(pad, controls);
 		float x = PadMath.curve(stick.x(), controls.stickDeadzone);
 		float y = PadMath.curve(stick.y(), controls.stickDeadzone);
 		if (x == 0.0F && y == 0.0F) {

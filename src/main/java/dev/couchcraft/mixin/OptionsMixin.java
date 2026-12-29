@@ -1,7 +1,12 @@
 package dev.couchcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.input.ModKeys;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -20,7 +25,18 @@ public abstract class OptionsMixin {
 	private static boolean couchcraft$broadcasting;
 
 	@Shadow
+	@Final
+	public KeyMapping[] keyMappings;
+
+	@Shadow
 	public abstract void broadcastOptions();
+
+	/** Fabric API adds those of the other mods at the start of {@code load}. */
+	@WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Options;load()V"))
+	private void couchcraft$tellModKeysApart(final Options instance, final Operation<Void> original) {
+		ModKeys.setMinecrafts(this.keyMappings);
+		original.call(instance);
+	}
 
 	@Inject(method = "broadcastOptions", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$everyoneSendsOptions(final CallbackInfo ci) {
