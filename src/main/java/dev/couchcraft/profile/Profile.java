@@ -17,6 +17,8 @@ public final class Profile {
 	long lastPlayed;
 	/** Null while this profile hasn't changed any. */
 	@Nullable ControlSettings controls;
+	/** See {@link Skins}. Null for the one Minecraft gives them. */
+	@Nullable String skin;
 	/** Whoever plays with it has been shown what each button does. */
 	boolean knowsController;
 
@@ -31,6 +33,7 @@ public final class Profile {
 		copy.lastPlayed = this.lastPlayed;
 		copy.controls = this.controls;
 		copy.knowsController = this.knowsController;
+		copy.skin = this.skin;
 		return copy;
 	}
 
@@ -48,6 +51,10 @@ public final class Profile {
 
 	public long lastPlayed() {
 		return this.lastPlayed;
+	}
+
+	public @Nullable String skin() {
+		return this.skin;
 	}
 
 	public boolean knowsController() {

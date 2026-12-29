@@ -4,6 +4,7 @@ import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.gui.CraftScreen;
 import dev.couchcraft.input.PadButton;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -39,7 +40,7 @@ final class CraftingSuite extends Suite {
 			Harness.command("give " + Players.name(1) + " minecraft:oak_log 6");
 		});
 		this.tap(700L, this.pad, PadButton.DPAD_LEFT, "P2 opens the list");
-		this.at(500L, "check it's the list", () -> check("craft-button", Players.get(1).gui.screen() instanceof CraftScreen, "P2 screen " + Players.get(1).gui.screen()));
+		this.at(500L, "check it's the list", () -> checkList("craft-button"));
 		this.capture(100L, "f01-first-logs");
 		this.press(this.pad, 1, name(Items.OAK_PLANKS));
 		this.at(300L, "check there are planks", () -> checkCount("makes-one", Items.OAK_PLANKS, 4));
@@ -73,7 +74,7 @@ final class CraftingSuite extends Suite {
 			Harness.command("give " + Players.name(1) + " minecraft:cobblestone 3");
 		});
 		this.openTable();
-		this.at(300L, "check it's the list", () -> check("table-opens-list", Players.get(1).gui.screen() instanceof CraftScreen, "P2 screen " + Players.get(1).gui.screen()));
+		this.at(300L, "check it's the list", () -> checkList("table-opens-list"));
 		this.press(this.pad, 1, name(Items.STONE_PICKAXE));
 		this.capture(300L, "f03-pickaxe");
 		this.at(0L, "check there is a pickaxe", () -> {
@@ -114,6 +115,11 @@ final class CraftingSuite extends Suite {
 			this.pad.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
 			Harness.holdUntil("P2's table", 10_000L, () -> Players.get(1).gui.screen() != null);
 		});
+	}
+
+	private static void checkList(final String name) {
+		Screen screen = Players.get(1).gui.screen();
+		check(name, screen instanceof CraftScreen, "P2 screen " + screen);
 	}
 
 	private static Component name(final Item item) {

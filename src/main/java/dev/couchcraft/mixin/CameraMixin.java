@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Camera.class)
 public abstract class CameraMixin {
 	@ModifyExpressionValue(
-		method = {"createCullFrustum", "calculateFov", "getMaxZoom", "calculateFogType"}, at = @At(value = "INVOKE", target = "Ljava/lang/Integer;intValue()I"), require = 4
+		method = {"createCullFrustum", "calculateFov", "getMaxZoom", "calculateFogType"},
+		at = @At(value = "INVOKE", target = "Ljava/lang/Integer;intValue()I"),
+		require = 4
 	)
 	private int couchcraft$ownFov(final int fov) {
 		PlayerContext player = Couch.current();

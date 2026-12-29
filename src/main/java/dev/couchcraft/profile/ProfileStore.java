@@ -143,6 +143,7 @@ final class ProfileStore {
 		profile.lastDevice = json.has("lastDevice") ? json.get("lastDevice").getAsString() : null;
 		profile.lastPlayed = json.has("lastPlayed") ? json.get("lastPlayed").getAsLong() : 0L;
 		profile.controls = json.has("controls") ? controlsFromJson(json.get("controls")) : null;
+		profile.skin = json.has("skin") ? json.get("skin").getAsString() : null;
 		profile.knowsController = json.has("knowsController") && json.get("knowsController").getAsBoolean();
 		return profile;
 	}
@@ -167,6 +168,10 @@ final class ProfileStore {
 		json.addProperty("id", profile.id.toString());
 		json.addProperty("name", profile.name);
 		json.addProperty("knowsController", profile.knowsController);
+		if (profile.skin != null) {
+			json.addProperty("skin", profile.skin);
+		}
+
 		if (profile.lastDevice != null) {
 			json.addProperty("lastDevice", profile.lastDevice);
 		}

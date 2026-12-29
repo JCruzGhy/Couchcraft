@@ -20,6 +20,7 @@
 		"OptionsMixin",
 		"PauseScreenMixin",
 		"PacketProcessorMixin",
+		"PlayerInfoMixin",
 		"PostChainCacheMixin",
 		"ScreenshotMixin",
 		"SDLEventHandlerMixin",
@@ -41,6 +42,7 @@
 		"access.MinecraftAccessor",
 		"access.MouseHandlerAccessor",
 		"access.ParticleEngineAccessor",
+		"access.SkinManagerAccessor",
 		"access.ToggleKeyMappingAccessor"
 	],
 	"injectors": {

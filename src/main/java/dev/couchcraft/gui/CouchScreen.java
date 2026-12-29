@@ -113,6 +113,11 @@ public final class CouchScreen extends OptionsSubScreen {
 		controls.active = !player.isChoosing();
 		this.list.addSmall(controls, Couch.isSplit() ? this.screenButton(player) : null);
 
+		Profile profile = player.profile();
+		if (profile != null) {
+			this.list.addSmall(button(Component.translatable("couchcraft.settings.skin"), () -> this.minecraft.gui.setScreen(new SkinScreen(this, profile))), null);
+		}
+
 		this.refreshers.add(() -> {
 			name.setMessage(playerLabel(player));
 			selector.setValue(Optional.ofNullable(player.pad));

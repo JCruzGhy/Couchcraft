@@ -33,7 +33,8 @@ public final class GoToScreen extends Screen {
 		this.addRenderableWidget(title);
 		for (PlayerContext destination : destinations) {
 			y += ROW;
-			this.addRenderableWidget(button(destination.tag().append("  ").append(Component.literal(destination.name()).withColor(0xFFFFFF)), left, y, () -> this.go(destination)));
+			Component name = destination.tag().append("  ").append(Component.literal(destination.name()).withColor(0xFFFFFF));
+			this.addRenderableWidget(button(name, left, y, () -> this.go(destination)));
 		}
 
 		this.addRenderableWidget(button(CommonComponents.GUI_CANCEL, left, y + ROW, this::onClose));

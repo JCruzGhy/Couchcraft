@@ -2,6 +2,7 @@ package dev.couchcraft.dev;
 
 import static dev.couchcraft.dev.Checks.check;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.ScreenLayout;
@@ -9,17 +10,25 @@ import dev.couchcraft.context.ThreePlayerLayout;
 import dev.couchcraft.context.Viewport;
 import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.input.PadButton;
+import dev.couchcraft.profile.Skins;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 import org.lwjgl.sdl.SDLGamepad;
 
 /** What each player has of their own, what they feel in their controller, and how they share the window and find each other. */
 final class TogetherSuite extends Suite {
 	private static final int LEFT_TRIGGER = SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
 	private static final int RIGHT_TRIGGER = SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+
+	private static final String SKIN = "couch-test.png";
 
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
 	private final VirtualPad host = new VirtualPad("Virtual Pad B");
@@ -33,6 +42,7 @@ final class TogetherSuite extends Suite {
 	void write() {
 		this.join(this.pad);
 		this.ownOptions();
+		this.ownSkin();
 		this.vibration();
 		this.goingToP1();
 		this.threePlayers();
@@ -73,19 +83,60 @@ final class TogetherSuite extends Suite {
 		this.capture(300L, "t02-wider-view");
 	}
 
+	/** One of the game's, and then an image of their own. */
+	private void ownSkin() {
+		this.at(100L, "an image in the folder", TogetherSuite::saveSkin);
+		this.openCouchScreen();
+		this.press(this.pad, 1, Component.translatable("couchcraft.settings.skin"));
+		this.press(this.pad, 1, Component.literal("wide/zuri"));
+		this.capture(300L, "t07-skins");
+		this.at(0L, "check P1 sees it", () -> checkSkin("skin-of-the-game", "entity/player/wide/zuri", PlayerModelType.WIDE));
+		this.press(this.pad, 1, Component.literal(SKIN));
+		this.at(500L, "check P1 sees it", () -> checkSkin("skin-of-their-own", "skins/", PlayerModelType.SLIM));
+		for (int menu = 1; menu <= 3; menu++) {
+			this.tap(200L, this.pad, PadButton.B, "P2 goes back");
+		}
+
+		this.at(300L, "P2 in front of P1", () -> {
+			String p1 = Players.name(0);
+			Harness.command("execute at " + p1 + " rotated as " + p1 + " run tp " + Players.name(1) + " ^ ^ ^3 facing entity " + p1);
+		});
+		this.capture(700L, "t08-own-skin");
+	}
+
+	/** All of one color, with thin arms. */
+	private static void saveSkin() {
+		try (NativeImage image = new NativeImage(64, 64, true)) {
+			image.fillRect(0, 0, 64, 64, 0xFF20C0A0);
+			image.fillRect(54, 20, 2, 12, 0);
+			Files.createDirectories(Skins.folder());
+			image.writeToFile(Skins.folder().resolve(SKIN));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	/** In P1's world, where P2 is just another player. */
+	private static void checkSkin(final String name, final String texture, final PlayerModelType model) {
+		PlayerSkin skin = Players.get(0).player().connection.getPlayerInfo(Players.get(1).profileId()).getSkin();
+		String path = skin.body().texturePath().getPath();
+		check(name, path.contains(texture) && skin.model() == model, "P2 wears " + path + ", " + skin.model());
+	}
+
 	private void vibration() {
-		this.at(300L, "P2 in survival, on dirt", () -> {
+		this.at(300L, "P2 in survival, on wood, which takes three seconds", () -> {
 			Harness.command("gamemode survival " + Players.name(1));
 			Harness.command("effect give " + Players.name(1) + " minecraft:resistance infinite 4 true");
-			Harness.command("execute as " + Players.name(1) + " at @s run tp @s ~ ~ ~ 0 90");
-			Harness.command("execute at " + Players.name(1) + " run fill ~-1 ~-3 ~-1 ~1 ~-1 ~1 minecraft:dirt");
+			// Up where nothing else can hurt them.
+			Harness.command("execute as " + Players.name(1) + " at @s run tp @s ~ 200 ~ 0 90");
+			Harness.command("execute at " + Players.name(1) + " run fill ~-1 ~-3 ~-1 ~1 ~-1 ~1 minecraft:oak_planks");
 		});
-		this.at(700L, "forget what was felt", this.pad::takeVibration);
+		this.at(1_000L, "forget what was felt", this.pad::takeVibration);
 		this.at(100L, "P2 stands still", () -> {});
 		this.at(400L, "check it doesn't vibrate", () -> this.checkVibration("still", 0.0F, 0.0F));
 		this.at(0L, "P2 mines", () -> this.pad.trigger(RIGHT_TRIGGER, true));
 		this.at(400L, "check it's felt", () -> this.checkVibration("mining", 0.1F, 0.25F));
-		this.at(900L, "check the block breaking is felt more", () -> {
+		this.at(3_200L, "check the block breaking is felt more", () -> {
 			this.pad.trigger(RIGHT_TRIGGER, false);
 			this.checkVibration("block-breaks", 0.3F, 0.4F);
 		});
@@ -156,7 +207,9 @@ final class TogetherSuite extends Suite {
 		});
 		this.tap(500L, this.pad, PadButton.START, "P2 pauses");
 		this.press(this.pad, 1, Component.translatable("couchcraft.goto.several"));
-		this.goTo(this.pad, 1, "P2 goes to P3's name", widgets -> widgets.stream().filter(widget -> widget.getMessage().getString().endsWith(Players.name(2))).findFirst());
+		this.goTo(this.pad, 1, "P2 goes to P3's name", widgets -> widgets.stream()
+			.filter(widget -> widget.getMessage().getString().endsWith(Players.name(2)))
+			.findFirst());
 		this.tap(50L, this.pad, PadButton.A, "P2 presses A on it");
 		this.at(1_000L, "check P2 is with P3", () -> checkTogether("goes-to-p3", 1, 2));
 		this.at(100L, "P1's layout again", () -> {

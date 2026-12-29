@@ -51,6 +51,11 @@ public final class Profiles {
 		return sorted;
 	}
 
+	/** The one that saves under that ID, if any. */
+	public @Nullable Profile byId(final UUID id) {
+		return this.profiles.stream().filter(profile -> profile.id.equals(id)).findFirst().orElse(null);
+	}
+
 	/** The player currently using {@code profile}, if any. */
 	public static @Nullable PlayerContext playerUsing(final Profile profile) {
 		return Couch.contexts().stream().filter(player -> player.profile() != null && player.profile().id.equals(profile.id)).findFirst().orElse(null);
@@ -188,6 +193,22 @@ public final class Profiles {
 		}
 
 		profile.controls = changed.controls;
+		return null;
+	}
+
+	/** Also while someone plays with it: everyone sees it straight away. */
+	public @Nullable Component changeSkin(final Profile profile, final String skin) {
+		if (!this.profiles.contains(profile)) {
+			return Component.translatable("couchcraft.profiles.removed");
+		}
+
+		Profile changed = profile.copy();
+		changed.skin = skin;
+		if (!ProfileStore.save(this.path, null, this.replacing(profile, changed))) {
+			return saveFailure();
+		}
+
+		profile.skin = skin;
 		return null;
 	}
 
