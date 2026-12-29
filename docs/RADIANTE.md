@@ -30,7 +30,8 @@ Ruido: cuánto cambia la imagen de un fotograma a otro sin que se mueva nada, de
 | Flux solo, suelo al sol | 0,01 | 0,04 |
 | Flux solo, habitación cerrada con antorchas | 0,77 | 0,46 |
 
-Con dos jugadores a 1440p va a 23 FPS, también con Flux. La gráfica solo necesita 2,3 ms por vista: el resto del tiempo es el procesador.
+Con el Radiante original, dos jugadores a 1440p van a 23 FPS, también con Flux. La gráfica solo necesita 2,3 ms por vista: el resto del tiempo es el
+procesador. Lo medido desde entonces, en el [estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
 
 Sin medir: dos jugadores a 4K, exteriores de noche, agua, lluvia y una partida larga.
 
@@ -38,11 +39,12 @@ Sin medir: dos jugadores a 4K, exteriores de noche, agua, lluvia y una partida l
 
 Los números son los del plan común, así que faltan los que solo tocan Radiante.
 
-- [ ] **0. Una prueba fija** que mida FPS y ruido en el mismo sitio, con uno y con dos jugadores.
-  Terminado cuando repetirla dos veces dé lo mismo.
-- [ ] **1. `compat/radiante`.** Llama a Radiante al cambiar de jugador, al entrar y al salir (`ContextCompat`). Lo busca por su nombre: Couchcraft compila
+- [x] **0. Una prueba fija** que mide FPS y ruido en el mismo sitio, con uno y con dos jugadores: `-PcouchSuite=radiante`. Repetida, con dos jugadores da
+  lo mismo. Con uno varía más, así que para eso está la parte `alone`.
+- [x] **1. `compat/radiante`.** Llama a Radiante al cambiar de jugador, al entrar y al salir (`ContextCompat`). Lo busca por su nombre: Couchcraft compila
   y funciona sin él, y avisa si el instalado es el original, que no vale para dos.
-  Terminado cuando dos jugadores juntos pasen de 60 FPS a 4K con Flux solo. Depende también de Radiante.
+  Con los cambios de Radiante, dos jugadores juntos van a 65 FPS a 4K con Flux solo. A 1440p, de 17 a 102.
+  - [ ] El aviso solo sale en el registro. Falta que lo vean los jugadores.
 - [ ] **4. Una partida normal.** Entrar, salir y cambiar el reparto de la pantalla, en `endurance`. Decidir qué hacer si alguien entra con PT puesto.
 - [ ] **5. Que quede comprobado.** Una ronda con Radiante en `matrix`, cuatro jugadores y una tarde con mandos de verdad.
 - [ ] **6. El resto de los mods,** uno a uno y con dos jugadores: contenido, Continuity, ETF, EMF y Fresh Animations, ImmediatelyFast, Entity Culling,
