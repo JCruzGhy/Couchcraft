@@ -1,8 +1,11 @@
 {
 	"couchcraft.menu.title": "Cooperativo local",
+	"couchcraft.title.continue": "Continuar · %s",
 	"couchcraft.menu.open": "Cooperativo local…",
 
 	"couchcraft.hint.join": "Mando: %s para entrar · %s para jugar como P1",
+	"couchcraft.hint.join_early": "Mando: %s para entrar al abrir el mundo",
+	"couchcraft.hint.waiting": "Mandos esperando para entrar: %s",
 	"couchcraft.hint.p1": "Mando: %s para jugar como P1",
 	"couchcraft.hint.resume": "Mando: %s para jugar como %s · %s para jugar como P1",
 

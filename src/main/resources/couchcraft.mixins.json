@@ -24,6 +24,7 @@
 		"ServerPlayerMixin",
 		"SoundEngineMixin",
 		"TextInputManagerMixin",
+		"TitleScreenMixin",
 		"TutorialMixin",
 		"WinScreenMixin",
 		"WindowMixin",

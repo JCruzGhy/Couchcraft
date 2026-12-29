@@ -1,8 +1,11 @@
 {
 	"couchcraft.menu.title": "Couch Co-op",
+	"couchcraft.title.continue": "Continue · %s",
 	"couchcraft.menu.open": "Couch Co-op…",
 
 	"couchcraft.hint.join": "Controller: %s to join · %s to play as P1",
+	"couchcraft.hint.join_early": "Controller: %s to join when the world opens",
+	"couchcraft.hint.waiting": "Controllers waiting to join: %s",
 	"couchcraft.hint.p1": "Controller: %s to play as P1",
 	"couchcraft.hint.resume": "Controller: %s to play as %s · %s to play as P1",
 

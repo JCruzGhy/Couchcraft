@@ -13,6 +13,7 @@ import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -75,7 +76,7 @@ public final class CouchHud {
 		}
 
 		drawBadge(graphics, minecraft, context);
-		if (context.primary && minecraft.level != null && CouchConfig.get().showJoinHint) {
+		if (context.primary && CouchConfig.get().showJoinHint) {
 			drawHint(graphics, minecraft, context);
 		}
 
@@ -92,10 +93,15 @@ public final class CouchHud {
 		}
 	}
 
+	/** The title screen has the version and the copyright notice at the very bottom. */
+	private static int bottom(final GuiGraphicsExtractor graphics, final Minecraft minecraft) {
+		return graphics.guiHeight() - (minecraft.gui.screen() instanceof TitleScreen ? 10 : 0);
+	}
+
 	/** What their buttons do right now, in the bottom left corner: below the chat, and beside inventories. */
 	private static void drawButtons(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final PlayerContext context) {
 		List<ButtonHints.Hint> hints = ButtonHints.of(minecraft, context);
-		int y = graphics.guiHeight() - 2 - hints.size() * BUTTON_ROW;
+		int y = bottom(graphics, minecraft) - 2 - hints.size() * BUTTON_ROW;
 		for (ButtonHints.Hint hint : hints) {
 			String symbol = hint.button().symbol(context.pad.brand());
 			int right = 4 + Math.max(BUTTON_ROW, minecraft.font.width(symbol) + 5);
@@ -136,6 +142,10 @@ public final class CouchHud {
 
 		String start = PadButton.START.symbol(free.brand());
 		String back = PadButton.BACK.symbol(free.brand());
+		if (minecraft.level == null || PadOwners.isWorldLoading(minecraft)) {
+			return hintBeforeTheWorld(minecraft, primary, start);
+		}
+
 		PlayerContext waiting = PadOwners.guestWaitingFor(free);
 		if (waiting != null) {
 			return Component.translatable("couchcraft.hint.resume", start, waiting.name(), back);
@@ -146,6 +156,16 @@ public final class CouchHud {
 		}
 
 		return primary.pad == null ? Component.translatable("couchcraft.hint.p1", back) : null;
+	}
+
+	private static @Nullable Component hintBeforeTheWorld(final Minecraft minecraft, final PlayerContext primary, final String start) {
+		long waiting = Gamepads.connected().stream().filter(Gamepad::isWaitingToJoin).count();
+		if (waiting > 0L) {
+			return Component.translatable("couchcraft.hint.waiting", waiting);
+		}
+
+		// Until P1 has a controller, the first one to press something is theirs.
+		return primary.pad != null || PadOwners.isWorldLoading(minecraft) ? Component.translatable("couchcraft.hint.join_early", start) : null;
 	}
 
 	/** In the bottom right corner, on as many lines as it takes to stay clear of the hotbar. */
@@ -159,7 +179,7 @@ public final class CouchHud {
 		List<FormattedCharSequence> lines = minecraft.font.split(hint, room);
 		float pulse = 0.65F + 0.35F * (float)Math.sin(System.currentTimeMillis() / 400.0);
 		int color = ARGB.color(Math.round(pulse * 255.0F), 0xFFFFFF);
-		int y = graphics.guiHeight() - HINT_MARGIN - lines.size() * minecraft.font.lineHeight;
+		int y = bottom(graphics, minecraft) - HINT_MARGIN - lines.size() * minecraft.font.lineHeight;
 		for (FormattedCharSequence line : lines) {
 			int x = graphics.guiWidth() - HINT_MARGIN - minecraft.font.width(line);
 			graphics.text(minecraft.font, line, x, y, color, true);

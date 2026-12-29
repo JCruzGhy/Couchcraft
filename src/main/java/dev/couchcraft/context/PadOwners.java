@@ -6,6 +6,9 @@ import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+import net.minecraft.client.gui.screens.Screen;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -40,6 +43,12 @@ public final class PadOwners {
 		}
 	}
 
+	/** Whether a world of our own is on its way, from the moment it was chosen until P1 is in it. */
+	public static boolean isWorldLoading(final Minecraft minecraft) {
+		Screen screen = minecraft.gui.screen();
+		return screen instanceof LevelLoadingScreen || minecraft.level == null && (minecraft.hasSingleplayerServer() || screen instanceof GenericMessageScreen);
+	}
+
 	private static void offer(final Minecraft minecraft, final Gamepad pad) {
 		PlayerContext loser = whoLost(Couch.contexts(), pad.deviceKey());
 		if (loser != null) {
@@ -48,8 +57,17 @@ public final class PadOwners {
 		}
 
 		PlayerContext primary = Couch.primary();
+		boolean loading = isWorldLoading(minecraft);
 		boolean inCouchWorld = minecraft.player != null && minecraft.hasSingleplayerServer();
-		if (pad.pressed(PadButton.START) && inCouchWorld) {
+		if (minecraft.player != null && !loading && pad.isWaitingToJoin()) {
+			pad.setWaitingToJoin(false);
+			if (inCouchWorld) {
+				Guests.beginJoin(minecraft, pad);
+			}
+		} else if (pad.pressed(PadButton.START) && (loading || minecraft.level == null && primary.pad != null)) {
+			// They come in as soon as there is a world. Pressing it again changes their mind.
+			pad.setWaitingToJoin(!pad.isWaitingToJoin());
+		} else if (pad.pressed(PadButton.START) && inCouchWorld) {
 			PlayerContext waiting = LostControllers.waitingFor().orElse(guestWaitingFor(pad));
 			if (waiting != null) {
 				attach(waiting, pad);
