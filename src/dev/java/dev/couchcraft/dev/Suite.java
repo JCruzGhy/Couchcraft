@@ -10,6 +10,7 @@ abstract class Suite extends Steps {
 		String name = System.getProperty("couchcraft.devSuite", "session");
 		return switch (name) {
 			case "session" -> new SessionSuite();
+			case "controllers" -> new ControllersSuite();
 			case "gameplay" -> new GameplaySuite();
 			case "shaders" -> new ShadersSuite();
 			default -> throw new IllegalArgumentException("No suite called " + name);

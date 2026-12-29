@@ -10,13 +10,10 @@ import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.dev.mixin.MouseButtonAccessor;
-import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.NameEntryScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
-import dev.couchcraft.input.PadAction;
-import dev.couchcraft.input.PadBrand;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.UUID;
@@ -225,7 +222,6 @@ final class SessionSuite extends Suite {
 			this.hostOnAController();
 			this.settings();
 			this.profiles();
-			this.controls();
 		}
 
 		private void rejoining() {
@@ -326,29 +322,6 @@ final class SessionSuite extends Suite {
 				Players.as(1, minecraft -> minecraft.pauseGame(false));
 			});
 			this.capture(1_000L, "15-guest-pause");
-		}
-
-		private void controls() {
-			this.at(500L, "P2 opens their controls", () -> Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile)));
-			this.at(300L, "and turns the rumble off", () -> Players.click(1, CommonComponents.optionNameValue(
-				Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_ON
-			)));
-			this.capture(300L, "16-guest-controls");
-			this.at(300L, "P2 chooses another button to jump", () -> Players.click(1, CommonComponents.optionNameValue(
-				PadAction.JUMP.label(), Component.literal(PadButton.A.symbol(PadBrand.XBOX))
-			)));
-			this.capture(300L, "17-guest-chooses-a-button");
-			// P1 and P2 swapped controllers before, so the third is P2's.
-			this.tap(300L, this.third, PadButton.DPAD_LEFT, "D-pad left");
-			this.at(300L, "P2 closes them", () -> Players.openScreen(1, null));
-			this.at(100L, "check only P2 changed", () -> check(
-				"own-controls", !Players.get(1).controls().rumble && Players.get(0).controls().rumble, "P2 doesn't rumble and P1 does"
-			));
-			this.at(300L, "P2 holds D-pad left", () -> this.third.button(PadButton.DPAD_LEFT, true));
-			this.at(300L, "check P2 jumps with it", () -> {
-				this.third.button(PadButton.DPAD_LEFT, false);
-				check("own-jump-button", Players.get(1).player().input.keyPresses.jump(), "P2 jumps with D-pad left");
-			});
 		}
 	}
 

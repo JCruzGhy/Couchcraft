@@ -1,0 +1,78 @@
+package dev.couchcraft.input;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.client.gui.components.AbstractScrollArea;
+import net.minecraft.client.gui.components.AbstractStringWidget;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenAxis;
+import net.minecraft.client.gui.navigation.ScreenDirection;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.Screen;
+
+/**
+ * What the D-pad can take the cursor to in a menu. Vanilla has something like it for the arrow keys, but it moves the keyboard
+ * focus, which would leave P1 typing nowhere, and it doesn't know where the cursor is.
+ */
+final class MenuTargets {
+	private MenuTargets() {
+	}
+
+	/** The place of everything that can be clicked, and can be seen whole. */
+	static List<ScreenRectangle> visibleIn(final Screen screen) {
+		List<ScreenRectangle> targets = new ArrayList<>();
+		addFrom(screen, screen.getRectangle(), targets);
+		return targets;
+	}
+
+	private static void addFrom(final ContainerEventHandler container, final ScreenRectangle visible, final List<ScreenRectangle> targets) {
+		for (GuiEventListener child : container.children()) {
+			ScreenRectangle place = child.getRectangle();
+			if (child instanceof AbstractWidget widget && !widget.isActive() || child instanceof AbstractStringWidget) {
+				continue;
+			}
+
+			if (child instanceof ContainerEventHandler inner) {
+				// The widgets of a row stay where they were last drawn, so only the row knows if it has been scrolled away.
+				if (visible.intersects(place)) {
+					addFrom(inner, inner instanceof AbstractScrollArea ? place : visible, targets);
+				}
+			} else if (visible.encompasses(place) && place.width() > 0) {
+				targets.add(place);
+			}
+		}
+	}
+
+	static Optional<AbstractScrollArea> listAt(final Screen screen, final int x, final int y) {
+		return screen.children()
+			.stream()
+			.filter(AbstractScrollArea.class::isInstance)
+			.map(AbstractScrollArea.class::cast)
+			.filter(list -> list.getRectangle().containsPoint(x, y))
+			.findFirst();
+	}
+
+	/** The nearest target in that direction from a point, or from the target it is on. Those straight ahead go first, in reading order. */
+	static Optional<ScreenRectangle> next(final List<ScreenRectangle> targets, final int x, final int y, final ScreenDirection direction) {
+		ScreenRectangle from = targets.stream().filter(target -> target.containsPoint(x, y)).findFirst().orElse(new ScreenRectangle(x, y, 1, 1));
+		ScreenAxis across = direction.getAxis().orthogonal();
+		return targets.stream()
+			.filter(target -> gapAhead(from, target, direction) > 0)
+			.min(Comparator.comparingInt(target -> gapAhead(from, target, direction) + 2 * gapBetween(from, target, across)));
+	}
+
+	/** How far {@code target} starts after {@code from} ends. Zero or less if it isn't ahead. */
+	private static int gapAhead(final ScreenRectangle from, final ScreenRectangle target, final ScreenDirection direction) {
+		int gap = target.getBoundInDirection(direction.getOpposite()) - from.getBoundInDirection(direction);
+		return direction.isPositive() ? gap : -gap;
+	}
+
+	/** How far apart they are to the sides, or zero if one is straight ahead of the other. */
+	private static int gapBetween(final ScreenRectangle from, final ScreenRectangle target, final ScreenAxis axis) {
+		return Math.max(0, Math.max(gapAhead(from, target, axis.getPositive()), gapAhead(from, target, axis.getNegative())));
+	}
+}

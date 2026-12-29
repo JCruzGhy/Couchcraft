@@ -88,7 +88,7 @@ The menus follow Minecraft's language, in English or Spanish.
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
 | Perspective · Swap hands | D-pad ↑ · D-pad ↓ |
-| **In menus** | Stick moves a cursor, A click, X shift-click, Y right-click, B back, D-pad nudges one slot |
+| **In menus** | Stick moves a cursor, A click, X shift-click, Y right-click, B back, D-pad jumps to the next button or slot |
 | **Leave the game** | Hold BACK + START |
 
 **Player 1** can play on keyboard and mouse, a controller, or both at once. Press **BACK** on any free
@@ -278,6 +278,9 @@ shader suites share marked arena worlds. Use `-PcouchWorld` and `-PcouchGuests` 
 joining, walking, looking, menus, two-, three- and four-player layouts, death, the Nether, resizing, leaving, the host
 quitting, rejoining, P1 on a controller, switching controllers and the settings screen. It writes captures to
 `run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
+
+Add `-PcouchSuite=controllers` for a short script of what P2 can do with a controller and nothing else: choosing a profile
+with the D-pad and changing their controls.
 
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and

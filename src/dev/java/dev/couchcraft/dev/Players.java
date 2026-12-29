@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.MenuControls;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.function.Consumer;
@@ -94,6 +95,21 @@ final class Players {
 			.findFirst()
 			.orElseThrow(() -> new IllegalStateException("No button says " + text.getString()))
 			.onPress(new KeyEvent(InputConstants.KEY_RETURN, SDLKeycode.SDLK_RETURN, 0, false)));
+	}
+
+	/** What the button under their controller's cursor says. */
+	static String textUnderCursor(final int slot) {
+		String[] text = {"nothing"};
+		as(slot, minecraft -> {
+			MenuControls menu = get(slot).controller.menu();
+			int x = (int)menu.cursorGuiX(minecraft.getWindow());
+			int y = (int)menu.cursorGuiY(minecraft.getWindow());
+			buttons(minecraft.gui.screen())
+				.filter(button -> button.getRectangle().containsPoint(x, y))
+				.findFirst()
+				.ifPresent(button -> text[0] = button.getMessage().getString());
+		});
+		return text[0];
 	}
 
 	private static Stream<AbstractButton> buttons(final GuiEventListener widget) {

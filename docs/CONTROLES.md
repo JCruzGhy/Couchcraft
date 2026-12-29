@@ -46,7 +46,7 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | Botón | Acción |
 | --- | --- |
 | Stick izquierdo | Mover el cursor |
-| Cruceta | Mover el cursor una casilla |
+| Cruceta | Ir al botón o a la casilla de al lado |
 | **A** | Clic (mantener para arrastrar) |
 | **X** | Mayús + clic: mover el montón entero |
 | **Y** | Clic derecho: coger la mitad o dejar uno |
