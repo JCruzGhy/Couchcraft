@@ -23,6 +23,7 @@ public final class PadController {
 	private long lastFrameNanos = Util.getNanos();
 	private long leaveHeldSince = NOT_HELD;
 	private int lastHurtTime;
+	private @Nullable Gamepad lastPad;
 
 	public PadController(final PlayerContext player) {
 		this.player = player;
@@ -38,8 +39,15 @@ public final class PadController {
 		float seconds = Math.clamp((now - this.lastFrameNanos) / 1.0E9F, 0.0F, 0.1F);
 		this.lastFrameNanos = now;
 		Gamepad pad = this.player.pad;
-		if (pad == null) {
+		// Assignment can change from another player's menu. Release only once our own context is live.
+		if (pad != this.lastPad) {
+			this.lastPad = pad;
+			this.leaveHeldSince = NOT_HELD;
 			this.world.releaseAll(minecraft.options);
+			this.menu.release(minecraft);
+		}
+
+		if (pad == null) {
 			return;
 		}
 

@@ -65,6 +65,19 @@ public final class MenuControls {
 		}
 	}
 
+	/** End a drag even if the old controller will never report another button event. */
+	void release(final Minecraft minecraft) {
+		if (this.heldButton != NONE && this.screen != null && this.screen == minecraft.gui.screen()) {
+			int button = this.heldButton == Gamepad.Y ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
+			int modifiers = this.heldButton == Gamepad.X ? InputConstants.MOD_SHIFT : 0;
+			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(button, modifiers), InputConstants.RELEASE);
+		}
+
+		this.heldButton = NONE;
+		this.pendingScroll = 0.0;
+		this.close();
+	}
+
 	/** Back in the world. */
 	void close() {
 		this.screen = null;

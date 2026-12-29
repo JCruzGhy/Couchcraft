@@ -16,6 +16,14 @@ public final class PadOwners {
 	}
 
 	static void update(final Minecraft minecraft) {
+		// SDL can report a replacement with START already down in the same poll as the loss.
+		for (PlayerContext player : Couch.contexts()) {
+			if (player.pad != null && !player.pad.isConnected()) {
+				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
+				detach(player);
+			}
+		}
+
 		for (Gamepad pad : Gamepads.connected()) {
 			if (pad.isActive()) {
 				// Vanilla only counts keyboard/mouse as activity and throttles to 30 (then 10) FPS when "AFK".
@@ -24,13 +32,6 @@ public final class PadOwners {
 
 			if (pad.owner() == null) {
 				offer(minecraft, pad);
-			}
-		}
-
-		for (PlayerContext player : Couch.contexts()) {
-			if (player.pad != null && !player.pad.isConnected()) {
-				LOGGER.info("[Couchcraft] Controller for {} disconnected", player.name);
-				detach(player);
 			}
 		}
 	}

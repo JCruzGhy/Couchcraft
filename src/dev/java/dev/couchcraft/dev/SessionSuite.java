@@ -9,6 +9,7 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
+import dev.couchcraft.dev.mixin.MouseButtonAccessor;
 import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.NameEntryScreen;
 import dev.couchcraft.input.Gamepad;
@@ -116,15 +117,45 @@ final class SessionSuite extends Suite {
 	}
 
 	private void recoveringAController() {
-		this.at(100L, "P2's controller disconnects", this.pad::detach);
+		this.tap(200L, this.pad, Gamepad.Y, "P2 opens the inventory before losing the controller");
+		this.at(500L, "P2 holds X", () -> this.pad.button(Gamepad.X, true));
+		this.at(300L, "unassign the held controller", () -> {
+			check("shift-drag-start", dragging(), "P2 holds shift-click");
+			PadOwners.assign(Players.get(1), null);
+		});
+		this.at(300L, "the mouse button is released without a physical release", () -> {
+			check("shift-drag-ended", !dragging(), "P2 no longer holds shift-click");
+			this.pad.button(Gamepad.X, false);
+		});
+		this.tap(200L, this.pad, Gamepad.START, "P2 claims the same controller");
+		this.at(500L, "P2 holds A", () -> this.pad.button(Gamepad.A, true));
+		this.at(300L, "P2's controller disconnects", () -> {
+			check("drag-start", dragging(), "P2 holds a mouse button");
+			this.pad.detach();
+		});
 		this.at(1_400L, "it connects again, with four players in", () -> {
 			check("lost-pad", Players.get(1).pad == null, "P2 has no pad");
+			check("drag-ended", !dragging(), "P2 no longer holds a mouse button");
 			this.pad.attach();
 		});
 		this.tap(1_000L, this.pad, Gamepad.START, "it presses START");
 		this.at(100L, "check it is P2's again", () -> check(
 			"recovered-pad", Players.get(1).pad != null && Couch.contexts().size() == 4, "P2 has a pad, " + Couch.contexts().size() + " players (expected 4)"
 		));
+		this.tap(300L, this.pad, Gamepad.B, "P2 closes the inventory");
+		this.at(500L, "replace the controller with START already pressed", () -> {
+			this.pad.detach();
+			this.pad.attach();
+			this.pad.button(Gamepad.START, true);
+		});
+		this.at(1_500L, "the replacement gets P2 in a single poll", () -> {
+			this.pad.button(Gamepad.START, false);
+			check("same-poll-reconnect", Players.get(1).pad != null && Players.get(1).pad.isConnected(), "P2 has the replacement");
+		});
+	}
+
+	private static boolean dragging() {
+		return ((MouseButtonAccessor)Players.get(1).mouseHandler).couchcraft$activeButton() != null;
 	}
 
 	private void threePlayers() {
