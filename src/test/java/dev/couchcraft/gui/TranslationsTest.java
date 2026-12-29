@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -17,10 +18,19 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.client.resources.language.ClientLanguage;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.LdcInsnNode;
@@ -92,6 +102,20 @@ class TranslationsTest {
 	@Test
 	void theVariantsOfALanguageShareItsFile() {
 		assertEquals(texts("es_es"), texts("en_us", "es_mx"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"es_mx", "es_ar", "es_es"})
+	void spanishSurvivesEnglishResourcesAndRespectsUserOverrides(final String code, @TempDir final Path root) throws IOException {
+		Path lang = Files.createDirectories(root.resolve("assets/couchcraft/lang"));
+		Files.copy(MOD.findPath("assets/couchcraft/lang/en_us.json").orElseThrow(), lang.resolve("en_us.json"));
+		Files.writeString(lang.resolve(code + ".json"), "{\"couchcraft.profiles.rename\":\"Personalizado\"}");
+		PackLocationInfo info = new PackLocationInfo("test", Component.empty(), PackSource.DEFAULT, Optional.empty());
+		try (var resources = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(new PathPackResources(info, root)))) {
+			ClientLanguage language = ClientLanguage.loadFrom(resources, List.of("en_us", code), false);
+			assertEquals("Nuevo perfil", language.getOrDefault("couchcraft.profiles.new", ""));
+			assertEquals("Personalizado", language.getOrDefault("couchcraft.profiles.rename", ""));
+		}
 	}
 
 	@Test
