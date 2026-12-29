@@ -1,0 +1,120 @@
+package dev.couchcraft.profile;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
+import dev.couchcraft.ConfigFiles;
+import dev.couchcraft.CouchConfig;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+
+/** The profiles file. A world saves each guest under their profile's ID, so losing one here loses the way back to that save. */
+final class ProfileStore {
+	private static final Logger LOGGER = LogUtils.getLogger();
+	private static final int OLD_GUESTS = 3;
+
+	private ProfileStore() {
+	}
+
+	/**
+	 * The profiles in {@code path}, or null if there is no file or it can't be read. An entry that isn't valid is skipped
+	 * without affecting the others. The file itself is never changed here, and it is copied if anything in it was lost.
+	 */
+	static @Nullable List<Profile> read(final Path path) {
+		if (Files.notExists(path)) {
+			return null;
+		}
+
+		List<Profile> profiles = new ArrayList<>();
+		boolean complete = true;
+		try (Reader reader = Files.newBufferedReader(path)) {
+			for (JsonElement element : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("profiles")) {
+				complete &= addIfValid(profiles, element);
+			}
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("[Couchcraft] Could not read {}", path, e);
+			ConfigFiles.backUp(path);
+			return null;
+		}
+
+		if (!complete) {
+			ConfigFiles.backUp(path);
+		}
+
+		return profiles;
+	}
+
+	private static boolean addIfValid(final List<Profile> profiles, final JsonElement element) {
+		try {
+			Profile profile = fromJson(element.getAsJsonObject());
+			if (StringUtil.isValidPlayerName(profile.name) && !profile.name.isBlank() && isNew(profiles, profile)) {
+				profiles.add(profile);
+				return true;
+			}
+		} catch (RuntimeException e) {
+			LOGGER.debug("[Couchcraft] Invalid profile", e);
+		}
+
+		LOGGER.warn("[Couchcraft] Skipped a profile that is invalid or repeated: {}", element);
+		return false;
+	}
+
+	/** Two profiles can't share an ID (they would be one save) nor a name (the server only lets one of them in). */
+	private static boolean isNew(final List<Profile> profiles, final Profile profile) {
+		return profiles.stream().noneMatch(other -> other.id.equals(profile.id) || other.name.equalsIgnoreCase(profile.name));
+	}
+
+	/** The guests of version 0.1.0, which had no profiles, with the names and IDs their saves already use. */
+	static List<Profile> oldGuests(final CouchConfig config, final String hostName) {
+		List<Profile> profiles = new ArrayList<>();
+		for (int slot = 1; slot <= OLD_GUESTS; slot++) {
+			String name = config.guestName(slot, hostName);
+			Profile profile = new Profile(UUIDUtil.createOfflinePlayerUUID(name), name);
+			// Lists show the most recently played first: keep the old order.
+			profile.lastPlayed = OLD_GUESTS - slot;
+			if (isNew(profiles, profile)) {
+				profiles.add(profile);
+			}
+		}
+
+		return profiles;
+	}
+
+	static void write(final Path path, final List<Profile> profiles) {
+		JsonArray array = new JsonArray();
+		profiles.forEach(profile -> array.add(toJson(profile)));
+		JsonObject root = new JsonObject();
+		root.add("profiles", array);
+		ConfigFiles.write(path, root);
+	}
+
+	private static Profile fromJson(final JsonObject json) {
+		Profile profile = new Profile(UUID.fromString(json.get("id").getAsString()), json.get("name").getAsString());
+		profile.lastDevice = json.has("lastDevice") ? json.get("lastDevice").getAsString() : null;
+		profile.lastPlayed = json.has("lastPlayed") ? json.get("lastPlayed").getAsLong() : 0L;
+		return profile;
+	}
+
+	private static JsonObject toJson(final Profile profile) {
+		JsonObject json = new JsonObject();
+		json.addProperty("id", profile.id.toString());
+		json.addProperty("name", profile.name);
+		if (profile.lastDevice != null) {
+			json.addProperty("lastDevice", profile.lastDevice);
+		}
+
+		json.addProperty("lastPlayed", profile.lastPlayed);
+		return json;
+	}
+}

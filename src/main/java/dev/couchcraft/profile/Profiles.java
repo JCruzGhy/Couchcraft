@@ -1,39 +1,27 @@
 package dev.couchcraft.profile;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.ConfigFiles;
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.UUIDUtil;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Guest profiles, stored in {@code config/couchcraft-profiles.json}. The first time it runs it adopts the old
- * {@code guestNames} (Player2..4) with the IDs those players already had, so no existing saves are lost.
+ * Guest profiles, stored in {@code config/couchcraft-profiles.json}. Until that file exists, they are the guests of
+ * version 0.1.0 (Player2..4) with the IDs those players already had, so no existing saves are lost.
  */
 public final class Profiles {
 	public static final int MAX_NAME_LENGTH = 16;
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final List<Profile> PROFILES = new ArrayList<>();
 	private static boolean loaded;
 
@@ -55,7 +43,7 @@ public final class Profiles {
 		}
 
 		for (PlayerContext context : Couch.contexts()) {
-			if (context.profile == profile && !context.isRemoved()) {
+			if (context.profile != null && context.profile.id.equals(profile.id) && !context.isRemoved()) {
 				return context;
 			}
 		}
@@ -179,7 +167,7 @@ public final class Profiles {
 	// ---------------------------------------------------------------- storage
 
 	private static Path path() {
-		return FabricLoader.getInstance().getConfigDir().resolve("couchcraft-profiles.json");
+		return ConfigFiles.path("couchcraft-profiles.json");
 	}
 
 	private static void ensureLoaded() {
@@ -188,72 +176,11 @@ public final class Profiles {
 		}
 
 		loaded = true;
-		Path path = path();
-		if (Files.exists(path)) {
-			try (Reader reader = Files.newBufferedReader(path)) {
-				JsonElement root = JsonParser.parseReader(reader);
-				for (JsonElement element : root.getAsJsonObject().getAsJsonArray("profiles")) {
-					JsonObject json = element.getAsJsonObject();
-					Profile profile = new Profile(UUID.fromString(json.get("id").getAsString()), json.get("name").getAsString());
-					profile.lastDevice = json.has("lastDevice") ? json.get("lastDevice").getAsString() : null;
-					profile.lastPlayed = json.has("lastPlayed") ? json.get("lastPlayed").getAsLong() : 0L;
-					PROFILES.add(profile);
-				}
-
-				return;
-			} catch (IOException | RuntimeException e) {
-				LOGGER.warn("[Couchcraft] Could not read {}; keeping a backup and starting fresh", path, e);
-				try {
-					Files.copy(path, path.resolveSibling("couchcraft-profiles.broken.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-				} catch (IOException ignored) {
-				}
-			}
-		}
-
-		// First run: adopt the old fixed guest names with the IDs their saves already use.
-		long order = 3L;
-		for (String name : CouchConfig.get().guestNames) {
-			if (name != null && name.length() >= 3 && name.length() <= MAX_NAME_LENGTH && name.chars().allMatch(Profiles::isNameChar)) {
-				Profile profile = new Profile(UUIDUtil.createOfflinePlayerUUID(name), name);
-				profile.lastPlayed = order--;
-				PROFILES.add(profile);
-			}
-		}
-
-		save();
+		List<Profile> saved = ProfileStore.read(path());
+		PROFILES.addAll(saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), Minecraft.getInstance().getUser().getName()));
 	}
 
 	private static void save() {
-		JsonArray array = new JsonArray();
-		for (Profile profile : PROFILES) {
-			JsonObject json = new JsonObject();
-			json.addProperty("id", profile.id.toString());
-			json.addProperty("name", profile.name);
-			if (profile.lastDevice != null) {
-				json.addProperty("lastDevice", profile.lastDevice);
-			}
-
-			json.addProperty("lastPlayed", profile.lastPlayed);
-			array.add(json);
-		}
-
-		JsonObject root = new JsonObject();
-		root.add("profiles", array);
-		Path path = path();
-		try {
-			Files.createDirectories(path.getParent());
-			Path temp = path.resolveSibling("couchcraft-profiles.json.tmp");
-			try (Writer writer = Files.newBufferedWriter(temp)) {
-				GSON.toJson(root, writer);
-			}
-
-			Files.move(temp, path, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-		} catch (IOException e) {
-			LOGGER.warn("[Couchcraft] Could not save {}", path, e);
-		}
-	}
-
-	static String normalize(final String name) {
-		return name.toLowerCase(Locale.ROOT);
+		ProfileStore.write(path(), PROFILES);
 	}
 }
