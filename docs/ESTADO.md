@@ -2,14 +2,15 @@
 
 **0.8.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.0` · 29 de diciembre de 2026
 
-**Con Radiante, en estudio.** Sigue faltando jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+**Perfiles y optimización, por empezar.** Sigue faltando jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
 
 ## Cambios de la 0.8.0-beta.1
 
-- **Radiante, en estudio.** Con dos jugadores va a unos 25 FPS y mezcla los mundos si se separan. Con su modo Flux casi no hay ruido y parece que
-  se puede arreglar desde Couchcraft: [medidas y plan de trabajo](RADIANTE.md).
-- **Physics Mod queda para el final** de ese plan.
+- **Lo que viene:** que [cualquiera pueda empezar la partida](PERFILES.md) y [optimizar](#080--perfiles-y-optimización). Es una propuesta, sin hacer.
+- **Radiante va aparte.** Con dos jugadores va a unos 25 FPS y mezcla los mundos si se separan: [medidas y plan de trabajo](RADIANTE.md).
 - Las partidas de prueba se juegan a 2560 × 1440. Los FPS de versiones anteriores son a 1600 × 900 y no se pueden comparar.
+- `gradlew.bat matrix` juega 10 partidas en vez de 21. Las largas para cuatro jugadores se piden con `-PcouchPlayers=4`, y hacen falta antes de
+  publicar una versión: cuatro jugadores tienen que seguir funcionando.
 
 ## Cambios de la 0.7.0-beta.1
 
@@ -295,6 +296,27 @@ Después:
   demás funcionan, con los límites que dice [MODS.md](MODS.md#mapas-inventario-y-otros).
 - [ ] Jugar una tarde con ellos y con mandos de verdad. Es lo único que falta para darla por terminada.
 - [ ] Volver a buscar Macaw's, Alex's Mobs y Caves, Create Fly y Serene Seasons cuando salgan para la 26.4.1.
+
+### 0.8.0 · Perfiles y optimización
+
+**Terminada cuando** cualquiera de los dos abra el mundo compartido con su mando y siga donde lo dejó, y dos jugadores no noten tirones a 4K con
+los mods elegidos.
+
+- [ ] **Perfiles.** [Propuesta y pasos](PERFILES.md).
+- [ ] **Medir donde duele.** Una partida fija que apunte FPS, el 5 % de fotogramas más lentos y la carga de la gráfica: dos jugadores a 4K, con los
+  mods de contenido, criaturas y terreno cargándose.
+- [ ] **Quitar tirones.** Buscar qué hace los fotogramas más lentos y arreglar lo que sea del mod. Mirar si dos jugadores juntos preparan dos
+  veces el mismo terreno, y si se puede evitar sin riesgo.
+- [ ] **Limpiar el código.** Lo repetido, lo que se busca o se copia en cada fotograma y las clases que hacen dos cosas. Sin cambiar nada de lo
+  que se ve, y midiendo antes y después.
+
+Qué esperar: a 4K con Complementary, dos jugadores van a unos 155 FPS, y a 104 con todos los mods que Couchcraft adapta. La gráfica está casi al
+100 %, así que optimizar el mod no subirá esa cifra: puede quitar tirones. Lo que más ahorra es prescindir de Distant Horizons, un tercio.
+Son [medidas](PORTING-26.4.1.md#where-the-time-goes-2026-12-29) en un sitio despejado y sin criaturas.
+
+### Radiante · Sin versión
+
+Trazado de rayos para dos jugadores. Se decide aparte, con su propio [plan](RADIANTE.md). Physics Mod iba al final de ese plan.
 
 ### Fuera del plan
 

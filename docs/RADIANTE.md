@@ -2,6 +2,8 @@
 
 29 de diciembre de 2026. Radiante 1.4.0, Minecraft 26.4.1, RTX 5080. Su código está en `Projects/Radiante`, al lado de Couchcraft.
 
+**Aparte de la 0.8.0.** Radiante se está tocando por su lado, y estos pasos esperan a ver qué sale.
+
 ## Conclusión
 
 **Se puede intentar desde Couchcraft, sin modificar Radiante.** Hay que usar su modo nuevo, **Flux**, en lugar del normal, **PT**. Flux casi no

@@ -1,7 +1,7 @@
 # How we work
 
 - Talk to the user in Spanish, briefly and in plain words. Code, Javadoc, commits, PRs and the README are in English.
-  `docs/AJUSTES.md`, `docs/CONTROLES.md`, `docs/ESTADO.md`, `docs/MODS.md`, `docs/RADIANTE.md` and the reviews are in Spanish.
+  `docs/AJUSTES.md`, `docs/CONTROLES.md`, `docs/ESTADO.md`, `docs/MODS.md`, `docs/PERFILES.md`, `docs/RADIANTE.md` and the reviews are in Spanish.
 - Readability is the absolute priority, then simplicity. Follow good practices, but don't add layers or options nobody asked for.
 - The mod is played on Windows. Don't take something for working there because it works on macOS or in a test.
 - Say what was checked, how, and what was not. Never report a test, a platform or a controller that wasn't tried.

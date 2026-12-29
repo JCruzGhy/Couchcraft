@@ -8,7 +8,8 @@ Read before changing code:
 - `docs/PORTING-26.4.1.md` : target environment, toolchain, 26.4 API changes, and how the per-player architecture collides with
   Sodium and Iris
 - `docs/ESTADO.md` : what is done, what is pending and what hasn't been tested
-- `docs/RADIANTE.md` : what is known of Radiante with two players, and the plan for 0.8.0
+- `docs/PERFILES.md` : the proposal for 0.8.0, that anyone can start the game with their own profile
+- `docs/RADIANTE.md` : what is known of Radiante with two players, and what is left. Apart from 0.8.0
 
 ## Commands (Windows, run from the repo root)
 
@@ -32,7 +33,8 @@ Read before changing code:
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
 - `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles
-- `./gradlew.bat matrix` : every script with each graphics backend and set of mods that has to work, two games at a time.
+- `./gradlew.bat matrix` : the scripts with each graphics backend and set of mods that has to work, two games at a time. The long ones for
+  four players (`session`, `gameplay` and `endurance`) are only played with `-PcouchPlayers=4`.
   Results, logs and captures go to `run/matrix/<date>/`. Only some rounds: `-Ponly=opengl,menus`, by parts of their names (`PlayMatrix`)
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`

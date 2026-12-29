@@ -518,6 +518,16 @@ distance 12. A flight recording with a sample every millisecond, while four play
   know what settings for each player would give: with half the distance for all four, 19 % more, and with minimal particles, 10 %. For one
   guest, a quarter of that. It isn't worth it.
 
+With the mods people play with it is the other way round. Two players on the arena at 3840x2160, looking opposite ways, no mobs:
+
+| Mods | 1 player | 2 players | Graphics card, with 2 |
+|---|---|---|---|
+| Sodium and Iris, shaders off | 2400 | 1700 | 87 % |
+| With Complementary Reimagined | 175 | 155 | 98 % |
+| With every supported mod, Distant Horizons too | 154 | 104 | 95 % |
+
+So the graphics card is the limit there, and nothing in the mod's own code would raise the average. The slowest frames weren't measured.
+
 ## Radiante 1.4.0 and two players (2026-12-29)
 
 Read from its public source (GPL-3.0: read it, never copy it) and played at 2560x1440 on an RTX 5080. Not supported.
