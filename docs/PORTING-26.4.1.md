@@ -336,6 +336,11 @@ package name, `compat.<modid>.mixin`, isn't loaded) and `compat.iris`, Mixin con
   `LevelRenderer.render`), `ShadowRenderer` statics (`MODELVIEW`, `PROJECTION`, `FRUSTUM`, `ACTIVE`, ...; set by each player's own shadow
   pass before their later passes read them), `HandRenderer.INSTANCE`, `PBRTextureManager.INSTANCE`, `TextureTracker`. Iris's Sodium shadow
   render lists hang off each `RenderSectionManager`, so they're per player.
+- **Caches of one player.** Changing dimension throws the pipeline away and builds the one for the new dimension, on the render thread. The
+  slow part is translating the pack's GLSL, which `TransformPatcher`, `VulkanShaderPatcher` and `WorldShaderTransformer` keep in caches of 256
+  and 400. Complementary in three dimensions doesn't fit, so everything was translated again each time somebody travelled, and everybody's
+  picture stopped for over a second. `ShaderCachesMixin` makes them four times as big: with two players travelling at once on Vulkan, the
+  longest frame goes from 2.1 s to 0.18 s, and on OpenGL from 0.64 s to 0.14 s. The first time in each dimension still takes some seconds, because there is nothing to reuse yet.
 - **Compile cost per player**: on Vulkan the `VulkanShaderCache` belongs to the render backend and caches SPIR-V by source hash, and
   compiles run on a thread pool, so a second player's pipeline is cheap. On OpenGL each player's pipeline compiles its programs on the
   render thread: a few seconds of freeze (up to ~12 s observed with Complementary on AMD) when a player joins or changes dimension.
@@ -388,7 +393,7 @@ All three are All Rights Reserved: only their class and method signatures were r
   that instant. Not seen to put a guest's chunks into the host's map, but not ruled out either.
 - **Fabric API knows one connection on its way in.** `ClientNetworkingImpl.currentConfigurationAddon` is static, and whoever finishes sets it to
   null. With two guests logging in at once, the other gets a `NullPointerException` in "c:register" and is thrown out. It takes a
-  coincidence of milliseconds. Fix: `Guests#connect` lets the next one in when the one before is in the world.
+  coincidence of milliseconds. Fix: `Guests#nextIn` lets the next one in when the one before is in the world. Whoever waits has their profile taken already.
 - **Dynamic Crosshair shares one crosshair.** (9.16, LGPL-3.0.) `CrosshairHandler#tick`, on END_CLIENT_TICK, decides whether to
   show the crosshair and which one, and keeps that in statics (`shouldShowCrosshair`, `activeCrosshair`, `forceShowCrosshair`,
   `crosshairVisibleFor`, `state`) that its `Hud#extractCrosshair` Mixin reads. `checkShowCrosshair` also drops its cached `State`

@@ -24,9 +24,10 @@ class ProfileChangesTest {
 		Profiles profiles = new Profiles(path, "Host");
 		Profile profile = profiles.create("Steve");
 		PlayerContext guest = PlayerContexts.player(1);
-		guest.startConnecting(profile);
+		guest.take(profile);
 		Couch.add(guest);
 		try {
+			assertNotNull(profiles.unavailable(profile));
 			assertNotNull(profiles.delete(profile));
 			assertNotNull(profiles.rename(profile, "Alex"));
 			assertTrue(profiles.all().contains(profile));

@@ -251,8 +251,8 @@ public final class PlayerContext {
 	// ---------------------------------------------------------------- who they are, and how far they have got
 
 	/** From here on they are {@code profile}: their name, their save and their controls change together. */
-	void startConnecting(final Profile profile) {
-		this.advanceTo(GuestStage.CONNECTING);
+	void take(final Profile profile) {
+		this.advanceTo(GuestStage.WAITING);
 		this.profile = profile;
 		this.name = profile.name();
 		this.profileId = profile.id();

@@ -13,6 +13,7 @@ import dev.couchcraft.render.Compositor;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.stream.IntStream;
@@ -92,7 +93,7 @@ public final class Guests {
 		PadOwners.attach(guest, pad);
 		try (Couch.Scope ignored = Couch.enter(guest)) {
 			minecraft.gui.setScreen(new ProfileSelectScreen(
-				null, guest, pad.deviceKey(), profile -> REQUESTS.add(() -> connect(minecraft, guest, profile)), () -> requestRemove(guest)
+				null, guest, pad.deviceKey(), profile -> REQUESTS.add(() -> choose(minecraft, guest, profile)), () -> requestRemove(guest)
 			));
 		}
 
@@ -104,7 +105,7 @@ public final class Guests {
 		REQUESTS.add(() -> {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (seatProblem(minecraft) == null) {
-				connect(minecraft, create(minecraft), profile);
+				choose(minecraft, create(minecraft), profile);
 			}
 		});
 	}
@@ -130,16 +131,9 @@ public final class Guests {
 		return guest;
 	}
 
-	/** Logs {@code guest} into the world as {@code profile}: the server saves them under the profile's fixed ID. */
-	private static void connect(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
+	/** {@code guest} will play as {@code profile}. They come in when it is their turn. */
+	private static void choose(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
 		if (guest.stage() != GuestStage.CHOOSING) {
-			return;
-		}
-
-		if (Couch.contexts().stream().anyMatch(other -> other.stage() == GuestStage.CONNECTING)) {
-			// One at a time: Fabric API keeps "the" connection that is on its way in, and two at once throw each other out.
-			showJoining(minecraft, guest, profile);
-			REQUESTS.add(() -> connect(minecraft, guest, profile));
 			return;
 		}
 
@@ -151,29 +145,37 @@ public final class Guests {
 			return;
 		}
 
-		guest.startConnecting(profile);
+		guest.take(profile);
+		// Until they are in the world they need a screen: without one, vanilla takes for granted that there is a player.
+		try (Couch.Scope ignored = Couch.enter(guest)) {
+			minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", guest.name())));
+		}
+	}
+
+	/** Who can log in now. One at a time: Fabric API keeps "the" connection that is on its way in, and two at once throw each other out. */
+	static Optional<PlayerContext> nextIn(final List<PlayerContext> players) {
+		if (players.stream().anyMatch(player -> player.stage() == GuestStage.CONNECTING)) {
+			return Optional.empty();
+		}
+
+		return players.stream().filter(player -> player.stage() == GuestStage.WAITING).findFirst();
+	}
+
+	/** Logs {@code guest} into the world: the server saves them under the fixed ID of their profile. */
+	private static void connect(final Minecraft minecraft, final PlayerContext guest) {
+		guest.advanceTo(GuestStage.CONNECTING);
 		GuestIds.add(guest.name(), guest.profileId());
-		if (!Profiles.get().markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null)) {
+		if (!Profiles.get().markPlayed(guest.profile(), guest.pad != null ? guest.pad.deviceKey() : null)) {
 			CouchToast.show(minecraft, Profiles.saveFailure());
 		}
 
-		showJoining(minecraft, guest, profile);
 		Connection connection = GuestConnector.connect(minecraft, guest);
 		guest.setConnection(connection);
 		CONNECTIONS.add(connection);
 		LOGGER.info("[Couchcraft] {} is joining as player {}", guest.name(), guest.slot + 1);
 	}
 
-	/** Until they are in the world they need a screen: without one, vanilla takes for granted that there is a player. */
-	private static void showJoining(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
-		if (!(guest.gui.screen() instanceof GenericMessageScreen)) {
-			try (Couch.Scope ignored = Couch.enter(guest)) {
-				minecraft.gui.setScreen(new GenericMessageScreen(Component.translatable("couchcraft.join.joining", profile.name())));
-			}
-		}
-	}
-
-	/** Notices who has got into the world. Runs in the resting state. */
+	/** Notices who has got into the world, and lets the next one in. Runs in the resting state. */
 	static void update(final Minecraft minecraft) {
 		for (PlayerContext guest : Couch.contexts()) {
 			if (guest.stage() == GuestStage.CONNECTING && guest.player() != null) {
@@ -185,6 +187,8 @@ public final class Guests {
 				showController(minecraft, guest, guest.profile());
 			}
 		}
+
+		nextIn(Couch.contexts()).ifPresent(guest -> connect(minecraft, guest));
 	}
 
 	/** The first time someone plays with that profile. */
