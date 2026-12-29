@@ -197,7 +197,7 @@ public final class Couch {
 				}
 				default -> {
 					CouchConfig config = CouchConfig.get();
-					config.twoPlayerLayout = (config.twoPlayerLayout() == Layouts.TwoPlayer.STACKED ? Layouts.TwoPlayer.SIDE_BY_SIDE : Layouts.TwoPlayer.STACKED).name();
+					config.twoPlayerLayout = config.twoPlayerLayout == Layouts.TwoPlayer.STACKED ? Layouts.TwoPlayer.SIDE_BY_SIDE : Layouts.TwoPlayer.STACKED;
 					CouchConfig.save();
 					markLayoutDirty();
 				}
@@ -451,7 +451,7 @@ public final class Couch {
 
 		double screenPerPixelX = (double)window.getScreenWidth() / width;
 		double screenPerPixelY = (double)window.getScreenHeight() / height;
-		List<Viewport> viewports = Layouts.compute(CONTEXTS.size(), width, height, CouchConfig.get().twoPlayerLayout());
+		List<Viewport> viewports = Layouts.compute(CONTEXTS.size(), width, height, CouchConfig.get().twoPlayerLayout);
 		List<PlayerContext> order = byScreen();
 
 		for (int i = 0; i < order.size(); i++) {
@@ -591,7 +591,7 @@ public final class Couch {
 
 		// The new player's viewport, in layout order: a guest starts with screenOrder == slot (see SCREEN_ORDER).
 		int screen = (int)CONTEXTS.stream().filter(context -> context.screenOrder < slot || context.screenOrder == slot && context.slot < slot).count();
-		List<Viewport> viewports = Layouts.compute(CONTEXTS.size() + 1, minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), CouchConfig.get().twoPlayerLayout());
+		List<Viewport> viewports = Layouts.compute(CONTEXTS.size() + 1, minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), CouchConfig.get().twoPlayerLayout);
 		Viewport viewport = viewports.get(screen);
 		var window = minecraft.getWindow();
 		int scale = VirtualWindow.Frame.calculateScale(viewport.width(), viewport.height(), minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());

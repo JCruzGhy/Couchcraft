@@ -1,15 +1,11 @@
 package dev.couchcraft;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.Layouts;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.util.StringUtil;
 import org.slf4j.Logger;
 
@@ -17,13 +13,20 @@ import org.slf4j.Logger;
  * {@code config/couchcraft.json}. Every field has a sensible default, so a missing or partial file is fine.
  */
 public final class CouchConfig {
+	/** Vertical look speed for each degree of horizontal, as in the defaults. */
+	public static final float PITCH_PER_YAW = 190.0F / 280.0F;
+	public static final Range LOOK_SPEED_YAW = new Range(60.0F, 600.0F);
+	public static final Range LOOK_SPEED_PITCH = new Range(LOOK_SPEED_YAW.min * PITCH_PER_YAW, LOOK_SPEED_YAW.max * PITCH_PER_YAW);
+	public static final Range STICK_DEADZONE = new Range(0.05F, 0.40F);
+	public static final Range CURSOR_SPEED = new Range(100.0F, 800.0F);
+
 	private static final Logger LOGGER = LogUtils.getLogger();
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final String FILE_NAME = "couchcraft.json";
 	private static CouchConfig instance = new CouchConfig();
 
-	/** "STACKED" (P1 on top, the console default) or "SIDE_BY_SIDE". */
-	public String twoPlayerLayout = Layouts.TwoPlayer.STACKED.name();
-	/** Names for players 2-4. Each name maps to a stable offline UUID, so guests keep their inventory and spawn. */
+	/** STACKED (P1 on top, the console default) or SIDE_BY_SIDE. */
+	public Layouts.TwoPlayer twoPlayerLayout = Layouts.TwoPlayer.STACKED;
+	/** What guests were called before profiles existed. Only read to create the first profiles. */
 	public String[] guestNames = {"Player2", "Player3", "Player4"};
 	/** When the world has cheats enabled, guests may use commands too. */
 	public boolean guestsInheritCheats = true;
@@ -37,19 +40,69 @@ public final class CouchConfig {
 	public boolean rumble = true;
 	public boolean showJoinHint = true;
 
+	/** The values a setting accepts, both from its slider and from the file. */
+	public record Range(float min, float max) {
+		float clamp(final float value, final float fallback) {
+			return Float.isNaN(value) ? fallback : Math.clamp(value, this.min, this.max);
+		}
+	}
+
 	public static CouchConfig get() {
 		return instance;
 	}
 
-	public Layouts.TwoPlayer twoPlayerLayout() {
-		try {
-			return Layouts.TwoPlayer.valueOf(this.twoPlayerLayout);
-		} catch (IllegalArgumentException e) {
-			return Layouts.TwoPlayer.STACKED;
-		}
+	public static void load() {
+		instance = read(ConfigFiles.path(FILE_NAME));
 	}
 
-	/** A valid, unique player name for a guest slot (1-3). */
+	public static void save() {
+		instance.write(ConfigFiles.path(FILE_NAME));
+	}
+
+	/** Reads {@code path}, creating it if it doesn't exist. A file that can't be read is left as it is. */
+	static CouchConfig read(final Path path) {
+		CouchConfig config = new CouchConfig();
+		if (Files.notExists(path)) {
+			config.write(path);
+			return config;
+		}
+
+		try (Reader reader = Files.newBufferedReader(path)) {
+			CouchConfig loaded = ConfigFiles.GSON.fromJson(reader, CouchConfig.class);
+			if (loaded != null) {
+				config = loaded;
+			}
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("[Couchcraft] Could not read {}, using the default settings", path, e);
+			ConfigFiles.backUp(path);
+		}
+
+		config.normalize();
+		return config;
+	}
+
+	void write(final Path path) {
+		ConfigFiles.write(path, ConfigFiles.GSON.toJsonTree(this));
+	}
+
+	/** Replaces what someone editing the file by hand can get wrong: nulls, unknown names and numbers out of range. */
+	private void normalize() {
+		CouchConfig defaults = new CouchConfig();
+		if (this.twoPlayerLayout == null) {
+			this.twoPlayerLayout = defaults.twoPlayerLayout;
+		}
+
+		if (this.guestNames == null) {
+			this.guestNames = defaults.guestNames;
+		}
+
+		this.lookSpeedYaw = LOOK_SPEED_YAW.clamp(this.lookSpeedYaw, defaults.lookSpeedYaw);
+		this.lookSpeedPitch = LOOK_SPEED_PITCH.clamp(this.lookSpeedPitch, defaults.lookSpeedPitch);
+		this.stickDeadzone = STICK_DEADZONE.clamp(this.stickDeadzone, defaults.stickDeadzone);
+		this.cursorSpeed = CURSOR_SPEED.clamp(this.cursorSpeed, defaults.cursorSpeed);
+	}
+
+	/** The name version 0.1.0 gave the guest in {@code slot} (1-3), whose saves are under that name's offline ID. */
 	public String guestName(final int slot, final String hostName) {
 		String name = slot - 1 < this.guestNames.length ? this.guestNames[slot - 1] : null;
 		if (name == null || !StringUtil.isValidPlayerName(name) || name.isBlank()) {
@@ -61,37 +114,5 @@ public final class CouchConfig {
 		}
 
 		return name;
-	}
-
-	private static Path path() {
-		return FabricLoader.getInstance().getConfigDir().resolve("couchcraft.json");
-	}
-
-	public static void load() {
-		Path path = path();
-		if (Files.exists(path)) {
-			try (Reader reader = Files.newBufferedReader(path)) {
-				CouchConfig loaded = GSON.fromJson(reader, CouchConfig.class);
-				if (loaded != null) {
-					instance = loaded;
-				}
-			} catch (IOException | RuntimeException e) {
-				LOGGER.warn("[Couchcraft] Could not read {}, using defaults", path, e);
-			}
-		}
-
-		save();
-	}
-
-	public static void save() {
-		Path path = path();
-		try {
-			Files.createDirectories(path.getParent());
-			try (Writer writer = Files.newBufferedWriter(path)) {
-				GSON.toJson(instance, writer);
-			}
-		} catch (IOException e) {
-			LOGGER.warn("[Couchcraft] Could not write {}", path, e);
-		}
 	}
 }

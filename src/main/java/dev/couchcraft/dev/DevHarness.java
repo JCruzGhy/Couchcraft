@@ -136,12 +136,12 @@ public final class DevHarness {
 			asGuest(1, minecraft -> LOGGER.info("[Couchcraft/dev] P2 screen after B = {} (expected none)", minecraft.gui.screen()));
 		}));
 		STEPS.add(new Step(22_500L, "layout side by side", () -> {
-			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.SIDE_BY_SIDE.name();
+			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.SIDE_BY_SIDE;
 			Couch.markLayoutDirty();
 		}));
 		STEPS.add(new Step(25_000L, "capture 2p side by side", () -> capture("03-2p-side")));
 		STEPS.add(new Step(26_000L, "add two keyboard-less guests", () -> {
-			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.STACKED.name();
+			CouchConfig.get().twoPlayerLayout = Layouts.TwoPlayer.STACKED;
 			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
 			Couch.addGuestWithFreeProfile(Minecraft.getInstance(), null);
 		}));

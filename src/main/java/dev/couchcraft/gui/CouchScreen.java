@@ -108,7 +108,7 @@ public final class CouchScreen extends OptionsSubScreen {
 
 		if (Couch.isSplit()) {
 			// Choosing a viewport swaps with whoever had it; the screen then rebuilds (the signature includes the layout order).
-			List<Layouts.ScreenName> names = Layouts.screenNames(Couch.contexts().size(), CouchConfig.get().twoPlayerLayout());
+			List<Layouts.ScreenName> names = Layouts.screenNames(Couch.contexts().size(), CouchConfig.get().twoPlayerLayout);
 			List<Integer> screens = new ArrayList<>();
 			for (int i = 0; i < names.size(); i++) {
 				screens.add(i);
@@ -256,13 +256,11 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addSmall(
 			new CouchSlider(
 				text("couchcraft.screen.look_speed", "Look speed"),
-				60.0,
-				600.0,
+				CouchConfig.LOOK_SPEED_YAW,
 				() -> config.lookSpeedYaw,
 				value -> {
-					// Keep vertical look proportional to horizontal, as in the defaults (280 / 190).
 					config.lookSpeedYaw = (float)value;
-					config.lookSpeedPitch = (float)(value * 190.0 / 280.0);
+					config.lookSpeedPitch = (float)value * CouchConfig.PITCH_PER_YAW;
 				},
 				value -> Math.round(value) + "°/s"
 			),
@@ -271,11 +269,11 @@ public final class CouchScreen extends OptionsSubScreen {
 		);
 		this.list.addSmall(
 			new CouchSlider(
-				text("couchcraft.screen.deadzone", "Stick deadzone"), 0.05, 0.40, () -> config.stickDeadzone, value -> config.stickDeadzone = (float)value,
+				text("couchcraft.screen.deadzone", "Stick deadzone"), CouchConfig.STICK_DEADZONE, () -> config.stickDeadzone, value -> config.stickDeadzone = (float)value,
 				value -> Math.round(value * 100.0) + "%"
 			),
 			new CouchSlider(
-				text("couchcraft.screen.cursor_speed", "Menu cursor speed"), 100.0, 800.0, () -> config.cursorSpeed, value -> config.cursorSpeed = (float)value,
+				text("couchcraft.screen.cursor_speed", "Menu cursor speed"), CouchConfig.CURSOR_SPEED, () -> config.cursorSpeed, value -> config.cursorSpeed = (float)value,
 				value -> String.valueOf(Math.round(value))
 			)
 		);
@@ -288,11 +286,11 @@ public final class CouchScreen extends OptionsSubScreen {
 					layout -> layout == Layouts.TwoPlayer.STACKED
 						? text("couchcraft.screen.stacked", "Stacked")
 						: text("couchcraft.screen.side_by_side", "Side by side"),
-					config.twoPlayerLayout()
+					config.twoPlayerLayout
 				)
 				.withValues(Layouts.TwoPlayer.values())
 				.create(text("couchcraft.screen.two_players", "2 players"), (button, value) -> {
-					config.twoPlayerLayout = value.name();
+					config.twoPlayerLayout = value;
 					Couch.markLayoutDirty();
 				}),
 			null
@@ -313,7 +311,7 @@ public final class CouchScreen extends OptionsSubScreen {
 				builder.append(context.slot).append(context.name).append(';');
 			}
 
-			builder.append(CouchConfig.get().twoPlayerLayout()).append(':');
+			builder.append(CouchConfig.get().twoPlayerLayout).append(':');
 			for (PlayerContext context : Couch.byScreen()) {
 				builder.append(context.slot).append(',');
 			}
