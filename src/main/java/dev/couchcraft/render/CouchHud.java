@@ -5,10 +5,12 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,6 +20,9 @@ import org.jspecify.annotations.Nullable;
 public final class CouchHud {
 	private static final long BADGE_MILLIS = 4000L;
 	private static final int INK = 0xFF111111;
+	/** Half the width of vanilla's hotbar, which is centered. */
+	private static final int HALF_HOTBAR = 91;
+	private static final int HINT_MARGIN = 6;
 
 	/** 11x16 arrow. '#' is outline, '+' is fill. */
 	private static final String[] CURSOR = {
@@ -110,17 +115,23 @@ public final class CouchHud {
 		return primary.pad == null ? Component.translatableWithFallback("couchcraft.hint.p1", "Controller: BACK to play as P1") : null;
 	}
 
+	/** In the bottom right corner, on as many lines as it takes to stay clear of the hotbar. */
 	private static void drawHint(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final PlayerContext primary) {
 		Component hint = hint(minecraft, primary);
 		if (hint == null) {
 			return;
 		}
 
-		int width = minecraft.font.width(hint);
-		int x = graphics.guiWidth() - width - 6;
-		int y = graphics.guiHeight() - 14;
+		int room = graphics.guiWidth() / 2 - HALF_HOTBAR - 2 * HINT_MARGIN;
+		List<FormattedCharSequence> lines = minecraft.font.split(hint, room);
 		float pulse = 0.65F + 0.35F * (float)Math.sin(System.currentTimeMillis() / 400.0);
-		graphics.text(minecraft.font, hint, x, y, ARGB.color(Math.round(pulse * 255.0F), 0xFFFFFF), true);
+		int color = ARGB.color(Math.round(pulse * 255.0F), 0xFFFFFF);
+		int y = graphics.guiHeight() - HINT_MARGIN - lines.size() * minecraft.font.lineHeight;
+		for (FormattedCharSequence line : lines) {
+			int x = graphics.guiWidth() - HINT_MARGIN - minecraft.font.width(line);
+			graphics.text(minecraft.font, line, x, y, color, true);
+			y += minecraft.font.lineHeight;
+		}
 	}
 
 	private static void drawCursor(final GuiGraphicsExtractor graphics, final int x, final int y, final int color) {
