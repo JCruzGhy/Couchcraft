@@ -386,7 +386,7 @@ All three are All Rights Reserved: only their class and method signatures were r
   and hides the crosshair whenever that state belongs to another player than `Minecraft.player`. Ticked once per player, every
   viewport drew the last ticked player's result. Fix: `compat/dynamiccrosshair` (a `ContextCompat`, no Mixin) swaps a per-player
   copy of those statics through VarHandles; `defaultCrosshair` (the configured style) stays shared. Checked by the gameplay suite's
-  `dynamic-crosshair-P*` checks and capture `g01d-4p-crosshairs`.
+  `dynamic-crosshair-P*` checks and capture `g01e-4p-crosshairs`.
 - The other extra mods went through both suites with no compat code, no errors and no failed checks (not inspected feature by
   feature): Jade, AppleSkin, Dynamic FPS, LambDynamicLights, JEI, EMF + ETF, 3D Skin Layers, Mouse Tweaks, Sodium Extra, Reese's
   Sodium Options, C2ME, FerriteCore. AppleSkin's JEI integration Mixin fails to apply

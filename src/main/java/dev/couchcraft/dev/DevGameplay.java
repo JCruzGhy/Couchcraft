@@ -165,7 +165,7 @@ final class DevGameplay {
 			at(100L, "P" + (slot + 1) + " sees the crosshair aim", () -> holdForTeleport(s));
 		}
 		at(1_000L, "capture crosshairs", () -> {
-			capture("g01d-4p-crosshairs");
+			capture("g01e-4p-crosshairs");
 			for (int slot = 0; slot < 4; slot++) {
 				final int s = slot;
 				asGuest(slot, minecraft -> {
