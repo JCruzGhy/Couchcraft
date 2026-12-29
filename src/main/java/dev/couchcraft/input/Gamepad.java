@@ -1,16 +1,22 @@
 package dev.couchcraft.input;
 
 import dev.couchcraft.context.PlayerContext;
+import java.nio.IntBuffer;
 import java.util.EnumSet;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLGamepad;
+import org.lwjgl.system.MemoryStack;
 
 /**
  * One physical controller, read through SDL3's gamepad API, which gives every brand the same layout.
  */
 public final class Gamepad {
+	/** What SDL answers when it doesn't know. */
+	private static final int UNKNOWN_BATTERY = -1;
+
 	private final int instanceId;
 	private final long handle;
 	private final String name;
@@ -29,6 +35,7 @@ public final class Gamepad {
 	private @Nullable PlayerContext owner;
 	private long identifyUntil;
 	private boolean ledLit;
+	private OptionalInt battery = OptionalInt.empty();
 
 	Gamepad(final int instanceId, final long handle, final String name) {
 		this.instanceId = instanceId;
@@ -59,8 +66,8 @@ public final class Gamepad {
 		this.previous.addAll(this.down);
 		this.leftStick = new Stick(this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX), this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY));
 		this.rightStick = new Stick(this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX), this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY));
-		this.leftTrigger = Math.max(0.0F, axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
-		this.rightTrigger = Math.max(0.0F, axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
+		this.leftTrigger = Math.max(0.0F, this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER));
+		this.rightTrigger = Math.max(0.0F, this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER));
 		this.down.clear();
 		for (PadButton button : PadButton.values()) {
 			if (this.readButton(button)) {
@@ -93,6 +100,20 @@ public final class Gamepad {
 	/** Hysteresis so a trigger resting near the threshold doesn't chatter. */
 	private boolean isPulled(final PadButton trigger, final float value) {
 		return value > (this.previous.contains(trigger) ? 0.35F : 0.5F);
+	}
+
+	/** Now and then is enough: it takes minutes to change. */
+	void updateBattery() {
+		try (MemoryStack stack = MemoryStack.stackPush()) {
+			IntBuffer percent = stack.ints(UNKNOWN_BATTERY);
+			SDLGamepad.SDL_GetGamepadPowerInfo(this.handle, percent);
+			this.battery = percent.get(0) == UNKNOWN_BATTERY ? OptionalInt.empty() : OptionalInt.of(percent.get(0));
+		}
+	}
+
+	/** How much is left, in percent. Empty with a cable and no battery, or if the controller doesn't say. */
+	public OptionalInt battery() {
+		return this.battery;
 	}
 
 	/**

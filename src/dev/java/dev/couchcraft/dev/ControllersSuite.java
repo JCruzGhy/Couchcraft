@@ -5,6 +5,7 @@ import static dev.couchcraft.dev.Checks.check;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.dev.mixin.WinScreenAccessor;
 import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.PadSignScreen;
 import dev.couchcraft.input.Gamepads;
@@ -14,6 +15,7 @@ import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -43,6 +45,7 @@ final class ControllersSuite extends Suite {
 		this.chatting();
 		this.writingASign();
 		this.ownControls();
+		this.readingTheCredits();
 		this.inAnotherWindow();
 	}
 
@@ -154,6 +157,22 @@ final class ControllersSuite extends Suite {
 			this.pad.button(PadButton.DPAD_LEFT, false);
 			check("own-jump-button", isJumping(), "P2 jumps with D-pad left");
 		});
+	}
+
+	private void readingTheCredits() {
+		this.at(300L, "P2 reads the credits", () -> Players.openScreen(1, new WinScreen(false, () -> Players.openScreen(1, null))));
+		this.at(300L, "P2 holds A", () -> this.pad.button(PadButton.A, true));
+		this.at(300L, "check they go faster", () -> {
+			check("credits-faster", areCreditsSpedUp(), "while P2 holds A");
+			this.pad.button(PadButton.A, false);
+		});
+		this.at(300L, "check they slow down", () -> check("credits-normal", !areCreditsSpedUp(), "after P2 lets go"));
+		this.tap(100L, this.pad, PadButton.B, "P2 skips them");
+		this.at(300L, "check they closed", () -> check("credits-skipped", Players.get(1).gui.screen() == null, "P2 is back in the world"));
+	}
+
+	private static boolean areCreditsSpedUp() {
+		return ((WinScreenAccessor)Players.get(1).gui.screen()).couchcraft$isSpedUp();
 	}
 
 	private void inAnotherWindow() {

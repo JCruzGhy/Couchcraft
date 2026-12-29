@@ -49,7 +49,7 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | --- | --- |
 | Stick izquierdo | Mover el cursor |
 | Cruceta | Ir al botón o a la casilla de al lado |
-| **A** | Clic (mantener para arrastrar) |
+| **A** | Clic (mantener para arrastrar); en los créditos, mantener para acelerar |
 | **X** | Mayús + clic: mover el montón entero |
 | **Y** | Clic derecho: coger la mitad o dejar uno |
 | Stick derecho | Desplazar la lista |
@@ -58,10 +58,9 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 ## Escribir con el mando
 
 El chat y los carteles se abren con un teclado en pantalla. Se mueve el cursor con la cruceta o el stick, y **A** pulsa la tecla.
-**aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los acentos y los signos. En los comandos se puede elegir una
-sugerencia con el cursor.
+**aA** cambia entre minúsculas y mayúsculas, y **?!#** muestra los acentos y los signos.
 
-En los demás sitios donde se escribe, como el yunque, los libros o los buscadores, solo se puede con el teclado de P1.
+En los demás sitios, como el yunque, los libros o los buscadores, los invitados aún no pueden escribir.
 
 ## Atajos de teclado de P1
 

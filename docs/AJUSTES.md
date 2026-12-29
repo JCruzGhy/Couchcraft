@@ -15,7 +15,7 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 - **Nuevo perfil**: crear uno.
 - **Renombrar**: cambiarle el nombre, sin perder nada, o borrarlo. No se puede mientras alguien juega con él.
 
-**Mandos** · los mandos conectados. El punto se pone verde al pulsar un botón.
+**Mandos** · los mandos conectados y su batería, si el mando la indica. El punto se pone verde al pulsar un botón.
 
 **Ajustes para todos**
 - **Aviso para entrar**: muestra en pantalla qué botón pulsar para entrar.

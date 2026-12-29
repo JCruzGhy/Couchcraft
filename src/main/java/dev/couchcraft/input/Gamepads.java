@@ -97,6 +97,8 @@ public final class Gamepads {
 				}
 			}
 		}
+
+		PADS.values().forEach(Gamepad::updateBattery);
 	}
 
 	public static List<Gamepad> connected() {

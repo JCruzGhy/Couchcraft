@@ -18,6 +18,7 @@ import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonInfo;
@@ -55,6 +56,7 @@ public final class MenuControls {
 	private @Nullable Jump jump;
 	private double pendingScroll;
 	private @Nullable PadButton heldButton;
+	private boolean speedingUpCredits;
 
 	/** From a point in GUI pixels. */
 	private record Jump(ScreenDirection direction, int x, int y) {
@@ -82,6 +84,10 @@ public final class MenuControls {
 			this.goToHint(minecraft, pad, hint);
 		}
 
+		if (screen instanceof WinScreen) {
+			this.speedUpCredits(screen, pad.held(PadButton.A));
+		}
+
 		this.moveWithStick(minecraft, pad, controls, seconds);
 		this.moveWithDpad(minecraft, pad, screen);
 		this.click(minecraft, pad, PadButton.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
@@ -101,6 +107,10 @@ public final class MenuControls {
 			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(button, modifiers), InputConstants.RELEASE);
 		}
 
+		if (this.speedingUpCredits && this.screen != null) {
+			this.speedUpCredits(this.screen, false);
+		}
+
 		this.heldButton = null;
 		this.pendingScroll = 0.0;
 		this.close();
@@ -116,6 +126,7 @@ public final class MenuControls {
 	private void open(final Minecraft minecraft, final Screen screen) {
 		this.screen = screen;
 		this.jump = null;
+		this.speedingUpCredits = false;
 		this.hintFramesLeft = screen instanceof CursorHint ? HINT_FRAMES : 0;
 		if (!this.usesRealCursor) {
 			Window window = minecraft.getWindow();
@@ -251,6 +262,19 @@ public final class MenuControls {
 		} else if (this.heldButton == padButton && !pad.held(padButton)) {
 			this.heldButton = null;
 			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), InputConstants.RELEASE);
+		}
+	}
+
+	/** Like holding the space bar. There is nothing to click there. */
+	private void speedUpCredits(final Screen credits, final boolean faster) {
+		if (faster != this.speedingUpCredits) {
+			this.speedingUpCredits = faster;
+			KeyEvent space = new KeyEvent(InputConstants.KEY_SPACE, SDLKeycode.SDLK_SPACE, 0, false);
+			if (faster) {
+				credits.keyPressed(space);
+			} else {
+				credits.keyReleased(space);
+			}
 		}
 	}
 

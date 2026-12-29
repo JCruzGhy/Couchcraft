@@ -147,7 +147,7 @@ values in place. The host plays as their own Minecraft account.
 - **Leaving is personal.** When a guest picks *Save and Quit*, gets kicked, or holds BACK + START, only that guest
   leaves. When the host quits, everyone's progress is saved.
 - **The ending is for everyone.** When one player leaves the End after the dragon, every couch player who is there gets the
-  credits too. Each one closes them with B and stays where they were.
+  credits too. Each one can hold A to go faster or close them with B, and stays where they were.
 - **Guests share the cheats.** If the world has cheats on, guests can use commands too.
 - **Controllers count as input.** Minecraft drops to 30 FPS, then 10, when it thinks nobody is playing. Controller
   input now counts as playing, so a couch on controllers never gets throttled.
@@ -184,7 +184,7 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 - **Players.** Every player with their colour and what they play with. Pick a controller for any player; if
   another player holds it, the two swap. P1's *Keyboard only* means no controller. **Screen** chooses which part of
   the window a player gets (Top left, Bottom, ...); whoever had it moves to the old spot. Add or remove players here.
-- **Controllers.** Every connected controller, numbered, with its owner. A light next to it turns green while you
+- **Controllers.** Every connected controller, numbered, with its owner, and its battery if it tells. A light next to it turns green while you
   press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu

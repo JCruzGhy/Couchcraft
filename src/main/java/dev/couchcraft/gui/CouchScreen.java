@@ -190,6 +190,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		return Component.literal("● ")
 			.withColor(pad.isActive() || pad.isIdentifying() ? ACTIVE_COLOR : IDLE_COLOR)
 			.append(white(Gamepads.number(pad) + " · " + pad.name() + "  "))
+			.append(gray(Component.literal(pad.battery().isPresent() ? pad.battery().getAsInt() + "%  " : "")))
 			.append(owner == null ? gray(Component.translatable("couchcraft.settings.free")) : owner.tag().withStyle(ChatFormatting.BOLD));
 	}
 
