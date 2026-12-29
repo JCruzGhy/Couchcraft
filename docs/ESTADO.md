@@ -1,9 +1,26 @@
 # Estado de Couchcraft
 
-**0.5.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.5.0` · 29 de diciembre de 2026
+**0.5.0-beta.1** · Minecraft 26.4.1 · Rama `fix/windows` · 29 de diciembre de 2026
 
 **Como en consola.** Se fabrica desde una lista, sin mover ingredientes, y cada perfil tiene su aspecto. Está probada con mandos virtuales en
-Mac. Falta jugarla en Windows y con mandos físicos: es lo que decide la [0.5.0 estable](#050-estable--probada-en-el-salón).
+Mac y en Windows. Falta jugarla con mandos físicos: es lo que decide la [0.5.0 estable](#050-estable--probada-en-el-salón).
+
+## Primera ronda en Windows, después de la 0.5.0-beta.1
+
+Todas las partidas automáticas, en un PC con Windows 11 y una RTX 5080. Lo que salió:
+
+| Incidencia | Cambio | Comprobación |
+| --- | --- | --- |
+| Cada invitado que se iba, o cambiaba de dimensión, podía dejar en memoria su mundo entero, unos 47 MB, y su sonido seguía para siempre: si se iba buceando, el agua no callaba | Lo que suena en un mundo termina cuando ya no hay nadie en él. No depende de Windows: viene de la 0.1.0 del mod original. | `endurance`, que mide la memoria en cada vuelta, y `gameplay`, donde P2 se va buceando |
+| Un mando de Xbox o parecido que se desconecta podía no volver a su jugador | Windows no da su número de serie ni dónde está enchufado, solo un turno del 0 al 3 que puede ser otro al reconectar. Ahora basta con que sea el mismo modelo y acabe de conectarse. Uno igual que ya estaba en la mesa no cuenta. El perfil se propone igual. | [DeviceKeyTest](../src/test/java/dev/couchcraft/input/DeviceKeyTest.java), [ReturningControllerTest](../src/test/java/dev/couchcraft/context/ReturningControllerTest.java) y [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java). **Falta hacerlo con un mando real** |
+| En los ajustes, un mando salía con dos números: «1 · XInput Controller #2» | Solo sale el de la lista. | [GamepadsTest](../src/test/java/dev/couchcraft/input/GamepadsTest.java) |
+| Al escribir en el chat con mando, las ayudas de los botones tapaban el texto | Mientras se escribe, van arriba, junto al teclado. | Capturas de `controllers` |
+| Con el mando no se podía elegir un comando sugerido | Tecla **Completar** en el teclado del chat. | `controllers`: con «/see» y Completar sale «/seed» |
+| «Espacio» no cabía en su tecla si había seis en la fila | Cada tecla ocupa según lo que dice. | Capturas de `controllers` y `menus` |
+| El aviso «Mando: START…» tapaba botones, como Cancelar al crear un mundo | Solo sale sin menús abiertos, en el menú principal y mientras carga un mundo. | Capturas de `return` y `gameplay` |
+
+Tres partidas nuevas: `keyboard` pulsa las teclas y mueve el ratón del ordenador, `lan` juega con otra copia del juego que entra por red y
+`endurance` repite entradas, viajes y salidas midiendo la memoria.
 
 ## Cambios de la 0.5.0-beta.1
 
@@ -29,7 +46,7 @@ Decisiones tomadas:
 | --- | --- | --- |
 | Continuar | Botón en el menú principal que abre el último mundo. Un mando libre puede pulsar START antes o mientras carga, y elige perfil en cuanto el mundo está abierto. | `return`: P1 sale, pulsa Continuar y P2 aparece sin tocar nada más |
 | Cursor de los menús | El stick y la cruceta van de un botón o casilla al siguiente. El cursor sigue a lo que tiene debajo si se mueve, y empieza en el primer botón, o en No si hay que confirmar algo. L3 lo suelta. | [MenuTargetsTest](../src/test/java/dev/couchcraft/input/MenuTargetsTest.java), [MenuCursorTest](../src/test/java/dev/couchcraft/input/MenuCursorTest.java) y `menus`, que se juega con el stick |
-| Cursor de P1 | Tiene el suyo cuando usa mando. El puntero del ratón se esconde y vuelve al moverlo. | `return` y `controllers`. Falta comprobar en Windows que el puntero se esconde y vuelve |
+| Cursor de P1 | Tiene el suyo cuando usa mando. El puntero del ratón se esconde y vuelve al moverlo. | `return`, `controllers` y, con el ratón de verdad en Windows, `keyboard` |
 | Teclado en todas partes | Sale al pulsar A en cualquier texto: yunque, libros, buscadores y, en principio, los de otros mods. | [FloatingKeyboardTest](../src/test/java/dev/couchcraft/gui/FloatingKeyboardTest.java), `menus` y `return`, que escribe el nombre de un mundo nuevo |
 | Pausa al perder un mando | La partida se detiene hasta que vuelve, se sustituye con START o alguien sigue sin esperar. No en un mundo abierto a LAN. Si el mando de P1 llevaba un minuto quieto, no cuenta. | Sesión y `return` |
 | Botones en pantalla | Qué hace cada botón en ese momento, con los botones y símbolos de cada jugador. Se quita en sus controles. | `menus` |
@@ -63,20 +80,23 @@ Decisiones tomadas:
 | [R8 · Prism](REVISION-26.4.1.md#r8-el-despliegue-en-prism-puede-sobrescribir-otro-mod-con-el-mismo-nombre-de-archivo) | Se comprueba el JAR de destino antes de copiar y se usa un archivo provisional único. | [DeployModTest](../src/test/java/dev/couchcraft/tools/DeployModTest.java) verifica que otro mod, una versión superior y un archivo no identificable quedan intactos. |
 | [R9 · Mundos de prueba](REVISION-26.4.1.md#r9-la-sesión-automática-puede-actuar-en-un-mundo-existente) | Los guiones usan `run/automated/` con sus propios ajustes, perfiles y mundos. Solo reabren mundos marcados para sesión o para arena, según corresponda. | [TestWorldTest](../src/test/java/dev/couchcraft/dev/TestWorldTest.java) comprueba marcas ausentes, incompletas e incompatibles. La sesión reabrió su propio mundo y rechazó otro sin marca. Los archivos de ese mundo y de perfiles conservaron el mismo SHA-256. |
 
-### Cambios de la 0.3.0-beta.1 pendientes de comprobar en su entorno
+### Cambios de la 0.3.0-beta.1 que había que comprobar en su entorno
 
-- [ ] **[R4 · Teclado](REVISION-26.4.1.md#r4-el-teclado-de-p1-podría-afectar-a-un-invitado-en-windows-y-linux).** Solo el ratón real de P1 restaura las teclas físicas al cerrar un menú.
-  Reproducido en Mac imitando a Windows: sin el cambio, P2 se quedaba andando al cerrar el inventario si P1 mantenía W; con él, no.
-  Falta confirmarlo en Windows y Linux, también con salto y agachado.
-- [ ] **[R7 · LAN](REVISION-26.4.1.md#r7-el-cliente-consulta-la-lista-de-jugadores-del-servidor-integrado-desde-otro-hilo).** El selector consulta la lista local de P1. El servidor comprueba de nuevo el nombre
-  y el UUID en su propio hilo antes de admitir al invitado. Si lo rechaza, P1 recibe el motivo. Simulado con un nombre que ya
-  estaba en el servidor y que P1 aún no conocía: se rechaza y no se expulsa a nadie. Falta probarlo con otra persona por LAN
-  y verificar que no comparte permisos con los invitados.
+- [x] **[R4 · Teclado](REVISION-26.4.1.md#r4-el-teclado-de-p1-podría-afectar-a-un-invitado-en-windows-y-linux).** Solo el ratón real de P1 restaura las teclas físicas al cerrar un menú.
+  Confirmado en Windows con teclas de verdad (`keyboard`), andando, saltando y agachado, con dos y con cuatro jugadores. Sin el cambio,
+  P2 hacía lo mismo que P1 al cerrar su inventario: fallan 12 de las 29 comprobaciones. En Linux no se ha probado.
+- [x] **[R7 · LAN](REVISION-26.4.1.md#r7-el-cliente-consulta-la-lista-de-jugadores-del-servidor-integrado-desde-otro-hilo).** El selector consulta la lista local de P1. El servidor comprueba de nuevo el nombre
+  y el UUID en su propio hilo antes de admitir al invitado. Si lo rechaza, P1 recibe el motivo. Comprobado con otra copia del juego que
+  entra por red con el mismo nombre que P2 (`lan`): no recibe sus permisos ni sus cosas, no expulsa a nadie, y P2 no puede volver
+  mientras el nombre esté ocupado. Las dos copias estaban en el mismo PC y sin cuentas de Minecraft.
 
 ## Qué se ha comprobado
 
 | Alcance | Resultado registrado |
 | --- | --- |
+| Rama `fix/windows` en Windows 11, Java 25 | `gradlew.bat build` en cada commit. Al final, 604 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
+| Partidas de `fix/windows` | Windows 11, RTX 5080, mandos virtuales y un 8BitDo real conectado sin usarlo. Sin fallos en la última de cada una: 18 comprobaciones de la sesión, 25 de `return`, 27 de `controllers`, 27 de `menus`, 16 de `crafting`, 18 de `together`, 29 de `keyboard`, 6 de `lan` y 9 de `endurance`. `controllers` y `menus` también en `es_mx`, con la fuente Unicode y Fabric API. |
+| Motores gráficos en Windows | `gameplay` entero, 81 comprobaciones: sin mods y con Sodium, en Vulkan y OpenGL, y con Iris y Complementary en Vulkan. Después de arreglar los sonidos solo se ha repetido sin mods en Vulkan, con una comprobación más. `shaders`, 28 comprobaciones, en Vulkan y OpenGL. |
 | 0.5.0-beta.1 en macOS, Java 25 | `./gradlew build --offline`. Pasaron 592 ejecuciones de `test` y 118 de `compatTest`, sin omisiones. |
 | Partidas de la 0.5.0-beta.1 | macOS, sin Sodium ni Iris y con mandos virtuales. Sin fallos en la última de cada una: 16 comprobaciones de `crafting`, 18 de `together`, 18 de la sesión, 25 de `return`, 24 de `controllers`, 27 de `menus` y 53 de `gameplay` (`screens`, `views`, `blocks` y `leaving`). `crafting` también en español. |
 | JAR de la 0.5.0-beta.1 | `couchcraft-0.5.0-beta.1.jar` verificado sin las herramientas de pruebas o despliegue. |
@@ -101,19 +121,25 @@ para `gameplay` y `shaders`.
 
 ### Validaciones pendientes en la rama actual
 
-- [ ] Jugar en Windows y Linux. Comprobar la selección de pantalla con mando.
-- [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces, la batería y la reconexión sin pulsar nada.
-  En Windows, comprobar que un mando sin número de serie se reconoce al volver a conectarlo.
+- [x] Jugar en Windows. La selección de pantalla con mando va en `gameplay` y `together`.
+- [ ] Jugar en Linux.
+- [ ] Probar dos, tres y cuatro mandos físicos, incluida la vibración, las luces y la reconexión sin pulsar nada. En Windows se ha visto un
+  8BitDo real en la lista, con su batería, pero nadie ha jugado aún con él. Apagarlo y encenderlo en mitad de la partida es lo primero.
 - [ ] Ver los símbolos con un mando real de PlayStation y con uno de Nintendo. Los de PlayStation ya se han visto con un mando virtual.
-- [ ] Escribir un cartel colgante y un comando con sugerencias desde el mando.
-- [ ] Repetir Vulkan y OpenGL donde estén disponibles, sin mods adicionales, con Sodium y con Sodium e Iris.
-- [ ] Probar un paquete real de shaders y otro que falle en una sola dimensión. Comprobar que los demás conservan los shaders.
+- [x] Escribir un cartel colgante y un comando con sugerencias desde el mando. Los dos van en `controllers`.
+- [x] Repetir Vulkan y OpenGL donde estén disponibles, sin mods adicionales, con Sodium y con Sodium e Iris.
+- [x] Probar un paquete real de shaders y otro que falle en una sola dimensión. Comprobar que los demás conservan los shaders. Van en
+  `shaders`, que escribe el paquete roto. El real fue Complementary Reimagined r5.10.1.
 - [ ] Escuchar el sonido en varias dimensiones y la música de los créditos. Las sesiones automáticas anteriores iban en silencio.
-- [ ] Comprobar los permisos con otra persona por LAN, incluido un nombre que coincida con el de un invitado.
-- [ ] Ver en partida la fuente Unicode y el español regional con Fabric API. Los avisos de entrada rechazada y de guardado fallido ya se han visto.
+- [ ] Jugar por LAN con otra persona, en otro ordenador y con su cuenta. Los permisos y los nombres repetidos ya van en `lan`.
+- [x] Ver en partida la fuente Unicode y el español regional con Fabric API: `menus` y `controllers` en `es_mx`.
 - [x] Verificar la [compilación de Windows en GitHub Actions](../.github/workflows/build.yml). La de `cebb9c1` compiló y pasó `test` y
   `compatTest`. No abre el juego.
-- [ ] Medir memoria, VRAM y tiempos de fotograma en una partida larga con entradas, salidas y cambios de dimensión.
+- [x] Medir memoria, VRAM y tiempos de fotograma en una partida larga con entradas, salidas y cambios de dimensión. En `endurance`, tras ocho
+  vueltas con cuatro jugadores: 780 MB en uso, y 725 tras la primera. La memoria gráfica sube hasta 1252 MB y vuelve a 483 cuando P1 se queda
+  solo. El 95 % de los fotogramas tarda menos de 6 ms, a 1600 × 900 y sin shaders. Una tarde de verdad sigue sin medirse.
+- [ ] Sonidos que siguen a algo, como una vagoneta o el agua. Visto en el código, sin reproducir: cuando P1 cambia de dimensión se cortan
+  también los de los invitados, y si dos jugadores oyen la misma vagoneta y se va quien la oyó primero, el otro deja de oírla.
 
 ## Mejoras ya incorporadas
 
