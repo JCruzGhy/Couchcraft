@@ -27,6 +27,8 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	/** Whose controls these are, or null for P1's. */
 	private final @Nullable Profile profile;
 	private ControlSettings edited;
+	/** To save only what this player changed: someone else can have the same controls open. */
+	private ControlSettings unedited;
 	private final Map<PadAction, Button> buttons = new EnumMap<>(PadAction.class);
 	/** The action whose button is being chosen. */
 	private @Nullable PadAction choosing;
@@ -35,6 +37,7 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 		super(parent, Minecraft.getInstance().options, title(profile));
 		this.profile = profile;
 		this.edited = this.saved().copy();
+		this.unedited = this.saved().copy();
 	}
 
 	private static Component title(final @Nullable Profile profile) {
@@ -170,10 +173,11 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	}
 
 	private void save() {
-		if (this.edited.isSameAs(this.saved())) {
+		if (this.edited.isSameAs(this.unedited)) {
 			return;
 		}
 
+		this.unedited = this.edited.copy();
 		Component problem = this.profile == null ? CouchConfig.changeControls(this.edited) : Profiles.get().changeControls(this.profile, this.edited);
 		if (problem != null) {
 			CouchToast.show(this.minecraft, problem);

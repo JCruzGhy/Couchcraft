@@ -45,6 +45,7 @@ final class ControllersSuite extends Suite {
 		this.chatting();
 		this.writingASign();
 		this.ownControls();
+		this.controlsOpenTwice();
 		this.readingTheCredits();
 		this.inAnotherWindow();
 	}
@@ -157,6 +158,23 @@ final class ControllersSuite extends Suite {
 			this.pad.button(PadButton.DPAD_LEFT, false);
 			check("own-jump-button", isJumping(), "P2 jumps with D-pad left");
 		});
+	}
+
+	/** P1 can look at the controls of P2 while P2 changes them. */
+	private void controlsOpenTwice() {
+		this.at(300L, "P1 and P2 open P2's controls", () -> {
+			Players.openScreen(0, new ControlsScreen(null, Players.get(1).profile));
+			Players.openScreen(1, new ControlsScreen(null, Players.get(1).profile));
+		});
+		this.at(300L, "P2 turns the rumble on", () -> Players.click(1, CommonComponents.optionNameValue(
+			Component.translatable("couchcraft.controls.rumble"), CommonComponents.OPTION_OFF
+		)));
+		this.at(300L, "P2 closes them, and then P1", () -> {
+			Players.openScreen(1, null);
+			Players.openScreen(0, null);
+		});
+		this.at(100L, "check P2's change is still there", () ->
+			check("old-menu-changes-nothing", Players.get(1).controls().rumble, "P1 changed nothing, so P2 rumbles"));
 	}
 
 	private void readingTheCredits() {

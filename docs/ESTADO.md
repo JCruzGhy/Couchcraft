@@ -9,7 +9,7 @@ Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, e
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
-| Controles por perfil | Velocidad en cada eje, inversión, sticks intercambiados, zona muerta, cursor y vibración. Un perfil sin cambios usa los de P1. Los ajustes de versiones anteriores se conservan. | [CouchConfigTest](../src/test/java/dev/couchcraft/config/CouchConfigTest.java), [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) y en partida |
+| Controles por perfil | Velocidad en cada eje, inversión, sticks intercambiados, zona muerta, cursor y vibración. Un perfil sin cambios usa los de P1. Los ajustes de versiones anteriores se conservan. Si dos jugadores abren los mismos, quien no toca nada no pisa los cambios del otro. | [CouchConfigTest](../src/test/java/dev/couchcraft/config/CouchConfigTest.java), [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) y en partida |
 | Botones a elegir | Si el botón ya tiene una acción, se intercambian. START es fijo. | [ControlSettingsTest](../src/test/java/dev/couchcraft/config/ControlSettingsTest.java) y en partida |
 | Símbolos del mando | Los avisos y los controles muestran los de Xbox, PlayStation o Nintendo, según el mando que detecta SDL. | [PadButtonTest](../src/test/java/dev/couchcraft/input/PadButtonTest.java). En partida solo se han visto los de Xbox. |
 | Cruceta en los menús | Va al botón más cercano en esa dirección y desplaza las listas. En los inventarios sigue yendo de casilla en casilla. | [MenuTargetsTest](../src/test/java/dev/couchcraft/input/MenuTargetsTest.java) y en partida, con ocho perfiles |
@@ -46,7 +46,7 @@ Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, e
 | Alcance | Resultado registrado |
 | --- | --- |
 | Beta 2 en macOS, Java 25 | `./gradlew build --offline --rerun-tasks`. Pasaron 268 ejecuciones de `test` y 102 de `compatTest`, sin omisiones. |
-| Partidas de la beta 2 | macOS, Vulkan, en español, sin Sodium ni Iris y con mandos virtuales. Sin fallos: 33 comprobaciones de la sesión, 16 de `controllers` y 53 de `gameplay` (`blocks`, `views` y `dimensions`). |
+| Partidas de la beta 2 | macOS, Vulkan, en español, sin Sodium ni Iris y con mandos virtuales. Sin fallos: 33 comprobaciones de la sesión, 17 de `controllers` y 53 de `gameplay` (`blocks`, `views` y `dimensions`). |
 | JAR de la beta 2 | `couchcraft-0.3.0-beta.2.jar` verificado sin las herramientas de pruebas o despliegue. |
 | Beta 1 en macOS, Java 25 | `./gradlew build --offline --rerun-tasks`. Pasaron 241 ejecuciones de `test` y 98 de `compatTest`, sin omisiones. Las tareas comparten pruebas de mixins. |
 | Sesión de la beta 1 | 33 comprobaciones correctas, 0 fallos en macOS, Vulkan y `es_mx`, con hasta cuatro jugadores y mandos SDL virtuales. Tras salir y volver a entrar, P2 conservó el UUID y la ranura seleccionada con el nuevo nombre Steve. |
