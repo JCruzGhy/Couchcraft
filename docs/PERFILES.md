@@ -90,6 +90,6 @@ Terminado cuando una partida automática nueva, `profiles`, compruebe esto en un
 
 ## Qué conviene saber
 
-- Los nombres solo admiten letras sin tilde, números y `_`, de 3 a 16. Es un límite de Minecraft: «Rosalia», no «Rosalía».
+- Los nombres solo admiten letras sin tilde, números y `_`, de 3 a 16. Es un límite de Minecraft: «Lucia», no «Lucía».
 - El mundo compartido debe estar en **una sola instalación**. No se comparte con enlaces entre varias, ni se abre desde dos a la vez.
 - Jugar con un perfil no sustituye a la cuenta: Prism sigue necesitando una con Minecraft comprado.
