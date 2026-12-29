@@ -1,12 +1,15 @@
 package dev.couchcraft.compat.iris.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.couchcraft.compat.iris.IrisCompat;
 import dev.couchcraft.context.Couch;
 import net.irisshaders.iris.Iris;
 import net.irisshaders.iris.pipeline.VanillaRenderingPipeline;
+import net.irisshaders.iris.shaderpack.materialmap.NamespacedId;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -39,7 +42,20 @@ public abstract class IrisMixin {
 
 	/** The same failure's fallback pipeline must not switch the players whose pipelines work to vanilla's world settings. */
 	@WrapOperation(method = "createPipeline", at = @At(value = "NEW", target = "()Lnet/irisshaders/iris/pipeline/VanillaRenderingPipeline;", ordinal = 1))
-	private static VanillaRenderingPipeline couchcraft$keepOtherPlayersSettings(final Operation<VanillaRenderingPipeline> original) {
-		return Couch.isSplit() ? IrisCompat.keepLiveSettings(original::call) : original.call();
+	private static VanillaRenderingPipeline couchcraft$keepOtherPlayersSettings(
+		final Operation<VanillaRenderingPipeline> original, @Local(argsOnly = true) final NamespacedId dimension
+	) {
+		if (!Couch.isSplit()) {
+			return original.call();
+		}
+
+		IrisCompat.logFailure(dimension);
+		return IrisCompat.keepLiveSettings(original::call);
+	}
+
+	/** Iris has one flag for everyone. With a pack loaded, F3 must only say "(fallback)" to the players who play without it. */
+	@ModifyReturnValue(method = "isFallback", at = @At("RETURN"))
+	private static boolean couchcraft$fallbackOfThisPlayer(final boolean original) {
+		return original && !(Iris.getCurrentPack().isPresent() && Iris.isPackInUseQuick());
 	}
 }

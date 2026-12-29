@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.couchcraft.compat.Compat;
 import dev.couchcraft.compat.ContextCompat;
 import dev.couchcraft.compat.iris.mixin.IrisAccessor;
+import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -98,6 +99,12 @@ public final class IrisCompat implements ContextCompat {
 		if (state != null && state.manager != IrisAccessor.couchcraft$pipelineManager()) {
 			state.manager.destroyPipeline();
 		}
+	}
+
+	/** Iris logs what went wrong, but not for whom. */
+	public static void logFailure(final NamespacedId dimension) {
+		PlayerContext player = Couch.current();
+		LOGGER.warn("[Couchcraft] The shader pack doesn't work for P{} in {}: that view is drawn without shaders", player.slot + 1, dimension);
 	}
 
 	/** Iris is about to destroy the live player's pipelines (shader reload, toggle, pack change): everyone else's must go too. */

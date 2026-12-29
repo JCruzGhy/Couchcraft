@@ -50,13 +50,17 @@ public final class DynamicCrosshairCompat implements ContextCompat {
 	/** Only called when Dynamic Crosshair is installed. */
 	public static void register() {
 		try {
-			// Not initialized here: the handler's static init reads the mod's config, which may not be loaded yet.
-			Class<?> handler = Class.forName(HANDLER, false, DynamicCrosshairCompat.class.getClassLoader());
-			Compat.register(new DynamicCrosshairCompat(handler));
+			Compat.register(forInstalledMod());
 			LOGGER.info("[Couchcraft] Dynamic Crosshair found: every player gets their own crosshair state");
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			LOGGER.error("[Couchcraft] Dynamic Crosshair found but its crosshair state could not be reached; crosshairs will be shared", e);
 		}
+	}
+
+	/** Fails if the mod no longer has the fields this needs. */
+	static DynamicCrosshairCompat forInstalledMod() throws ReflectiveOperationException {
+		// Not initialized here: the handler's static init reads the mod's config, which may not be loaded yet.
+		return new DynamicCrosshairCompat(Class.forName(HANDLER, false, DynamicCrosshairCompat.class.getClassLoader()));
 	}
 
 	/** One player's copy of the handler's statics. {@code state} starts empty: the handler builds it on the player's first tick. */
