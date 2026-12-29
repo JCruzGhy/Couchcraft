@@ -5,13 +5,7 @@ import static dev.couchcraft.dev.Checks.check;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.Viewport;
-import dev.couchcraft.dev.mixin.SoundEngineAccessor;
-import dev.couchcraft.dev.mixin.SoundManagerAccessor;
 import java.util.List;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.UnderLiquidAmbientSoundInstance;
-import net.minecraft.client.sounds.SoundEngine;
-import net.minecraft.sounds.SoundSource;
 
 /** Back to one player, which should perform like at the start. */
 final class GameplayLeaving extends Steps {
@@ -46,23 +40,16 @@ final class GameplayLeaving extends Steps {
 		});
 		this.at(500L, "P3 leaves again", () -> Guests.requestRemove(Players.get(2)));
 		this.at(500L, "P2 into the water tank", () -> {
-			// Without any volume it wouldn't even start.
-			Players.changeOptions(options -> options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.01));
+			PlayingSounds.turnOn();
 			Arena.teleport(1, 0.5, 1.0, 0.5, 0.5, 2.0, -8.5);
 		});
-		this.at(100L, "wait for the sound of the water", () -> Harness.holdUntil("P2 hears it", 10_000L, () -> waterSounds() > 0));
+		this.at(100L, "wait for the sound of the water", () -> Harness.holdUntil("P2 hears it", 10_000L, () -> PlayingSounds.underWater() > 0));
 		this.at(500L, "P2 leaves", () -> Guests.requestRemove(Players.get(1)));
 		this.capture(3_000L, "g26-1p-end");
 		this.at(100L, "check who is left", () -> {
 			Players.checkCount("players-at-end", 1);
-			check("sounds-end-with-p2", waterSounds() == 0, waterSounds() + " sounds of the water P2 was in (expected 0)");
+			check("sounds-end-with-p2", PlayingSounds.underWater() == 0, PlayingSounds.underWater() + " sounds of the water P2 was in (expected 0)");
 		});
 		this.measure(200L, "1p-end", 5_000L);
-	}
-
-	/** Those of whoever is under water, which P1 isn't. */
-	private static long waterSounds() {
-		SoundEngine engine = ((SoundManagerAccessor)Minecraft.getInstance().getSoundManager()).couchcraft$engine();
-		return ((SoundEngineAccessor)engine).couchcraft$tickingSounds().stream().filter(UnderLiquidAmbientSoundInstance.class::isInstance).count();
 	}
 }

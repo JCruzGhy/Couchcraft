@@ -233,8 +233,9 @@ public abstract class MinecraftMixin {
 		method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;stop()V")
 	)
-	private boolean couchcraft$guestsDontSilenceEveryone(final SoundManager instance) {
-		return !Couch.isGuestActive();
+	private boolean couchcraft$onlyEndTheirOwnSounds(final SoundManager instance) {
+		// With more than one player, SoundRouter ends those of the world they leave.
+		return !Couch.isSplit();
 	}
 
 	// ---------------------------------------------------------------- leaving

@@ -17,6 +17,8 @@ import org.jspecify.annotations.Nullable;
 /** Three dimensions at once, the dragon, and the credits for everyone in the End. */
 final class GameplayDimensions extends Steps {
 	private int songs;
+	/** How many P2 hears. */
+	private long minecarts;
 	private final SoundEventListener songCounter = (sound, event, range, loaded) -> {
 		if (sound.getSource() == SoundSource.MUSIC) {
 			this.songs++;
@@ -41,16 +43,42 @@ final class GameplayDimensions extends Steps {
 			Players.checkDimension(3, Level.NETHER);
 		});
 		this.measure(200L, "4p-three-dimensions", 5_000L);
+		this.soundsForP1AndP2();
 		this.at(300L, "P1 to the End", () -> Harness.command("execute in minecraft:the_end run tp " + Players.name(0) + " 30.5 80 30.5 facing 0 70 0"));
 		this.at(3_000L, "wait for it", () -> Harness.holdUntilStable("P1 in the End", 90_000L));
 		this.capture(3_000L, "g12-host-in-end");
-		this.at(100L, "check P1 is there", () -> Players.checkDimension(0, Level.END));
+		this.at(100L, "check P1 is there, and P2 goes on hearing the same", () -> {
+			Players.checkDimension(0, Level.END);
+			check("p2-still-under-water", PlayingSounds.underWater() == 1, PlayingSounds.underWater() + " sounds of the water P2 is in (expected 1)");
+			long minecarts = PlayingSounds.minecarts();
+			check("p2-still-hears-minecarts", minecarts == this.minecarts, minecarts + " sounds of minecarts (expected " + this.minecarts + ")");
+			Arena.toViewpoint(1);
+		});
 		this.dragon();
 		this.credits();
 		this.at(3_000L, "everyone back to the arena", Arena::toViewpoints);
 		this.at(1_000L, "wait for the overworld", () -> Harness.holdUntilStable("back in the overworld", 90_000L));
 		this.capture(2_000L, "g15-4p-back");
 		this.at(100L, "check everyone is back", () -> Players.forEach(slot -> Players.checkDimension(slot, Level.OVERWORLD)));
+	}
+
+	/** P2 is under water, and a new minecart appears for both at once: only one of the two sounds for it plays. */
+	private void soundsForP1AndP2() {
+		this.at(300L, "P2 into the water tank", () -> {
+			PlayingSounds.turnOn();
+			Arena.teleport(1, 0.5, 1.0, 0.5, 0.5, 2.0, -8.5);
+		});
+		this.at(100L, "wait for the sound of the water", () -> Harness.holdUntil("P2 hears it", 10_000L, () -> PlayingSounds.underWater() > 0));
+		this.at(500L, "a new minecart", () -> {
+			// The one of the arena: P2 came after it, so each of them has a sound for it.
+			this.minecarts = PlayingSounds.minecarts() / 2;
+			Arena.summon("chest_minecart", -11, 0, 5, "");
+		});
+		this.at(1_000L, "check it has one sound", () -> {
+			long minecarts = PlayingSounds.minecarts();
+			check("one-sound-for-both", minecarts == 2 * this.minecarts + 1, minecarts + " sounds of minecarts (expected " + (2 * this.minecarts + 1) + ")");
+			this.minecarts++;
+		});
 	}
 
 	private void dragon() {

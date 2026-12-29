@@ -5,9 +5,11 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.audio.Listener;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.sound.SoundRouter;
+import java.util.Map;
 import net.minecraft.client.Camera;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundEngineExecutor;
 import net.minecraft.world.phys.Vec3;
@@ -32,6 +34,13 @@ public abstract class SoundEngineMixin {
 
 	@Shadow
 	private boolean loaded;
+
+	@Shadow
+	@Final
+	private Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel;
+
+	@Shadow
+	public abstract void stop(SoundInstance instance);
 
 	@Inject(method = "play", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$deduplicate(final SoundInstance instance, final CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
@@ -70,11 +79,18 @@ public abstract class SoundEngineMixin {
 		return SoundRouter.toListenerSpace(world, instance);
 	}
 
-	@ModifyExpressionValue(
-		method = "tickInGameSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/sounds/TickableSoundInstance;isStopped()Z")
-	)
-	private boolean couchcraft$endWithItsWorld(final boolean stopped, @Local final TickableSoundInstance instance) {
-		return stopped || SoundRouter.isLeftBehind(instance);
+	@Inject(method = "tickInGameSound", at = @At("HEAD"))
+	private void couchcraft$endWithTheirWorlds(final CallbackInfo ci) {
+		SoundRouter.endLeftBehind((SoundEngine)(Object)this, this.instanceToChannel.keySet());
+	}
+
+	/** Like a jukebox's song, which whoever takes the record out stops for everyone. */
+	@Inject(method = "stop(Lnet/minecraft/client/resources/sounds/SoundInstance;)V", at = @At("HEAD"))
+	private void couchcraft$stopWhatPlaysInstead(final SoundInstance instance, final CallbackInfo ci) {
+		SoundInstance original = SoundRouter.originalOf(instance);
+		if (original != null) {
+			this.stop(original);
+		}
 	}
 
 	@ModifyExpressionValue(method = "tickInGameSound", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))

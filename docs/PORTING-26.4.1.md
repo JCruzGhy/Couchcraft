@@ -210,11 +210,12 @@ Most primer entries above did not touch Couchcraft (the Hud/`GuiGraphicsExtracto
   at the distance that player asked for (`ChunkMap#getPlayerViewDistance` = `clamp(requestedViewDistance, 2, serverViewDistance)`).
   So in split screen a render distance change reached only the player whose scope saved the options. Fix: `OptionsMixin` sends them
   for every player.
-- **Ticking sounds.** `Minecraft#updateLevelInEngines` stops every sound when the level changes, which `MinecraftMixin` prevents for
-  guests, so the others go on hearing theirs. But a `TickableSoundInstance` (a minecart, the loop under water, a biome) only ends when
+- **Ticking sounds.** `Minecraft#updateLevelInEngines` stops every sound when the level changes, which `MinecraftMixin` prevents, so
+  that the others go on hearing theirs. But a `TickableSoundInstance` (a minecart, the loop under water, a biome) only ends when
   its entity is removed, and nothing removes the entities of a level that is dropped. `SoundEngine#tickingSounds` kept each of them, with
-  their whole `ClientLevel` (47 MB at render distance 12) and its engines, and a guest who left under water left the water sounding. Fix:
-  `SoundRouter#isLeftBehind` ends those of a level nobody is in. Found with a heap dump of the `endurance` script.
+  their whole `ClientLevel` (47 MB at render distance 12) and its engines, and a guest who left under water left the water sounding. And
+  when P1 travelled, the guests lost theirs. Fix: while the screen is split nobody stops everything. `SoundRouter#endLeftBehind` ends each
+  sound when nobody is left in the worlds it is in. If its world is gone but a copy of it is in another one, that copy takes over.
 - Already per player and fine: the camera (`gameRenderer.mainCamera()`), the `Gui` (so the screen, chat, toasts, boss bars, titles),
   `LevelLoadTracker` (one per guest connection; the respawn `LevelLoadingScreen` opens in the guest's `Gui`).
 
