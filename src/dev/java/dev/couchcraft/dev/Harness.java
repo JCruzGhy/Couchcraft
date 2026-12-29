@@ -90,7 +90,12 @@ public final class Harness {
 			return;
 		}
 
-		world.markIfNew(minecraft.player.blockPosition());
+		if (!world.markIfNew(minecraft.player.blockPosition())) {
+			Checks.fail("script-world", "missing or invalid test world marker", null);
+			finish();
+			return;
+		}
+
 		LOGGER.info("[Couchcraft/dev] Host in world, starting script");
 		nextSuite = null;
 		SCRIPT.start(suite.steps(), server, Util.getMillis());

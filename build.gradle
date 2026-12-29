@@ -40,6 +40,11 @@ loom {
 				vmArg "-Dcouchcraft.devGuests=${project.property('couchGuests')}"
 			}
 			if (project.hasProperty("couchDev")) {
+				if (project.hasProperty("couchWorld") || project.hasProperty("couchGuests")) {
+					throw new GradleException("Use couchDev separately from couchWorld and couchGuests")
+				}
+				// Scripts can change profiles and options. Keep even an interrupted run away from the normal dev client.
+				runDir "run/automated"
 				// Opens or creates the world named by couchDev, plays a script in it and closes the game. See dev.couchcraft.dev.Harness.
 				vmArg "-Dcouchcraft.devWorld=${project.property('couchDev')}"
 				programArgs "--width", "1600", "--height", "900"

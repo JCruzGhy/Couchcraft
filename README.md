@@ -262,10 +262,14 @@ To run a development client:
 ./gradlew runClient -PcouchDev=Test  # automated test session (see below)
 ```
 
-`-PcouchDev=<world>` creates or opens that world, plugs in virtual SDL controllers and plays a scripted session:
+Automated runs have their own game directory, `run/automated/`, with separate worlds, profiles, options and mods.
+Use a fresh world name for each type of script. The session can only reopen a marked session world. The gameplay and
+shader suites share marked arena worlds. Use `-PcouchWorld` and `-PcouchGuests` only for manual runs.
+
+`-PcouchDev=<world>` creates or reopens that test world, plugs in virtual SDL controllers and plays a scripted session:
 joining, walking, looking, menus, two-, three- and four-player layouts, death, the Nether, resizing, leaving, the host
 quitting, rejoining, P1 on a controller, switching controllers and the settings screen. It writes captures to
-`run/couchcraft-dev/`, then closes the game; the command fails if a check did.
+`run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
 
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
@@ -273,7 +277,7 @@ the End (dragon fight and credits), graphics settings changes and a stress pass.
 `-PcouchParts=screens,views,blocks,dimensions,options,stress,leaving`. The dragon dies once per world, so `dimensions`
 needs a new one each time.
 
-`-PcouchSuite=shaders` cycles through every shader pack in `run/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
+`-PcouchSuite=shaders` cycles through every shader pack in `run/automated/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
 client, and `-PwithIris` puts Sodium and Iris on it.
 
 Both suites build over the world they run in, so they only open worlds that were created for them. The scripts log their

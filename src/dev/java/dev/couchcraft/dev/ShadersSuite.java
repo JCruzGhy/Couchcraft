@@ -36,7 +36,7 @@ final class ShadersSuite extends Suite {
 		List<String> packs = packs();
 		// Before anything touches the world.
 		if (!FabricLoader.getInstance().isModLoaded("iris") || packs.isEmpty()) {
-			this.at(500L, "nothing to test", () -> check("shaders-ready", false, "needs Iris (-PwithIris or run/mods) and a pack in run/shaderpacks"));
+			this.at(500L, "nothing to test", () -> check("shaders-ready", false, "needs Iris (-PwithIris or run/automated/mods) and a pack in run/automated/shaderpacks"));
 			return;
 		}
 

@@ -80,7 +80,7 @@ final class SessionSuite extends Suite {
 		this.at(300L, "remember the hotbar slot", () -> this.slotBefore = hotbarSlot(1));
 		this.tap(100L, this.pad, Gamepad.RB, "P2 presses RB");
 		this.at(100L, "check the hotbar", () -> check(
-			"pad-hotbar", hotbarSlot(1) == this.slotBefore + 1, "P2 hotbar slot " + this.slotBefore + " -> " + hotbarSlot(1) + " (expected +1)"
+			"pad-hotbar", hotbarSlot(1) == (this.slotBefore + 1) % 9, "P2 hotbar slot " + this.slotBefore + " -> " + hotbarSlot(1) + " (expected +1)"
 		));
 
 		this.tap(700L, this.pad, Gamepad.Y, "P2 presses Y (inventory)");
