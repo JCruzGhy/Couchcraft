@@ -501,6 +501,9 @@ distance 12. A flight recording with a sample every millisecond, while four play
 the controller guide. Returning to an initialized `OptionsSubScreen` repositions its existing widgets, so their draft must
 stay separate from the saved controls. A replacement screen reads the saved settings in `addOptions()`, after the previous save.
 
+Both `ClientPacketListener.handleRecipeBookAdd` and `handleRecipeBookRemove` rebuild the collections and call
+`RecipeUpdateListener.recipesUpdated()`. The open crafting list must refresh the recipes of existing results too.
+
 ## Found while making 0.4.0
 
 - The slots of an inventory (`SlotWidget`, in a `SlotGroup`), the creative tabs and the recipe book are widgets now, in

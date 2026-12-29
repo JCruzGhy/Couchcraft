@@ -131,9 +131,9 @@ public final class CraftScreen extends AbstractContainerScreen<AbstractCraftingM
 
 	@Override
 	public void recipesUpdated() {
-		this.list.learn();
+		this.list.refresh();
 		if (this.grid != null) {
-			this.grid.add(this.list.crafts());
+			this.grid.refresh(this.list.crafts());
 		}
 	}
 

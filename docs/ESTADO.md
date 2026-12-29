@@ -11,6 +11,7 @@
 | Controles y perfiles | Al volver de «Ver el mando» se sigue editando una copia. Si falla el guardado de la guía se avisa y se espera a la próxima entrada para enseñarla otra vez. Se conserva la prioridad del mando exacto sobre otro del mismo modelo. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) y `controllers` |
 | Menús que siguen abiertos | Al confirmar se comprueba que el viaje sigue permitido, que el jugador sigue ahí y que el mando continúa conectado. Pulsar y soltar un botón usan el mismo clic, también al desconectar el mando. | `session`, `menus` y `together` |
 | Partidas de prueba | Si falla la creación de perfiles, el paso falla sin quedarse en bucle. Los guiones comparten la conexión del mando, esperan su identificador SDL y comprueban que se abre el selector de perfiles. | [PlayersTest](../src/test/java/dev/couchcraft/dev/PlayersTest.java), `controllers`, `return` y `endurance` |
+| Fabricación | Al cambiar el recetario se actualizan las alternativas de cada objeto y desaparecen las recetas retiradas. Los objetos que siguen en la lista conservan sus botones y su orden relativo. | `crafting` con palos de bambú y de tablones |
 
 ## Cambios de la 0.6.0-beta.1
 
