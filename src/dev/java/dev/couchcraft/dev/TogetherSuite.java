@@ -173,7 +173,13 @@ final class TogetherSuite extends Suite {
 		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the Nether", 30_000L, () -> Players.areIn(2) && !sameWorld(1, 0)));
 		this.tap(500L, this.pad, PadButton.START, "P2 pauses");
 		this.capture(300L, "t03-go-to");
-		this.at(0L, "P2 goes to P1", () -> {});
+		this.at(0L, "turn travel off with the menu open", () -> CouchConfig.get().canGoToPlayers = false);
+		this.pressGoTo(0);
+		this.at(500L, "check the old button", () -> {
+			CouchConfig.get().canGoToPlayers = true;
+			check("travel-disabled", !sameWorld(1, 0), "P2 is still in the Nether");
+		});
+		this.tap(300L, this.pad, PadButton.START, "P2 pauses again");
 		this.pressGoTo(0);
 		this.at(500L, "wait for P2", () -> Harness.holdUntil("P2 back", 30_000L, () -> Players.areIn(2) && sameWorld(1, 0)));
 		this.at(300L, "check P2 is beside P1", () -> checkTogether("goes-to-p1", 1, 0));

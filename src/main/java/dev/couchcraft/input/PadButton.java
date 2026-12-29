@@ -43,10 +43,6 @@ public enum PadButton {
 		return this.sdlButton;
 	}
 
-	boolean isTrigger() {
-		return this.sdlButton == NOT_AN_SDL_BUTTON;
-	}
-
 	/** START always pauses, or a player could end up with no way to the menus. */
 	public boolean isAssignable() {
 		return this != START;

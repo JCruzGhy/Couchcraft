@@ -75,7 +75,7 @@ public final class PadOwners {
 			// They come in as soon as there is a world. Pressing it again changes their mind.
 			pad.setWaitingToJoin(!pad.isWaitingToJoin());
 		} else if (pad.pressed(PadButton.START) && inCouchWorld) {
-			PlayerContext waiting = LostControllers.waitingFor().orElse(guestWaitingFor(pad));
+			PlayerContext waiting = LostControllers.waitingFor().orElseGet(() -> guestWaitingFor(pad));
 			if (waiting != null) {
 				attach(waiting, pad);
 			} else {
@@ -144,7 +144,7 @@ public final class PadOwners {
 	/** Gives {@code player} that controller, or none. If someone else has it, the two swap. */
 	public static void assign(final PlayerContext player, final @Nullable Gamepad pad) {
 		Gamepad previous = player.pad;
-		if (pad == previous) {
+		if (pad == previous || !Couch.contexts().contains(player) || pad != null && !pad.isConnected()) {
 			return;
 		}
 
