@@ -74,6 +74,7 @@ Minecraft already ships SDL3, so there's nothing extra to install.
    wide top view and two below; four get a quad. Anyone can take another player's spot: pick a **Screen** for them
    in the Couch Co-op settings and the two swap, without moving anyone else.
 5. To leave, hold **BACK + START**. Everyone else keeps playing.
+6. If a controller disconnects, connect it again (or any other) and press **START**: it goes back to the player who lost it.
 
 | Action | Controller |
 | --- | --- |
@@ -128,7 +129,8 @@ point are saved with the world, the same way as in multiplayer. Guests keep that
   under. Rename *Player2* to *Steve* and Steve still has Player2's diamonds.
 - Each profile has its own save in every world you play, so the same profile can be in three different worlds.
 
-Profiles live in `config/couchcraft-profiles.json`. The host plays as their own Minecraft account, as always.
+Profiles live in `config/couchcraft-profiles.json`. If that file ever has something invalid, the profiles that can be
+read are kept and the original is copied to `couchcraft-profiles.broken.json`. The host plays as their own Minecraft account, as always.
 
 ### House rules
 
@@ -185,7 +187,8 @@ Controllers also light up in their player's colour (light bar or player LED), an
 <details>
 <summary><strong>Config file</strong></summary>
 
-`config/couchcraft.json` is created on first launch. The settings screen edits the same values.
+`config/couchcraft.json` is created on first launch. The settings screen edits the same values, and numbers outside its
+sliders' range are limited to it. A file that can't be read is left alone, with a copy in `couchcraft.broken.json`.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
@@ -232,7 +235,18 @@ cd Couchcraft
 ./gradlew build
 ```
 
-The jar ends up in `build/libs/`. To run a development client:
+The jar ends up in `build/libs/`. On Windows, use `gradlew.bat`.
+
+`build` also runs the tests:
+
+```sh
+./gradlew test        # the logic that doesn't need a running game, and every mixin against Minecraft's real classes
+./gradlew compatTest  # every mixin again with Sodium, Iris and the other supported mods installed
+```
+
+After updating Minecraft or a mod in `gradle.properties`, these say which mixin broke and what it no longer finds.
+
+To run a development client:
 
 ```sh
 ./gradlew runClient                  # dev client with the mod
@@ -250,11 +264,13 @@ portals and mobs, status effects and screen overlays, spectating mobs, block int
 the End (dragon fight and credits), graphics settings changes and a stress pass. `-PcouchSuite=shaders` cycles through every
 shader pack in `run/shaderpacks/`. `-PwithSodium` puts Sodium on the dev client, and `-PwithIris` puts Sodium and Iris on
 it. Both suites build over the world they run in, so they only open worlds the dev harness created itself. The scripts log their
-checks as `CHECK PASS`/`CHECK FAIL` and frame-time samples as `PERF`.
+checks as `CHECK PASS`/`CHECK FAIL`, frame-time samples as `PERF`, and end with a summary of what failed. Leaving the
+test world ends the script.
 
 ## Known limits
 
 - Extra players can join singleplayer and LAN-host worlds, not online servers.
+- Not tested together with Controlify, which reads the same controllers and has its own split screen: a button could act twice.
 - Every extra player renders the world again, so four players cost three to four and a half times the work of one.
   With Iris, each player has a full shader pipeline (render targets, shadow map), so GPU memory grows with players.
 - On OpenGL with Iris, a player joining or changing dimension freezes the game for a few seconds while their pipeline
