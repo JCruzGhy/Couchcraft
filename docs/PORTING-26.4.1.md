@@ -426,8 +426,8 @@ What the gameplay suite caught in Couchcraft (all fixed): the shared post chains
 player, and the options (render distance) only reaching one player's server connection (see "Vanilla state that is shared between
 players by default" above). With other mods: two Xaero's Minimap crashes and a JourneyMap stall (see "Other mods that assume one
 player"). Everything else it covers already worked: per-player effects and overlays, spectating, HUD elements, pad block
-interactions, three dimensions at once, the dragon fight and credits for one player only, resource reloads, settings changes,
-fullscreen, and four players leaving one by one.
+interactions, three dimensions at once, the dragon fight, the credits (now for every couch player in the End, see
+`net/SharedCredits.java`), resource reloads, settings changes, fullscreen, and four players leaving one by one.
 
 Frame rates, average fps over 3-5 s (the 400 entities and particles numbers vary ±40% between runs):
 

@@ -140,6 +140,8 @@ read are kept and the original is copied to `couchcraft-profiles.broken.json`. T
   plays each sound from the nearest player's point of view.
 - **Leaving is personal.** When a guest picks *Save and Quit*, gets kicked, or holds BACK + START, only that guest
   leaves. When the host quits, everyone's progress is saved.
+- **The ending is for everyone.** When one player leaves the End after the dragon, every couch player who is there gets the
+  credits too. Each one closes them with B and stays where they were.
 - **Guests share the cheats.** If the world has cheats on, guests can use commands too.
 - **Controllers count as input.** Minecraft drops to 30 FPS, then 10, when it thinks nobody is playing. Controller
   input now counts as playing, so a couch on controllers never gets throttled.

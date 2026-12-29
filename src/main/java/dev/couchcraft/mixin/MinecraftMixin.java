@@ -1,5 +1,6 @@
 package dev.couchcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -13,6 +14,7 @@ import dev.couchcraft.dev.DevHarness;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.render.Compositor;
 import dev.couchcraft.CouchReloadListener;
+import dev.couchcraft.sound.CreditsMusic;
 import dev.couchcraft.sound.SoundRouter;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -29,6 +31,8 @@ import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.sounds.Music;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -205,6 +209,11 @@ public abstract class MinecraftMixin {
 	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/MusicManager;tick()V"))
 	private boolean couchcraft$musicOnce(final MusicManager instance) {
 		return !Couch.isGuestActive();
+	}
+
+	@ModifyReturnValue(method = "getSituationalMusic", at = @At("RETURN"))
+	private @Nullable Music couchcraft$creditsMusicForEveryone(final @Nullable Music music) {
+		return CreditsMusic.insteadOf(music);
 	}
 
 	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;tick(Z)V"))
