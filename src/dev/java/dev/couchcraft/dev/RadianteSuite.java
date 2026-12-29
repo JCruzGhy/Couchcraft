@@ -1,0 +1,163 @@
+package dev.couchcraft.dev;
+
+import dev.couchcraft.dev.RadianteControl.Tracer;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * What ray tracing costs and how still it looks, always in the same places: one player, two together, and two apart. It measures more than
+ * it checks, to compare one version of Radiante with another. Needs Radiante and Fabric API in {@code run/automated/mods/}.
+ */
+final class RadianteSuite extends Suite {
+	/** The first time, the graphics card's driver compiles its shaders. */
+	private static final long SHADERS_TIMEOUT_MILLIS = 300_000L;
+	private static final long MEASURED_MILLIS = 5_000L;
+	/** What is left of a new world to load while the script is already playing. */
+	private static final long LOADING_MILLIS = 12_000L;
+	/** So that the light and the brightness of the picture settle. */
+	private static final long SETTLING_MILLIS = 3_000L;
+	/** Far enough to share no terrain. */
+	private static final int FAR = 3_000;
+
+	private final Map<String, Steps> parts = new LinkedHashMap<>();
+
+	RadianteSuite() {
+		for (Tracer tracer : Tracer.values()) {
+			this.parts.put(tracer.name().toLowerCase(Locale.ROOT), new Measures(tracer));
+		}
+
+		this.parts.put("alone", new Alone());
+		this.parts.put("rain", new Rain());
+	}
+
+	@Override
+	boolean usesArena() {
+		return true;
+	}
+
+	@Override
+	void write() {
+		if (!FabricLoader.getInstance().isModLoaded("radiante")) {
+			this.at(500L, "nothing to measure", () -> Checks.check("radiante-ready", false, "needs Radiante and Fabric API in run/automated/mods"));
+			return;
+		}
+
+		this.at(500L, "world rules", Arena::prepareWorld);
+		// They would fade in and out over the part of the picture that is measured.
+		this.at(100L, "no messages from the commands", () -> Harness.command("gamerule send_command_feedback false"));
+		this.includeChosen(this.parts);
+	}
+
+	/** Whether one player still has what they had, for longer and once the world around has loaded. */
+	private static final class Alone extends Steps {
+		@Override
+		void write() {
+			this.at(100L, "draw with Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.at(100L, "build the arena", Arena::build);
+			this.at(500L, "P1 to their viewpoint", () -> Arena.toViewpoint(0));
+			this.at(500L, "wait for the shaders", () -> Harness.holdUntil("alone drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(Tracer.FLUX)));
+			this.measure(LOADING_MILLIS, "alone", 2L * MEASURED_MILLIS);
+			this.capture(100L, "alone");
+		}
+	}
+
+	/** The ground gets wet little by little while it rains, for both. Only the captures say whether it does. */
+	private static final class Rain extends Steps {
+		private static final long SOAKING_MILLIS = 30_000L;
+
+		@Override
+		void write() {
+			this.at(100L, "draw with Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.at(100L, "an empty arena", Arena::clear);
+			// Before P2: if they come in with terrain still being built, Radiante never says again that it has finished.
+			this.at(500L, "wait for the shaders", () -> Harness.holdUntil("rain drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(Tracer.FLUX)));
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.at(500L, "both look at the floor", () -> {
+				Measures.toTheFloor(0, 0);
+				Measures.toTheFloor(1, 7);
+			});
+			this.capture(SETTLING_MILLIS, "rain-dry");
+			this.at(100L, "it rains", () -> Harness.command("weather rain"));
+			this.capture(SOAKING_MILLIS, "rain-wet");
+			this.at(100L, "it stops", () -> Harness.command("weather clear"));
+		}
+	}
+
+	/** Everything, with one way of tracing. */
+	private static final class Measures extends Steps {
+		private final Tracer tracer;
+
+		private Measures(final Tracer tracer) {
+			this.tracer = tracer;
+		}
+
+		@Override
+		void write() {
+			this.at(100L, "draw with " + this.tracer, () -> RadianteControl.choose(this.tracer));
+			this.at(100L, "an empty arena", Arena::clear);
+			this.at(100L, "P1 looks at the floor", () -> toTheFloor(0, 0));
+			this.still("1p-floor");
+			this.at(100L, "build the arena", Arena::build);
+			this.at(500L, "P1 to their viewpoint", () -> Arena.toViewpoint(0));
+			this.frameRate("1p-arena");
+
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.at(500L, "P2 to their viewpoint", () -> Arena.toViewpoint(1));
+			this.frameRate("2p-arena");
+
+			this.at(100L, "an empty arena", Arena::clear);
+			this.at(100L, "both look at the floor", () -> {
+				toTheFloor(0, 0);
+				toTheFloor(1, 7);
+			});
+			this.still("2p-floor");
+			this.at(100L, "P2 takes a torch", () -> Harness.command("item replace entity " + Players.name(1) + " weapon.mainhand with minecraft:torch"));
+			this.still("2p-floor-torch");
+			this.at(100L, "P2 drops it", () -> Harness.command("clear " + Players.name(1)));
+
+			this.at(100L, "P2 far away", () -> toTheFloor(1, FAR));
+			this.at(3_000L, "a floor there too", () -> Arena.fill(FAR - 22, -2, -22, FAR + 22, -1, 22, "smooth_stone"));
+			this.still("2p-apart");
+			this.frameRate("2p-apart");
+			this.at(100L, "P2 to the Nether", () -> {
+				Harness.command("execute in minecraft:the_nether run fill -6 60 -6 6 66 6 minecraft:air");
+				Harness.command("execute in minecraft:the_nether run fill -6 59 -6 6 59 6 minecraft:smooth_stone");
+				Harness.command("execute in minecraft:the_nether run tp " + Players.name(1) + " 0.5 60 -5.5 0 20");
+			});
+			this.still("2p-nether");
+		}
+
+		/** Side by side when there are two, both looking south. */
+		private static void toTheFloor(final int slot, final int x) {
+			Arena.teleport(slot, x + 0.5, 0.0, -15.5, x + 0.5, 0.0, -10.0);
+		}
+
+		private void settle(final String name) {
+			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(this.tracer)));
+			this.at(SETTLING_MILLIS, name + " has settled", () -> { });
+		}
+
+		private String named(final String name) {
+			return this.tracer.name().toLowerCase(Locale.ROOT) + "-" + name;
+		}
+
+		private void still(final String name) {
+			this.settle(name);
+			this.at(100L, "measure how still it is", () -> {
+				Noise.begin(this.named(name));
+				Harness.holdUntil("the frames of " + name, 60_000L, Noise::isDone);
+			});
+			this.capture(100L, this.named(name));
+		}
+
+		private void frameRate(final String name) {
+			this.settle(name);
+			this.measure(100L, this.named(name), MEASURED_MILLIS);
+			this.capture(100L, this.named(name));
+		}
+	}
+}

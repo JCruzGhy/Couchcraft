@@ -2,6 +2,7 @@ package dev.couchcraft.dev.mixin;
 
 import dev.couchcraft.dev.Capture;
 import dev.couchcraft.dev.Harness;
+import dev.couchcraft.dev.Noise;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,5 +22,6 @@ public abstract class HarnessMixin {
 	)
 	private void couchcraft$capture(final boolean advanceGameTime, final CallbackInfo ci) {
 		Capture.takePending((Minecraft)(Object)this);
+		Noise.look();
 	}
 }

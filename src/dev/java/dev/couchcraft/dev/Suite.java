@@ -27,6 +27,7 @@ abstract class Suite extends Steps {
 			case "gameplay" -> new GameplaySuite();
 			case "shaders" -> new ShadersSuite();
 			case "mods" -> new ModsSuite();
+			case "radiante" -> new RadianteSuite();
 			default -> throw new IllegalArgumentException("No suite called " + name);
 		};
 	}

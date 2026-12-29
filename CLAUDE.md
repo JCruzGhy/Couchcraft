@@ -30,6 +30,8 @@ Read before changing code:
 - `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
   Everything they add is found by the script itself. Parts: `menus`, `belongings`, `keys`, `creatures`, `worlds` and `horizon`. Mods in
   `run/automated/mods/` are loaded too, so any other can be tried without changing the project
+- `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
+  API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `alone` and `rain`. Leave the computer alone while it plays, or the numbers are worth nothing
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
 - `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles
@@ -39,6 +41,6 @@ Read before changing code:
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.
-  They play in a window of 2560x1440.
+  They play in a window of 2560x1440, or another with `-PcouchWindow=3840x2160`.
 - Backend for dev runs: `preferredGraphicsBackend:"vulkan"` or `"opengl"` in `run/options.txt`
 - Iris in dev runs: shader packs go in `run/shaderpacks/`, selection in `run/config/iris.properties` (`enableShaders`, `shaderPack`)
