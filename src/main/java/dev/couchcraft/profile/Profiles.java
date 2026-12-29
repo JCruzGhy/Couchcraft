@@ -82,9 +82,15 @@ public final class Profiles {
 		return sorted;
 	}
 
-	/** The one that saves under that ID, if any. */
+	/** The one that saves under that ID, if any. Asked for every player that is drawn, so it is a plain loop. */
 	public @Nullable Profile byId(final UUID id) {
-		return this.profiles.stream().filter(profile -> profile.id.equals(id)).findFirst().orElse(null);
+		for (Profile profile : this.profiles) {
+			if (profile.id.equals(id)) {
+				return profile;
+			}
+		}
+
+		return null;
 	}
 
 	/** The player currently using {@code profile}, if any. */

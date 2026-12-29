@@ -43,16 +43,16 @@ los mods elegidos.
 
 - [x] **Perfiles.** Cualquiera abre el mundo con el suyo, y puede irse sin cerrarlo. [Qué hace](AJUSTES.md#quién-abre-los-mundos) y
   [cómo se comprobó](CAMBIOS.md). Falta lo que solo se ve jugando, arriba.
-- [ ] **Medir donde duele.** Una partida fija que apunte FPS, el 5 % de fotogramas más lentos y la carga de la gráfica: dos jugadores a 4K, con los
-  mods de contenido, criaturas y terreno cargándose.
-- [ ] **Quitar tirones.** Buscar qué hace los fotogramas más lentos y arreglar lo que sea del mod. Mirar si dos jugadores juntos preparan dos
-  veces el mismo terreno, y si se puede evitar sin riesgo.
-- [ ] **Limpiar el código.** Lo repetido, lo que se busca o se copia en cada fotograma y las clases que hacen dos cosas. Sin cambiar nada de lo
-  que se ve, y midiendo antes y después.
+- [x] **Medir donde duele.** La partida `performance`, siempre igual, apunta FPS, los fotogramas más lentos y la carga de la gráfica.
+- [x] **Quitar tirones.** Los peores no son del mod: son las pausas de Java al liberar memoria. Se acortan con
+  [un ajuste de Java](AJUSTES.md#si-hay-tirones). **Falta notarlo en la tele.**
+- [x] **Limpiar el código.** Lo que Couchcraft repetía en cada fotograma y se veía en las medidas, y `CouchScreen`, que hacía dos cosas.
+- [ ] **Jugar y medir con lo último.** Después de la limpieza no se ha jugado nada. Primero `performance`, que además dice si se ha ganado algo, y
+  luego la matriz: `profiles` con todos los mods es la que falta por pasar entera.
 
-Qué esperar: a 4K con Complementary, dos jugadores van a unos 155 FPS, y a 104 con todos los mods que Couchcraft adapta. La gráfica está casi al
-100 %, así que optimizar el mod no subirá esa cifra: puede quitar tirones. Lo que más ahorra es prescindir de Distant Horizons, un tercio.
-Son [medidas](PORTING-26.4.1.md#where-the-time-goes-2026-12-29) en un sitio despejado y sin criaturas.
+Qué esperar a 4K, con Complementary y los mods de contenido: unos 180 FPS volando sobre terreno nuevo, donde manda la gráfica, y unos 90 entre
+120 criaturas, donde manda un solo hilo del procesador, el que dibuja. Los demás hilos no pueden ayudarle: Minecraft no lo permite. Son
+[medidas](PORTING-26.4.1.md#the-slowest-frames). Con Distant Horizons se pierde alrededor de un tercio.
 
 ## Más adelante
 
@@ -83,4 +83,6 @@ Para no volver a proponerlo:
 - **Importar perfiles de Prism, o exportarlos.** Crear dos cuesta un minuto, y para llevarlos a otro PC basta copiar `saves/` y `config/`.
 - **Permitir o prohibir en cada mundo que entren o salgan jugadores.** Entrar ya exige pulsar START.
 - **Que los dos elijan perfil a la vez al abrir.** Los menús de Minecraft tienen un solo cursor: costaría mucho y ahorraría unos segundos.
+- **Repartir el trabajo de cada jugador en fotogramas distintos.** Hecho y medido tres veces: no se nota.
+- **Que dos jugadores juntos compartan el terreno.** Hoy se prepara dos veces, pero en hilos libres, y juntos o separados va igual.
 - **Otras versiones de Minecraft, giroscopio y gatillos adaptativos.** Mucho mantenimiento para lo que aportan.
