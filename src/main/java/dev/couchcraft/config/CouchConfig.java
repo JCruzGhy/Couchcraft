@@ -1,4 +1,4 @@
-package dev.couchcraft;
+package dev.couchcraft.config;
 
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.TwoPlayerLayout;

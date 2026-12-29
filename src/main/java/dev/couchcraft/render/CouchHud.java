@@ -1,12 +1,13 @@
 package dev.couchcraft.render;
 
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.input.MenuControls;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -71,9 +72,10 @@ public final class CouchHud {
 			drawHint(graphics, minecraft, context);
 		}
 
-		if (!context.primary && minecraft.gui.screen() != null && context.controller.hasCursor()) {
-			int x = (int)context.controller.cursorGuiX(minecraft.getWindow());
-			int y = (int)context.controller.cursorGuiY(minecraft.getWindow());
+		MenuControls menu = context.controller.menu();
+		if (!context.primary && minecraft.gui.screen() != null && menu.isOpen()) {
+			int x = (int)menu.cursorGuiX(minecraft.getWindow());
+			int y = (int)menu.cursorGuiY(minecraft.getWindow());
 			drawCursor(graphics, x, y, context.color());
 		}
 	}

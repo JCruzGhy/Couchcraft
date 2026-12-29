@@ -17,6 +17,15 @@ public final class VirtualWindow {
 		return active;
 	}
 
+	/** Where the live player's view starts in the real window, in the coordinates of the mouse. */
+	public static double originX() {
+		return active == null ? 0.0 : active.screenX;
+	}
+
+	public static double originY() {
+		return active == null ? 0.0 : active.screenY;
+	}
+
 	static void set(final @Nullable Frame frame) {
 		active = frame;
 	}

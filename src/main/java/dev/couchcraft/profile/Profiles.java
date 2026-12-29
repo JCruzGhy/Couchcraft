@@ -1,8 +1,8 @@
 package dev.couchcraft.profile;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.ConfigFiles;
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.ConfigFiles;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import java.nio.file.Path;
@@ -39,45 +39,21 @@ public final class Profiles {
 
 	/** The player currently using {@code profile}, if any. */
 	public static @Nullable PlayerContext playerUsing(final Profile profile) {
-		if (!Couch.ready()) {
-			return null;
-		}
-
-		for (PlayerContext context : Couch.contexts()) {
-			if (context.profile != null && context.profile.id.equals(profile.id) && !context.isRemoved()) {
-				return context;
-			}
-		}
-
-		return null;
+		return Couch.contexts().stream().filter(player -> player.profile != null && player.profile.id.equals(profile.id)).findFirst().orElse(null);
 	}
 
 	public static boolean inUse(final Profile profile) {
 		return playerUsing(profile) != null;
 	}
 
-	/** The free profile this controller played with most recently, or the most recent free profile. */
+	/** The free profile this controller last played with, or else the most recent free profile. */
 	public static @Nullable Profile suggestFor(final @Nullable String deviceKey) {
-		Profile fallback = null;
-		for (Profile profile : all()) {
-			if (inUse(profile)) {
-				continue;
-			}
-
-			if (deviceKey != null && deviceKey.equals(profile.lastDevice)) {
-				return profile;
-			}
-
-			if (fallback == null) {
-				fallback = profile;
-			}
-		}
-
-		return fallback;
-	}
-
-	public static @Nullable Profile firstFree() {
-		return suggestFor(null);
+		List<Profile> free = all().stream().filter(profile -> !inUse(profile)).toList();
+		return free.stream()
+			.filter(profile -> deviceKey != null && deviceKey.equals(profile.lastDevice))
+			.findFirst()
+			.or(() -> free.stream().findFirst())
+			.orElse(null);
 	}
 
 	/** Why {@code name} can't be used for {@code profile} (null to create), or null if it's fine. */

@@ -9,11 +9,11 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class DevScriptTest {
+class ScriptTest {
 	private static final Object TEST_WORLD = new Object();
 	private static final Object ANOTHER_WORLD = new Object();
 
-	private final DevScript script = new DevScript();
+	private final Script script = new Script();
 	private final List<String> ran = new ArrayList<>();
 	private boolean ready;
 
@@ -22,8 +22,8 @@ class DevScriptTest {
 		this.script.start(List.of(this.step(100L, "first"), this.step(200L, "second"), this.step(300L, "third")), TEST_WORLD, 0L);
 	}
 
-	private DevScript.Step step(final long atMillis, final String label) {
-		return new DevScript.Step(atMillis, label, () -> this.ran.add(label));
+	private Script.Step step(final long atMillis, final String label) {
+		return new Script.Step(atMillis, label, () -> this.ran.add(label));
 	}
 
 	@Test

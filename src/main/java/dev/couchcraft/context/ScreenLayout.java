@@ -2,7 +2,7 @@ package dev.couchcraft.context;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.CouchConfig;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.client.Minecraft;

@@ -3,6 +3,7 @@ package dev.couchcraft.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.audio.Listener;
+import dev.couchcraft.context.Couch;
 import dev.couchcraft.sound.SoundRouter;
 import net.minecraft.client.Camera;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -51,7 +52,7 @@ public abstract class SoundEngineMixin {
 
 	@Inject(method = "updateSource", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$parkListener(final Camera camera, final CallbackInfo ci) {
-		if (SoundRouter.active()) {
+		if (Couch.isSplit()) {
 			if (this.loaded) {
 				// Since 26.4 setTransform only stores the transform; update() is what moves the OpenAL listener.
 				this.executor.execute(() -> {

@@ -6,10 +6,26 @@ base {
 	archivesName = project.archives_base_name
 }
 
+sourceSets {
+	// A second mod that plays scripted sessions to test this one. Only the development client and the tests have it.
+	dev {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath
+	}
+	// What the build itself runs. Not in the jar.
+	tools {
+		compileClasspath += main.compileClasspath
+		runtimeClasspath += main.runtimeClasspath
+	}
+}
+
 loom {
 	mods {
 		"couchcraft" {
 			sourceSet sourceSets.main
+		}
+		"couchcraft-dev" {
+			sourceSet sourceSets.dev
 		}
 	}
 
@@ -18,19 +34,23 @@ loom {
 		remove server
 
 		client {
+			source sourceSets.dev
 			// ./gradlew runClient -PcouchGuests=1 -PcouchWorld="New World"
 			if (project.hasProperty("couchGuests")) {
-				vmArg "-Dcouchcraft.autoGuests=${project.property('couchGuests')}"
+				vmArg "-Dcouchcraft.devGuests=${project.property('couchGuests')}"
 			}
 			if (project.hasProperty("couchDev")) {
-				// Opens/creates the world named by couchDev and runs the scripted capture session.
+				// Opens or creates the world named by couchDev, plays a script in it and closes the game. See dev.couchcraft.dev.Harness.
 				vmArg "-Dcouchcraft.devWorld=${project.property('couchDev')}"
-				vmArg "-Dcouchcraft.devScript=true"
 				programArgs "--width", "1600", "--height", "900"
 			}
 			if (project.hasProperty("couchSuite")) {
-				// Which scripted session: session (default), gameplay or shaders. See dev.couchcraft.dev.DevHarness.
+				// Which script: session (default), gameplay or shaders.
 				vmArg "-Dcouchcraft.devSuite=${project.property('couchSuite')}"
+			}
+			if (project.hasProperty("couchParts")) {
+				// Only some parts of the gameplay script, separated by commas: see GameplaySuite.
+				vmArg "-Dcouchcraft.devParts=${project.property('couchParts')}"
 			}
 			if (project.hasProperty("couchWorld")) {
 				programArgs "--quickPlaySingleplayer", project.property("couchWorld").toString()
@@ -51,14 +71,6 @@ repositories {
 		filter {
 			includeGroup "maven.modrinth"
 		}
-	}
-}
-
-sourceSets {
-	// What the build itself runs. Not in the jar.
-	tools {
-		compileClasspath += sourceSets.main.compileClasspath
-		runtimeClasspath += sourceSets.main.runtimeClasspath
 	}
 }
 
@@ -88,6 +100,7 @@ dependencies {
 	// Runs the tests inside Fabric Loader, with Couchcraft's mixins applied to the game classes.
 	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
 	testImplementation "org.junit.jupiter:junit-jupiter-params:${project.junit_version}"
+	testImplementation sourceSets.dev.output
 	testImplementation sourceSets.tools.output
 
 	compatMods "maven.modrinth:sodium:${project.sodium_version}"
@@ -144,8 +157,10 @@ tasks.register("compatTest", Test) {
 	group = "verification"
 	testClassesDirs = sourceSets.test.output.classesDirs
 	classpath = sourceSets.test.runtimeClasspath + configurations.compatMods
-	// Classes and resources are one mod. Loom tells Fabric Loader so for its own test task only.
-	systemProperty "fabric.classPathGroups", sourceSets.main.output.files.join(File.pathSeparator)
+	// The classes and resources of each mod go together. Loom tells Fabric Loader so for its own test task only.
+	systemProperty "fabric.classPathGroups", [sourceSets.main, sourceSets.dev]
+		.collect { it.output.files.join(File.pathSeparator) }
+		.join(File.pathSeparator * 2)
 	useJUnitPlatform { includeTags "mixins", "compat" }
 }
 

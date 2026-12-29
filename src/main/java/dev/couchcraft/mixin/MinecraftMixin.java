@@ -12,7 +12,6 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
-import dev.couchcraft.dev.DevHarness;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.render.Compositor;
 import dev.couchcraft.sound.CreditsMusic;
@@ -82,7 +81,7 @@ public abstract class MinecraftMixin {
 		method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;updateSource(Lnet/minecraft/client/Camera;)V")
 	)
 	private void couchcraft$updateEars(final SoundManager instance, final Camera camera, final Operation<Void> original) {
-		if (SoundRouter.active()) {
+		if (Couch.isSplit()) {
 			SoundRouter.updateEars();
 		}
 
@@ -176,8 +175,6 @@ public abstract class MinecraftMixin {
 			Couch.forEachGuest(() -> original.call(Minecraft.getInstance().gameRenderer));
 			Compositor.composite(Couch.contexts(), this.window.getWidth(), this.window.getHeight());
 		}
-
-		DevHarness.afterComposite();
 	}
 
 	@WrapOperation(

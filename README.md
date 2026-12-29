@@ -66,6 +66,7 @@ Minecraft already ships SDL3, so there's nothing extra to install.
 
 ## Play
 
+The menus follow Minecraft's language, in English or Spanish.
 *En español: [controles](docs/CONTROLES.md) · [ajustes](docs/AJUSTES.md).*
 
 1. Open a singleplayer world.
@@ -261,15 +262,26 @@ To run a development client:
 `-PcouchDev=<world>` creates or opens that world, plugs in virtual SDL controllers and plays a scripted session:
 joining, walking, looking, menus, two-, three- and four-player layouts, death, the Nether, resizing, leaving, the host
 quitting, rejoining, P1 on a controller, switching controllers and the settings screen. It writes captures to
-`run/couchcraft-dev/`.
+`run/couchcraft-dev/`, then closes the game; the command fails if a check did.
 
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
-the End (dragon fight and credits), graphics settings changes and a stress pass. `-PcouchSuite=shaders` cycles through every
-shader pack in `run/shaderpacks/`. `-PwithSodium` puts Sodium on the dev client, and `-PwithIris` puts Sodium and Iris on
-it. Both suites build over the world they run in, so they only open worlds the dev harness created itself. The scripts log their
+the End (dragon fight and credits), graphics settings changes and a stress pass. To play only some parts, name them:
+`-PcouchParts=screens,views,blocks,dimensions,options,stress,leaving`. The dragon dies once per world, so `dimensions`
+needs a new one each time.
+
+`-PcouchSuite=shaders` cycles through every shader pack in `run/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
+client, and `-PwithIris` puts Sodium and Iris on it.
+
+Both suites build over the world they run in, so they only open worlds that were created for them. The scripts log their
 checks as `CHECK PASS`/`CHECK FAIL`, frame-time samples as `PERF`, and end with a summary of what failed. Leaving the
 test world ends the script.
+
+The code is in four source sets: `src/main` is the mod, `src/dev` plays the scripts, `src/test` has the tests and `src/tools` what the
+build runs. Only the first one ends up in the jar.
+
+To translate Couchcraft, copy `src/main/resources/assets/couchcraft/lang/en_us.json` and add the new file to `Translations`. A test says
+what is missing.
 
 ## Known limits
 

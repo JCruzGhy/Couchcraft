@@ -1,6 +1,6 @@
 package dev.couchcraft.input;
 
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import net.minecraft.client.Minecraft;

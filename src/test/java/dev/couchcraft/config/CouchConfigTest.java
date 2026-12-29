@@ -1,4 +1,4 @@
-package dev.couchcraft;
+package dev.couchcraft.config;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;

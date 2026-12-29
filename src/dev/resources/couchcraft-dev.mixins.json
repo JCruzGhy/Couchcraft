@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.dev.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"HarnessMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

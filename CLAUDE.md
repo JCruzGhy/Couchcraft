@@ -13,14 +13,23 @@ per-player architecture collides with Sodium and Iris.
 - `./gradlew.bat compatTest` : every mixin again with the supported mods installed (`compatMods` in `build.gradle`). Run it after changing
   any version in `gradle.properties`: a failure names the mixin and what it no longer finds
 - `./gradlew.bat genSources` : decompiled Minecraft sources for reading signatures and Mixin targets
-- `./gradlew.bat runClient -PcouchDev=Test` : scripted 1-4 player session with virtual SDL pads, captures PNGs to `run/couchcraft-dev/`
+- `./gradlew.bat runClient -PcouchDev=Test` : scripted 1-4 player session with virtual SDL pads, captures PNGs to `run/couchcraft-dev/`,
+  closes the game and fails if a check did
 - add `-PwithIris` to put Sodium 0.9.4 + Iris 1.12.5 on the dev client's classpath (versions in `gradle.properties`)
 - add `-PwithSodium` for Sodium alone, and `-PcouchSuite=gameplay` (fixed-seed 4p arena, End/Nether, pad interactions, settings, stress)
-  or `-PcouchSuite=shaders` (every pack in `run/shaderpacks/`) instead of the default session script
+  or `-PcouchSuite=shaders` (every pack in `run/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays
+  only those parts of the gameplay one
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Backend for dev runs: `preferredGraphicsBackend:"vulkan"` or `"opengl"` in `run/options.txt`
 - Iris in dev runs: shader packs go in `run/shaderpacks/`, selection in `run/config/iris.properties` (`enableShaders`, `shaderPack`)
+
+## Structure
+
+- `src/main` : the mod. `context` has the players: `Couch` (whose state is live), `Guests` (joining and leaving), `PadOwners` (who plays
+  with each controller) and `ScreenLayout` (who has each part of the window)
+- `src/dev` : the scripted sessions, a second mod that only the development client and the tests have
+- `src/tools` : what the build runs. `src/test` : the tests
 
 ## Rules
 
@@ -28,5 +37,6 @@ per-player architecture collides with Sodium and Iris.
   and compat Mixins live in a separate mixin config with a plugin that skips them when the target mod is absent.
 - Sodium is Polyform Shield licensed: read it, never copy its code. Iris is LGPL-3.0. Couchcraft is MIT.
 - Confirm every Minecraft/Sodium/Iris signature in source before writing a Mixin. Don't guess targets.
+- Texts go in `assets/couchcraft/lang/`, in every language. Never in the code.
 - Match the existing code style: tabs, `final` params, `couchcraft$` prefix on Mixin members, Javadoc explaining why.
 - Commit on `port/26.4.1` after each working step. Never push or open PRs unless the user asks.

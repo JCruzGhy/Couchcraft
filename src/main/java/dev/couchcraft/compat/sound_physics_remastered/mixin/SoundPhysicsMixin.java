@@ -1,5 +1,6 @@
 package dev.couchcraft.compat.sound_physics_remastered.mixin;
 
+import dev.couchcraft.context.Couch;
 import dev.couchcraft.sound.SoundRouter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
@@ -40,7 +41,7 @@ public abstract class SoundPhysicsMixin {
 		final float directGainScale,
 		final CallbackInfoReturnable<Vec3> cir
 	) {
-		if (SoundRouter.active()) {
+		if (Couch.isSplit()) {
 			setDefaultEnvironment(source, directGainScale);
 			cir.setReturnValue(null);
 		}

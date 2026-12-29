@@ -1,6 +1,6 @@
 package dev.couchcraft.mixin;
 
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.net.GuestIds;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;

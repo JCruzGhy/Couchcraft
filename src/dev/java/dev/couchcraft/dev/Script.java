@@ -10,7 +10,7 @@ import org.slf4j.Logger;
  * Timed steps that may only act on one server. The steps build, kill and change rules, so when that server is gone (someone
  * quit halfway and opened another world) the rest never run.
  */
-final class DevScript {
+final class Script {
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	private List<Step> steps = List.of();
@@ -60,7 +60,7 @@ final class DevScript {
 	 */
 	void tick(final @Nullable Object current, final long now) {
 		if (!this.isRunningOn(current)) {
-			DevChecks.fail("script-world", "the test world was closed, so " + (this.steps.size() - this.next) + " steps did not run", null);
+			Checks.fail("script-world", "the test world was closed, so " + (this.steps.size() - this.next) + " steps did not run", null);
 			this.stop();
 			return;
 		}
@@ -87,7 +87,7 @@ final class DevScript {
 		try {
 			step.action().run();
 		} catch (RuntimeException e) {
-			DevChecks.fail("step", "'" + step.label() + "' threw", e);
+			Checks.fail("step", "'" + step.label() + "' threw", e);
 		}
 	}
 
@@ -105,7 +105,7 @@ final class DevScript {
 			}
 		} catch (RuntimeException e) {
 			// The player it waits on may have left. That fails this wait; the script goes on.
-			DevChecks.fail("wait", "'" + wait.label + "' threw after " + waited + " ms", e);
+			Checks.fail("wait", "'" + wait.label + "' threw after " + waited + " ms", e);
 			return true;
 		}
 
@@ -113,7 +113,7 @@ final class DevScript {
 			return false;
 		}
 
-		DevChecks.fail("wait", "'" + wait.label + "' timed out after " + waited + " ms", null);
+		Checks.fail("wait", "'" + wait.label + "' timed out after " + waited + " ms", null);
 		return true;
 	}
 }

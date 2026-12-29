@@ -2,6 +2,8 @@ package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.List;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLJoystick;
@@ -10,21 +12,28 @@ import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 /**
- * A virtual standard-layout gamepad created through SDL3, so the dev harness can drive the real controller code path
+ * A virtual standard-layout gamepad created through SDL3, so a script can drive the real controller code path
  * (discovery, join, bindings, cursor) without hardware.
  */
-final class DevPad {
+final class VirtualPad {
 	private static final Logger LOGGER = LogUtils.getLogger();
+	private static final List<VirtualPad> ALL = new ArrayList<>();
 	private final String label;
 	private int id;
 	private long joystick;
 	private ByteBuffer name;
 
-	DevPad(final String label) {
+	VirtualPad(final String label) {
 		this.label = label;
+		ALL.add(this);
 	}
 
-	boolean attach() {
+	/** Also when a script was cut short: a stick left tilted would go on moving someone. */
+	static void detachAll() {
+		ALL.forEach(VirtualPad::detach);
+	}
+
+	void attach() {
 		this.name = MemoryUtil.memUTF8(this.label);
 		try (SDL_VirtualJoystickDesc desc = SDL_VirtualJoystickDesc.calloc()) {
 			desc.version(SDL_VirtualJoystickDesc.SIZEOF);
@@ -34,8 +43,8 @@ final class DevPad {
 			desc.name(this.name);
 			int id = SDLJoystick.SDL_AttachVirtualJoystick(desc);
 			if (id == 0) {
-				LOGGER.warn("[Couchcraft/dev] Could not attach virtual pad: {}", SDLError.SDL_GetError());
-				return false;
+				Checks.fail("virtual-pad", "could not attach it: " + SDLError.SDL_GetError(), null);
+				return;
 			}
 
 			this.id = id;
@@ -43,7 +52,6 @@ final class DevPad {
 			LOGGER.info("[Couchcraft/dev] Virtual pad attached (id {})", id);
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false);
-			return this.joystick != 0L;
 		}
 	}
 

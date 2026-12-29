@@ -1,7 +1,7 @@
 package dev.couchcraft.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;

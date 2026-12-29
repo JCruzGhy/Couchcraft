@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * Slot 0 is the primary player and owns vanilla's original instances; guests get their own.
  */
 public final class PlayerContext {
-	public static final int[] COLORS = {0xFFFFC400, 0xFF2F5BFF, 0xFFE5372B, 0xFF16A05A};
+	private static final int[] COLORS = {0xFFFFC400, 0xFF2F5BFF, 0xFFE5372B, 0xFF16A05A};
 
 	public final int slot;
 	public final boolean primary;
@@ -74,7 +74,7 @@ public final class PlayerContext {
 
 	Viewport viewport = new Viewport(0, 0, 1, 1);
 	VirtualWindow.@Nullable Frame frame;
-	/** Where this player sits in the layout: viewports go out in this order, ties broken by slot. Starts at the slot; see {@link ScreenLayout#move}. */
+	/** Screens are given out in this order, and by slot between equals. Starts at the slot; see {@link ScreenLayout#move}. */
 	int screenOrder;
 
 	public @Nullable Gamepad pad;

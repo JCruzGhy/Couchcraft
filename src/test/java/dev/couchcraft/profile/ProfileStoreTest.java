@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.couchcraft.CouchConfig;
+import dev.couchcraft.config.CouchConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

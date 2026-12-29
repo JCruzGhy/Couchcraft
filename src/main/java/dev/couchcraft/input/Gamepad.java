@@ -1,6 +1,7 @@
 package dev.couchcraft.input;
 
 import dev.couchcraft.context.PlayerContext;
+import java.util.Arrays;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLGamepad;
 
@@ -42,6 +43,7 @@ public final class Gamepad {
 	private float rightY;
 	private float leftTrigger;
 	private float rightTrigger;
+	private long lastActiveMillis;
 	private boolean connected = true;
 	private @Nullable PlayerContext owner;
 	private long identifyUntil;
@@ -90,6 +92,10 @@ public final class Gamepad {
 			if (this.consumed[button] && !this.down[button]) {
 				this.consumed[button] = false;
 			}
+		}
+
+		if (this.isActive()) {
+			this.lastActiveMillis = System.currentTimeMillis();
 		}
 
 		this.updateIdentifyBlink();
@@ -157,10 +163,6 @@ public final class Gamepad {
 		return this.down[button] && !this.previous[button] && !this.consumed[button];
 	}
 
-	public boolean released(final int button) {
-		return !this.down[button] && this.previous[button];
-	}
-
 	public boolean held(final int button) {
 		return this.down[button] && !this.consumed[button];
 	}
@@ -179,6 +181,10 @@ public final class Gamepad {
 			|| Math.abs(this.rightY) > 0.25F
 			|| this.leftTrigger > 0.25F
 			|| this.rightTrigger > 0.25F;
+	}
+
+	public boolean wasActiveInLast(final long millis) {
+		return System.currentTimeMillis() - this.lastActiveMillis < millis;
 	}
 
 	public boolean anyPressed() {
@@ -214,14 +220,6 @@ public final class Gamepad {
 		return this.rightY;
 	}
 
-	public float leftTrigger() {
-		return this.leftTrigger;
-	}
-
-	public float rightTrigger() {
-		return this.rightTrigger;
-	}
-
 	public String name() {
 		return this.name;
 	}
@@ -240,7 +238,7 @@ public final class Gamepad {
 
 	void markDisconnected() {
 		this.connected = false;
-		java.util.Arrays.fill(this.down, false);
+		Arrays.fill(this.down, false);
 	}
 
 	public @Nullable PlayerContext owner() {

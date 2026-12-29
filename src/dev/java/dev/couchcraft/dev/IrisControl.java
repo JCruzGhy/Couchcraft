@@ -1,6 +1,6 @@
 package dev.couchcraft.dev;
 
-import static dev.couchcraft.dev.DevChecks.check;
+import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
@@ -12,9 +12,9 @@ import net.irisshaders.iris.config.IrisConfig;
 import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
-/** The calls Iris's own pack screen and keybinds make, for {@link DevShaders}. Only loaded when Iris is installed. */
-final class DevIris {
-	private DevIris() {
+/** The calls Iris's own pack screen and keybinds make, for {@link ShadersSuite}. Only loaded when Iris is installed. */
+final class IrisControl {
+	private IrisControl() {
 	}
 
 	static String selectedPack() {

@@ -1,8 +1,8 @@
 package dev.couchcraft.mixin;
 
+import dev.couchcraft.net.GuestDisconnects;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.network.Connection;
-import dev.couchcraft.net.GuestDisconnects;
 import net.minecraft.network.DisconnectionDetails;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

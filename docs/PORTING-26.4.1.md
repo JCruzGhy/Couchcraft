@@ -140,7 +140,7 @@ installed.
 - `Hud` implements `Renderable` and `Updatable`; `Hud#extractRenderState` no longer takes the `DeltaTracker` -> `CouchHud`, `GuiMixin`, `HudAccessor`.
 - `GuiGraphicsExtractor` now carries `mouseX()`, `mouseY()`, `partialTicks()`; `Renderable` methods take only the extractor -> every Screen in `gui/`.
   GUI pipelines moved to `GuiPipeline` (e.g. `GuiPipeline.TEXTURED`).
-- `MouseHandler#onDrop` lost the window handle; `isLeftPressed/isMiddlePressed/isRightPressed/xpos/ypos` removed -> `MouseHandlerMixin`, `PadController`.
+- `MouseHandler#onDrop` lost the window handle; `isLeftPressed/isMiddlePressed/isRightPressed/xpos/ypos` removed -> `MouseHandlerMixin`, `MenuControls`.
 - `Window` constructor takes a max window size int; new `isWayland`, `show`, `setNeedsBorderlessFullscreenPadding`.
 - `LevelRenderer#render` lost the fog color `Vector4f` and the render-sky boolean. `LevelExtractor#sectionStatistics` takes a `BiConsumer` for
   `DebugFact`; `entityStatistics` removed.
@@ -164,7 +164,7 @@ installed.
 Most primer entries above did not touch Couchcraft (the Hud/`GuiGraphicsExtractor`/`Renderable` changes compiled as-is). Only these did:
 
 - `Gui#update(DeltaTracker)`: `MinecraftMixin` target and the guest's call in `couchcraft$extractEveryPlayer`.
-- `MouseHandler#xpos()/ypos()` removed (fields `xpos`/`ypos` still exist, private): new `access.MouseHandlerAccessor`, used by `PadController`.
+- `MouseHandler#xpos()/ypos()` removed (fields `xpos`/`ypos` still exist, private): new `access.MouseHandlerAccessor`, used by `MenuControls`.
 - `KeyEvent` record gained a `boolean repeat` component.
 - `Connection#initiateServerboundPlayConnection(ServerConnectionDetails, ClientLoginPacketListener)`; build the details with
   `ServerConnectionDetails.local(socketAddress)` exactly like `Minecraft#doWorldLoad`.
@@ -235,7 +235,7 @@ Most primer entries above did not touch Couchcraft (the Hud/`GuiGraphicsExtracto
   exist" once per `GameRenderer` and per reload is noise.
 - `FramerateLimitTracker` drops to 30 fps after 60 s and 10 fps after 10 min without input. Couchcraft counts pad input, but idle
   virtual pads don't make any, so the matrix sets `inactivityFpsLimit:"minimized"`.
-- SDL virtual gamepads take the full axis range for triggers: minimum is released and 0 reads as half pulled (`DevPad#trigger`).
+- SDL virtual gamepads take the full axis range for triggers: minimum is released and 0 reads as half pulled (`VirtualPad#trigger`).
   Real pads report 0..32767.
 - Exclusive fullscreen fails on this machine with `DISP_CHANGE_BADMODE`; the matrix uses borderless (`exclusiveFullscreen:false`).
 

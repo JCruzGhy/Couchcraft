@@ -2,7 +2,6 @@ package dev.couchcraft.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.VirtualWindow;
@@ -50,33 +49,19 @@ public abstract class MouseHandlerMixin {
 		}
 	}
 
+	/** Vanilla puts the cursor in the middle of the window when a screen opens or closes: here, of P1's own view. */
 	@WrapOperation(
-		method = "grabMouse",
-		at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabMouse(Lcom/mojang/blaze3d/platform/Window;DD)V")
+		method = {"grabMouse", "releaseMouse"},
+		at = {
+			@At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabMouse(Lcom/mojang/blaze3d/platform/Window;DD)V"),
+			@At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V")
+		},
+		require = 2
 	)
-	private void couchcraft$grab(final Window window, final double x, final double y, final Operation<Void> original) {
+	private void couchcraft$centerInOwnView(final Window window, final double x, final double y, final Operation<Void> original) {
 		if (this.couchcraft$isReal()) {
-			VirtualWindow.Frame frame = VirtualWindow.active();
-			double offsetX = frame == null ? 0.0 : frame.screenX();
-			double offsetY = frame == null ? 0.0 : frame.screenY();
-			this.xpos = x + offsetX;
-			this.ypos = y + offsetY;
-			original.call(window, this.xpos, this.ypos);
-		}
-	}
-
-	@WrapOperation(
-		method = "releaseMouse",
-		at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V")
-	)
-	private void couchcraft$release(final Window window, final double x, final double y, final Operation<Void> original) {
-		if (this.couchcraft$isReal()) {
-			// Drop the freed cursor in the middle of P1's own viewport, not the middle of the window.
-			VirtualWindow.Frame frame = VirtualWindow.active();
-			double offsetX = frame == null ? 0.0 : frame.screenX();
-			double offsetY = frame == null ? 0.0 : frame.screenY();
-			this.xpos = x + offsetX;
-			this.ypos = y + offsetY;
+			this.xpos = VirtualWindow.originX() + x;
+			this.ypos = VirtualWindow.originY() + y;
 			original.call(window, this.xpos, this.ypos);
 		}
 	}

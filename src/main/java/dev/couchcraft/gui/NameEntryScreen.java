@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -26,34 +27,41 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 	private static final int GAP = 2;
 
 	private final Screen parent;
+	/** The profile being renamed (so its own name counts as free), or null for a new one. */
+	private final @Nullable Profile renaming;
 	private final String initial;
-	private final @Nullable Profile editing;
-	private final Consumer<String> onDone;
-	private final @Nullable Runnable onDelete;
+	private final Consumer<String> onNamed;
+	private final Runnable onDeleted;
 	private final List<Button> letterKeys = new ArrayList<>();
 	private @Nullable EditBox box;
 	private @Nullable StringWidget problem;
 	private @Nullable Button done;
 	private boolean upperCase;
 
-	/**
-	 * @param editing  the profile being renamed (so its own current name counts as free), or null for a new one
-	 * @param onDelete shows a Delete button when not null
-	 */
-	public NameEntryScreen(
-		final Screen parent,
-		final Component title,
-		final String initial,
-		final @Nullable Profile editing,
-		final Consumer<String> onDone,
-		final @Nullable Runnable onDelete
+	private NameEntryScreen(
+		final Component title, final Screen parent, final @Nullable Profile renaming, final String initial, final Consumer<String> onNamed, final Runnable onDeleted
 	) {
 		super(title);
 		this.parent = parent;
+		this.renaming = renaming;
 		this.initial = initial;
-		this.editing = editing;
-		this.onDone = onDone;
-		this.onDelete = onDelete;
+		this.onNamed = onNamed;
+		this.onDeleted = onDeleted;
+	}
+
+	/** Makes a new profile. */
+	public static NameEntryScreen create(final Screen parent, final Consumer<Profile> onCreated) {
+		return new NameEntryScreen(
+			Component.translatable("couchcraft.profiles.new"), parent, null, Profiles.suggestName(), name -> onCreated.accept(Profiles.create(name)), () -> {}
+		);
+	}
+
+	/** Renames {@code profile}, or deletes it. */
+	public static NameEntryScreen rename(final Screen parent, final Profile profile, final Runnable onChanged) {
+		return new NameEntryScreen(Component.translatable("couchcraft.profiles.rename_title", profile.name()), parent, profile, profile.name(), name -> {
+			Profiles.rename(profile, name);
+			onChanged.run();
+		}, onChanged);
 	}
 
 	@Override
@@ -102,16 +110,16 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 		}
 
 		y += 4;
-		int buttons = this.onDelete != null ? 3 : 2;
+		int buttons = this.renaming != null ? 3 : 2;
 		int buttonWidth = (keyboardWidth - (buttons - 1) * GAP) / buttons;
 		int x = left;
 		this.done = this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.finish()).bounds(x, y, buttonWidth, 20).build());
 		x += buttonWidth + GAP;
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(x, y, buttonWidth, 20).build());
-		if (this.onDelete != null) {
+		if (this.renaming != null) {
 			x += buttonWidth + GAP;
 			this.addRenderableWidget(
-				Button.builder(Component.translatable("couchcraft.name.delete").withStyle(ChatFormatting.RED), button -> this.onDelete.run())
+				Button.builder(Component.translatable("couchcraft.name.delete").withStyle(ChatFormatting.RED), button -> this.confirmDelete(this.renaming))
 					.bounds(x, y, buttonWidth, 20)
 					.build()
 			);
@@ -168,15 +176,29 @@ public final class NameEntryScreen extends Screen implements CursorHint {
 			return;
 		}
 
-		Component issue = Profiles.problemWith(this.box.getValue(), this.editing);
+		Component issue = Profiles.problemWith(this.box.getValue(), this.renaming);
 		this.done.active = issue == null;
 		this.problem.setMessage(issue == null ? Component.empty() : issue.copy().withStyle(ChatFormatting.RED));
 	}
 
 	private void finish() {
-		if (this.box != null && Profiles.problemWith(this.box.getValue(), this.editing) == null) {
-			this.onDone.accept(this.box.getValue());
+		if (this.box != null && Profiles.problemWith(this.box.getValue(), this.renaming) == null) {
+			this.onNamed.accept(this.box.getValue());
 		}
+	}
+
+	private void confirmDelete(final Profile profile) {
+		this.minecraft.gui.setScreen(new ConfirmScreen(
+			confirmed -> {
+				if (confirmed) {
+					Profiles.delete(profile);
+				}
+
+				this.onDeleted.run();
+			},
+			Component.translatable("couchcraft.profiles.delete_title", profile.name()),
+			Component.translatable("couchcraft.profiles.delete_body")
+		));
 	}
 
 	@Override

@@ -9,7 +9,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -55,10 +54,6 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 		return Component.translatable("couchcraft.profiles.title", joining.tag().withStyle(ChatFormatting.BOLD));
 	}
 
-	private Screen copy() {
-		return new ProfileSelectScreen(this.lastScreen, this.joining, this.deviceKey, this.onPlay, this.onCancel);
-	}
-
 	@Override
 	protected void addOptions() {
 		Profile suggested = Profiles.suggestFor(this.deviceKey);
@@ -83,14 +78,19 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 
 			Button pick = Button.builder(label, button -> this.choose(profile)).width(150).build();
 			pick.active = user == null;
-			Button rename = Button.builder(Component.translatable("couchcraft.profiles.rename"), button -> this.rename(profile))
+			Button rename = Button.builder(
+					Component.translatable("couchcraft.profiles.rename"),
+					button -> this.minecraft.gui.setScreen(NameEntryScreen.rename(this, profile, this::reopen))
+				)
 				.width(150)
 				.build();
 			rename.active = user == null;
 			this.list.addSmall(pick, rename);
 		}
 
-		Button create = Button.builder(Component.translatable("couchcraft.profiles.new"), button -> this.createNew())
+		Button create = Button.builder(
+				Component.translatable("couchcraft.profiles.new"), button -> this.minecraft.gui.setScreen(NameEntryScreen.create(this, this::choose))
+			)
 			.width(150)
 			.build();
 		if (this.cursorTarget == null) {
@@ -113,7 +113,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 		Component problem = this.problemJoiningAs(profile);
 		if (problem != null) {
 			CouchToast.show(this.minecraft, problem);
-			this.minecraft.gui.setScreen(this.copy());
+			this.reopen();
 			return;
 		}
 
@@ -127,39 +127,9 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 		return seatProblem != null ? seatProblem : Guests.profileProblem(this.minecraft, profile);
 	}
 
-	private void createNew() {
-		this.minecraft.gui.setScreen(new NameEntryScreen(
-			this,
-			Component.translatable("couchcraft.profiles.new"),
-			Profiles.suggestName(),
-			null,
-			name -> this.choose(Profiles.create(name)),
-			null
-		));
-	}
-
-	private void rename(final Profile profile) {
-		this.minecraft.gui.setScreen(new NameEntryScreen(
-			this,
-			Component.translatable("couchcraft.profiles.rename_title", profile.name()),
-			profile.name(),
-			profile,
-			name -> {
-				Profiles.rename(profile, name);
-				this.minecraft.gui.setScreen(this.copy());
-			},
-			() -> this.minecraft.gui.setScreen(new ConfirmScreen(
-				confirmed -> {
-					if (confirmed) {
-						Profiles.delete(profile);
-					}
-
-					this.minecraft.gui.setScreen(this.copy());
-				},
-				Component.translatable("couchcraft.profiles.delete_title", profile.name()),
-				Component.translatable("couchcraft.profiles.delete_body")
-			))
-		));
+	/** Profiles changed, or can't be played right now. */
+	private void reopen() {
+		this.minecraft.gui.setScreen(new ProfileSelectScreen(this.lastScreen, this.joining, this.deviceKey, this.onPlay, this.onCancel));
 	}
 
 	@Override

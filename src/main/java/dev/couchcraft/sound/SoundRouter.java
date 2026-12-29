@@ -30,8 +30,6 @@ public final class SoundRouter {
 	private static final SoundCopies COPIES = new SoundCopies();
 	private static final Map<SoundInstance, Origin> ORIGINS = new WeakHashMap<>();
 	private static final List<Ear> EARS = new ArrayList<>();
-	private static long played;
-	private static long dropped;
 
 	private SoundRouter() {
 	}
@@ -43,10 +41,6 @@ public final class SoundRouter {
 			ClientLevel level = Minecraft.getInstance().level;
 			return new Origin(player == null ? 0 : player.slot, level == null ? null : level.dimension());
 		}
-	}
-
-	public static boolean active() {
-		return Couch.ready() && Couch.isSplit();
 	}
 
 	/** Snapshot every player's head, once per frame, on the render thread. */
@@ -77,27 +71,12 @@ public final class SoundRouter {
 	/** False if this sound already started for another player: see {@link SoundCopies}. */
 	public static boolean shouldPlay(final SoundInstance instance) {
 		Origin origin = originOf(instance);
-		if (!active()) {
-			return true;
-		}
-
-		if (COPIES.isCopy(SoundKey.of(instance, origin.dimension), origin.player, Util.getMillis())) {
-			dropped++;
-			return false;
-		}
-
-		played++;
-		return true;
-	}
-
-	/** "played/dropped" since launch, for diagnostics. */
-	public static String stats() {
-		return played + " played, " + dropped + " duplicates dropped";
+		return !Couch.isSplit() || !COPIES.isCopy(SoundKey.of(instance, origin.dimension), origin.player, Util.getMillis());
 	}
 
 	/** World position to listener space of the nearest player. Relative sounds are already in listener space. */
 	public static Vec3 toListenerSpace(final Vec3 world, final SoundInstance instance) {
-		if (!active() || instance.isRelative() || EARS.isEmpty()) {
+		if (!Couch.isSplit() || instance.isRelative() || EARS.isEmpty()) {
 			return world;
 		}
 

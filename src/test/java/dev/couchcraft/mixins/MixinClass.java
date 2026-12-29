@@ -19,12 +19,13 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 
 /**
- * One of Couchcraft's mixins, read from its bytecode: a mixin class itself can't be loaded.
+ * One of Couchcraft's mixins or of its dev tools', read from its bytecode: a mixin class itself can't be loaded.
  *
  * @param targets the classes it changes
  * @param methods the methods its injectors name in those classes, as {@code name} or {@code name(descriptor)}
  */
 record MixinClass(String name, List<String> targets, List<String> methods) {
+	private static final List<String> MODS = List.of("couchcraft", "couchcraft-dev");
 	private static final String COMPAT_PREFIX = "couchcraft.compat.";
 	private static final String CONFIG_SUFFIX = ".mixins.json";
 	private static final String MIXIN_ANNOTATION = "Lorg/spongepowered/asm/mixin/Mixin;";
@@ -32,9 +33,11 @@ record MixinClass(String name, List<String> targets, List<String> methods) {
 	/** The mixins that apply here: the core ones, and those for the mods that are installed. */
 	static List<MixinClass> installed() throws IOException {
 		List<MixinClass> mixins = new ArrayList<>();
-		for (String config : configs()) {
-			if (!config.startsWith(COMPAT_PREFIX) || FabricLoader.getInstance().isModLoaded(modOf(config))) {
-				mixins.addAll(inConfig(config));
+		for (String mod : MODS) {
+			for (String config : configs(mod)) {
+				if (!config.startsWith(COMPAT_PREFIX) || FabricLoader.getInstance().isModLoaded(modOf(config))) {
+					mixins.addAll(inConfig(mod, config));
+				}
 			}
 		}
 
@@ -43,31 +46,31 @@ record MixinClass(String name, List<String> targets, List<String> methods) {
 
 	/** The IDs of the mods that have a compat mixin config, {@code couchcraft.compat.<mod>.mixins.json}. */
 	static List<String> modsWithMixins() throws IOException {
-		return configs().stream().filter(config -> config.startsWith(COMPAT_PREFIX)).map(MixinClass::modOf).toList();
+		return configs("couchcraft").stream().filter(config -> config.startsWith(COMPAT_PREFIX)).map(MixinClass::modOf).toList();
 	}
 
 	private static String modOf(final String config) {
 		return config.substring(COMPAT_PREFIX.length(), config.length() - CONFIG_SUFFIX.length());
 	}
 
-	private static List<String> configs() throws IOException {
-		return strings(readJson("fabric.mod.json"), "mixins");
+	private static List<String> configs(final String mod) throws IOException {
+		return strings(readJson(mod, "fabric.mod.json"), "mixins");
 	}
 
-	private static List<MixinClass> inConfig(final String config) throws IOException {
-		JsonObject json = readJson(config);
+	private static List<MixinClass> inConfig(final String mod, final String config) throws IOException {
+		JsonObject json = readJson(mod, config);
 		String mixinPackage = json.get("package").getAsString();
 		List<MixinClass> mixins = new ArrayList<>();
 		for (String name : strings(json, "client")) {
-			mixins.add(read(name, mixinPackage + "." + name));
+			mixins.add(read(mod, name, mixinPackage + "." + name));
 		}
 
 		return mixins;
 	}
 
-	private static MixinClass read(final String name, final String className) throws IOException {
+	private static MixinClass read(final String mod, final String name, final String className) throws IOException {
 		ClassNode node = new ClassNode();
-		try (InputStream bytes = Files.newInputStream(resource(className.replace('.', '/') + ".class"))) {
+		try (InputStream bytes = Files.newInputStream(resource(mod, className.replace('.', '/') + ".class"))) {
 			new ClassReader(bytes).accept(node, ClassReader.SKIP_CODE);
 		}
 
@@ -92,12 +95,12 @@ record MixinClass(String name, List<String> targets, List<String> methods) {
 		return json.getAsJsonArray(key).asList().stream().map(JsonElement::getAsString).toList();
 	}
 
-	private static JsonObject readJson(final String path) throws IOException {
-		return JsonParser.parseString(Files.readString(resource(path))).getAsJsonObject();
+	private static JsonObject readJson(final String mod, final String path) throws IOException {
+		return JsonParser.parseString(Files.readString(resource(mod, path))).getAsJsonObject();
 	}
 
-	private static Path resource(final String path) {
-		return FabricLoader.getInstance().getModContainer("couchcraft").orElseThrow().findPath(path).orElseThrow();
+	private static Path resource(final String mod, final String path) {
+		return FabricLoader.getInstance().getModContainer(mod).orElseThrow().findPath(path).orElseThrow();
 	}
 
 	@Override
