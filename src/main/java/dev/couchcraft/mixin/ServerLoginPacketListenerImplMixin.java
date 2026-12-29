@@ -3,8 +3,7 @@ package dev.couchcraft.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
-import dev.couchcraft.net.GuestIds;
-import java.util.UUID;
+import dev.couchcraft.net.GuestLogins;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -37,7 +36,7 @@ public abstract class ServerLoginPacketListenerImplMixin {
 	/** A LAN player can have joined since the picker opened. Reject the new guest before vanilla evicts a duplicate. */
 	@Inject(method = "verifyLoginAndFinishConnectionSetup", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$checkGuestOnServer(final GameProfile profile, final CallbackInfo ci) {
-		if (!this.connection.isMemoryConnection() || !profile.id().equals(GuestIds.of(profile.name()))) {
+		if (!this.connection.isMemoryConnection() || !GuestLogins.contains(profile.id())) {
 			return;
 		}
 
@@ -52,8 +51,8 @@ public abstract class ServerLoginPacketListenerImplMixin {
 		method = "handleHello",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/core/UUIDUtil;createOfflineProfile(Ljava/lang/String;)Lcom/mojang/authlib/GameProfile;")
 	)
-	private GameProfile couchcraft$profileId(final String name, final Operation<GameProfile> original) {
-		UUID id = this.connection.isMemoryConnection() ? GuestIds.of(name) : null;
-		return id != null ? new GameProfile(id, name) : original.call(name);
+	private GameProfile couchcraft$guestProfile(final String name, final Operation<GameProfile> original) {
+		GameProfile guest = this.connection.isMemoryConnection() ? GuestLogins.of(name) : null;
+		return guest != null ? guest : original.call(name);
 	}
 }

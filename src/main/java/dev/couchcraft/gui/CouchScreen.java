@@ -115,7 +115,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addSmall(controls, Couch.isSplit() ? this.screenButton(player) : null);
 
 		Profile profile = player.profile();
-		if (profile != null) {
+		if (profile != null && !profile.isAccount()) {
 			this.list.addSmall(button(Component.translatable("couchcraft.settings.skin"), () -> this.minecraft.gui.setScreen(new SkinScreen(this, profile))), null);
 		}
 
@@ -153,27 +153,33 @@ public final class CouchScreen extends OptionsSubScreen {
 
 	private void addProfiles() {
 		this.list.addHeader(Component.translatable("couchcraft.settings.profiles"));
-		for (Profile profile : Profiles.get().all()) {
-			PlayerContext user = Profiles.playerUsing(profile);
-			MutableComponent label = white(profile.name());
-			if (user != null) {
-				label.append("  ").append(Component.translatable("couchcraft.profiles.playing_as", user.tag()).withColor(user.color() & 0xFFFFFF));
-			}
-
-			Button rename = button(
-				Component.translatable("couchcraft.profiles.rename"), () -> this.minecraft.gui.setScreen(NameEntryScreen.rename(this, profile, this::reopen))
-			);
-			// A profile that's playing keeps its name until that player leaves.
-			rename.active = user == null;
-			this.list.addSmall(this.label(label), rename);
-		}
-
+		Profiles.get().all().forEach(this::addProfile);
 		this.list.addSmall(
 			this.label(gray(Component.translatable("couchcraft.settings.profiles_hint"))),
 			button(
 				Component.translatable("couchcraft.profiles.new"), () -> this.minecraft.gui.setScreen(NameEntryScreen.create(this, profile -> this.reopen()))
 			)
 		);
+	}
+
+	private void addProfile(final Profile profile) {
+		PlayerContext user = Profiles.playerUsing(profile);
+		MutableComponent label = white(profile.name());
+		if (user != null) {
+			label.append("  ").append(Component.translatable("couchcraft.profiles.playing_as", user.tag()).withColor(user.color() & 0xFFFFFF));
+		}
+
+		if (profile.isAccount()) {
+			this.list.addSmall(this.label(label), this.label(gray(Component.translatable("couchcraft.settings.account"))));
+			return;
+		}
+
+		Button rename = button(
+			Component.translatable("couchcraft.profiles.rename"), () -> this.minecraft.gui.setScreen(NameEntryScreen.rename(this, profile, this::reopen))
+		);
+		// A profile that's playing keeps its name until that player leaves.
+		rename.active = user == null;
+		this.list.addSmall(this.label(label), rename);
 	}
 
 	// ---------------------------------------------------------------- controllers

@@ -6,7 +6,7 @@ import dev.couchcraft.gui.CouchToast;
 import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.net.GuestConnector;
-import dev.couchcraft.net.GuestIds;
+import dev.couchcraft.net.GuestLogins;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import dev.couchcraft.render.Compositor;
@@ -164,7 +164,7 @@ public final class Guests {
 	/** Logs {@code guest} into the world: the server saves them under the fixed ID of their profile. */
 	private static void connect(final Minecraft minecraft, final PlayerContext guest) {
 		guest.advanceTo(GuestStage.CONNECTING);
-		GuestIds.add(guest.name(), guest.profileId());
+		GuestLogins.add(guest.profile().gameProfile());
 		if (!Profiles.get().markPlayed(guest.profile(), guest.pad != null ? guest.pad.deviceKey() : null)) {
 			CouchToast.show(minecraft, Profiles.saveFailure());
 		}
@@ -253,7 +253,7 @@ public final class Guests {
 		guest.advanceTo(GuestStage.GONE);
 		Couch.remove(guest);
 		if (connection != null) {
-			GuestIds.remove(guest.name());
+			GuestLogins.remove(guest.name());
 		}
 
 		PadOwners.detach(guest);

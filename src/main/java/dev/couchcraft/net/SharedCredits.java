@@ -25,6 +25,6 @@ public final class SharedCredits {
 
 	/** The host and the guests, but not whoever joined over LAN. */
 	private static boolean isOnCouch(final ServerPlayer player) {
-		return GuestIds.contains(player.getUUID()) || player.level().getServer().isSingleplayerOwner(player.nameAndId());
+		return GuestLogins.contains(player.getUUID()) || player.level().getServer().isSingleplayerOwner(player.nameAndId());
 	}
 }

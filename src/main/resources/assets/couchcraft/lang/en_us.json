@@ -45,6 +45,7 @@
 	"couchcraft.settings.add": "Add player",
 	"couchcraft.settings.add_hint": "or START on a free pad",
 	"couchcraft.settings.profiles": "Profiles · each keeps its own save in every world",
+	"couchcraft.settings.account": "Minecraft account",
 	"couchcraft.settings.profiles_hint": "Joining players pick one",
 	"couchcraft.settings.controllers": "Controllers · press a button to light up its row",
 	"couchcraft.settings.no_controllers": "No controllers connected",
@@ -64,7 +65,6 @@
 	"couchcraft.settings.save_failed": "Could not save settings. Previous values restored.",
 
 	"couchcraft.controls.title": "%s's controls",
-	"couchcraft.controls.title_p1": "P1's controls",
 	"couchcraft.controls.look_speed_yaw": "Turn speed",
 	"couchcraft.controls.look_speed_pitch": "Up/down speed",
 	"couchcraft.controls.invert_look": "Invert look",
@@ -78,9 +78,9 @@
 	"couchcraft.controls.guide": "See the controller",
 	"couchcraft.controls.craft_from_list": "Craft from a list",
 	"couchcraft.controls.own_options": "Minecraft's options, for you alone",
-	"couchcraft.controls.as_everyone": "same as P1",
+	"couchcraft.controls.as_everyone": "same as everyone",
 	"couchcraft.controls.reset": "Reset to defaults",
-	"couchcraft.controls.same_as_p1": "Use P1's",
+	"couchcraft.controls.same_as": "Use %s's",
 	"couchcraft.controls.buttons": "Buttons · choose an action, then press the one you want",
 	"couchcraft.controls.press_button": "press one…",
 
@@ -181,6 +181,6 @@
 	"couchcraft.name.delete": "Delete",
 	"couchcraft.name.too_short": "At least 3 characters",
 	"couchcraft.name.invalid": "Letters, numbers and _ only",
-	"couchcraft.name.host": "That's the host's name",
+	"couchcraft.name.account": "That's the name of the Minecraft account",
 	"couchcraft.name.taken": "Another profile has that name"
 }

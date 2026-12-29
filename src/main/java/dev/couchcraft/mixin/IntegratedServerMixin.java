@@ -1,7 +1,7 @@
 package dev.couchcraft.mixin;
 
 import dev.couchcraft.config.CouchConfig;
-import dev.couchcraft.net.GuestIds;
+import dev.couchcraft.net.GuestLogins;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.players.NameAndId;
@@ -16,7 +16,7 @@ public abstract class IntegratedServerMixin {
 	@Inject(method = "getProfilePermissions", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$guestsAreFamily(final NameAndId nameAndId, final CallbackInfoReturnable<LevelBasedPermissionSet> cir) {
 		if (CouchConfig.get().guestsInheritCheats
-			&& GuestIds.contains(nameAndId.id())
+			&& GuestLogins.contains(nameAndId.id())
 			&& ((IntegratedServer)(Object)this).getWorldData().isAllowCommands()) {
 			cir.setReturnValue(LevelBasedPermissionSet.GAMEMASTER);
 		}

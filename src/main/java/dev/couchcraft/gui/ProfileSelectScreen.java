@@ -85,7 +85,7 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 				)
 				.width(150)
 				.build();
-			rename.active = user == null;
+			rename.active = user == null && !profile.isAccount();
 			this.list.addSmall(pick, rename);
 		}
 

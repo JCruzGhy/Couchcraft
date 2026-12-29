@@ -114,7 +114,7 @@ final class TogetherSuite extends Suite {
 
 	/** In P1's world, where P2 is just another player. */
 	private static void checkSkin(final String name, final String texture, final PlayerModelType model) {
-		PlayerSkin skin = Players.get(0).player().connection.getPlayerInfo(Players.get(1).profileId()).getSkin();
+		PlayerSkin skin = Players.get(0).player().connection.getPlayerInfo(Players.get(1).profile().id()).getSkin();
 		String path = skin.body().texturePath().getPath();
 		check(name, path.contains(texture) && skin.model() == model, "P2 wears " + path + ", " + skin.model());
 	}

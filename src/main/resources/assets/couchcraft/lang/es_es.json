@@ -45,6 +45,7 @@
 	"couchcraft.settings.add": "Añadir jugador",
 	"couchcraft.settings.add_hint": "o START en un mando libre",
 	"couchcraft.settings.profiles": "Perfiles · cada uno guarda su partida en cada mundo",
+	"couchcraft.settings.account": "Cuenta de Minecraft",
 	"couchcraft.settings.profiles_hint": "Se elige uno al entrar",
 	"couchcraft.settings.controllers": "Mandos · pulsa un botón y se ilumina su fila",
 	"couchcraft.settings.no_controllers": "No hay mandos conectados",
@@ -64,7 +65,6 @@
 	"couchcraft.settings.save_failed": "No se pudieron guardar los ajustes. Se restauraron los valores anteriores.",
 
 	"couchcraft.controls.title": "Controles de %s",
-	"couchcraft.controls.title_p1": "Controles de P1",
 	"couchcraft.controls.look_speed_yaw": "Girar a los lados",
 	"couchcraft.controls.look_speed_pitch": "Subir y bajar",
 	"couchcraft.controls.invert_look": "Invertir cámara",
@@ -78,9 +78,9 @@
 	"couchcraft.controls.guide": "Ver el mando",
 	"couchcraft.controls.craft_from_list": "Fabricar desde una lista",
 	"couchcraft.controls.own_options": "Opciones de Minecraft, solo para ti",
-	"couchcraft.controls.as_everyone": "las de P1",
+	"couchcraft.controls.as_everyone": "las de todos",
 	"couchcraft.controls.reset": "Valores de fábrica",
-	"couchcraft.controls.same_as_p1": "Usar los de P1",
+	"couchcraft.controls.same_as": "Usar los de %s",
 	"couchcraft.controls.buttons": "Botones · elige una acción y pulsa el que quieras",
 	"couchcraft.controls.press_button": "pulsa uno…",
 
@@ -181,6 +181,6 @@
 	"couchcraft.name.delete": "Borrar",
 	"couchcraft.name.too_short": "Al menos 3 caracteres",
 	"couchcraft.name.invalid": "Solo letras, números y _",
-	"couchcraft.name.host": "Es el nombre de P1",
+	"couchcraft.name.account": "Es el nombre de la cuenta de Minecraft",
 	"couchcraft.name.taken": "Ya hay un perfil con ese nombre"
 }

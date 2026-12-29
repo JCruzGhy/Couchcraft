@@ -14,36 +14,56 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.NameAndId;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Guest profiles, stored in {@code config/couchcraft-profiles.json}. Until that file exists, they are the guests of
- * version 0.1.0 (Player2..4) with the IDs those players already had, so no existing saves are lost.
+ * Everyone who plays here, stored in {@code config/couchcraft-profiles.json}. Until that file exists, they are the guests of
+ * version 0.1.0 (Player2..4) with the IDs those players already had, so no existing saves are lost. The Minecraft account is always one of them.
  */
 public final class Profiles {
 	public static final int MAX_NAME_LENGTH = 16;
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static @Nullable Profiles instance;
 	private final Path path;
-	private final String hostName;
 	private final List<Profile> profiles;
+	private final Profile account;
 
-	public Profiles(final Path path, final String hostName) {
+	public Profiles(final Path path, final NameAndId account) {
 		this.path = path;
-		this.hostName = hostName;
 		List<Profile> saved = ProfileStore.load(path);
-		this.profiles = saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), hostName);
+		this.profiles = saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), account.name());
+		this.account = this.claim(account);
+	}
+
+	/** The profile of that account, called as it is now. If another one was used here before, what was kept of it goes. */
+	private Profile claim(final NameAndId account) {
+		Profile claimed = this.profiles.stream()
+			.filter(profile -> profile.isAccount() && profile.id.equals(account.id()))
+			.findFirst()
+			.orElseGet(() -> Profile.ofAccount(account));
+		claimed.name = account.name();
+		this.profiles.removeIf(Profile::isAccount);
+		this.profiles.add(claimed);
+		return claimed;
 	}
 
 	public static Profiles get() {
 		if (instance == null) {
-			instance = new Profiles(ConfigFiles.path("couchcraft-profiles.json"), Minecraft.getInstance().getUser().getName());
+			User user = Minecraft.getInstance().getUser();
+			instance = new Profiles(ConfigFiles.path("couchcraft-profiles.json"), new NameAndId(user.getProfileId(), user.getName()));
 		}
 
 		return instance;
+	}
+
+	/** The Minecraft account this game was started with. */
+	public Profile account() {
+		return this.account;
 	}
 
 	/** All profiles, most recently played first. */
@@ -108,13 +128,9 @@ public final class Profiles {
 			return Component.translatable("couchcraft.name.invalid");
 		}
 
-		if (name.equalsIgnoreCase(this.hostName)) {
-			return Component.translatable("couchcraft.name.host");
-		}
-
 		for (Profile other : this.profiles) {
 			if (other != profile && other.name.equalsIgnoreCase(name)) {
-				return Component.translatable("couchcraft.name.taken");
+				return Component.translatable(other.isAccount() ? "couchcraft.name.account" : "couchcraft.name.taken");
 			}
 		}
 
@@ -184,8 +200,12 @@ public final class Profiles {
 		return null;
 	}
 
-	/** Also while someone plays with it, who notices straight away. One that ends up like P1's goes back to following them. */
+	/** Also while someone plays with it, who notices straight away. One that ends up like the account's goes back to following them. */
 	public @Nullable Component changeControls(final Profile profile, final ControlSettings controls) {
+		if (profile.isAccount()) {
+			return CouchConfig.changeControls(controls);
+		}
+
 		ControlSettings own = controls.isSameAs(CouchConfig.get().controls) ? null : controls.copy();
 		return this.change(profile, changing -> changing.controls = own);
 	}

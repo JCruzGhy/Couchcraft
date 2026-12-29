@@ -37,7 +37,7 @@ public final class GuestConnector {
 				connection, minecraft, null, null, false, null, status -> {}, new LevelLoadTracker(), null
 			);
 			connection.initiateServerboundPlayConnection(ServerConnectionDetails.local(address), listener);
-			connection.send(new ServerboundHelloPacket(guest.name(), guest.profileId()));
+			connection.send(new ServerboundHelloPacket(guest.name(), guest.profile().id()));
 			// Vanilla ticks a connection that is still logging in through Minecraft.pendingConnection.
 			((MinecraftAccessor)minecraft).couchcraft$setPendingConnection(connection);
 		}

@@ -27,8 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /** How the controller behaves for one player. Works on a copy, which is saved on closing. */
 public final class ControlsScreen extends OptionsSubScreen implements ButtonPrompt {
-	/** Whose controls these are, or null for P1's. */
-	private final @Nullable Profile profile;
+	private final Profile profile;
 	private ControlSettings edited;
 	/** To save only what this player changed: someone else can have the same controls open. */
 	private ControlSettings unedited;
@@ -36,13 +35,9 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	/** The action whose button is being chosen. */
 	private @Nullable PadAction choosing;
 
-	public ControlsScreen(final Screen parent, final @Nullable Profile profile) {
-		super(parent, Minecraft.getInstance().options, title(profile));
+	public ControlsScreen(final Screen parent, final Profile profile) {
+		super(parent, Minecraft.getInstance().options, Component.translatable("couchcraft.controls.title", profile.name()));
 		this.profile = profile;
-	}
-
-	private static Component title(final @Nullable Profile profile) {
-		return profile == null ? Component.translatable("couchcraft.controls.title_p1") : Component.translatable("couchcraft.controls.title", profile.name());
 	}
 
 	// ---------------------------------------------------------------- widgets
@@ -50,10 +45,10 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	@Override
 	protected void addOptions() {
 		// On reset the previous screen saves in removed(), after this one was constructed.
-		this.unedited = this.profile == null ? CouchConfig.get().controls : this.profile.controls();
+		this.unedited = this.profile.controls();
 		this.edited = this.unedited.copy();
 		this.addSettings();
-		if (this.profile != null) {
+		if (!this.profile.isAccount()) {
 			this.addOwnOptions();
 		}
 
@@ -114,15 +109,17 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 		);
 		this.list.addSmall(
 			toggle("couchcraft.controls.craft_from_list", controls.craftFromList, value -> controls.craftFromList = value),
-			Button.builder(
-					Component.translatable(this.profile == null ? "couchcraft.controls.reset" : "couchcraft.controls.same_as_p1"), button -> this.reset()
-				)
-				.width(150)
-				.build()
+			Button.builder(this.resetLabel(), button -> this.reset()).width(150).build()
 		);
 	}
 
-	/** What Minecraft's options have for everyone. P1 changes it there. */
+	private Component resetLabel() {
+		return this.profile.isAccount()
+			? Component.translatable("couchcraft.controls.reset")
+			: Component.translatable("couchcraft.controls.same_as", Profiles.get().account().name());
+	}
+
+	/** What Minecraft's options have for everyone. The account changes it there. */
 	private void addOwnOptions() {
 		ControlSettings controls = this.edited;
 		this.list.addHeader(Component.translatable("couchcraft.controls.own_options"));
@@ -174,8 +171,7 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 
 	/** With the changes that aren't saved yet. */
 	private void showController() {
-		String name = this.profile == null ? Couch.primary().name() : this.profile.name();
-		this.minecraft.gui.setScreen(new ControllerGuideScreen(this, name, this.edited, this.brand()));
+		this.minecraft.gui.setScreen(new ControllerGuideScreen(this, this.profile.name(), this.edited, this.brand()));
 	}
 
 	private PadBrand brand() {
@@ -213,7 +209,7 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	// ---------------------------------------------------------------- saving
 
 	private void reset() {
-		this.edited = this.profile == null ? new ControlSettings() : CouchConfig.get().controls.copy();
+		this.edited = this.profile.isAccount() ? new ControlSettings() : CouchConfig.get().controls.copy();
 		this.minecraft.gui.setScreen(new ControlsScreen(this.lastScreen, this.profile));
 	}
 
@@ -224,7 +220,7 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 			return;
 		}
 
-		Component problem = this.profile == null ? CouchConfig.changeControls(this.edited) : Profiles.get().changeControls(this.profile, this.edited);
+		Component problem = Profiles.get().changeControls(this.profile, this.edited);
 		if (problem != null) {
 			CouchToast.show(this.minecraft, problem);
 		} else {
