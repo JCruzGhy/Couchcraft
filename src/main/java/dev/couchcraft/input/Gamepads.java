@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLHints;
@@ -115,13 +116,13 @@ public final class Gamepads {
 		return 0;
 	}
 
-	public static boolean anyUnclaimed() {
+	public static @Nullable Gamepad firstUnclaimed() {
 		for (Gamepad pad : PADS.values()) {
 			if (pad.owner() == null) {
-				return true;
+				return pad;
 			}
 		}
 
-		return false;
+		return null;
 	}
 }

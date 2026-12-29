@@ -67,7 +67,8 @@ public final class CouchScreen extends OptionsSubScreen {
 			this.addPlayer(context);
 		}
 
-		if (Couch.canAddGuest(this.minecraft)) {
+		Component problem = Couch.seatProblem(this.minecraft);
+		if (problem == null) {
 			this.list.addSmall(
 				label(text("couchcraft.screen.add_hint", "or START on a free pad")),
 				Button.builder(text("couchcraft.screen.add", "Add player"), button -> this.minecraft.gui.setScreen(new ProfileSelectScreen(this, null, null, profile -> {
@@ -75,8 +76,8 @@ public final class CouchScreen extends OptionsSubScreen {
 					this.minecraft.gui.setScreen(new CouchScreen(this.lastScreen));
 				}, () -> this.minecraft.gui.setScreen(this)))).width(150).build()
 			);
-		} else if (Couch.contexts().size() < Couch.MAX_PLAYERS) {
-			this.list.addSmall(label(text("couchcraft.screen.add_unavailable", "More players can join in a singleplayer world").withStyle(ChatFormatting.GRAY)), null);
+		} else {
+			this.list.addSmall(label(problem.copy().withStyle(ChatFormatting.GRAY)), null);
 		}
 	}
 

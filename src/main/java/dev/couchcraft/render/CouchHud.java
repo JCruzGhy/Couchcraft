@@ -3,11 +3,13 @@ package dev.couchcraft.render;
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Couchcraft's own overlay, drawn last into each player's GUI: the name badge, the join hint and,
@@ -58,12 +60,8 @@ public final class CouchHud {
 		}
 
 		drawBadge(graphics, minecraft, context);
-		if (context.primary && minecraft.level != null && CouchConfig.get().showJoinHint && Gamepads.anyUnclaimed()) {
-			if (Couch.canAddGuest(minecraft)) {
-				drawHint(graphics, minecraft, Component.translatableWithFallback("couchcraft.hint.join", "Controller: START to join · BACK to play as P1"));
-			} else if (context.pad == null) {
-				drawHint(graphics, minecraft, Component.translatableWithFallback("couchcraft.hint.p1", "Controller: BACK to play as P1"));
-			}
+		if (context.primary && minecraft.level != null && CouchConfig.get().showJoinHint) {
+			drawHint(graphics, minecraft, context);
 		}
 
 		if (!context.primary && minecraft.gui.screen() != null && context.controller.hasCursor()) {
@@ -93,7 +91,31 @@ public final class CouchHud {
 		graphics.text(minecraft.font, label, 9, 9, ARGB.color(alpha, context.slot == 0 ? INK : 0xFFFFFFFF), false);
 	}
 
-	private static void drawHint(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final Component hint) {
+	/** What a controller nobody is using can do. */
+	private static @Nullable Component hint(final Minecraft minecraft, final PlayerContext primary) {
+		Gamepad free = Gamepads.firstUnclaimed();
+		if (free == null) {
+			return null;
+		}
+
+		PlayerContext waiting = Couch.guestWaitingFor(free);
+		if (waiting != null) {
+			return Component.translatableWithFallback("couchcraft.hint.resume", "Controller: START to play as %s · BACK to play as P1", waiting.name);
+		}
+
+		if (Couch.canAddGuest(minecraft)) {
+			return Component.translatableWithFallback("couchcraft.hint.join", "Controller: START to join · BACK to play as P1");
+		}
+
+		return primary.pad == null ? Component.translatableWithFallback("couchcraft.hint.p1", "Controller: BACK to play as P1") : null;
+	}
+
+	private static void drawHint(final GuiGraphicsExtractor graphics, final Minecraft minecraft, final PlayerContext primary) {
+		Component hint = hint(minecraft, primary);
+		if (hint == null) {
+			return;
+		}
+
 		int width = minecraft.font.width(hint);
 		int x = graphics.guiWidth() - width - 6;
 		int y = graphics.guiHeight() - 14;

@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import dev.couchcraft.CouchConfig;
 import dev.couchcraft.dev.DevHarness;
 import dev.couchcraft.gui.CouchScreen;
+import dev.couchcraft.gui.CouchToast;
 import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
@@ -12,18 +13,17 @@ import net.minecraft.client.server.IntegratedServer;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.net.GuestConnector;
+import dev.couchcraft.net.GuestIds;
 import dev.couchcraft.render.Compositor;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -46,8 +46,6 @@ public final class Couch {
 	private static final List<PlayerContext> CONTEXTS = new ArrayList<>();
 	private static final Map<Connection, PlayerContext> BY_CONNECTION = new IdentityHashMap<>();
 	private static final Set<Connection> GUEST_CONNECTIONS = Collections.newSetFromMap(new WeakHashMap<>());
-	/** Lower-case names of guests that are, or may still be, logged in. Read from the server thread. */
-	private static final Map<String, UUID> GUEST_IDS = new ConcurrentHashMap<>();
 	private static final List<PlayerContext> PENDING_REMOVALS = new ArrayList<>();
 
 	private static @Nullable PlayerContext current;
@@ -105,6 +103,7 @@ public final class Couch {
 
 	private static void handleControllerJoins(final Minecraft minecraft) {
 		PlayerContext primary = primary();
+		boolean inCouchWorld = minecraft.level != null && minecraft.player != null && minecraft.hasSingleplayerServer();
 		for (Gamepad pad : Gamepads.connected()) {
 			if (pad.isActive()) {
 				// Vanilla only counts keyboard/mouse as activity and throttles to 30 (then 10) FPS when "AFK".
@@ -115,11 +114,10 @@ public final class Couch {
 				continue;
 			}
 
-			boolean inWorld = minecraft.level != null && minecraft.player != null;
-			if (pad.pressed(Gamepad.START) && inWorld && canAddGuest(minecraft)) {
-				PlayerContext padless = firstPadlessGuest();
-				if (padless != null) {
-					attachPad(padless, pad);
+			if (pad.pressed(Gamepad.START) && inCouchWorld) {
+				PlayerContext waiting = guestWaitingFor(pad);
+				if (waiting != null) {
+					attachPad(waiting, pad);
 				} else {
 					beginJoin(minecraft, pad);
 				}
@@ -127,7 +125,7 @@ public final class Couch {
 				// BACK on any free pad hands it to P1, also when P1 already has one: P1 switches controllers and the
 				// old pad becomes free. The keyboard and mouse keep working for P1 either way.
 				attachPad(primary, pad);
-			} else if (primary.pad == null && pad.anyPressed() && (!inWorld || !minecraft.hasSingleplayerServer())) {
+			} else if (primary.pad == null && pad.anyPressed() && !inCouchWorld) {
 				// Outside a couch world (title screen, remote server) any button claims a pad for a padless P1.
 				attachPad(primary, pad);
 			}
@@ -175,6 +173,12 @@ public final class Couch {
 			switch (i) {
 				case 0 -> {
 					// Add a player from the keyboard: P1 picks the profile for them.
+					Component problem = seatProblem(minecraft);
+					if (problem != null) {
+						CouchToast.show(minecraft, problem);
+						continue;
+					}
+
 					Screen open = minecraft.gui.screen();
 					minecraft.gui.setScreen(new ProfileSelectScreen(open, null, null, profile -> {
 						minecraft.gui.setScreen(open);
@@ -205,14 +209,29 @@ public final class Couch {
 		}
 	}
 
-	private static @Nullable PlayerContext firstPadlessGuest() {
-		for (PlayerContext context : CONTEXTS) {
-			if (!context.primary && context.pad == null) {
-				return context;
+	/** The guest who lost their controller and gets {@code pad}, if any. */
+	public static @Nullable PlayerContext guestWaitingFor(final Gamepad pad) {
+		return guestWaitingFor(CONTEXTS, pad.deviceKey());
+	}
+
+	/** Whoever last played with that controller, or else the first guest without one. */
+	static @Nullable PlayerContext guestWaitingFor(final List<PlayerContext> players, final String deviceKey) {
+		PlayerContext first = null;
+		for (PlayerContext player : players) {
+			if (player.primary || player.pad != null) {
+				continue;
+			}
+
+			if (deviceKey.equals(player.lastDevice)) {
+				return player;
+			}
+
+			if (first == null) {
+				first = player;
 			}
 		}
 
-		return null;
+		return first;
 	}
 
 	public static void attachPad(final PlayerContext context, final Gamepad pad) {
@@ -221,6 +240,7 @@ public final class Couch {
 		}
 
 		context.pad = pad;
+		context.lastDevice = pad.deviceKey();
 		pad.claim(context);
 		pad.consumeAll();
 		context.badgeSince = System.currentTimeMillis();
@@ -478,7 +498,35 @@ public final class Couch {
 	// ---------------------------------------------------------------- guests
 
 	public static boolean canAddGuest(final Minecraft minecraft) {
-		return ready() && CONTEXTS.size() < MAX_PLAYERS && minecraft.hasSingleplayerServer() && minecraft.getSingleplayerServer() != null;
+		return seatProblem(minecraft) == null;
+	}
+
+	/** Why nobody else can join now, or null if someone can. */
+	public static @Nullable Component seatProblem(final Minecraft minecraft) {
+		if (!ready() || !minecraft.hasSingleplayerServer() || minecraft.getSingleplayerServer() == null) {
+			return Component.translatableWithFallback("couchcraft.join.no_world", "More players can join in a singleplayer world");
+		}
+
+		if (CONTEXTS.size() >= MAX_PLAYERS) {
+			return Component.translatableWithFallback("couchcraft.join.full", "All %s places are taken", MAX_PLAYERS);
+		}
+
+		return null;
+	}
+
+	/** Why nobody can join as {@code profile} now, or null if someone can. */
+	public static @Nullable Component profileProblem(final Minecraft minecraft, final Profile profile) {
+		if (Profiles.inUse(profile)) {
+			return Component.translatableWithFallback("couchcraft.join.in_use", "%s is already playing", profile.name());
+		}
+
+		// Never log in over someone already on the server (a LAN friend with the same name or ID would be kicked).
+		IntegratedServer server = minecraft.getSingleplayerServer();
+		if (server != null && (server.getPlayerList().getPlayerByName(profile.name()) != null || server.getPlayerList().getPlayer(profile.id()) != null)) {
+			return Component.translatableWithFallback("couchcraft.join.on_server", "%s is already in this world", profile.name());
+		}
+
+		return null;
 	}
 
 	private static int freeSlot() {
@@ -521,11 +569,6 @@ public final class Couch {
 	}
 
 	public static @Nullable PlayerContext addGuest(final Minecraft minecraft, final @Nullable Gamepad pad, final Profile profile) {
-		if (Profiles.inUse(profile)) {
-			LOGGER.warn("[Couchcraft] Profile {} is already playing", profile.name());
-			return null;
-		}
-
 		PlayerContext guest = createGuest(minecraft);
 		if (guest == null) {
 			return null;
@@ -619,15 +662,9 @@ public final class Couch {
 
 	/** Logs {@code guest} into the world as {@code profile}: the server saves them under the profile's fixed ID. */
 	private static void connectGuest(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
-		IntegratedServer server = minecraft.getSingleplayerServer();
-		if (server == null || Profiles.inUse(profile)) {
-			requestRemove(guest);
-			return;
-		}
-
-		// Never log in over someone already on the server (a LAN friend with the same name would be kicked).
-		if (server.getPlayerList().getPlayerByName(profile.name()) != null) {
-			LOGGER.warn("[Couchcraft] {} is already on this server; pick another profile", profile.name());
+		// The profile screen already says why; this is for the moment between choosing and getting here.
+		if (minecraft.getSingleplayerServer() == null || profileProblem(minecraft, profile) != null) {
+			LOGGER.warn("[Couchcraft] {} can't join any more", profile.name());
 			requestRemove(guest);
 			return;
 		}
@@ -636,7 +673,7 @@ public final class Couch {
 		guest.name = profile.name();
 		guest.profileId = profile.id();
 		guest.badgeSince = System.currentTimeMillis();
-		GUEST_IDS.put(guest.name.toLowerCase(Locale.ROOT), guest.profileId);
+		GuestIds.add(guest.name, guest.profileId);
 		Profiles.markPlayed(profile, guest.pad != null ? guest.pad.deviceKey() : null);
 		try (Scope ignored = enter(guest)) {
 			guest.gui.setScreen(new GenericMessageScreen(Component.translatableWithFallback("couchcraft.joining", "%s is joining…", guest.name)));
@@ -705,7 +742,7 @@ public final class Couch {
 
 		CONTEXTS.remove(context);
 		if (context.connection != null) {
-			GUEST_IDS.remove(context.name.toLowerCase(Locale.ROOT));
+			GuestIds.remove(context.name);
 		}
 		if (context.pad != null) {
 			context.pad.release();
@@ -728,15 +765,6 @@ public final class Couch {
 	/** True for any connection that ever belonged to a guest, including ones that already left. */
 	public static boolean isGuestConnection(final @Nullable Connection connection) {
 		return connection != null && GUEST_CONNECTIONS.contains(connection);
-	}
-
-	public static boolean isGuestName(final String name) {
-		return GUEST_IDS.containsKey(name.toLowerCase(Locale.ROOT));
-	}
-
-	/** The fixed save ID of the guest logging in as {@code name}. Read on the server thread. */
-	public static @Nullable UUID guestId(final String name) {
-		return GUEST_IDS.get(name.toLowerCase(Locale.ROOT));
 	}
 
 	/** Called when a resource reload finishes, so guests' private renderers pick up the new resources. */

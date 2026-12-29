@@ -75,6 +75,8 @@ public final class PlayerContext {
 	int screenOrder;
 
 	public @Nullable Gamepad pad;
+	/** The {@link Gamepad#deviceKey} of the last controller this player had, so they get it back if it reconnects. */
+	@Nullable String lastDevice;
 	public final PadController controller;
 	@Nullable Connection connection;
 	public final long createdAtMillis = System.currentTimeMillis();
@@ -82,7 +84,7 @@ public final class PlayerContext {
 	public long badgeSince = this.createdAtMillis;
 	boolean removed;
 
-	private PlayerContext(
+	PlayerContext(
 		final int slot,
 		final String name,
 		final UUID profileId,

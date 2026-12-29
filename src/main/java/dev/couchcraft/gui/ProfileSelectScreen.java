@@ -1,5 +1,6 @@
 package dev.couchcraft.gui;
 
+import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
@@ -106,10 +107,25 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 	}
 
 	private void choose(final Profile profile) {
-		if (!this.done && !Profiles.inUse(profile)) {
-			this.done = true;
-			this.onPlay.accept(profile);
+		if (this.done) {
+			return;
 		}
+
+		Component problem = this.problemJoiningAs(profile);
+		if (problem != null) {
+			CouchToast.show(this.minecraft, problem);
+			this.minecraft.gui.setScreen(this.copy());
+			return;
+		}
+
+		this.done = true;
+		this.onPlay.accept(profile);
+	}
+
+	private @Nullable Component problemJoiningAs(final Profile profile) {
+		// Someone who is joining already has their place; a new player needs one.
+		Component seatProblem = this.joining == null ? Couch.seatProblem(this.minecraft) : null;
+		return seatProblem != null ? seatProblem : Couch.profileProblem(this.minecraft, profile);
 	}
 
 	private void createNew() {
