@@ -1,6 +1,7 @@
 package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -76,6 +77,12 @@ final class VirtualPad {
 			case DPAD_RIGHT -> this.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, value);
 			default -> throw new IllegalArgumentException(direction + " is not a direction");
 		}
+	}
+
+	/** Wait for the mod to see this device, even when other pads are already connected. */
+	void connect() {
+		this.attach();
+		Harness.holdUntil("pad connected", 30_000L, () -> Gamepads.connected().stream().anyMatch(pad -> pad.instanceId() == this.id));
 	}
 
 	void attach() {

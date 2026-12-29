@@ -68,30 +68,35 @@ final class Players {
 		return player == null ? get(slot).name() : player.getGameProfile().name();
 	}
 
-	/** Adds a guest with a free profile, or a new one. One for each step: the profile is taken once they join. */
-	static void addGuest() {
-		Profile free = Profiles.get().suggestFor(null);
-		if (free == null) {
-			free = Profiles.get().create(Profiles.get().suggestName());
-			if (free == null) {
-				throw new IllegalStateException("Could not save the test profile");
-			}
+	static Profile createProfile(final Profiles profiles) {
+		Profile profile = profiles.create(profiles.suggestName());
+		if (profile == null) {
+			throw new IllegalStateException("Could not save the test profile");
 		}
 
-		Profiles.get().markKnowsController(free);
-		Guests.requestAdd(free);
+		return profile;
+	}
+
+	static void ensureProfiles(final Profiles profiles, final int count) {
+		for (int i = profiles.all().size(); i < count; i++) {
+			createProfile(profiles);
+		}
+	}
+
+	static void addGuest() {
+		Profile free = Profiles.get().suggestFor(null);
+		addGuest(free != null ? free : createProfile(Profiles.get()));
+	}
+
+	private static void addGuest(final Profile profile) {
+		Profiles.get().markKnowsController(profile);
+		Guests.requestAdd(profile);
 	}
 
 	/** All of them in the same frame, each with a profile of their own. */
 	static void addGuests(final int count) {
-		while (Profiles.get().all().size() < count) {
-			Profiles.get().create(Profiles.get().suggestName());
-		}
-
-		Profiles.get().all().stream().limit(count).forEach(profile -> {
-			Profiles.get().markKnowsController(profile);
-			Guests.requestAdd(profile);
-		});
+		ensureProfiles(Profiles.get(), count);
+		Profiles.get().all().stream().limit(count).forEach(Players::addGuest);
 	}
 
 	/** So the picture of the controller doesn't come up in the scripts that aren't about it. */

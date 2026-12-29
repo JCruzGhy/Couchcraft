@@ -36,6 +36,11 @@ abstract class Steps {
 		this.steps.add(new Script.Step(this.time, label, action));
 	}
 
+	final void padForHost(final VirtualPad pad) {
+		this.at(300L, "a pad for P1", pad::connect);
+		this.tap(300L, pad, PadButton.BACK, "P1 claims the pad");
+	}
+
 	/** Presses a button and lets go. */
 	final void tap(final long delay, final VirtualPad pad, final PadButton button, final String label) {
 		this.at(delay, label, () -> pad.button(button, true));

@@ -29,11 +29,6 @@ final class SessionSuite extends Suite {
 	private PlayerContext leaving;
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.joining();
 		this.playingOnAController();

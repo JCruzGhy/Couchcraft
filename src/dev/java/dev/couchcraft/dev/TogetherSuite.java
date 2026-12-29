@@ -35,11 +35,6 @@ final class TogetherSuite extends Suite {
 	private final VirtualPad host = new VirtualPad("Virtual Pad B");
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.join(this.pad);
 		this.ownOptions();
@@ -228,8 +223,7 @@ final class TogetherSuite extends Suite {
 	}
 
 	private void wholeWindow() {
-		this.at(100L, "a pad for P1", this.host::attach);
-		this.tap(1_000L, this.host, PadButton.BACK, "it presses BACK (P1 plays with it)");
+		this.padForHost(this.host);
 		this.openCouchScreen();
 		this.goTo(this.pad, 1, "P2 goes to their screen", widgets -> widgets.stream()
 			.filter(widget -> widget.getMessage().getString().equals(CommonComponents.optionNameValue(

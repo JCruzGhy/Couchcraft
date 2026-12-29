@@ -1,8 +1,6 @@
 package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
-import dev.couchcraft.context.Couch;
-import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -62,14 +60,8 @@ final class GameplaySuite extends Suite {
 
 	/** Each press waits for what it needs: with shaders the game can stall for seconds, and a press before the pad is seen is lost. */
 	private void joining() {
-		this.at(500L, "attach a pad", () -> {
-			Players.skipGuides();
-			this.pad.attach();
-			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
-		});
-		this.tap(500L, this.pad, PadButton.START, "it presses START");
-		this.at(100L, "wait for the profiles", () ->
-			Harness.holdUntil("P2's profile picker", 30_000L, () -> Couch.isSplit() && Players.get(1).gui.screen() != null));
+		this.at(500L, "everyone knows the controller", Players::skipGuides);
+		this.openProfiles(this.pad);
 		this.tap(500L, this.pad, PadButton.A, "it presses A (play as the suggested profile)");
 		this.at(1_000L, "P3 joins without a pad", Players::addGuest);
 		this.at(100L, "P4 joins without a pad", Players::addGuest);

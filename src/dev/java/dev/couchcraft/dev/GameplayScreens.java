@@ -25,8 +25,7 @@ final class GameplayScreens extends Steps {
 			this.viewports.check("swap-P2-stays", 1, 1);
 			this.viewports.check("swap-P3-stays", 2, 2);
 		});
-		this.at(300L, "a pad for P1", this.host::attach);
-		this.tap(1_000L, this.host, PadButton.BACK, "it presses BACK (P1 plays with it)");
+		this.padForHost(this.host);
 		this.tap(500L, this.host, PadButton.START, "P1 pauses");
 		this.press(this.host, 0, Component.translatable("couchcraft.menu.open"));
 		this.capture(1_000L, "g01c-couch-screen-swapped");

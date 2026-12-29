@@ -17,11 +17,6 @@ final class CraftingSuite extends Suite {
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A").withStick();
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.join(this.pad);
 		this.withoutATable();

@@ -28,11 +28,6 @@ final class ReturnSuite extends Suite {
 	private int savedSlot;
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.join(this.pad);
 		this.tap(500L, this.pad, PadButton.RB, "P2 goes to the next slot of the hotbar");
@@ -41,8 +36,7 @@ final class ReturnSuite extends Suite {
 			this.savedId = Players.get(1).player().getUUID();
 			this.savedSlot = Players.hotbarSlot(1);
 		});
-		this.at(300L, "a pad for P1", this.host::attach);
-		this.tap(1_000L, this.host, PadButton.BACK, "it presses BACK (P1 plays with it)");
+		this.padForHost(this.host);
 		this.tap(500L, this.host, PadButton.START, "P1 pauses");
 		this.goTo(this.host, 0, "P1 goes to save and quit", widgets -> widgets.stream()
 			.filter(widget -> widget.getMessage().getString().equals(CommonComponents.disconnectButtonLabel(true).getString()))
@@ -70,11 +64,6 @@ final class ReturnSuite extends Suite {
 		private final VirtualPad host = ReturnSuite.this.host;
 		private final VirtualPad second = new VirtualPad("Virtual Pad C");
 		private String profileName = "";
-
-		@Override
-		boolean usesArena() {
-			return false;
-		}
 
 		@Override
 		void write() {

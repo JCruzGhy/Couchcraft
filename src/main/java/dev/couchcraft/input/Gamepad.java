@@ -225,7 +225,7 @@ public final class Gamepad {
 		return this.brand;
 	}
 
-	int instanceId() {
+	public int instanceId() {
 		return this.instanceId;
 	}
 

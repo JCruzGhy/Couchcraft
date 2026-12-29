@@ -33,11 +33,6 @@ final class LanSuite extends Suite {
 	private UUID guestId = new UUID(0L, 0L);
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.at(500L, "P2 joins", () -> Guests.requestAdd(profile()));
 		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
@@ -65,8 +60,11 @@ final class LanSuite extends Suite {
 	/** With the fixed ID of another name, as after renaming it, so that only the name is the same. */
 	private static Profile profile() {
 		return Profiles.get().all().stream().filter(profile -> profile.name().equals(LanFriend.NAME)).findFirst().orElseGet(() -> {
-			Profile profile = Profiles.get().create(Profiles.get().suggestName());
-			Profiles.get().rename(profile, LanFriend.NAME);
+			Profile profile = Players.createProfile(Profiles.get());
+			if (Profiles.get().rename(profile, LanFriend.NAME) != null) {
+				throw new IllegalStateException("Could not rename the LAN test profile");
+			}
+
 			return profile;
 		});
 	}
