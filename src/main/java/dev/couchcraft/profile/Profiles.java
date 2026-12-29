@@ -89,17 +89,21 @@ public final class Profiles {
 
 	/** The free profile this controller last played with, or else the most recent free profile. */
 	public @Nullable Profile suggestFor(final @Nullable String deviceKey) {
-		List<Profile> free = this.all().stream().filter(profile -> !inUse(profile)).toList();
+		return suggestFor(deviceKey, this.all().stream().filter(profile -> !inUse(profile)).toList());
+	}
+
+	/** The one of {@code choices} that controller last played with, or else the first. */
+	public static @Nullable Profile suggestFor(final @Nullable String deviceKey, final List<Profile> choices) {
 		if (deviceKey != null) {
-			for (Profile profile : free) {
+			for (Profile profile : choices) {
 				if (deviceKey.equals(profile.lastDevice)) {
 					return profile;
 				}
 			}
 		}
 
-		return free.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey))
-			.findFirst().or(() -> free.stream().findFirst()).orElse(null);
+		return choices.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey))
+			.findFirst().or(() -> choices.stream().findFirst()).orElse(null);
 	}
 
 	/** A picker or editor can outlive a deletion, even if a new profile now has the same UUID. */

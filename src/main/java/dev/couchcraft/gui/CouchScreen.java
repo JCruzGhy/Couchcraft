@@ -2,8 +2,10 @@ package dev.couchcraft.gui;
 
 import dev.couchcraft.Report;
 import dev.couchcraft.config.CouchConfig;
+import dev.couchcraft.config.SharedWorld;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
@@ -14,6 +16,7 @@ import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -25,9 +28,11 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -212,6 +217,12 @@ public final class CouchScreen extends OptionsSubScreen {
 	private void addSettings() {
 		CouchConfig config = CouchConfig.get();
 		this.list.addHeader(Component.translatable("couchcraft.settings.options"));
+		this.list.addBig(this.whoPlaysButton(config));
+		IntegratedServer server = this.minecraft.getSingleplayerServer();
+		if (server != null) {
+			this.list.addBig(this.sharedWorldButton(server.getWorldPath(LevelResource.ROOT)));
+		}
+
 		this.list.addSmall(
 			CycleButton.onOffBuilder(config.showJoinHint)
 				.create(Component.translatable("couchcraft.settings.join_hint"), (button, value) -> config.showJoinHint = value),
@@ -240,6 +251,39 @@ public final class CouchScreen extends OptionsSubScreen {
 			this.label(gray(Component.translatable("couchcraft.settings.report_hint"))),
 			button(Component.translatable("couchcraft.settings.report"), this::copyReport)
 		);
+	}
+
+	/** A profile, or nobody in particular: then it asks. */
+	private CycleButton<Optional<Profile>> whoPlaysButton(final CouchConfig config) {
+		List<Optional<Profile>> choices = new ArrayList<>();
+		choices.add(Optional.of(Profiles.get().account()));
+		choices.add(Optional.empty());
+		Profiles.get().all().stream().filter(profile -> !profile.isAccount()).map(Optional::of).forEach(choices::add);
+		return CycleButton.builder(CouchScreen::whoPlaysLabel, HostSeat.whoPlaysByDefault())
+			.withValues(choices)
+			.create(Component.translatable("couchcraft.settings.who_plays"), (button, profile) -> {
+				config.askWhoPlays = profile.isEmpty();
+				config.whoPlays = profile.filter(chosen -> !chosen.isAccount()).map(Profile::id).orElse(null);
+			});
+	}
+
+	private static Component whoPlaysLabel(final Optional<Profile> choice) {
+		if (choice.isEmpty()) {
+			return Component.translatable("couchcraft.settings.who_plays_ask");
+		}
+
+		Profile profile = choice.get();
+		return profile.isAccount() ? Component.translatable("couchcraft.settings.account") : Component.translatable("couchcraft.settings.who_plays_always", profile.name());
+	}
+
+	/** Saved straight away, and not with the settings: it belongs to the world. */
+	private CycleButton<Boolean> sharedWorldButton(final Path world) {
+		return CycleButton.onOffBuilder(SharedWorld.isMarked(world)).create(Component.translatable("couchcraft.settings.shared_world"), (button, shared) -> {
+			if (!SharedWorld.mark(world, shared)) {
+				button.setValue(!shared);
+				CouchToast.show(this.minecraft, CouchConfig.saveFailure());
+			}
+		});
 	}
 
 	private void copyReport() {

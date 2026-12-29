@@ -51,6 +51,10 @@
 	"couchcraft.settings.no_controllers": "No controllers connected",
 	"couchcraft.settings.free": "free",
 	"couchcraft.settings.options": "Settings for everyone",
+	"couchcraft.settings.who_plays": "Who opens the worlds",
+	"couchcraft.settings.who_plays_ask": "Ask",
+	"couchcraft.settings.who_plays_always": "Always %s",
+	"couchcraft.settings.shared_world": "This world always asks who plays",
 	"couchcraft.settings.join_hint": "Join hint",
 	"couchcraft.settings.two_players": "2 players",
 	"couchcraft.settings.stacked": "Stacked",
@@ -158,6 +162,7 @@
 	"couchcraft.position.bottom_left": "Bottom left",
 	"couchcraft.position.bottom_right": "Bottom right",
 
+	"couchcraft.profiles.who_plays": "Who is going to play?",
 	"couchcraft.profiles.title": "Who's playing?  %s",
 	"couchcraft.profiles.title_add": "Add a player · who's playing?",
 	"couchcraft.profiles.play": "Play as %s",

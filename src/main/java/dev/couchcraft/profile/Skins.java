@@ -13,10 +13,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -78,6 +80,16 @@ public final class Skins {
 	public static @Nullable PlayerSkin of(final UUID id) {
 		Profile profile = Profiles.get().byId(id);
 		return profile == null || profile.skin() == null ? null : named(profile.skin());
+	}
+
+	/** What {@code profile} looks like: as they chose, or as Minecraft would show them. */
+	public static PlayerSkin shown(final Profile profile) {
+		PlayerSkin chosen = profile.skin() == null ? null : named(profile.skin());
+		if (chosen != null) {
+			return chosen;
+		}
+
+		return Minecraft.getInstance().getSkinManager().get(profile.gameProfile()).getNow(Optional.empty()).orElseGet(() -> DefaultPlayerSkin.get(profile.id()));
 	}
 
 	/** Null if there is no such skin, or while its image loads. */

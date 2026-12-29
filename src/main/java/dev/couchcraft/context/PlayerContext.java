@@ -249,6 +249,12 @@ public final class PlayerContext {
 		this.badgeSince = System.currentTimeMillis();
 	}
 
+	/** P1's place is for {@code profile} from now on. See {@link HostSeat}. */
+	void playAs(final Profile profile) {
+		this.profile = profile;
+		this.guideShown = false;
+	}
+
 	void setConnection(final Connection connection) {
 		this.connection = connection;
 	}

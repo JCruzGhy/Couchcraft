@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -89,8 +88,7 @@ public final class SkinScreen extends Screen implements CursorHint {
 	/** The one under the cursor, or else the one they have. */
 	private PlayerSkin shown() {
 		PlayerSkin pointed = this.faces.stream().filter(AbstractWidget::isHovered).findFirst().map(face -> Skins.named(face.skin)).orElse(null);
-		PlayerSkin shown = pointed != null ? pointed : Skins.of(this.profile.id());
-		return shown != null ? shown : DefaultPlayerSkin.get(this.profile.id());
+		return pointed != null ? pointed : Skins.shown(this.profile);
 	}
 
 	private void choose(final String skin) {
