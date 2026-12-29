@@ -28,6 +28,8 @@ Read before changing code:
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
 - `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles
+- `./gradlew.bat matrix` : every script with each graphics backend and set of mods that has to work, two games at a time.
+  Results, logs and captures go to `run/matrix/<date>/`. Only some rounds: `-Ponly=opengl,menus`, by parts of their names (`PlayMatrix`)
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.

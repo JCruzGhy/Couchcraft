@@ -58,6 +58,9 @@
 	"couchcraft.settings.wide": "ancha %s",
 	"couchcraft.settings.can_go_to_players": "Ir con otro jugador",
 	"couchcraft.settings.background": "Usar los mandos con otra ventana delante",
+	"couchcraft.settings.report_hint": "Si algo falla",
+	"couchcraft.settings.report": "Copiar diagnóstico",
+	"couchcraft.settings.report_copied": "Copiado. Pégalo donde cuentes el problema.",
 	"couchcraft.settings.save_failed": "No se pudieron guardar los ajustes. Se restauraron los valores anteriores.",
 
 	"couchcraft.controls.title": "Controles de %s",

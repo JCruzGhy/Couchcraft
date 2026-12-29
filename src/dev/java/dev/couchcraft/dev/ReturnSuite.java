@@ -3,6 +3,7 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import com.mojang.blaze3d.platform.Window;
+import dev.couchcraft.Report;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.gui.CouchScreen;
@@ -189,6 +190,15 @@ final class ReturnSuite extends Suite {
 			this.at(300L, "check it's gone", () -> {
 				boolean gone = Profiles.get().all().stream().noneMatch(profile -> profile.name().equals(this.profileName + "x"));
 				check("profile-deleted", gone && Players.get(0).gui.screen() instanceof CouchScreen, "gone = " + gone + ", P1 screen " + Players.get(0).gui.screen());
+			});
+			// Without pressing it, which would replace what whoever runs this has copied.
+			this.goTo(host, 0, "P1 goes to the report", widgets -> widgets.stream()
+				.filter(widget -> widget.getMessage().getString().equals(Component.translatable("couchcraft.settings.report").getString()))
+				.findFirst());
+			this.capture(100L, "r07b-settings-report");
+			this.at(100L, "check the report says nobody's name", () -> {
+				String report = Report.of(Minecraft.getInstance());
+				check("report", Couch.contexts().stream().noneMatch(player -> report.contains(player.name())), report);
 			});
 			this.tap(300L, host, PadButton.B, "P1 closes the settings");
 			this.tap(300L, host, PadButton.B, "and the pause menu");

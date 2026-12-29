@@ -1,6 +1,8 @@
 package dev.couchcraft.sound;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -24,52 +26,78 @@ class SoundCopiesTest {
 		return ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace(name));
 	}
 
-	private static SoundKey anvilAt(final double x, final double y, final double z, final ResourceKey<Level> dimension) {
-		SoundInstance instance = new SimpleSoundInstance(
+	private static SoundInstance anvil(final double x, final double y, final double z) {
+		return new SimpleSoundInstance(
 			Identifier.withDefaultNamespace("block.anvil.land"), SoundSource.BLOCKS, 1.0F, 1.0F, RandomSource.create(0L),
 			false, 0, SoundInstance.Attenuation.LINEAR, x, y, z, false
 		);
-		return SoundKey.of(instance, dimension);
+	}
+
+	private static SoundKey anvilAt(final double x, final double y, final double z, final ResourceKey<Level> dimension) {
+		return SoundKey.of(anvil(x, y, z), dimension);
+	}
+
+	private boolean isCopy(final SoundKey key, final int player, final long now) {
+		return this.copies.originalOf(anvil(10.0, 64.0, 10.0), key, player, now) != null;
+	}
+
+	@Test
+	void everyCopyKnowsWhichOnePlays() {
+		SoundInstance first = anvil(10.0, 64.0, 10.0);
+		SoundInstance again = anvil(10.0, 64.0, 10.0);
+		assertNull(this.copies.originalOf(first, ANVIL, 0, 0L));
+		assertSame(first, this.copies.originalOf(anvil(10.0, 64.0, 10.0), ANVIL, 1, 5L));
+		assertNull(this.copies.originalOf(again, ANVIL, 0, 50L));
+		assertSame(again, this.copies.originalOf(anvil(10.0, 64.0, 10.0), ANVIL, 1, 55L));
+	}
+
+	@Test
+	void noSoundIsKeptForLong() {
+		this.copies.originalOf(anvil(10.0, 64.0, 10.0), ANVIL, 0, 0L);
+		this.copies.forgetOld(119L);
+		assertFalse(this.copies.isEmpty());
+		this.copies.forgetOld(120L);
+		assertTrue(this.copies.isEmpty());
 	}
 
 	@Test
 	void oneSoundInFourWorldsPlaysOnce() {
-		assertFalse(this.copies.isCopy(ANVIL, 0, 0L));
-		assertTrue(this.copies.isCopy(ANVIL, 1, 10L));
-		assertTrue(this.copies.isCopy(ANVIL, 2, 50L));
-		assertTrue(this.copies.isCopy(ANVIL, 3, 100L));
+		assertFalse(this.isCopy(ANVIL, 0, 0L));
+		assertTrue(this.isCopy(ANVIL, 1, 10L));
+		assertTrue(this.isCopy(ANVIL, 2, 50L));
+		assertTrue(this.isCopy(ANVIL, 3, 100L));
 	}
 
 	@Test
 	void aSoundRepeatedInOneWorldPlaysTwice() {
-		assertFalse(this.copies.isCopy(ANVIL, 0, 0L));
-		assertFalse(this.copies.isCopy(ANVIL, 0, 80L));
+		assertFalse(this.isCopy(ANVIL, 0, 0L));
+		assertFalse(this.isCopy(ANVIL, 0, 80L));
 	}
 
 	@Test
 	void aSoundRepeatedInTwoWorldsPlaysTwice() {
-		assertFalse(this.copies.isCopy(ANVIL, 0, 0L));
-		assertTrue(this.copies.isCopy(ANVIL, 1, 5L));
-		assertFalse(this.copies.isCopy(ANVIL, 0, 80L));
-		assertTrue(this.copies.isCopy(ANVIL, 1, 85L));
+		assertFalse(this.isCopy(ANVIL, 0, 0L));
+		assertTrue(this.isCopy(ANVIL, 1, 5L));
+		assertFalse(this.isCopy(ANVIL, 0, 80L));
+		assertTrue(this.isCopy(ANVIL, 1, 85L));
 	}
 
 	@Test
 	void aLateSoundIsNotACopy() {
-		assertFalse(this.copies.isCopy(ANVIL, 0, 0L));
-		assertFalse(this.copies.isCopy(ANVIL, 1, 120L));
+		assertFalse(this.isCopy(ANVIL, 0, 0L));
+		assertFalse(this.isCopy(ANVIL, 1, 120L));
 	}
 
 	@Test
 	void theSamePlaceInAnotherDimensionIsAnotherSound() {
-		assertFalse(this.copies.isCopy(ANVIL, 0, 0L));
-		assertFalse(this.copies.isCopy(anvilAt(10.0, 64.0, 10.0, NETHER), 1, 0L));
+		assertFalse(this.isCopy(ANVIL, 0, 0L));
+		assertFalse(this.isCopy(anvilAt(10.0, 64.0, 10.0, NETHER), 1, 0L));
 	}
 
 	/** These two positions used to have the same key, so the second sound was lost. */
 	@Test
 	void soundsInDifferentPlacesAreNeverCopies() {
-		assertFalse(this.copies.isCopy(anvilAt(0.0, 65.5, 0.5, OVERWORLD), 0, 0L));
-		assertFalse(this.copies.isCopy(anvilAt(0.0, 64.5, 31.5, OVERWORLD), 1, 0L));
+		assertFalse(this.isCopy(anvilAt(0.0, 65.5, 0.5, OVERWORLD), 0, 0L));
+		assertFalse(this.isCopy(anvilAt(0.0, 64.5, 31.5, OVERWORLD), 1, 0L));
 	}
 }

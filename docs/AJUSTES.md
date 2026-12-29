@@ -26,6 +26,7 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 - **3 jugadores**: en qué lado va la pantalla ancha.
 - **Ir con otro jugador**: si se puede ir directamente con otro desde el menú de pausa.
 - **Usar los mandos con otra ventana delante**: si lo quitas, los mandos no hacen nada mientras usas otro programa.
+- **Copiar diagnóstico**: copia las versiones, la gráfica, los mandos y los mods, para pegarlo donde cuentes un problema. No dice quién juega.
 
 ## Controles de cada jugador
 

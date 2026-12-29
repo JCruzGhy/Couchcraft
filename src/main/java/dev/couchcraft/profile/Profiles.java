@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
@@ -184,33 +185,28 @@ public final class Profiles {
 
 	/** Also while someone plays with it, who notices straight away. One that ends up like P1's goes back to following them. */
 	public @Nullable Component changeControls(final Profile profile, final ControlSettings controls) {
-		if (!this.profiles.contains(profile)) {
-			return Component.translatable("couchcraft.profiles.removed");
-		}
-
-		Profile changed = profile.copy();
-		changed.controls = controls.isSameAs(CouchConfig.get().controls) ? null : controls;
-		if (!ProfileStore.save(this.path, null, this.replacing(profile, changed))) {
-			return saveFailure();
-		}
-
-		profile.controls = changed.controls;
-		return null;
+		ControlSettings own = controls.isSameAs(CouchConfig.get().controls) ? null : controls;
+		return this.change(profile, changing -> changing.controls = own);
 	}
 
 	/** Also while someone plays with it: everyone sees it straight away. */
 	public @Nullable Component changeSkin(final Profile profile, final String skin) {
+		return this.change(profile, changing -> changing.skin = skin);
+	}
+
+	/** First in the file and then in the profile itself, which players and open menus hold. What went wrong, or null. */
+	private @Nullable Component change(final Profile profile, final Consumer<Profile> change) {
 		if (!this.profiles.contains(profile)) {
 			return Component.translatable("couchcraft.profiles.removed");
 		}
 
 		Profile changed = profile.copy();
-		changed.skin = skin;
+		change.accept(changed);
 		if (!ProfileStore.save(this.path, null, this.replacing(profile, changed))) {
 			return saveFailure();
 		}
 
-		profile.skin = skin;
+		change.accept(profile);
 		return null;
 	}
 

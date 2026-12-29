@@ -8,6 +8,7 @@
 		"IrisMixin",
 		"IrisRenderingPipelineMixin",
 		"PipelineManagerMixin",
+		"ShaderCachesMixin",
 		"SodiumTerrainPipelinesMixin",
 		"SystemTimeUniformsMixin",
 		"VanillaRenderingPipelineMixin"

@@ -210,11 +210,12 @@ Most primer entries above did not touch Couchcraft (the Hud/`GuiGraphicsExtracto
   at the distance that player asked for (`ChunkMap#getPlayerViewDistance` = `clamp(requestedViewDistance, 2, serverViewDistance)`).
   So in split screen a render distance change reached only the player whose scope saved the options. Fix: `OptionsMixin` sends them
   for every player.
-- **Ticking sounds.** `Minecraft#updateLevelInEngines` stops every sound when the level changes, which `MinecraftMixin` prevents for
-  guests, so the others go on hearing theirs. But a `TickableSoundInstance` (a minecart, the loop under water, a biome) only ends when
+- **Ticking sounds.** `Minecraft#updateLevelInEngines` stops every sound when the level changes, which `MinecraftMixin` prevents, so
+  that the others go on hearing theirs. But a `TickableSoundInstance` (a minecart, the loop under water, a biome) only ends when
   its entity is removed, and nothing removes the entities of a level that is dropped. `SoundEngine#tickingSounds` kept each of them, with
-  their whole `ClientLevel` (47 MB at render distance 12) and its engines, and a guest who left under water left the water sounding. Fix:
-  `SoundRouter#isLeftBehind` ends those of a level nobody is in. Found with a heap dump of the `endurance` script.
+  their whole `ClientLevel` (47 MB at render distance 12) and its engines, and a guest who left under water left the water sounding. And
+  when P1 travelled, the guests lost theirs. Fix: while the screen is split nobody stops everything. `SoundRouter#endLeftBehind` ends each
+  sound when nobody is left in the worlds it is in. If its world is gone but a copy of it is in another one, that copy takes over.
 - Already per player and fine: the camera (`gameRenderer.mainCamera()`), the `Gui` (so the screen, chat, toasts, boss bars, titles),
   `LevelLoadTracker` (one per guest connection; the respawn `LevelLoadingScreen` opens in the guest's `Gui`).
 
@@ -335,6 +336,11 @@ package name, `compat.<modid>.mixin`, isn't loaded) and `compat.iris`, Mixin con
   `LevelRenderer.render`), `ShadowRenderer` statics (`MODELVIEW`, `PROJECTION`, `FRUSTUM`, `ACTIVE`, ...; set by each player's own shadow
   pass before their later passes read them), `HandRenderer.INSTANCE`, `PBRTextureManager.INSTANCE`, `TextureTracker`. Iris's Sodium shadow
   render lists hang off each `RenderSectionManager`, so they're per player.
+- **Caches of one player.** Changing dimension throws the pipeline away and builds the one for the new dimension, on the render thread. The
+  slow part is translating the pack's GLSL, which `TransformPatcher`, `VulkanShaderPatcher` and `WorldShaderTransformer` keep in caches of 256
+  and 400. Complementary in three dimensions doesn't fit, so everything was translated again each time somebody travelled, and everybody's
+  picture stopped for over a second. `ShaderCachesMixin` makes them four times as big: with two players travelling at once on Vulkan, the
+  longest frame goes from 2.1 s to 0.18 s, and on OpenGL from 0.64 s to 0.14 s. The first time in each dimension still takes some seconds, because there is nothing to reuse yet.
 - **Compile cost per player**: on Vulkan the `VulkanShaderCache` belongs to the render backend and caches SPIR-V by source hash, and
   compiles run on a thread pool, so a second player's pipeline is cheap. On OpenGL each player's pipeline compiles its programs on the
   render thread: a few seconds of freeze (up to ~12 s observed with Complementary on AMD) when a player joins or changes dimension.
@@ -385,6 +391,9 @@ All three are All Rights Reserved: only their class and method signatures were r
   0.6 to 84 fps. Open: its map tasks run on its own executor, and the bytecode shows them reading `Minecraft.level`
   (`BaseMapTask#performTask`, null checks) and `Minecraft.player` (`MapPlayerTask#isTaskObsolete`) there, which can be a guest at
   that instant. Not seen to put a guest's chunks into the host's map, but not ruled out either.
+- **Fabric API knows one connection on its way in.** `ClientNetworkingImpl.currentConfigurationAddon` is static, and whoever finishes sets it to
+  null. With two guests logging in at once, the other gets a `NullPointerException` in "c:register" and is thrown out. It takes a
+  coincidence of milliseconds. Fix: `Guests#nextIn` lets the next one in when the one before is in the world. Whoever waits has their profile taken already.
 - **Dynamic Crosshair shares one crosshair.** (9.16, LGPL-3.0.) `CrosshairHandler#tick`, on END_CLIENT_TICK, decides whether to
   show the crosshair and which one, and keeps that in statics (`shouldShowCrosshair`, `activeCrosshair`, `forceShowCrosshair`,
   `crosshairVisibleFor`, `state`) that its `Hud#extractCrosshair` Mixin reads. `checkShowCrosshair` also drops its cached `State`
@@ -465,6 +474,26 @@ OpenGL with four players in a lighter view (two in the overworld, one in the End
   (`KeyEvent#isCycleFocus`) writes the suggestions one by one, and in the chat it never moves the focus, because `setAllowHiding(false)`.
 - Borderless fullscreen reports a window one point wider than its framebuffer (3441 and 3440). The mouse is mapped by the ratio of the two,
   so it doesn't matter.
+
+## Where the time goes (2026-12-29)
+
+Measured on the arena of the `gameplay` script, with nothing else running: Windows 11, RTX 5080, Vulkan, 1600x900, no mods, render
+distance 12. A flight recording with a sample every millisecond, while four players look at it.
+
+| Players | FPS | p95 |
+|---|---|---|
+| 1 | 680 | 2.2 ms |
+| 4 | 218 | 7.4 ms |
+
+- **The graphics card is at 17 %.** All of the limit is in the render thread, so fewer pixels would change nothing.
+- **Couchcraft's own code is 1.9 % of that thread**, 0.09 ms of each frame: `KeyState` 0.7 %, `Profiles#byId` for the skins 0.3 %, the
+  hints and the cursor less than 0.6 % with what they draw, and the sounds 0.1 %. None of what the review wanted to make faster is worth it.
+- The rest is vanilla, once per player: 66 % recording what to draw (`GameRenderer#render`), 20 % preparing it (`extract`) and 6 % the
+  ticks.
+- Sodium is what helps: in the same scene, with another game running beside it, four players went from 128 to 202 FPS.
+- **The mod limits neither the render distance nor the particles**: everyone has those of Minecraft's options. Lowering them was only tried, to
+  know what settings for each player would give: with half the distance for all four, 19 % more, and with minimal particles, 10 %. For one
+  guest, a quarter of that. It isn't worth it.
 
 ## Found while making 0.4.0
 

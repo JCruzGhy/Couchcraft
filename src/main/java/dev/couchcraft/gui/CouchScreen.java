@@ -1,5 +1,6 @@
 package dev.couchcraft.gui;
 
+import dev.couchcraft.Report;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
@@ -73,10 +74,10 @@ public final class CouchScreen extends OptionsSubScreen {
 		Component problem = Guests.seatProblem(this.minecraft);
 		if (problem == null) {
 			this.list.addSmall(
-				label(Component.translatable("couchcraft.settings.add_hint")), button(Component.translatable("couchcraft.settings.add"), this::choosePlayerToAdd)
+				this.label(Component.translatable("couchcraft.settings.add_hint")), button(Component.translatable("couchcraft.settings.add"), this::choosePlayerToAdd)
 			);
 		} else {
-			this.list.addSmall(label(gray(problem)), null);
+			this.list.addSmall(this.label(gray(problem)), null);
 		}
 	}
 
@@ -88,9 +89,9 @@ public final class CouchScreen extends OptionsSubScreen {
 	}
 
 	private void addPlayer(final PlayerContext player) {
-		StringWidget name = label(playerLabel(player));
+		StringWidget name = this.label(playerLabel(player));
 		AbstractWidget keyboardOrRemove = player.primary
-			? label(gray(Component.translatable("couchcraft.settings.keyboard")))
+			? this.label(gray(Component.translatable("couchcraft.settings.keyboard")))
 			: button(Component.translatable("couchcraft.settings.remove", player.name()), () -> Guests.requestRemove(player));
 		this.list.addSmall(name, keyboardOrRemove);
 
@@ -164,11 +165,11 @@ public final class CouchScreen extends OptionsSubScreen {
 			);
 			// A profile that's playing keeps its name until that player leaves.
 			rename.active = user == null;
-			this.list.addSmall(label(label), rename);
+			this.list.addSmall(this.label(label), rename);
 		}
 
 		this.list.addSmall(
-			label(gray(Component.translatable("couchcraft.settings.profiles_hint"))),
+			this.label(gray(Component.translatable("couchcraft.settings.profiles_hint"))),
 			button(
 				Component.translatable("couchcraft.profiles.new"), () -> this.minecraft.gui.setScreen(NameEntryScreen.create(this, profile -> this.reopen()))
 			)
@@ -181,11 +182,11 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addHeader(Component.translatable("couchcraft.settings.controllers"));
 		List<Gamepad> pads = Gamepads.connected();
 		if (pads.isEmpty()) {
-			this.list.addSmall(label(gray(Component.translatable("couchcraft.settings.no_controllers"))), null);
+			this.list.addSmall(this.label(gray(Component.translatable("couchcraft.settings.no_controllers"))), null);
 		}
 
 		for (Gamepad pad : pads) {
-			StringWidget row = label(controllerLabel(pad));
+			StringWidget row = this.label(controllerLabel(pad));
 			this.list.addSmall(row, button(Component.translatable("couchcraft.settings.vibrate"), pad::identify));
 			this.refreshers.add(() -> row.setMessage(controllerLabel(pad)));
 		}
@@ -229,6 +230,15 @@ public final class CouchScreen extends OptionsSubScreen {
 			CycleButton.onOffBuilder(config.padsInBackground)
 				.create(Component.translatable("couchcraft.settings.background"), (button, value) -> config.padsInBackground = value)
 		);
+		this.list.addSmall(
+			this.label(gray(Component.translatable("couchcraft.settings.report_hint"))),
+			button(Component.translatable("couchcraft.settings.report"), this::copyReport)
+		);
+	}
+
+	private void copyReport() {
+		this.minecraft.keyboardHandler.setClipboard(Report.of(this.minecraft));
+		CouchToast.show(this.minecraft, Component.translatable("couchcraft.settings.report_copied"));
 	}
 
 	private static Component layoutLabel(final TwoPlayerLayout layout) {

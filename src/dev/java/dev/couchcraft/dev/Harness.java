@@ -37,6 +37,11 @@ public final class Harness {
 	private Harness() {
 	}
 
+	/** Whether this game is for a script, from when it opens. */
+	public static boolean isPlaying() {
+		return WORLD != null;
+	}
+
 	/** Called at the start of every frame, in the resting state. */
 	public static void frame(final Minecraft minecraft) {
 		if (!Couch.ready()) {

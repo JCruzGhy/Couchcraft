@@ -5,6 +5,7 @@ import dev.couchcraft.compat.iris.IrisCompat;
 import dev.couchcraft.context.PlayerContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -21,9 +22,15 @@ public final class Compat {
 		if (FabricLoader.getInstance().isModLoaded("iris")) {
 			IrisCompat.register();
 		}
+
 		if (FabricLoader.getInstance().isModLoaded("dynamiccrosshair")) {
 			DynamicCrosshairCompat.register();
 		}
+	}
+
+	/** The one everybody sees the world with, if any. */
+	public static Optional<String> shaderPack() {
+		return FabricLoader.getInstance().isModLoaded("iris") ? IrisCompat.shaderPack() : Optional.empty();
 	}
 
 	public static void register(final ContextCompat compat) {

@@ -206,7 +206,8 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
   Guests can also have their own auto-jump and field of view. Choosing
   a button that is taken swaps the two actions, and START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
 - **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another
-  window.
+  window. **Copy report** copies the versions, the graphics card, the controllers and the mods, to paste where you explain a problem. It
+  doesn't say who plays.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
 
@@ -330,7 +331,7 @@ what is missing.
 ## Known limits
 
 - Extra players can join singleplayer and LAN-host worlds, not online servers.
-- Not tested together with Controlify, which reads the same controllers and has its own split screen: a button could act twice.
+- Don't use it together with Controlify, which reads the same controllers: a button could act twice.
 - Every extra player renders the world again, so four players cost three to four and a half times the work of one.
   With Iris, each player has a full shader pipeline (render targets, shadow map), so GPU memory grows with players.
 - On OpenGL with Iris, a player joining or changing dimension freezes the game for a few seconds while their pipeline

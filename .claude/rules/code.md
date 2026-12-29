@@ -5,6 +5,8 @@ paths:
 
 # Code
 
+What can be checked of the first part is in `config/checkstyle/checkstyle.xml`, and breaks the build.
+
 - Tabs, `final` parameters, `this.` for instance members, a blank line after a block. Files end with one newline.
 - Imports in alphabetical order, static ones first. No unused ones, and no full class names in the middle of the code.
 - Comments and Javadoc say why, or what isn't obvious. They don't repeat the code.
