@@ -49,6 +49,8 @@
 	"couchcraft.controls.deadzone": "Zona muerta",
 	"couchcraft.controls.cursor_speed": "Velocidad del cursor",
 	"couchcraft.controls.rumble": "Vibrar con el daño",
+	"couchcraft.controls.aim_assist": "Ayuda para apuntar",
+	"couchcraft.controls.aim_assist_hint": "La cámara frena al pasar por una criatura",
 	"couchcraft.controls.reset": "Valores de fábrica",
 	"couchcraft.controls.same_as_p1": "Usar los de P1",
 	"couchcraft.controls.buttons": "Botones · elige una acción y pulsa el que quieras",

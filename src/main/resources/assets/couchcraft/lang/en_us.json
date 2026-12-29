@@ -49,6 +49,8 @@
 	"couchcraft.controls.deadzone": "Stick deadzone",
 	"couchcraft.controls.cursor_speed": "Menu cursor speed",
 	"couchcraft.controls.rumble": "Rumble on damage",
+	"couchcraft.controls.aim_assist": "Aim assist",
+	"couchcraft.controls.aim_assist_hint": "The camera slows down while it passes over a creature",
 	"couchcraft.controls.reset": "Reset to defaults",
 	"couchcraft.controls.same_as_p1": "Use P1's",
 	"couchcraft.controls.buttons": "Buttons · choose an action, then press the one you want",

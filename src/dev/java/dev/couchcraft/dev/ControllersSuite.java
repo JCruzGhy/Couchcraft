@@ -35,6 +35,7 @@ final class ControllersSuite extends Suite {
 
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
 	private String lastProfile = "";
+	private float turnedFreely;
 
 	@Override
 	boolean usesArena() {
@@ -47,6 +48,7 @@ final class ControllersSuite extends Suite {
 		this.chatting();
 		this.writingASign();
 		this.movingBetweenSlots();
+		this.aiming();
 		this.ownControls();
 		this.controlsOpenTwice();
 		this.readingTheCredits();
@@ -182,6 +184,40 @@ final class ControllersSuite extends Suite {
 			.findFirst()
 			.ifPresent(widget -> found[0] = String.valueOf(widget.slot().getContainerSlot())));
 		check(name, found[0].equals(String.valueOf(expected)), "P2's cursor is on slot " + found[0] + " (expected " + expected + ")");
+	}
+
+	/** The same turn, over a pig, without and with the aim assist. */
+	private void aiming() {
+		this.at(300L, "a pig in front of P2", () -> {
+			String name = Players.name(1);
+			Harness.command("execute as " + name + " at @s run tp @s ~ 200 ~ 0 0");
+			Harness.command("execute at " + name + " run fill ~-3 ~-1 ~-1 ~3 ~-1 ~6 stone");
+			Harness.command("execute at " + name + " run summon minecraft:pig ~ ~0.8 ~5 {NoAI:1b,NoGravity:1b,Tags:[\"couchcraft\"]}");
+		});
+		this.turnOverPig("without aim assist", false);
+		this.at(0L, "remember how far", () -> this.turnedFreely = this.turned());
+		this.turnOverPig("with it", true);
+		this.at(0L, "check it was slower", () -> check(
+			"aim-assist", this.turned() > 0.0F && this.turned() < 0.75F * this.turnedFreely,
+			String.format("%.1f degrees with it, %.1f without", this.turned(), this.turnedFreely)
+		));
+		this.at(100L, "the pig goes", () -> Harness.command("kill @e[tag=couchcraft]"));
+	}
+
+	private void turnOverPig(final String label, final boolean assisted) {
+		this.at(500L, "P2 looks at it, " + label, () -> {
+			ControlSettings controls = new ControlSettings();
+			controls.aimAssist = assisted;
+			Profiles.get().changeControls(Players.get(1).profile(), controls);
+			Players.as(1, minecraft -> minecraft.player.setYRot(0.0F));
+			Players.as(1, minecraft -> minecraft.player.setXRot(0.0F));
+		});
+		this.push(200L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX, 0.45F, 150L, "P2 turns a bit");
+		this.at(100L, "it settles", () -> {});
+	}
+
+	private float turned() {
+		return Players.get(1).player().getYRot();
 	}
 
 	private void ownControls() {

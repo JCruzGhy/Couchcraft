@@ -23,6 +23,8 @@ public final class ControlSettings {
 	/** Menu cursor speed with the stick fully tilted, GUI pixels per second. */
 	public float cursorSpeed = 300.0F;
 	public boolean rumble = true;
+	/** Slow the camera down while it passes over a creature. */
+	public boolean aimAssist = false;
 	/** Every action has a button, and no button has two. */
 	private Map<PadAction, PadButton> buttons = defaultButtons();
 
