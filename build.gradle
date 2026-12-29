@@ -46,7 +46,8 @@ loom {
 					throw new GradleException("Use couchDev separately from couchWorld and couchGuests")
 				}
 				// Scripts can change profiles and options. Keep even an interrupted run away from the normal dev client.
-				runDir "run/automated"
+				// The matrix plays more than one at a time, each in a folder of its own.
+				runDir "run/${project.findProperty('couchFolder') ?: 'automated'}"
 				// Opens or creates the world named by couchDev, plays a script in it and closes the game. See dev.couchcraft.dev.Harness.
 				vmArg "-Dcouchcraft.devWorld=${project.property('couchDev')}"
 				programArgs "--width", "1600", "--height", "900"
@@ -194,7 +195,7 @@ tasks.register("compatTest", Test) {
 
 check.dependsOn "compatTest"
 
-// ./gradlew matrix -> plays the scripts with every graphics backend and set of mods that has to work, one after another, and leaves how
+// ./gradlew matrix -> plays the scripts with every graphics backend and set of mods that has to work, two games at a time, and leaves how
 // each went in run/matrix/. Only some of them: -Ponly=opengl,menus.
 tasks.register("matrix", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath

@@ -13,18 +13,23 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Plays the scripts of {@code src/dev} one after another, with each graphics backend and the mods that have to work, and writes down how
- * it went. Used by the {@code matrix} task.
+ * Plays the scripts of {@code src/dev}, two at a time, with each graphics backend and the mods that have to work, and writes down how it
+ * went. Used by the {@code matrix} task.
  */
 public final class PlayMatrix {
 	private static final Duration TIMEOUT = Duration.ofMinutes(15);
-	/** So that it plays the same with other windows in front, and the frame rates can be compared. */
+	/** How many games at a time. With shaders and four players each takes 8 GB. */
+	private static final int LANES = 2;
+	/** So that it plays the same with other windows in front, in silence, and the frame rates can be compared. */
 	private static final List<String> OPTIONS = List.of(
-		"pauseOnLostFocus:false", "inactivityFpsLimit:\"minimized\"", "maxFps:260", "enableVsync:false", "fullscreen:false"
+		"pauseOnLostFocus:false", "inactivityFpsLimit:\"minimized\"", "maxFps:260", "enableVsync:false", "fullscreen:false", "soundCategory_master:0.0"
 	);
 
 	/** @param mods the properties of {@code build.gradle} that add them */
@@ -56,12 +61,17 @@ public final class PlayMatrix {
 	);
 
 	private final Path project;
-	private final Path automated;
 	private final String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm"));
+	private final Path results;
+	private final MatrixReport report;
 
-	private PlayMatrix(final Path project) {
+	private final List<Round> rounds;
+
+	private PlayMatrix(final Path project, final List<Round> rounds) throws IOException {
 		this.project = project;
-		this.automated = project.resolve("run/automated");
+		this.rounds = rounds;
+		this.results = Files.createDirectories(project.resolve("run/matrix").resolve(this.stamp));
+		this.report = new MatrixReport(project, rounds.stream().map(Round::name).toList());
 	}
 
 	/** @param args the folder of the project, and which rounds: parts of their names, separated by commas. All of them without any. */
@@ -73,7 +83,7 @@ public final class PlayMatrix {
 			System.exit(1);
 		}
 
-		if (!new PlayMatrix(Path.of(args[0])).play(rounds)) {
+		if (!new PlayMatrix(Path.of(args[0]), rounds).play()) {
 			System.exit(1);
 		}
 	}
@@ -84,27 +94,51 @@ public final class PlayMatrix {
 	}
 
 	/** @return whether all of them went well */
-	private boolean play(final List<Round> rounds) throws IOException, InterruptedException {
-		Path folder = this.project.resolve("run/matrix").resolve(this.stamp);
-		Path options = this.automated.resolve("options.txt");
-		List<String> before = Files.exists(options) ? Files.readAllLines(options) : List.of();
-		MatrixReport report = new MatrixReport(this.project);
-		Files.createDirectories(options.getParent());
-		try {
-			for (Round round : rounds) {
-				System.out.println(round.name + "...");
-				Files.write(options, optionsFor(before, round.backend));
-				Path results = Files.createDirectories(folder.resolve(round.name));
-				report.add(round.name, this.play(round, results));
-				Files.writeString(folder.resolve("README.md"), report.toString());
-				System.out.println("  " + report.last());
-			}
-		} finally {
-			Files.write(options, before);
+	private boolean play() throws IOException, InterruptedException {
+		// Only once, not in each game at the same time.
+		Process compiling = this.gradle(this.results.resolve("compile.log"), List.of("devClasses"));
+		if (compiling.waitFor() != 0) {
+			System.out.println("It doesn't compile: see " + this.results.resolve("compile.log"));
+			return false;
 		}
 
-		System.out.println("Logs and captures are in " + folder);
-		return report.isAllFine();
+		Queue<Round> waiting = new ConcurrentLinkedQueue<>(this.rounds);
+		List<Thread> lanes = IntStream.rangeClosed(1, LANES).mapToObj(lane -> Thread.ofPlatform().start(() -> this.playLane("matrix-" + lane, waiting))).toList();
+		for (Thread lane : lanes) {
+			lane.join();
+		}
+
+		System.out.println("Logs and captures are in " + this.results);
+		return this.report.isAllFine();
+	}
+
+	/** One after another, until there are none left. */
+	private void playLane(final String folder, final Queue<Round> waiting) {
+		try {
+			Path game = Files.createDirectories(this.project.resolve("run").resolve(folder));
+			copyShaderPacks(this.project.resolve("run/automated/shaderpacks"), Files.createDirectories(game.resolve("shaderpacks")));
+			for (Round round = waiting.poll(); round != null; round = waiting.poll()) {
+				this.finish(round, this.play(round, game));
+			}
+		} catch (IOException | InterruptedException e) {
+			throw new IllegalStateException(folder + " could not go on", e);
+		}
+	}
+
+	private synchronized void finish(final Round round, final MatrixResult result) throws IOException {
+		this.report.add(round.name, result);
+		Files.writeString(this.results.resolve("README.md"), this.report.toString());
+		System.out.println(this.report.last());
+	}
+
+	private static void copyShaderPacks(final Path from, final Path to) throws IOException {
+		if (Files.isDirectory(from)) {
+			try (Stream<Path> packs = Files.list(from).filter(Files::isRegularFile)) {
+				for (Path pack : packs.toList()) {
+					Files.copy(pack, to.resolve(pack.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+				}
+			}
+		}
 	}
 
 	/** The settings there were, with those that every round needs. */
@@ -119,21 +153,19 @@ public final class PlayMatrix {
 		return option.substring(0, Math.max(0, option.indexOf(':')));
 	}
 
-	private MatrixResult play(final Round round, final Path results) throws IOException, InterruptedException {
+	private MatrixResult play(final Round round, final Path game) throws IOException, InterruptedException {
+		Path options = game.resolve("options.txt");
+		Files.write(options, optionsFor(Files.exists(options) ? Files.readAllLines(options) : List.of(), round.backend));
+		delete(game.resolve("couchcraft-dev"));
+
 		// The dragon dies only once, so every round has a world of its own.
 		String world = "Matrix-" + this.stamp + "-" + round.name;
-		boolean windows = System.getProperty("os.name").startsWith("Windows");
-		List<String> command = new ArrayList<>(List.of(this.project.resolve(windows ? "gradlew.bat" : "gradlew").toString(), "runClient", "--console=plain"));
-		command.addAll(List.of("-PcouchDev=" + world, "-PcouchSuite=" + round.suite));
-		round.mods.forEach(mods -> command.add("-P" + mods));
-		ProcessBuilder builder = new ProcessBuilder(command).directory(this.project.toFile())
-			.redirectErrorStream(true)
-			.redirectOutput(results.resolve("gradle.log").toFile());
-		builder.environment().put("JAVA_HOME", System.getProperty("java.home"));
-		delete(this.automated.resolve("couchcraft-dev"));
-
+		List<String> arguments = new ArrayList<>(List.of("runClient", "-PcouchDev=" + world, "-PcouchSuite=" + round.suite, "-PcouchFolder=" + game.getFileName()));
+		round.mods.forEach(mods -> arguments.add("-P" + mods));
+		Path folder = Files.createDirectories(this.results.resolve(round.name));
+		Path log = folder.resolve("gradle.log");
 		long start = System.nanoTime();
-		Process process = builder.start();
+		Process process = this.gradle(log, arguments);
 		boolean finished = process.waitFor(TIMEOUT.toSeconds(), TimeUnit.SECONDS);
 		if (!finished) {
 			process.descendants().forEach(ProcessHandle::destroy);
@@ -141,16 +173,24 @@ public final class PlayMatrix {
 		}
 
 		Duration time = Duration.ofNanos(System.nanoTime() - start);
-		move(this.automated.resolve("couchcraft-dev"), results.resolve("captures"));
-		this.deleteWorld(world);
-		return MatrixResult.read(Files.readAllLines(results.resolve("gradle.log")), time);
+		move(game.resolve("couchcraft-dev"), folder.resolve("captures"));
+		deleteWorld(game.resolve("saves").resolve(world));
+		return MatrixResult.read(Files.readAllLines(log), time);
+	}
+
+	private Process gradle(final Path log, final List<String> arguments) throws IOException {
+		boolean windows = System.getProperty("os.name").startsWith("Windows");
+		List<String> command = new ArrayList<>(List.of(this.project.resolve(windows ? "gradlew.bat" : "gradlew").toString(), "--console=plain"));
+		command.addAll(arguments);
+		ProcessBuilder builder = new ProcessBuilder(command).directory(this.project.toFile()).redirectErrorStream(true).redirectOutput(log.toFile());
+		builder.environment().put("JAVA_HOME", System.getProperty("java.home"));
+		return builder.start();
 	}
 
 	/** Only one the scripts have made, which has their mark. */
-	private void deleteWorld(final String world) throws IOException {
-		Path folder = this.automated.resolve("saves").resolve(world);
-		if (Files.exists(folder.resolve("couchcraft-arena.properties"))) {
-			delete(folder);
+	private static void deleteWorld(final Path world) throws IOException {
+		if (Files.exists(world.resolve("couchcraft-arena.properties"))) {
+			delete(world);
 		}
 	}
 
