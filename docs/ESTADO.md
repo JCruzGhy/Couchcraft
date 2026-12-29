@@ -1,8 +1,15 @@
 # Estado de Couchcraft
 
-**0.7.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.7.0` · 29 de diciembre de 2026
+**0.8.0-beta.1** · Minecraft 26.4.1 · Rama `feat/radiante-0.8.0-beta.1` · 29 de diciembre de 2026
 
-**Con mods.** Falta jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+**Con Radiante, en estudio.** Sigue faltando jugar con mandos físicos para decidir la [versión estable](#estable--probada-en-el-salón).
+
+## Cambios de la 0.8.0-beta.1
+
+- **Radiante no sirve todavía para dos jugadores.** Se ve con mucho ruido y va a 25 FPS. El ruido no se puede quitar desde Couchcraft:
+  [qué se ha medido](MODS.md#radiante-en-lugar-de-sodium-e-iris). Falta decidir si se sigue por ahí.
+- **Physics Mod queda pendiente** de esa decisión.
+- Las partidas de prueba se juegan a 2560 × 1440. Los FPS de versiones anteriores son a 1600 × 900 y no se pueden comparar.
 
 ## Cambios de la 0.7.0-beta.1
 

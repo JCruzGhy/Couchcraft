@@ -46,6 +46,20 @@ y dos separados, los dos a la vez en 50. Después queda guardado.
 Es con diferencia el que más pesa: jugando solo, de 600 FPS a 206, y con cuatro jugadores, de 250 a 88. Con dos, y con todos los mods gráficos, 221,
 todo a 1600 × 900. El arreglo no añade coste. Si a 4K se queda corto, es el primero que conviene quitar.
 
+## Radiante, en lugar de Sodium e Iris
+
+**No sirve para dos jugadores.** Probada la 1.4.0 el 29 de diciembre de 2026, a 2560 × 1440. Carga y nadie se queda fuera, pero:
+
+| Qué pasa con dos | Cuánto | ¿Se puede arreglar desde Couchcraft? |
+| --- | --- | --- |
+| Mucho ruido en la imagen | Más de diez veces el de un jugador | **No.** Radiante lo limpia con los fotogramas anteriores y solo guarda los de una vista |
+| Se mezclan los mundos | Si se alejan o cambian de dimensión, faltan trozos de terreno o salen los del otro | Parece que sí, sin probar |
+| Van a tirones | De 140 FPS a 25 | En parte: por lo que dice su código, rehace las nubes para cada vista |
+
+Tampoco le sobra potencia con uno. De fábrica dibuja a 853 × 480 y amplía la imagen; a resolución completa, en la RTX 5080, va a 27 FPS.
+
+Sustituye a Sodium, Iris y los shaders, así que no puede estar en la misma instancia que ellos.
+
 ## Mapas, inventario y otros
 
 P2 ha pulsado todas las teclas de estos mods desde la rueda, sin cierres y sin que a P1 se le abriera nada. Algunas cambian algo para todos,

@@ -518,6 +518,23 @@ distance 12. A flight recording with a sample every millisecond, while four play
   know what settings for each player would give: with half the distance for all four, 19 % more, and with minimal particles, 10 %. For one
   guest, a quarter of that. It isn't worth it.
 
+## Radiante 1.4.0 and two players (2026-12-29)
+
+Read from its public source (GPL-3.0: read it, never copy it) and played at 2560x1440 on an RTX 5080. Not supported.
+
+- One native renderer for the process (`prismrt.dll`, a `Singleton`), on Minecraft's own Vulkan device. It keeps one section grid, one camera
+  and one image history. `RendererProxy` has no way to ask for a second one.
+- The history is what removes the noise. Two views take turns with it, and `dlss_module.cpp` drops it whenever the camera moves more than
+  8 blocks in a frame, which is every frame with players apart. Mean change between frames on a still, plain floor, out of 255: 0.07 for one
+  player, 0.18 for one in a window as tall as a guest's view, 2.55 for two players 7 blocks apart and 2.03 for two 30 blocks apart.
+- `ChunkManager` is static, and its grid wraps around the camera. Guests write to the same slots, so players apart, or in different
+  dimensions, get holes and pieces of each other's world. A range of heights for each player, far away sideways, could keep them separate.
+- 140 fps alone and 25 with two. Its own profiler (`RADIANTE_DEV_PROFILE=1`) puts about 20 ms of each view in `entities`, on the render thread.
+  `CloudGeometry` builds the clouds again whenever the camera's cell changes, which with two views is probably every time.
+- Its default is DLSS at 853x480. Drawing every pixel (`dlaa`), one player gets 27 fps.
+
+A clean picture for two needs a history per view inside the native renderer: a change for Radiante itself, or a build of our own.
+
 ## Menu lifecycle in 0.6.1
 
 `Gui.setScreen` calls `removed()` on the previous screen before initializing its replacement. This also happens when opening
