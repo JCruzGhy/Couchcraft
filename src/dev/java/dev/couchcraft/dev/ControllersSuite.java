@@ -4,12 +4,10 @@ import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.config.CouchConfig;
-import dev.couchcraft.context.Couch;
 import dev.couchcraft.dev.mixin.WinScreenAccessor;
 import dev.couchcraft.gui.ControllerGuideScreen;
 import dev.couchcraft.gui.ControlsScreen;
 import dev.couchcraft.gui.PadSignScreen;
-import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadAction;
 import dev.couchcraft.input.PadBrand;
 import dev.couchcraft.input.PadButton;
@@ -39,11 +37,6 @@ final class ControllersSuite extends Suite {
 	private String lastProfile = "";
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.choosingAProfile();
 		this.seeingTheController();
@@ -60,25 +53,16 @@ final class ControllersSuite extends Suite {
 	private void choosingAProfile() {
 		this.at(500L, "make more profiles than fit, that nobody has played with", () -> {
 			Profiles.get().all().forEach(Profiles.get()::delete);
-			while (Profiles.get().all().size() < PROFILES) {
-				Profiles.get().create(Profiles.get().suggestName());
-			}
+			Players.ensureProfiles(Profiles.get(), PROFILES);
 
 			Profile last = Profiles.get().all().getLast();
 			Profiles.get().changeControls(last, new ControlSettings());
 			this.lastProfile = last.name();
 		});
-		this.at(100L, "attach a pad", () -> {
-			this.pad.attach();
-			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
-		});
-		this.tap(300L, this.pad, PadButton.START, "it presses START");
-		this.at(100L, "wait for the profiles", () ->
-			Harness.holdUntil("P2's profile picker", 30_000L, () -> Couch.isSplit() && Players.get(1).gui.screen() != null));
+		this.openProfiles(this.pad);
 		this.at(500L, "check where the cursor starts", () -> checkCursor("cursor-on-suggested", 1, Component.translatable("couchcraft.profiles.play", "").getString()));
 		// The suggested profile is above the list with all of them.
-		int profiles = Math.max(PROFILES, Profiles.get().all().size());
-		for (int row = 1; row <= profiles; row++) {
+		for (int row = 1; row <= PROFILES; row++) {
 			this.tap(50L, this.pad, PadButton.DPAD_DOWN, "D-pad down to profile " + row);
 		}
 
@@ -210,9 +194,13 @@ final class ControllersSuite extends Suite {
 	private void ownControls() {
 		this.openP2Controls(this.pad, 1);
 		this.press(this.pad, 1, rumble(true));
+		this.press(this.pad, 1, Component.translatable("couchcraft.controls.guide"));
+		this.tap(300L, this.pad, PadButton.B, "P2 closes the picture and keeps editing");
 		this.press(this.pad, 1, CommonComponents.optionNameValue(PadAction.JUMP.label(), Component.literal(PadButton.A.symbol(PadBrand.XBOX))));
 		this.capture(200L, "c05-choosing-a-button");
 		this.tap(300L, this.pad, PadButton.DPAD_LEFT, "D-pad left");
+		this.at(100L, "check the draft is private", () ->
+			check("private-controls", Players.get(1).controls().button(PadAction.JUMP) == PadButton.A, "P2 still jumps with A"));
 		this.goBackToTheWorld(this.pad, 1);
 		this.at(100L, "check only P2 changed", () -> check(
 			"own-controls", !Players.get(1).controls().rumble && Players.get(0).controls().rumble, "P2 doesn't rumble and P1 does"
@@ -226,8 +214,7 @@ final class ControllersSuite extends Suite {
 
 	/** P1, with a controller too, can look at the controls of P2 while P2 changes them. */
 	private void controlsOpenTwice() {
-		this.at(300L, "a pad for P1", this.hostPad::attach);
-		this.tap(1_000L, this.hostPad, PadButton.BACK, "it presses BACK (P1 plays with it)");
+		this.padForHost(this.hostPad);
 		this.openP2Controls(this.hostPad, 0);
 		this.press(this.hostPad, 0, Component.translatable("couchcraft.controls.guide"));
 		this.capture(300L, "c06-guide-playstation");

@@ -84,6 +84,8 @@ public final class PlayerContext {
 	@Nullable String lastDevice;
 	/** Their controller disconnected, and they haven't got another one since. */
 	boolean lostPad;
+	/** Keep the guide closed for this visit even if the profile could not be saved. */
+	boolean guideShown;
 	/** The controller the game is waiting for, see {@link LostControllers}. */
 	@Nullable Gamepad missingPad;
 	public final PadController controller;

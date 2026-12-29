@@ -6,23 +6,10 @@
 
 <p align="center"><strong>Real split-screen co-op for Minecraft Java. One game, one window, up to four players.</strong></p>
 
-<p align="center">
-  <a href="https://github.com/zortos293/Couchcraft/releases/latest">
-    <img src="https://img.shields.io/badge/Download-Mod_jar-FFC400?style=for-the-badge&logo=github&logoColor=white&labelColor=111111" alt="Download the mod" />
-  </a>
-  <img src="https://img.shields.io/badge/Minecraft-26.4.1-16A05A?style=for-the-badge&labelColor=111111" alt="Minecraft 26.4.1" />
-  <a href="https://fabricmc.net/use/"><img src="https://img.shields.io/badge/Fabric_Loader-0.20.1+-DBD0B4?style=for-the-badge&labelColor=111111" alt="Fabric Loader 0.20.1 or newer" /></a>
-  <a href="https://x.com/Zortosdev"><img src="https://img.shields.io/badge/Follow-@Zortosdev-FFFFFF?style=for-the-badge&logo=x&logoColor=white&labelColor=111111" alt="Follow @Zortosdev on X" /></a>
-</p>
+<p align="center">Minecraft Java 26.4.1 · Fabric Loader 0.20.1+ · Vulkan and OpenGL · <a href="LICENSE">MIT</a></p>
 
 <p align="center">
-  <a href="https://github.com/zortos293/Couchcraft/releases"><img src="https://img.shields.io/github/downloads/zortos293/Couchcraft/total?style=for-the-badge&label=Downloads&color=FFC400&labelColor=111111" alt="Total downloads" /></a>
-  <a href="https://github.com/zortos293/Couchcraft/stargazers"><img src="https://img.shields.io/github/stars/zortos293/Couchcraft?style=for-the-badge&label=Stars&color=2F5BFF&labelColor=111111" alt="GitHub stars" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E5372B?style=for-the-badge&labelColor=111111" alt="MIT license" /></a>
-</p>
-
-<p align="center">
-  <a href="#get-couchcraft">Download</a> ·
+  <a href="#setup">Setup</a> ·
   <a href="#play">Play</a> ·
   <a href="#inside-the-mod">Features</a> ·
   <a href="#works-with">Works with</a> ·
@@ -35,34 +22,20 @@
   <img src="docs/assets/readme/four-players.jpg" alt="Four Minecraft players in one window, split into quarters, each with their own view, hotbar and colour-coded border." width="100%" />
 </p>
 
-<p align="center"><em>Four players, one Minecraft window. A real in-game capture, not a mockup.</em></p>
+<p align="center"><em>Four players sharing one Minecraft world.</em></p>
 
-I got tired of co-op mods that start a second copy of the game, tile two windows, and fall over the moment
-something goes wrong. So I built split screen into the game itself. Couchcraft runs every player inside **one
-Minecraft client**: one process, one window, one world. Plug in a controller, press START, and the screen splits,
-like the console editions used to.
+Open a singleplayer world and press **START** on a free controller. Each guest chooses a profile and gets
+their own camera, menus, inventory and progress. Everyone plays in the same Minecraft client.
 
-> [!NOTE]
-> There is no second launcher, no second client and no second window. Each extra player is a real player on your
-> world's built-in server, with their own camera, HUD, menus, inventory and progress, all inside the same game.
+You can open the world to LAN. Local guests cannot join an online server with the host's account.
 
-> [!IMPORTANT]
-> Couchcraft is a client mod for **Minecraft Java 26.4.1** on **Fabric Loader**. You don't need Fabric API. Extra
-> players can join any singleplayer world, including one you've opened to LAN. They can't join online servers,
-> because every player there needs their own Minecraft account.
+## Setup
 
-> [!WARNING]
-> This is an alpha. It has been tested with up to four players on Vulkan and OpenGL, with and without Sodium and Iris.
-> Every extra player renders the world again, so lower your render distance if the frame rate drops.
+1. Set up a Minecraft Java 26.4.1 instance with Fabric Loader 0.20.1 or later.
+2. [Build Couchcraft](#build-from-source) and put the mod JAR from `build/libs/` in that instance's `mods` folder.
+3. Start the Fabric instance and connect a controller. Minecraft includes SDL3. Fabric API is optional.
 
-## Get Couchcraft
-
-1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft 26.4.1.
-2. Download `couchcraft-<version>.jar` from [Releases](https://github.com/zortos293/Couchcraft/releases/latest).
-3. Put it in your `.minecraft/mods` folder and start the game with the Fabric profile.
-
-Any controller that SDL3 recognises works: Xbox, DualSense / DualShock, Switch Pro, 8BitDo and most others.
-Minecraft already ships SDL3, so there's nothing extra to install.
+This version is in beta. See the [test results and remaining checks](docs/ESTADO.md) for details in Spanish.
 
 ## Play
 
@@ -179,12 +152,8 @@ values in place. The host plays as their own Minecraft account.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you
   play alone.
 
-These also went through the same four-player test runs without trouble: Lithium, ImmediatelyFast, Entity Culling,
-C2ME, FerriteCore, Jade, JEI, AppleSkin, EMF and ETF, 3D Skin Layers, LambDynamicLights, Dynamic FPS, Sodium Extra
-and a few more.
-
-How fast is it? On an RX 9060 XT at 1600×900, four players in a busy scene run at about 140 FPS on plain Vulkan and
-about 45 FPS with Complementary Reimagined. Four players cost three to four and a half times one player.
+Performance depends on the number of views and the shader pack. Lower the render distance if the frame rate drops.
+See the [performance measurements](docs/PORTING-26.4.1.md#where-the-time-goes-2026-12-29) for the test setup.
 
 ## Controller settings
 
@@ -205,8 +174,8 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
   cursor speed, vibration, aim assist, crafting from a list, whether the screen says what the buttons do, and which button does what.
   Guests can also have their own auto-jump and field of view. Choosing
   a button that is taken swaps the two actions, and START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
-- **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another
-  window. **Copy report** copies the versions, the graphics card, the controllers and the mods, to paste where you explain a problem. It
+- **Settings for everyone.** Choose the layouts for two and three players, enable travel between players, show the
+  join hint and decide whether controllers work in the background. **Copy report** copies the versions, the graphics card, the controllers and the mods, to paste where you explain a problem. It
   doesn't say who plays.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
@@ -268,17 +237,14 @@ moment that player is being ticked, drawn or sent a packet.
 
 ## Build from source
 
-You need JDK 25.
+From the project root, use JDK 25 and the Gradle wrapper.
 
-```sh
-git clone https://github.com/zortos293/Couchcraft.git
-cd Couchcraft
-./gradlew build
+```powershell
+.\gradlew.bat build
 ```
 
-The jar ends up in `build/libs/`. On Windows, use `gradlew.bat`.
-
-`build` also runs the tests:
+On macOS or Linux, run `./gradlew build`. The mod is written to `build/libs/`. Use the JAR without the
+`-sources` suffix. The build also runs both test tasks.
 
 ```sh
 ./gradlew test        # the logic that doesn't need a running game, and every mixin against Minecraft's real classes
@@ -303,7 +269,7 @@ shader suites share marked arena worlds. Use `-PcouchWorld` and `-PcouchGuests` 
 joining, walking, looking, menus, two-, three- and four-player layouts, losing a controller, death, the Nether, resizing and leaving. It writes captures to
 `run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
 
-Every script plays with controllers: it reaches buttons and slots with the D-pad or the stick, so what a controller can't reach fails.
+The controller scripts use virtual SDL devices and navigate with the D-pad or stick. Physical controllers can stay connected.
 Add `-PcouchSuite=controllers` for a short one about choosing a profile, writing in the chat and on a sign, and everyone's
 controls, `-PcouchSuite=menus` for inventories, the recipe book, anvils, books and searches, `-PcouchSuite=return` for quitting,
 continuing from the title screen and P1 on controllers, `-PcouchSuite=crafting` for the crafting list, and `-PcouchSuite=together` for
@@ -318,9 +284,13 @@ needs a new one each time.
 `-PcouchSuite=shaders` cycles through every shader pack in `run/automated/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
 client, and `-PwithIris` puts Sodium and Iris on it.
 
-Both suites build over the world they run in, so they only open worlds that were created for them. The scripts log their
+The arena suites only open worlds created for these tests. The scripts log their
 checks as `CHECK PASS`/`CHECK FAIL`, frame-time samples as `PERF`, and end with a summary of what failed. Leaving the
 test world ends the script.
+
+Run `./gradlew matrix` to play the compatibility matrix, two games at a time. Use `-Ponly=controllers,crafting` to
+select rounds by name. Results, logs and screenshots go to `run/matrix/<date>/`. The [development guide](CLAUDE.md)
+lists the other scripts and their requirements.
 
 The code is in four source sets: `src/main` is the mod, `src/dev` plays the scripts, `src/test` has the tests and `src/tools` what the
 build runs. Only the first one ends up in the jar.
@@ -342,10 +312,10 @@ what is missing.
   pipeline that was built last.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
-## Contributing
+## Troubleshooting
 
-Issues and pull requests are welcome. If something breaks, open an issue with your `latest.log`, your controller
-model, how many players were in the game, and your renderer (Vulkan or OpenGL) and other mods.
+In **Couch Co-op…**, choose **Copy report** to collect the game version, graphics backend, controllers and mods.
+Include the number of players and the steps that led to the problem.
 
 ## License
 

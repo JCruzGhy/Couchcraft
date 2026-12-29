@@ -5,8 +5,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +31,10 @@ public final class CraftList {
 	private final LocalPlayer player;
 	private final AbstractCraftingMenu menu;
 	private final CraftCategory category;
-	private final List<Craft> crafts;
+	private final List<Craft> crafts = new ArrayList<>();
+
+	private record Recipes(ItemStack result, List<RecipeDisplayEntry> entries) {
+	}
 
 	private record Result(Item item, DataComponentPatch components) {
 		private static Result of(final ItemStack result) {
@@ -45,38 +46,34 @@ public final class CraftList {
 		this.player = player;
 		this.menu = menu;
 		this.category = category;
-		this.crafts = new ArrayList<>(this.known());
-		this.update();
-		this.crafts.sort(ORDER);
+		this.refresh();
 	}
 
-	/**
-	 * The player has learnt recipes, which happens just by making things. The new ones go at the end, and the others stay in their place:
-	 * nothing should move under the cursor.
-	 */
-	public void learn() {
-		Set<Result> listed = this.crafts.stream().map(craft -> Result.of(craft.result())).collect(Collectors.toSet());
-		List<Craft> learnt = new ArrayList<>(this.known());
-		learnt.removeIf(craft -> listed.contains(Result.of(craft.result())));
-		int first = this.crafts.size();
-		this.crafts.addAll(learnt);
+	/** Replace the recipes, keeping existing results in place under the cursor. Only new results are sorted. */
+	public void refresh() {
+		Map<Result, Recipes> known = this.known();
+		this.crafts.removeIf(craft -> !known.containsKey(Result.of(craft.result())));
+		for (Craft craft : this.crafts) {
+			Recipes recipes = known.remove(Result.of(craft.result()));
+			craft.setRecipes(recipes.result(), recipes.entries());
+		}
+
+		int firstNew = this.crafts.size();
+		known.values().forEach(recipes -> this.crafts.add(new Craft(recipes.result(), recipes.entries())));
 		this.update();
-		this.crafts.subList(first, this.crafts.size()).sort(ORDER);
+		this.crafts.subList(firstNew, this.crafts.size()).sort(ORDER);
 	}
 
-	private List<Craft> known() {
+	private Map<Result, Recipes> known() {
 		ContextMap context = SlotDisplayContext.fromLevel(this.player.level());
-		Map<Result, List<RecipeDisplayEntry>> recipes = new LinkedHashMap<>();
-		Map<Result, ItemStack> results = new LinkedHashMap<>();
+		Map<Result, Recipes> recipes = new LinkedHashMap<>();
 		this.player.getRecipeBook().getCollection(this.category.recipes()).stream().flatMap(collection -> collection.getRecipes().stream()).forEach(entry -> {
 			ItemStack result = entry.display().result().resolveForFirstStack(context);
 			if (!result.isEmpty() && entry.craftingRequirements().isPresent() && this.fits(entry.display())) {
-				Result key = Result.of(result);
-				results.putIfAbsent(key, result);
-				recipes.computeIfAbsent(key, any -> new ArrayList<>()).add(entry);
+				recipes.computeIfAbsent(Result.of(result), key -> new Recipes(result, new ArrayList<>())).entries().add(entry);
 			}
 		});
-		return recipes.entrySet().stream().map(made -> new Craft(results.get(made.getKey()), made.getValue())).toList();
+		return recipes;
 	}
 
 	/** Without a table there is only room for two by two. */

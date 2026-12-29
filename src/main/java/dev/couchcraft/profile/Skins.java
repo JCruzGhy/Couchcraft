@@ -37,6 +37,8 @@ public final class Skins {
 	private static final String FOLDER = "couchcraft-skins";
 	private static final String IMAGE = ".png";
 	private static final List<String> CHARACTERS = List.of("alex", "ari", "efe", "kai", "makena", "noor", "steve", "sunny", "zuri");
+	private static final List<String> BUILT_IN = Stream.of("slim", "wide")
+		.flatMap(arms -> CHARACTERS.stream().map(character -> arms + "/" + character)).toList();
 	/** The outer column of an arm, which is empty when arms are three pixels wide. */
 	private static final int ARM_X = 54;
 	private static final int ARM_Y = 20;
@@ -48,7 +50,7 @@ public final class Skins {
 
 	/** Those of the game: every character with thin arms, and then with wide ones. */
 	public static List<String> ofTheGame() {
-		return Stream.of("slim", "wide").flatMap(arms -> CHARACTERS.stream().map(character -> arms + "/" + character)).toList();
+		return BUILT_IN;
 	}
 
 	public static Path folder() {
@@ -84,7 +86,7 @@ public final class Skins {
 			return IMAGES.computeIfAbsent(name, Skins::load).getNow(null);
 		}
 
-		if (!ofTheGame().contains(name)) {
+		if (!BUILT_IN.contains(name)) {
 			return null;
 		}
 

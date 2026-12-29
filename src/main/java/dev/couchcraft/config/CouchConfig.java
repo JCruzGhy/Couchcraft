@@ -57,7 +57,7 @@ public final class CouchConfig {
 			return saveFailure();
 		}
 
-		instance.controls = controls;
+		instance.controls = controls.copy();
 		return null;
 	}
 

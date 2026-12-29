@@ -78,7 +78,7 @@ final class ShadersSuite extends Suite {
 			this.at(100L, "P" + (slot + 1) + " joins", Players::addGuest);
 		}
 
-		this.at(1_000L, "wait for four players", () -> Harness.holdUntil("4 players in the world", 120_000L, () -> Players.areIn(4)));
+		this.waitForPlayers(4);
 		this.at(500L, "P2 to their viewpoint, P3 to the End, P4 to a room in the Nether", () -> {
 			Arena.toViewpoint(1);
 			Harness.command("execute in minecraft:the_nether run fill -6 60 -6 6 66 6 minecraft:air");

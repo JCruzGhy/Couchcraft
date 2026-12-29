@@ -20,11 +20,6 @@ final class KeyboardSuite extends Suite {
 	private final VirtualPad host = new VirtualPad("Virtual Pad B");
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		if (!RealInput.isAvailable()) {
 			this.at(0L, "nothing to test", () -> check("keyboard-ready", false, "only on Windows"));
@@ -40,7 +35,7 @@ final class KeyboardSuite extends Suite {
 		this.holdingAKey(2);
 		this.at(500L, "P3 joins without a pad", Players::addGuest);
 		this.at(100L, "P4 joins without a pad", Players::addGuest);
-		this.at(1_000L, "wait for four players", () -> Harness.holdUntil("4 players in the world", 90_000L, () -> Players.areIn(4)));
+		this.waitForPlayers(4);
 		this.holdingAKey(4);
 		this.sharingTheCursor();
 	}
@@ -83,8 +78,7 @@ final class KeyboardSuite extends Suite {
 	}
 
 	private void sharingTheCursor() {
-		this.at(300L, "a pad for P1", this.host::attach);
-		this.tap(1_000L, this.host, PadButton.BACK, "it presses BACK (P1 plays with it)");
+		this.padForHost(this.host);
 		this.tap(500L, this.host, PadButton.START, "P1 pauses");
 		this.at(500L, "check the mouse pointer is hidden", () -> checkPointer("pointer-hides", false));
 		this.at(100L, "someone nudges the table", () -> RealInput.moveMouse(2, 0));

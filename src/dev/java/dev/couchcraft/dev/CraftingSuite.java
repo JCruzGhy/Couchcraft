@@ -17,11 +17,6 @@ final class CraftingSuite extends Suite {
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A").withStick();
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.join(this.pad);
 		this.withoutATable();
@@ -54,6 +49,12 @@ final class CraftingSuite extends Suite {
 			checkCount("makes-all", Items.OAK_PLANKS, 24);
 			checkCount("uses-everything", Items.OAK_LOG, 0);
 		});
+		this.at(100L, "forget how to make sticks", () -> Harness.command("recipe take " + Players.name(1) + " minecraft:stick"));
+		this.at(100L, "wait for the stick to disappear", () -> Harness.holdUntil("recipe removed", 5_000L, () -> !hasStick()));
+		this.at(100L, "learn to make sticks from bamboo", () ->
+			Harness.command("recipe give " + Players.name(1) + " minecraft:stick_from_bamboo_item"));
+		this.at(100L, "wait for the stick to return", () -> Harness.holdUntil("recipe added", 5_000L, CraftingSuite::hasStick));
+		this.at(100L, "also learn to use planks", () -> Harness.command("recipe give " + Players.name(1) + " minecraft:stick"));
 		this.press(this.pad, 1, name(Items.STICK));
 		this.press(this.pad, 1, name(Items.CRAFTING_TABLE));
 		this.at(300L, "check there is a table", () -> checkCount("makes-a-table", Items.CRAFTING_TABLE, 1));
@@ -64,6 +65,11 @@ final class CraftingSuite extends Suite {
 			checkCount("planks-left", Items.OAK_PLANKS, 18);
 			checkCount("sticks", Items.STICK, 4);
 		});
+	}
+
+	private static boolean hasStick() {
+		String stick = name(Items.STICK).getString();
+		return Players.widgets(1).stream().anyMatch(widget -> widget.getMessage().getString().equals(stick));
 	}
 
 	private void atATable() {

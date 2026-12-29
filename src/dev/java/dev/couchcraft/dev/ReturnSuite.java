@@ -28,11 +28,6 @@ final class ReturnSuite extends Suite {
 	private int savedSlot;
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.join(this.pad);
 		this.tap(500L, this.pad, PadButton.RB, "P2 goes to the next slot of the hotbar");
@@ -41,8 +36,7 @@ final class ReturnSuite extends Suite {
 			this.savedId = Players.get(1).player().getUUID();
 			this.savedSlot = Players.hotbarSlot(1);
 		});
-		this.at(300L, "a pad for P1", this.host::attach);
-		this.tap(1_000L, this.host, PadButton.BACK, "it presses BACK (P1 plays with it)");
+		this.padForHost(this.host);
 		this.tap(500L, this.host, PadButton.START, "P1 pauses");
 		this.goTo(this.host, 0, "P1 goes to save and quit", widgets -> widgets.stream()
 			.filter(widget -> widget.getMessage().getString().equals(CommonComponents.disconnectButtonLabel(true).getString()))
@@ -72,11 +66,6 @@ final class ReturnSuite extends Suite {
 		private String profileName = "";
 
 		@Override
-		boolean usesArena() {
-			return false;
-		}
-
-		@Override
 		void write() {
 			this.comingIn();
 			this.hostOnAController();
@@ -89,7 +78,7 @@ final class ReturnSuite extends Suite {
 				check("joins-when-the-world-opens", Couch.isSplit() && Players.get(1).isChoosing(), Couch.contexts().size() + " players"));
 			this.capture(500L, "r02-picker-suggests-p2");
 			this.tap(500L, this.pad, PadButton.A, "P2 presses A");
-			this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+			this.waitForPlayers(2);
 			this.at(500L, "check P2 has their save", () -> {
 				String name = ReturnSuite.this.savedName;
 				int slot = ReturnSuite.this.savedSlot;

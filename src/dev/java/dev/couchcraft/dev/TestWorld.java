@@ -75,12 +75,12 @@ final class TestWorld {
 
 	/** Opens the world, or creates it. False if the suite can't use the one there is. */
 	boolean open(final Minecraft minecraft, final Suite suite) {
+		this.arena = suite.usesArena();
 		if (Files.notExists(this.folder(minecraft), LinkOption.NOFOLLOW_LINKS)) {
-			this.create(minecraft, suite);
+			this.create(minecraft);
 			return true;
 		}
 
-		this.arena = suite.usesArena();
 		if (!canOpen(this.folder(minecraft), this.arena)) {
 			Checks.fail("dev-world", "'" + this.name + "' is not marked for this suite. Use a new world name.", null);
 			return false;
@@ -91,14 +91,13 @@ final class TestWorld {
 		return true;
 	}
 
-	private void create(final Minecraft minecraft, final Suite suite) {
+	private void create(final Minecraft minecraft) {
 		LOGGER.info("[Couchcraft/dev] Creating test world '{}'", this.name);
 		this.created = true;
-		this.arena = suite.usesArena();
 		LevelSettings settings = new LevelSettings(
 			this.name, GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT
 		);
-		WorldOptions options = suite.usesArena() ? new WorldOptions(ARENA_SEED, true, false) : WorldOptions.defaultWithRandomSeed();
+		WorldOptions options = this.arena ? new WorldOptions(ARENA_SEED, true, false) : WorldOptions.defaultWithRandomSeed();
 		minecraft.createWorldOpenFlows().createFreshLevel(this.name, settings, options, WorldPresets::createNormalWorldDimensions, new TitleScreen());
 	}
 

@@ -183,8 +183,9 @@ public final class Guests {
 				LOGGER.info("[Couchcraft] {} is in the world", guest.name());
 			}
 
-			if (guest.profile() != null && !guest.profile().knowsController() && guest.isInWorld() && guest.pad != null && guest.gui.screen() == null) {
-				showController(minecraft, guest, guest.profile());
+			Profile profile = guest.profile();
+			if (profile != null && !guest.guideShown && !profile.knowsController() && guest.isInWorld() && guest.pad != null && guest.gui.screen() == null) {
+				showController(minecraft, guest, profile);
 			}
 		}
 
@@ -193,7 +194,12 @@ public final class Guests {
 
 	/** The first time someone plays with that profile. */
 	private static void showController(final Minecraft minecraft, final PlayerContext guest, final Profile profile) {
-		Profiles.get().markKnowsController(profile);
+		guest.guideShown = true;
+		Component problem = Profiles.get().markKnowsController(profile);
+		if (problem != null) {
+			CouchToast.show(minecraft, problem);
+		}
+
 		try (Couch.Scope ignored = Couch.enter(guest)) {
 			minecraft.gui.setScreen(new ControllerGuideScreen(null, profile.name(), guest.controls(), guest.pad.brand()));
 		}

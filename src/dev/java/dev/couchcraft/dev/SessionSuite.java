@@ -4,13 +4,14 @@ import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PadOwners;
+import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.dev.mixin.MouseButtonAccessor;
 import dev.couchcraft.gui.LostControllerScreen;
 import dev.couchcraft.gui.NameEntryScreen;
+import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
-import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.network.chat.Component;
@@ -25,12 +26,7 @@ final class SessionSuite extends Suite {
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
 	private final Walk walk = new Walk(1);
 	private int slotBefore;
-	private UUID savedId = new UUID(0L, 0L);
-
-	@Override
-	boolean usesArena() {
-		return false;
-	}
+	private PlayerContext leaving;
 
 	@Override
 	void write() {
@@ -155,7 +151,7 @@ final class SessionSuite extends Suite {
 	}
 
 	private void threePlayers() {
-		this.at(100L, "remember who P2 is", () -> this.savedId = Players.get(1).profileId());
+		this.at(100L, "remember who P2 is", () -> this.leaving = Players.get(1));
 		this.at(1_600L, "P2 holds BACK+START (leave)", () -> {
 			this.pad.button(PadButton.BACK, true);
 			this.pad.button(PadButton.START, true);
@@ -164,9 +160,12 @@ final class SessionSuite extends Suite {
 			this.pad.button(PadButton.BACK, false);
 			this.pad.button(PadButton.START, false);
 			Players.checkCount("leave-combo", 3);
+			var pad = Gamepads.firstUnclaimed();
+			PadOwners.assign(this.leaving, pad);
+			check("stale-pad-choice", pad != null && pad.owner() == null, "A menu left open cannot give a pad to a former player");
 		});
 		this.at(500L, "rename P2's profile", () -> {
-			var profile = Profiles.get().all().stream().filter(p -> p.id().equals(this.savedId)).findFirst().orElseThrow();
+			var profile = this.leaving.profile();
 			String name = Profiles.get().suggestName();
 			Component issue = Profiles.get().rename(profile, name);
 			check("rename-after-leave", issue == null, issue == null ? "P2 is now " + name : issue.getString());

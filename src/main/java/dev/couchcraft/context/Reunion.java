@@ -33,7 +33,7 @@ public final class Reunion {
 
 	public static void go(final Minecraft minecraft, final PlayerContext player, final PlayerContext destination) {
 		IntegratedServer server = minecraft.getSingleplayerServer();
-		if (server != null && isAlive(player) && isAlive(destination)) {
+		if (server != null && destinations(player).contains(destination)) {
 			UUID who = player.player().getUUID();
 			UUID where = destination.player().getUUID();
 			LOGGER.info("[Couchcraft] {} goes to {}", player.name(), destination.name());

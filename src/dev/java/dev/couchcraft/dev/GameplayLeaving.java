@@ -30,7 +30,7 @@ final class GameplayLeaving extends Steps {
 		});
 		// A player joining after a move takes the next free screen; the moved players keep theirs.
 		this.at(300L, "P3 joins after the move", Players::addGuest);
-		this.at(500L, "wait for P3", () -> Harness.holdUntil("P3 in the world", 60_000L, () -> Players.areIn(3)));
+		this.waitForPlayers(3);
 		this.capture(1_500L, "g25c-3p-joined-after-move");
 		this.at(100L, "check who has what", () -> {
 			List<Integer> order = ScreenLayout.players().stream().map(player -> player.slot + 1).toList();

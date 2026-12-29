@@ -36,11 +36,6 @@ final class MenusSuite extends Suite {
 	private Item made = Items.AIR;
 
 	@Override
-	boolean usesArena() {
-		return false;
-	}
-
-	@Override
 	void write() {
 		this.join(this.pad);
 		this.renamingASword();

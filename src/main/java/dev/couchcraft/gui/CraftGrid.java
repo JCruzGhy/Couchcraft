@@ -1,8 +1,9 @@
 package dev.couchcraft.gui;
 
 import dev.couchcraft.crafting.Craft;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,15 +37,20 @@ final class CraftGrid extends AbstractContainerWidget {
 	}
 
 	void show(final List<Craft> crafts) {
+		this.setFocused(null);
 		this.cells = crafts.stream().map(Cell::new).toList();
 		this.setScrollAmount(0.0);
 	}
 
-	/** The ones there were keep their cells, so the cursor stays on its own. */
-	void add(final List<Craft> crafts) {
-		List<Cell> all = new ArrayList<>(this.cells);
-		crafts.stream().skip(this.cells.size()).map(Cell::new).forEach(all::add);
-		this.cells = List.copyOf(all);
+	/** Keep the same widget for each surviving result, including when another recipe for it appears. */
+	void refresh(final List<Craft> crafts) {
+		Map<Craft, Cell> previous = new HashMap<>();
+		this.cells.forEach(cell -> previous.put(cell.craft, cell));
+		this.cells = crafts.stream().map(craft -> previous.computeIfAbsent(craft, Cell::new)).toList();
+		if (this.getFocused() != null && !this.cells.contains(this.getFocused())) {
+			this.setFocused(null);
+		}
+
 		this.setScrollAmount(this.scrollAmount());
 	}
 

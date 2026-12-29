@@ -1,6 +1,5 @@
 package dev.couchcraft.crafting;
 
-import java.util.Collection;
 import java.util.List;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,8 +13,8 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
  * the first there is enough for.
  */
 public final class Craft {
-	private final ItemStack result;
-	private final List<RecipeDisplayEntry> recipes;
+	private ItemStack result;
+	private List<RecipeDisplayEntry> recipes;
 	private RecipeDisplayEntry recipe;
 	private boolean possible;
 
@@ -36,7 +35,11 @@ public final class Craft {
 		}
 	}
 
-	Craft(final ItemStack result, final Collection<RecipeDisplayEntry> recipes) {
+	Craft(final ItemStack result, final List<RecipeDisplayEntry> recipes) {
+		this.setRecipes(result, recipes);
+	}
+
+	void setRecipes(final ItemStack result, final List<RecipeDisplayEntry> recipes) {
 		this.result = result;
 		this.recipes = List.copyOf(recipes);
 		this.recipe = this.recipes.getFirst();

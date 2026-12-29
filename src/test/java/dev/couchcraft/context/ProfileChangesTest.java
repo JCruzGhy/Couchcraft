@@ -1,6 +1,7 @@
 package dev.couchcraft.context;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -18,6 +19,34 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ProfileChangesTest {
+	@Test
+	void editingAgainDoesNotChangeTheSavedControls(@TempDir final Path directory) throws IOException {
+		Profiles profiles = new Profiles(directory.resolve("profiles.json"), "Host");
+		Profile profile = profiles.create("Steve");
+		ControlSettings editor = new ControlSettings();
+		editor.rumble = false;
+		assertNull(profiles.changeControls(profile, editor));
+
+		editor.swapSticks = true;
+		assertFalse(profile.controls().swapSticks);
+		Files.createDirectory(directory.resolve("profiles.json.tmp"));
+		assertNotNull(profiles.changeControls(profile, editor));
+		assertFalse(profile.controls().swapSticks);
+		assertFalse(profile.controls().rumble);
+	}
+
+	@Test
+	void aFailedWriteDoesNotMarkTheGuideAsSaved(@TempDir final Path directory) throws IOException {
+		Profiles profiles = new Profiles(directory.resolve("profiles.json"), "Host");
+		Profile profile = profiles.create("Steve");
+		Files.createDirectory(directory.resolve("profiles.json.tmp"));
+		assertNotNull(profiles.markKnowsController(profile));
+		assertFalse(profile.knowsController());
+		Files.delete(directory.resolve("profiles.json.tmp"));
+		assertNull(profiles.markKnowsController(profile));
+		assertTrue(profile.knowsController());
+	}
+
 	@Test
 	void aProfileTakenWhileTheEditorWasOpenCannotBeChanged(@TempDir final Path directory) {
 		Path path = directory.resolve("profiles.json");
@@ -58,9 +87,13 @@ class ProfileChangesTest {
 		Profile alex = profiles.create("Alex");
 		profiles.markPlayed(steve, "usb:2dc8:310a:XInput#0");
 		profiles.markPlayed(alex, "usb:045e:028e:XInput#1");
-
 		assertSame(steve, profiles.suggestFor("usb:2dc8:310a:XInput#1"));
 		assertSame(alex, profiles.suggestFor("usb:045e:028e:XInput#0"));
+
+		Profile sam = profiles.create("Sam");
+		profiles.markPlayed(sam, "usb:2dc8:310a:XInput#2");
+		assertSame(steve, profiles.suggestFor("usb:2dc8:310a:XInput#0"));
+		assertSame(sam, profiles.suggestFor("usb:2dc8:310a:XInput#2"));
 	}
 
 	@Test

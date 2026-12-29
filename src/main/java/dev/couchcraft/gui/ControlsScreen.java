@@ -13,6 +13,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -38,28 +39,29 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 	public ControlsScreen(final Screen parent, final @Nullable Profile profile) {
 		super(parent, Minecraft.getInstance().options, title(profile));
 		this.profile = profile;
-		this.edited = this.saved().copy();
-		this.unedited = this.saved().copy();
 	}
 
 	private static Component title(final @Nullable Profile profile) {
 		return profile == null ? Component.translatable("couchcraft.controls.title_p1") : Component.translatable("couchcraft.controls.title", profile.name());
 	}
 
-	private ControlSettings saved() {
-		return this.profile == null ? CouchConfig.get().controls : this.profile.controls();
-	}
-
 	// ---------------------------------------------------------------- widgets
 
 	@Override
 	protected void addOptions() {
+		// On reset the previous screen saves in removed(), after this one was constructed.
+		this.unedited = this.profile == null ? CouchConfig.get().controls : this.profile.controls();
+		this.edited = this.unedited.copy();
 		this.addSettings();
 		if (this.profile != null) {
 			this.addOwnOptions();
 		}
 
 		this.addButtons();
+	}
+
+	private static CycleButton<Boolean> toggle(final String key, final boolean initial, final Consumer<Boolean> change) {
+		return CycleButton.onOffBuilder(initial).create(Component.translatable(key), (button, value) -> change.accept(value));
 	}
 
 	private void addSettings() {
@@ -81,10 +83,8 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 			)
 		);
 		this.list.addSmall(
-			CycleButton.onOffBuilder(controls.invertLookY)
-				.create(Component.translatable("couchcraft.controls.invert_look"), (button, value) -> controls.invertLookY = value),
-			CycleButton.onOffBuilder(controls.swapSticks)
-				.create(Component.translatable("couchcraft.controls.swap_sticks"), (button, value) -> controls.swapSticks = value)
+			toggle("couchcraft.controls.invert_look", controls.invertLookY, value -> controls.invertLookY = value),
+			toggle("couchcraft.controls.swap_sticks", controls.swapSticks, value -> controls.swapSticks = value)
 		);
 		this.list.addSmall(
 			new CouchSlider(
@@ -103,20 +103,17 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 			)
 		);
 		this.list.addSmall(
-			CycleButton.onOffBuilder(controls.rumble)
-				.create(Component.translatable("couchcraft.controls.rumble"), (button, value) -> controls.rumble = value),
+			toggle("couchcraft.controls.rumble", controls.rumble, value -> controls.rumble = value),
 			CycleButton.onOffBuilder(controls.aimAssist)
 				.withTooltip(value -> Tooltip.create(Component.translatable("couchcraft.controls.aim_assist_hint")))
 				.create(Component.translatable("couchcraft.controls.aim_assist"), (button, value) -> controls.aimAssist = value)
 		);
 		this.list.addSmall(
-			CycleButton.onOffBuilder(controls.buttonHints)
-				.create(Component.translatable("couchcraft.controls.button_hints"), (button, value) -> controls.buttonHints = value),
+			toggle("couchcraft.controls.button_hints", controls.buttonHints, value -> controls.buttonHints = value),
 			Button.builder(Component.translatable("couchcraft.controls.guide"), button -> this.showController()).width(150).build()
 		);
 		this.list.addSmall(
-			CycleButton.onOffBuilder(controls.craftFromList)
-				.create(Component.translatable("couchcraft.controls.craft_from_list"), (button, value) -> controls.craftFromList = value),
+			toggle("couchcraft.controls.craft_from_list", controls.craftFromList, value -> controls.craftFromList = value),
 			Button.builder(
 					Component.translatable(this.profile == null ? "couchcraft.controls.reset" : "couchcraft.controls.same_as_p1"), button -> this.reset()
 				)
@@ -217,25 +214,21 @@ public final class ControlsScreen extends OptionsSubScreen implements ButtonProm
 
 	private void reset() {
 		this.edited = this.profile == null ? new ControlSettings() : CouchConfig.get().controls.copy();
-		this.save();
 		this.minecraft.gui.setScreen(new ControlsScreen(this.lastScreen, this.profile));
-	}
-
-	private void save() {
-		if (this.edited.isSameAs(this.unedited)) {
-			return;
-		}
-
-		this.unedited = this.edited.copy();
-		Component problem = this.profile == null ? CouchConfig.changeControls(this.edited) : Profiles.get().changeControls(this.profile, this.edited);
-		if (problem != null) {
-			CouchToast.show(this.minecraft, problem);
-		}
 	}
 
 	@Override
 	public void removed() {
 		super.removed();
-		this.save();
+		if (this.edited.isSameAs(this.unedited)) {
+			return;
+		}
+
+		Component problem = this.profile == null ? CouchConfig.changeControls(this.edited) : Profiles.get().changeControls(this.profile, this.edited);
+		if (problem != null) {
+			CouchToast.show(this.minecraft, problem);
+		} else {
+			this.unedited = this.edited.copy();
+		}
 	}
 }

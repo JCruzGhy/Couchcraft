@@ -65,9 +65,9 @@ public final class MenuControls {
 
 		this.updateKeyboard(minecraft, screen);
 		this.moveCursor(minecraft, pad, controls, screen, seconds);
-		this.click(minecraft, pad, PadButton.A, InputConstants.MOUSE_BUTTON_LEFT, 0);
-		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
-		this.click(minecraft, pad, PadButton.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
+		this.click(minecraft, pad, PadButton.A);
+		this.click(minecraft, pad, PadButton.X);
+		this.click(minecraft, pad, PadButton.Y);
 		this.scroll(minecraft, pad, controls, seconds);
 		if (screen instanceof Tabbed tabs && (pad.pressed(PadButton.LB) || pad.pressed(PadButton.RB))) {
 			tabs.changeTab(pad.pressed(PadButton.RB) ? 1 : -1);
@@ -95,9 +95,7 @@ public final class MenuControls {
 	/** End a drag even if the old controller will never report another button event. */
 	void release(final Minecraft minecraft) {
 		if (this.heldButton != null && this.screen != null && this.screen == minecraft.gui.screen()) {
-			int button = this.heldButton == PadButton.Y ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
-			int modifiers = this.heldButton == PadButton.X ? InputConstants.MOD_SHIFT : 0;
-			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(button, modifiers), InputConstants.RELEASE);
+			sendClick(minecraft, this.heldButton, InputConstants.RELEASE);
 		}
 
 		if (this.speedingUpCredits && this.screen != null) {
@@ -165,12 +163,14 @@ public final class MenuControls {
 	}
 
 	private void updateKeyboard(final Minecraft minecraft, final Screen screen) {
-		if (this.keyboard != null) {
-			if (this.keyboard.isUsable(screen)) {
-				this.keyboard.layOut();
-			} else {
-				this.closeKeyboard(minecraft);
-			}
+		if (this.keyboard == null) {
+			return;
+		}
+
+		if (this.keyboard.isUsable(screen)) {
+			this.keyboard.layOut();
+		} else {
+			this.closeKeyboard(minecraft);
 		}
 	}
 
@@ -204,14 +204,20 @@ public final class MenuControls {
 	// ---------------------------------------------------------------- buttons
 
 	/** The mouse button is down for as long as the pad's, so dragging items works. Only one at a time. */
-	private void click(final Minecraft minecraft, final Gamepad pad, final PadButton padButton, final int mouseButton, final int modifiers) {
+	private void click(final Minecraft minecraft, final Gamepad pad, final PadButton padButton) {
 		if (pad.pressed(padButton) && this.heldButton == null) {
 			this.heldButton = padButton;
-			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), InputConstants.PRESS);
+			sendClick(minecraft, padButton, InputConstants.PRESS);
 		} else if (this.heldButton == padButton && !pad.held(padButton)) {
 			this.heldButton = null;
-			minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), InputConstants.RELEASE);
+			sendClick(minecraft, padButton, InputConstants.RELEASE);
 		}
+	}
+
+	private static void sendClick(final Minecraft minecraft, final PadButton button, final int action) {
+		int mouseButton = button == PadButton.Y ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
+		int modifiers = button == PadButton.X ? InputConstants.MOD_SHIFT : 0;
+		minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), action);
 	}
 
 	/** Like holding the space bar. There is nothing to click there. */

@@ -63,19 +63,23 @@ public final class Profiles {
 		return Couch.contexts().stream().filter(player -> player.profile() != null && player.profile().id.equals(profile.id)).findFirst().orElse(null);
 	}
 
-	public static boolean inUse(final Profile profile) {
+	private static boolean inUse(final Profile profile) {
 		return playerUsing(profile) != null;
 	}
 
 	/** The free profile this controller last played with, or else the most recent free profile. */
 	public @Nullable Profile suggestFor(final @Nullable String deviceKey) {
 		List<Profile> free = this.all().stream().filter(profile -> !inUse(profile)).toList();
-		return free.stream()
-			.filter(profile -> deviceKey != null && deviceKey.equals(profile.lastDevice))
-			.findFirst()
-			.or(() -> free.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey)).findFirst())
-			.or(() -> free.stream().findFirst())
-			.orElse(null);
+		if (deviceKey != null) {
+			for (Profile profile : free) {
+				if (deviceKey.equals(profile.lastDevice)) {
+					return profile;
+				}
+			}
+		}
+
+		return free.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey))
+			.findFirst().or(() -> free.stream().findFirst()).orElse(null);
 	}
 
 	/** A picker or editor can outlive a deletion, even if a new profile now has the same UUID. */
@@ -108,7 +112,7 @@ public final class Profiles {
 			return Component.translatable("couchcraft.name.host");
 		}
 
-		for (Profile other : this.all()) {
+		for (Profile other : this.profiles) {
 			if (other != profile && other.name.equalsIgnoreCase(name)) {
 				return Component.translatable("couchcraft.name.taken");
 			}
@@ -129,11 +133,8 @@ public final class Profiles {
 		// A new profile starts with the ID a player of that name always had, so a world that already knows
 		// "Steve" from earlier still has Steve's things; renaming later keeps this ID.
 		UUID id = UUIDUtil.createOfflinePlayerUUID(name);
-		for (Profile other : this.profiles) {
-			if (other.id.equals(id)) {
-				id = UUID.randomUUID();
-				break;
-			}
+		if (this.byId(id) != null) {
+			id = UUID.randomUUID();
 		}
 
 		Profile profile = new Profile(id, name);
@@ -185,7 +186,7 @@ public final class Profiles {
 
 	/** Also while someone plays with it, who notices straight away. One that ends up like P1's goes back to following them. */
 	public @Nullable Component changeControls(final Profile profile, final ControlSettings controls) {
-		ControlSettings own = controls.isSameAs(CouchConfig.get().controls) ? null : controls;
+		ControlSettings own = controls.isSameAs(CouchConfig.get().controls) ? null : controls.copy();
 		return this.change(profile, changing -> changing.controls = own);
 	}
 
@@ -210,12 +211,8 @@ public final class Profiles {
 		return null;
 	}
 
-	/** So the picture of the controller comes up once. If it can't be saved, it will come up again another day. */
-	public void markKnowsController(final Profile profile) {
-		if (this.profiles.contains(profile)) {
-			profile.knowsController = true;
-			ProfileStore.save(this.path, null, this.profiles);
-		}
+	public @Nullable Component markKnowsController(final Profile profile) {
+		return this.change(profile, changing -> changing.knowsController = true);
 	}
 
 	private List<Profile> replacing(final Profile profile, final Profile changed) {

@@ -2,7 +2,7 @@ package dev.couchcraft.dev;
 
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
@@ -30,20 +30,23 @@ abstract class Suite extends Steps {
 	}
 
 	/** Whether it builds the {@link Arena}, which needs a world made for that. */
-	abstract boolean usesArena();
+	boolean usesArena() {
+		return false;
+	}
+
+	final void openProfiles(final VirtualPad pad) {
+		this.at(100L, "connect a pad", pad::connect);
+		this.tap(300L, pad, PadButton.START, "it presses START");
+		this.at(100L, "wait for the profiles", () -> Harness.holdUntil("P2's profile picker", 30_000L,
+			() -> Couch.isSplit() && Players.get(1).gui.screen() instanceof ProfileSelectScreen));
+	}
 
 	/** P2 comes in with that controller and the profile it is offered. */
 	final void join(final VirtualPad pad) {
 		this.at(0L, "everyone knows the controller", Players::skipGuides);
-		this.at(500L, "a pad connects", () -> {
-			pad.attach();
-			Harness.holdUntil("pad connected", 30_000L, () -> !Gamepads.connected().isEmpty());
-		});
-		this.tap(300L, pad, PadButton.START, "it presses START");
-		this.at(100L, "wait for the profiles", () ->
-			Harness.holdUntil("P2's profile picker", 30_000L, () -> Couch.isSplit() && Players.get(1).gui.screen() != null));
+		this.openProfiles(pad);
 		this.tap(700L, pad, PadButton.A, "it presses A");
-		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+		this.waitForPlayers(2);
 		this.at(100L, "P2 with the controls of the game", () -> Profiles.get().changeControls(Players.get(1).profile(), new ControlSettings()));
 	}
 
