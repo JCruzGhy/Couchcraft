@@ -49,7 +49,7 @@ public final class ScreenLayout {
 	public static void move(final PlayerContext player, final int index) {
 		List<PlayerContext> order = players();
 		int from = order.indexOf(player);
-		if (index == from) {
+		if (from < 0 || index < 0 || index >= order.size() || index == from) {
 			return;
 		}
 

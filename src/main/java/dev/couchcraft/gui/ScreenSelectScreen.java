@@ -26,6 +26,8 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 
 	private final Screen parent;
 	private final PlayerContext player;
+	private final List<PlayerContext> originalOrder = ScreenLayout.players();
+	private final List<ScreenPart> originalParts = ScreenLayout.parts();
 	private @Nullable AbstractWidget currentPart;
 
 	public ScreenSelectScreen(final Screen parent, final PlayerContext player) {
@@ -69,13 +71,22 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 	}
 
 	private void choose(final int screen) {
-		ScreenLayout.move(this.player, screen);
+		if (this.stillValid()) {
+			ScreenLayout.move(this.player, screen);
+		}
+
 		this.onClose();
+	}
+
+	/** A controller can confirm before the next tick, even after a slot has been refilled. */
+	private boolean stillValid() {
+		return Couch.isSplit() && !this.player.isRemoved() && this.originalOrder.equals(ScreenLayout.players())
+			&& this.originalParts.equals(ScreenLayout.parts());
 	}
 
 	@Override
 	public void tick() {
-		if (this.player.isRemoved() || !Couch.isSplit()) {
+		if (!this.stillValid()) {
 			this.onClose();
 		}
 	}

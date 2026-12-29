@@ -20,6 +20,22 @@ class SwapScreensTest {
 	}
 
 	@Test
+	void leavingBeforeConfirmationDoesNotMoveAnyone() {
+		Couch.add(this.p1);
+		Couch.add(this.p2);
+		Couch.add(this.p3);
+		try {
+			Couch.remove(this.p3);
+			ScreenLayout.move(this.p3, 0);
+			ScreenLayout.move(this.p1, 2);
+			assertEquals(List.of(this.p1, this.p2), ScreenLayout.players());
+		} finally {
+			Couch.remove(this.p2);
+			Couch.remove(this.p1);
+		}
+	}
+
+	@Test
 	void onlyTheTwoPlayersMove() {
 		ScreenLayout.swap(this.byScreen(), 0, 2);
 
