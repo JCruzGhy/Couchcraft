@@ -36,7 +36,14 @@ public final class CouchScreen extends OptionsSubScreen {
 	private static final int IDLE_COLOR = 0x555555;
 	/** What changes while the screen is open, like the activity lights. */
 	private final List<Runnable> refreshers = new ArrayList<>();
-	private List<?> rows = List.of();
+	private @Nullable Rows rows;
+
+	/** The displayed name can stay "Player2" as that guest goes from choosing to playing. */
+	private record PlayerRow(PlayerContext player, String name, @Nullable Profile profile) {
+	}
+
+	private record Rows(List<PlayerRow> players, TwoPlayerLayout layout, List<String> profiles, List<Gamepad> pads) {
+	}
 
 	public CouchScreen(final @Nullable Screen lastScreen) {
 		super(lastScreen, Minecraft.getInstance().options, Component.translatable("couchcraft.settings.title"));
@@ -257,9 +264,9 @@ public final class CouchScreen extends OptionsSubScreen {
 	// ---------------------------------------------------------------- lifecycle
 
 	/** What decides which rows there are. When it changes (a controller plugged in, a player joined), the screen is built again. */
-	private static List<?> rows() {
-		return List.of(
-			ScreenLayout.players().stream().map(player -> player.name).toList(),
+	private static Rows rows() {
+		return new Rows(
+			ScreenLayout.players().stream().map(player -> new PlayerRow(player, player.name, player.profile)).toList(),
 			CouchConfig.get().twoPlayerLayout,
 			Profiles.get().all().stream().map(Profile::name).toList(),
 			Gamepads.connected()
