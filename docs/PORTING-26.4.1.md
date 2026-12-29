@@ -467,6 +467,26 @@ OpenGL with four players in a lighter view (two in the overworld, one in the End
 - Borderless fullscreen reports a window one point wider than its framebuffer (3441 and 3440). The mouse is mapped by the ratio of the two,
   so it doesn't matter.
 
+## Where the time goes (2026-12-29)
+
+Measured on the arena of the `gameplay` script, with nothing else running: Windows 11, RTX 5080, Vulkan, 1600x900, no mods, render
+distance 12. A flight recording with a sample every millisecond, while four players look at it.
+
+| Players | FPS | p95 |
+|---|---|---|
+| 1 | 680 | 2.2 ms |
+| 4 | 218 | 7.4 ms |
+
+- **The graphics card is at 17 %.** All of the limit is in the render thread, so fewer pixels would change nothing.
+- **Couchcraft's own code is 1.9 % of that thread**, 0.09 ms of each frame: `KeyState` 0.7 %, `Profiles#byId` for the skins 0.3 %, the
+  hints and the cursor less than 0.6 % with what they draw, and the sounds 0.1 %. None of what the review wanted to make faster is worth it.
+- The rest is vanilla, once per player: 66 % recording what to draw (`GameRenderer#render`), 20 % preparing it (`extract`) and 6 % the
+  ticks.
+- Sodium is what helps: in the same scene, with another game running beside it, four players went from 128 to 202 FPS.
+- **The mod limits neither the render distance nor the particles**: everyone has those of Minecraft's options. Lowering them was only tried, to
+  know what settings for each player would give: with half the distance for all four, 19 % more, and with minimal particles, 10 %. For one
+  guest, a quarter of that. It isn't worth it.
+
 ## Found while making 0.4.0
 
 - The slots of an inventory (`SlotWidget`, in a `SlotGroup`), the creative tabs and the recipe book are widgets now, in
