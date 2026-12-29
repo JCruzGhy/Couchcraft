@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Options;
 
 /** The keys that other mods add. No button of a controller is left for them, so they go on the {@link KeyWheel}. */
 public final class ModKeys {
@@ -19,13 +18,17 @@ public final class ModKeys {
 		minecrafts = Set.of(keys);
 	}
 
-	static boolean exist(final Options options) {
-		return options.keyMappings.length > minecrafts.size();
+	static boolean exist(final KeyMapping[] keys) {
+		return Arrays.stream(keys).anyMatch(ModKeys::isForTheWheel);
 	}
 
 	/** In the order of Minecraft's own settings, which keeps those of each category together. */
 	public static List<KeyMapping> of(final KeyMapping[] keys) {
-		return Arrays.stream(keys).filter(key -> !minecrafts.contains(key) && worksInTheWorld(key)).sorted().toList();
+		return Arrays.stream(keys).filter(ModKeys::isForTheWheel).sorted().toList();
+	}
+
+	private static boolean isForTheWheel(final KeyMapping key) {
+		return !minecrafts.contains(key) && worksInTheWorld(key);
 	}
 
 	/** With Fabric API a key can be only for menus. Then it never says it is down in the world, even if it is. */

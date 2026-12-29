@@ -146,7 +146,7 @@ public final class ButtonHints {
 		}
 
 		hints.add(hint(context.controls().button(PadAction.INVENTORY), "couchcraft.does.inventory"));
-		if (ModKeys.exist(minecraft.options)) {
+		if (ModKeys.exist(minecraft.options.keyMappings)) {
 			hints.add(hint(context.controls().button(PadAction.PLAYER_LIST), "couchcraft.does.mod_keys"));
 		}
 
