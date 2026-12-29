@@ -39,6 +39,16 @@ public abstract class SoundEngineMixin {
 		}
 	}
 
+	@Inject(method = "queueTickingSound", at = @At("HEAD"))
+	private void couchcraft$rememberTickingSound(final TickableSoundInstance instance, final CallbackInfo ci) {
+		SoundRouter.remember(instance);
+	}
+
+	@Inject(method = "playDelayed", at = @At("HEAD"))
+	private void couchcraft$rememberDelayedSound(final SoundInstance instance, final int delay, final CallbackInfo ci) {
+		SoundRouter.remember(instance);
+	}
+
 	@Inject(method = "updateSource", at = @At("HEAD"), cancellable = true)
 	private void couchcraft$parkListener(final Camera camera, final CallbackInfo ci) {
 		if (SoundRouter.active()) {
@@ -56,11 +66,11 @@ public abstract class SoundEngineMixin {
 
 	@ModifyExpressionValue(method = "play", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 couchcraft$placeNewSound(final Vec3 world, @Local(argsOnly = true) final SoundInstance instance) {
-		return SoundRouter.toListenerSpace(world, instance.isRelative());
+		return SoundRouter.toListenerSpace(world, instance);
 	}
 
 	@ModifyExpressionValue(method = "tickInGameSound", at = @At(value = "NEW", target = "(DDD)Lnet/minecraft/world/phys/Vec3;"))
 	private Vec3 couchcraft$moveTickingSound(final Vec3 world, @Local final TickableSoundInstance instance) {
-		return SoundRouter.toListenerSpace(world, instance.isRelative());
+		return SoundRouter.toListenerSpace(world, instance);
 	}
 }
