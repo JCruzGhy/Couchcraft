@@ -57,6 +57,11 @@ repositories {
 	}
 }
 
+configurations {
+	// Every mod Couchcraft has compat code for. Only the compatTest task runs with them installed.
+	compatMods
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -74,6 +79,18 @@ dependencies {
 	if (project.hasProperty("withIris")) {
 		runtimeOnly "maven.modrinth:iris:${project.iris_version}"
 	}
+
+	// Runs the tests inside Fabric Loader, with Couchcraft's mixins applied to the game classes.
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter-params:${project.junit_version}"
+
+	compatMods "maven.modrinth:sodium:${project.sodium_version}"
+	compatMods "maven.modrinth:iris:${project.iris_version}"
+	compatMods "maven.modrinth:fabric-api:${project.fabric_api_version}"
+	compatMods "maven.modrinth:xaeros-minimap:${project.xaeros_minimap_version}"
+	compatMods "maven.modrinth:journeymap:${project.journeymap_version}"
+	compatMods "maven.modrinth:sound-physics-remastered:${project.sound_physics_version}"
+	compatMods "maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}"
 }
 
 processResources {
@@ -95,6 +112,34 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_25
 	targetCompatibility = JavaVersion.VERSION_25
 }
+
+// Fabric Loader unpacks the mods it finds into the game directory, so the tests get one of their own.
+def testGameDir = layout.buildDirectory.dir("test-game").get().asFile
+tasks.withType(Test).configureEach {
+	workingDir = testGameDir
+	doFirst { workingDir.mkdirs() }
+	testLogging {
+		events "failed", "skipped"
+		exceptionFormat = "full"
+	}
+}
+
+test {
+	useJUnitPlatform { excludeTags "compat" }
+}
+
+// ./gradlew compatTest -> the mixins again, now with Sodium, Iris and the other supported mods installed.
+tasks.register("compatTest", Test) {
+	description = "Applies every mixin with the mods Couchcraft has compat code for installed."
+	group = "verification"
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath + configurations.compatMods
+	// Classes and resources are one mod. Loom tells Fabric Loader so for its own test task only.
+	systemProperty "fabric.classPathGroups", sourceSets.main.output.files.join(File.pathSeparator)
+	useJUnitPlatform { includeTags "mixins", "compat" }
+}
+
+check.dependsOn "compatTest"
 
 // ./gradlew deployToPrism  -> builds and copies the jar into the Prism instance's mods folder, replacing older Couchcraft jars.
 // Override the folder with -PprismModsDir="C:/path/to/instance/minecraft/mods".
