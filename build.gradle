@@ -8,6 +8,12 @@ base {
 	archivesName = project.archives_base_name
 }
 
+// Loom compiles again when the mods change. A game with a folder of its own has its own classes too, or it would take them from another
+// one that is being played.
+if (project.hasProperty("couchFolder")) {
+	layout.buildDirectory = layout.projectDirectory.dir("build/$couchFolder")
+}
+
 sourceSets {
 	// A second mod that plays scripted sessions to test this one. Only the development client and the tests have it.
 	dev {

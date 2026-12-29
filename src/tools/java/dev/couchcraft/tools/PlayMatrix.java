@@ -98,7 +98,7 @@ public final class PlayMatrix {
 
 	/** @return whether all of them went well */
 	private boolean play() throws IOException, InterruptedException {
-		// Only once, not in each game at the same time.
+		// Each game compiles for itself. This way a mistake shows up once, before opening any.
 		Process compiling = this.gradle(this.results.resolve("compile.log"), List.of("devClasses"));
 		if (compiling.waitFor() != 0) {
 			System.out.println("It doesn't compile: see " + this.results.resolve("compile.log"));
