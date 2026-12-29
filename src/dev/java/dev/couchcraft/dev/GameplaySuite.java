@@ -2,8 +2,8 @@ package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.input.PadButton;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.input.PadButton;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

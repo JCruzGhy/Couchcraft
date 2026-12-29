@@ -77,7 +77,8 @@ The menus follow Minecraft's language, in English or Spanish.
    wide top view and two below; four get a quad. Anyone can take another player's spot: pick a **Screen** for them
    in the Couch Co-op settings and the two swap, without moving anyone else.
 5. To leave, hold **BACK + START**. Everyone else keeps playing.
-6. If a controller disconnects, connect it again and it goes back to its player. To carry on with a different one, press **START** on it.
+6. If a controller disconnects, connect it again and it goes back to its player. To carry on with a different one,
+   press **START** on it.
 
 | Action | Controller |
 | --- | --- |
@@ -184,13 +185,14 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 - **Players.** Every player with their colour and what they play with. Pick a controller for any player; if
   another player holds it, the two swap. P1's *Keyboard only* means no controller. **Screen** chooses which part of
   the window a player gets (Top left, Bottom, ...); whoever had it moves to the old spot. Add or remove players here.
-- **Controllers.** Every connected controller, numbered, with its owner, and its battery if it tells. A light next to it turns green while you
-  press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
+- **Controllers.** Every connected controller, numbered, with its owner and, if it tells, its battery. A light next to it
+  turns green while you press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
   cursor speed, rumble on damage and which button does what. Choosing a button that is taken swaps the two actions, and
   START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
-- **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another window.
+- **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another
+  window.
 
 Controllers also light up in their player's colour (light bar or player LED), and rumble when that player takes damage.
 

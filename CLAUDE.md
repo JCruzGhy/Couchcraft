@@ -19,10 +19,10 @@ Read before changing code:
 - `./gradlew.bat runClient -PcouchDev=Test` : scripted 1-4 player session with virtual SDL pads, captures PNGs to `run/automated/couchcraft-dev/`,
   closes the game and fails if a check did
 - add `-PwithIris` to put Sodium 0.9.4 + Iris 1.12.5 on the dev client's classpath (versions in `gradle.properties`)
-- add `-PwithSodium` for Sodium alone, and `-PcouchSuite=gameplay` (fixed-seed 4p arena, End/Nether, pad interactions, settings, stress)
-  `-PcouchSuite=controllers` (what P2 does with a controller alone, under a minute)
-  or `-PcouchSuite=shaders` (every pack in `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays
-  only those parts of the gameplay one
+- add `-PwithSodium` for Sodium alone, and `-PcouchSuite=gameplay` (fixed-seed 4p arena, End/Nether, pad interactions, settings, stress),
+  `-PcouchSuite=controllers` (what P2 does with a controller and nothing else, in half a minute) or `-PcouchSuite=shaders` (every pack in
+  `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
+  gameplay one
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.
