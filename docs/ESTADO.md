@@ -49,6 +49,8 @@ los mods elegidos.
 - [x] **Limpiar el código.** Lo que Couchcraft repetía en cada fotograma y se veía en las medidas, y `CouchScreen`, que hacía dos cosas.
 - [ ] **Jugar y medir con lo último.** Después de la limpieza no se ha jugado nada. Primero `performance`, que además dice si se ha ganado algo, y
   luego la matriz: `profiles` con todos los mods es la que falta por pasar entera.
+- [ ] **Medir también con Entity Culling e ImmediatelyFast.** Ya están en la lista de [gráficos](MODS.md#gráficos-y-rendimiento) y alivian el hilo que
+  dibuja, pero las medidas a 4K se hicieron sin ellos. No hay para la 26.4.1 ningún mod que reparta el dibujo entre hilos.
 
 Qué esperar a 4K, con Complementary y los mods de contenido: unos 180 FPS volando sobre terreno nuevo, donde manda la gráfica, y unos 90 entre
 120 criaturas, donde manda un solo hilo del procesador, el que dibuja. Los demás hilos no pueden ayudarle: Minecraft no lo permite. Son
