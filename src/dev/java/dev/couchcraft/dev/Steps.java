@@ -13,6 +13,8 @@ abstract class Steps {
 	/** Long enough for the game to see a press at any frame rate worth testing. */
 	private static final long PRESS_MILLIS = 100L;
 	private static final long REACH_TIMEOUT_MILLIS = 15_000L;
+	/** With shaders, four players joining take a while. */
+	private static final long JOIN_TIMEOUT_MILLIS = 120_000L;
 
 	private final List<Script.Step> steps = new ArrayList<>();
 	private long time;
@@ -39,6 +41,11 @@ abstract class Steps {
 	final void padForHost(final VirtualPad pad) {
 		this.at(300L, "a pad for P1", pad::connect);
 		this.tap(300L, pad, PadButton.BACK, "P1 claims the pad");
+	}
+
+	/** Until that many are in the world, with no menus open. */
+	final void waitForPlayers(final int count) {
+		this.at(100L, "wait for " + count + " players", () -> Harness.holdUntil(count + " players in the world", JOIN_TIMEOUT_MILLIS, () -> Players.areIn(count)));
 	}
 
 	/** Presses a button and lets go. */

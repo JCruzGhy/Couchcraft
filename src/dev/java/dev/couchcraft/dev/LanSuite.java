@@ -35,7 +35,7 @@ final class LanSuite extends Suite {
 	@Override
 	void write() {
 		this.at(500L, "P2 joins", () -> Guests.requestAdd(profile()));
-		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+		this.waitForPlayers(2);
 		this.at(500L, "P2 has diamonds, and the world opens to this computer", () -> {
 			this.guestId = Players.get(1).profileId();
 			onServer(server -> {

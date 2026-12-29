@@ -46,7 +46,7 @@ abstract class Suite extends Steps {
 		this.at(0L, "everyone knows the controller", Players::skipGuides);
 		this.openProfiles(pad);
 		this.tap(700L, pad, PadButton.A, "it presses A");
-		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+		this.waitForPlayers(2);
 		this.at(100L, "P2 with the controls of the game", () -> Profiles.get().changeControls(Players.get(1).profile(), new ControlSettings()));
 	}
 

@@ -78,7 +78,7 @@ final class ReturnSuite extends Suite {
 				check("joins-when-the-world-opens", Couch.isSplit() && Players.get(1).isChoosing(), Couch.contexts().size() + " players"));
 			this.capture(500L, "r02-picker-suggests-p2");
 			this.tap(500L, this.pad, PadButton.A, "P2 presses A");
-			this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 in the world", 60_000L, () -> Players.areIn(2)));
+			this.waitForPlayers(2);
 			this.at(500L, "check P2 has their save", () -> {
 				String name = ReturnSuite.this.savedName;
 				int slot = ReturnSuite.this.savedSlot;

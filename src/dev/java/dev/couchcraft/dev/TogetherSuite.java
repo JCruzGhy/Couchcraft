@@ -189,7 +189,7 @@ final class TogetherSuite extends Suite {
 
 	private void threePlayers() {
 		this.at(300L, "P3 joins", Players::addGuest);
-		this.at(100L, "wait for P3", () -> Harness.holdUntil("3 players", 60_000L, () -> Players.areIn(3)));
+		this.waitForPlayers(3);
 		for (ThreePlayerLayout layout : ThreePlayerLayout.values()) {
 			this.at(300L, layout.name(), () -> {
 				CouchConfig.get().threePlayerLayout = layout;

@@ -65,7 +65,7 @@ final class GameplaySuite extends Suite {
 		this.tap(500L, this.pad, PadButton.A, "it presses A (play as the suggested profile)");
 		this.at(1_000L, "P3 joins without a pad", Players::addGuest);
 		this.at(100L, "P4 joins without a pad", Players::addGuest);
-		this.at(1_000L, "wait for four players", () -> Harness.holdUntil("4 players in the world", 90_000L, () -> Players.areIn(4)));
+		this.waitForPlayers(4);
 		this.at(500L, "everyone to their viewpoint", () -> {
 			Arena.toViewpoints();
 			Harness.command("effect give @e[type=minecraft:pig] minecraft:glowing infinite 0 true");
