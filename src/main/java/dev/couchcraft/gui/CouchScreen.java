@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
@@ -108,18 +109,14 @@ public final class CouchScreen extends OptionsSubScreen {
 		this.list.addSmall(selector, vibrate);
 
 		if (Couch.isSplit()) {
-			// Choosing a viewport swaps with whoever had it; the screen then rebuilds (the signature includes the layout order).
 			List<Layouts.ScreenName> names = Layouts.screenNames(Couch.contexts().size(), CouchConfig.get().twoPlayerLayout);
-			List<Integer> screens = new ArrayList<>();
-			for (int i = 0; i < names.size(); i++) {
-				screens.add(i);
-			}
-
-			CycleButton<Integer> screen = CycleButton.<Integer>builder(
-					index -> screenLabel(names.get(index), index, context), Couch.screenOf(context)
+			Component current = ScreenSelectScreen.positionName(names.get(Couch.screenOf(context)));
+			Button screen = Button.builder(
+					CommonComponents.optionNameValue(text("couchcraft.screen.screen", "Screen"), current),
+					button -> this.minecraft.gui.setScreen(new ScreenSelectScreen(this, context))
 				)
-				.withValues(screens)
-				.create(text("couchcraft.screen.screen", "Screen"), (button, index) -> Couch.moveToScreen(context, index));
+				.width(150)
+				.build();
 			this.list.addSmall(screen, null);
 		}
 
@@ -137,17 +134,6 @@ public final class CouchScreen extends OptionsSubScreen {
 		}
 
 		return label.append(Component.literal("  " + context.name).withStyle(ChatFormatting.WHITE));
-	}
-
-	/** "Top left", plus "(swap with P3)" when someone else has that viewport now. */
-	private static Component screenLabel(final Layouts.ScreenName name, final int index, final PlayerContext context) {
-		MutableComponent label = text("couchcraft.screen.position." + name.key(), name.fallback());
-		PlayerContext holder = Couch.byScreen().get(index);
-		if (holder != context) {
-			label.append(text("couchcraft.screen.swap_with", " (swap with P%s)", holder.slot + 1).withStyle(ChatFormatting.GRAY));
-		}
-
-		return label;
 	}
 
 	private static Component choiceLabel(final PadChoice choice, final PlayerContext context) {

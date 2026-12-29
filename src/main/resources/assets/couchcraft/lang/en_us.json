@@ -11,6 +11,7 @@
 	"couchcraft.join.on_server": "%s is already in this world",
 	"couchcraft.screen.open": "Couch Co-op…",
 	"couchcraft.screen.title": "Couch Co-op · Controllers",
+	"couchcraft.screen.choose": "Screen for %s",
 	"couchcraft.profiles.title": "Who's playing?  ",
 	"couchcraft.profiles.title_add": "Add a player · who's playing?",
 	"couchcraft.profiles.play": "Play as %s",

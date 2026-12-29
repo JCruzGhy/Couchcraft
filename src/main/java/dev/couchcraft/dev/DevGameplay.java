@@ -15,6 +15,7 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.Viewport;
 import dev.couchcraft.gui.CouchScreen;
+import dev.couchcraft.gui.ScreenSelectScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import java.lang.reflect.Field;
@@ -133,6 +134,14 @@ final class DevGameplay {
 		});
 		at(300L, "P1 opens the Couch Co-op screen", () -> Couch.asPrimary(() -> Minecraft.getInstance().gui.setScreen(new CouchScreen(null))));
 		at(1_500L, "capture the screen selectors", () -> capture("g01c-couch-screen-swapped"));
+		at(300L, "P1 looks at the choices", () -> Couch.asPrimary(() -> {
+			Minecraft minecraft = Minecraft.getInstance();
+			minecraft.gui.setScreen(new ScreenSelectScreen(minecraft.gui.screen(), slot(0)));
+		}));
+		at(1_500L, "capture the choices", () -> {
+			checkViewport("choosing-changes-nothing", 0, 3);
+			capture("g01d-screen-select");
+		});
 		at(300L, "P1 closes it", () -> Couch.asPrimary(() -> Minecraft.getInstance().gui.setScreen(null)));
 		at(300L, "P1 moves back to the top-left", () -> Couch.moveToScreen(slot(0), 0));
 		at(1_500L, "check the layout is back", () -> {

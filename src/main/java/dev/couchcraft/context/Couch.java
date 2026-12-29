@@ -401,7 +401,7 @@ public final class Couch {
 		layoutDirty = true;
 	}
 
-	private static final Comparator<PlayerContext> SCREEN_ORDER = Comparator.<PlayerContext>comparingInt(context -> context.screenOrder)
+	static final Comparator<PlayerContext> SCREEN_ORDER = Comparator.<PlayerContext>comparingInt(context -> context.screenOrder)
 		.thenComparingInt(context -> context.slot);
 
 	/** The players in the order their viewports are laid out (top-left first). Slot order unless someone moved screens. */
@@ -427,16 +427,20 @@ public final class Couch {
 			return;
 		}
 
+		swapScreens(order, from, screen);
+		LOGGER.info("[Couchcraft] P{} moved to screen {}, P{} to screen {}", context.slot + 1, screen + 1, order.get(screen).slot + 1, from + 1);
+		markLayoutDirty();
+	}
+
+	/** @param order every player, in the order of their viewports */
+	static void swapScreens(final List<PlayerContext> order, final int a, final int b) {
 		// Renumber first, so equal orders (a slot refilled after someone moved) can't make the swap a no-op.
 		for (int i = 0; i < order.size(); i++) {
 			order.get(i).screenOrder = i;
 		}
 
-		PlayerContext other = order.get(screen);
-		other.screenOrder = from;
-		context.screenOrder = screen;
-		LOGGER.info("[Couchcraft] P{} moved to screen {}, P{} to screen {}", context.slot + 1, screen + 1, other.slot + 1, from + 1);
-		markLayoutDirty();
+		order.get(a).screenOrder = b;
+		order.get(b).screenOrder = a;
 	}
 
 	private static void updateLayout(final Minecraft minecraft) {

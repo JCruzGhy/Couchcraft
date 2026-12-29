@@ -72,7 +72,7 @@ Minecraft already ships SDL3, so there's nothing extra to install.
    it's usually just START, A. Player 2 spawns next to you with everything they had last time.
 4. Do the same for players 3 and 4. Two players stack top and bottom (switchable to side by side); three get a
    wide top view and two below; four get a quad. Anyone can take another player's spot: pick a **Screen** for them
-   in the Couch Co-op settings and the two swap.
+   in the Couch Co-op settings and the two swap, without moving anyone else.
 5. To leave, hold **BACK + START**. Everyone else keeps playing.
 
 | Action | Controller |
