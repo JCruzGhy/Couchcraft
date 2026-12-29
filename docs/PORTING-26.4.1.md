@@ -129,6 +129,9 @@ Only these reached Couchcraft:
 - P1 leaves with `Minecraft#clearClientLevel`, which is what vanilla uses to go back to the configuration phase: unlike `disconnect`, it leaves
   the server alone. Closing the old connection must not reach `onDisconnect` on the client, which would end the game, so it is
   marked as one that is nobody's (`Guests#abandon`).
+- `ClientPacketListener#close` is where mods free what they keep for each connection, like the textures of a minimap, so it is called for
+  whoever leaves, guests included. Distant Horizons takes it for the end of the world and stops its threads, and the next chunk to arrive
+  ended the game: `compat/distanthorizons` skips that while the world stays open for others.
 - Chat is only signed if the profile is the account's (`ClientPacketListener#setKeyPair`), so another profile hosting on LAN sends no keys.
 
 ## Sodium 0.9.4 internals that matter
@@ -232,7 +235,7 @@ Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their cla
   `LocalPlayer.connection`), but `XaeroMinimapCore#onPlayNetHandler`, run at each login, closes the static `currentSession` first
   ("Previous hud session still active. Probably using MenuMobs. Forcing it to end..."). A guest joining closed the primary's session,
   chunk textures included, and the primary's minimap then wrote into a closed texture. Fix: `compat/xaerominimap` skips that first
-  `cleanupCurrentSession()` during a guest's login, so every player keeps their own minimap session; each still closes with its own
+  `cleanupCurrentSession()` with more than one player, also when P1's place changes hands, so every player keeps their own minimap session; each still closes with its own
   connection. Each viewport then shows its own minimap, position and dimension. (The log line still appears; it comes before the
   skipped call.)
 - **JourneyMap maps for one player.** Its client tick (`StateTickHandler#onClientTick`, on Fabric's END_CLIENT_TICK, which Couchcraft

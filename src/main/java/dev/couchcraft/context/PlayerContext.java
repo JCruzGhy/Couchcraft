@@ -21,6 +21,7 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
@@ -211,6 +212,12 @@ public final class PlayerContext {
 
 	/** Takes this guest, who must be live, out of the world they were in. */
 	void leaveWorld(final Minecraft minecraft) {
+		ClientPacketListener listener = minecraft.getConnection();
+		if (listener != null) {
+			// Mods free here what they keep for each connection.
+			listener.close();
+		}
+
 		this.levelExtractor.setLevel(null);
 		this.particleEngine.setLevel(null);
 		this.gameRenderer.setLevel(null);

@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -57,12 +56,12 @@ public final class HostRelay {
 	/** Runs in the resting state. By then either of them can have left. */
 	private static void start(final Minecraft minecraft, final PlayerContext heir) {
 		IntegratedServer server = minecraft.getSingleplayerServer();
-		ClientPacketListener listener = minecraft.getConnection();
-		if (isRunning() || server == null || listener == null || !heir.isInWorld()) {
+		if (isRunning() || server == null || minecraft.getConnection() == null || !heir.isInWorld()) {
 			return;
 		}
 
 		PlayerContext host = Couch.primary();
+		Connection old = minecraft.getConnection().getConnection();
 		Profile profile = heir.profile();
 		Gamepad pad = heir.pad;
 		LOGGER.info("[Couchcraft] {} leaves, and {} goes on as P1", host.name(), profile.name());
@@ -72,9 +71,9 @@ public final class HostRelay {
 		server.executeBlocking(() -> server.setSingleplayerProfile(null));
 		Guests.remove(minecraft, heir);
 		ScreenLayout.update(minecraft);
-		Guests.abandon(listener.getConnection());
-		listener.getConnection().disconnect(Component.translatable("couchcraft.join.left"));
-		listener.close();
+		Guests.abandon(old);
+		old.disconnect(Component.translatable("couchcraft.join.left"));
+		minecraft.getConnection().close();
 		minecraft.clearClientLevel(new GenericMessageScreen(Component.translatable("couchcraft.leave.handing_over", profile.name())));
 
 		if (pad != null) {

@@ -129,7 +129,12 @@ final class ProfilesSuite extends Suite {
 
 		/** The guest is riding, which is the hardest to take from one place to the other. */
 		private void relay() {
-			this.at(100L, "a mount for Luis", () -> {
+			// In a random world he may be under water, where nobody rides.
+			this.at(100L, "somewhere dry for Luis", () -> {
+				Harness.command("execute at Luis run fill ~-2 150 ~-2 ~2 150 ~2 minecraft:stone");
+				Harness.command("execute at Luis run tp Luis ~ 151 ~");
+			});
+			this.at(1_000L, "a mount for Luis", () -> {
 				Harness.command("execute at Luis run summon minecraft:pig ~ ~ ~ {NoAI:1b,PersistenceRequired:1b,Tags:[\"" + MOUNT + "\"]}");
 				Harness.command("ride Luis mount @e[tag=" + MOUNT + ",limit=1]");
 			});
