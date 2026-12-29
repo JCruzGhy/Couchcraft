@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.3.0-beta.2** · Minecraft 26.4.1 · Rama `feat/0.3.0-beta.2` · 29 de diciembre de 2026
+**0.3.0-beta.2** · Minecraft 26.4.1 · Rama `main` · 29 de diciembre de 2026
 
 **Beta local de la experiencia con mando.** Un invitado ya puede entrar, elegir perfil, configurar su mando y escribir sin el teclado de P1.
 Está probada con mandos virtuales en Mac. Falta probarla con mandos físicos, en Windows y en Linux.
@@ -72,7 +72,8 @@ son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo para
 - [ ] Escuchar el sonido en varias dimensiones y la música de los créditos. Las sesiones automáticas anteriores iban en silencio.
 - [ ] Comprobar los permisos con otra persona por LAN, incluido un nombre que coincida con el de un invitado.
 - [ ] Ver en partida la fuente Unicode y el español regional con Fabric API. Los avisos de entrada rechazada y de guardado fallido ya se han visto.
-- [ ] Verificar el resultado de la [compilación de Windows en GitHub Actions](../.github/workflows/build.yml).
+- [x] Verificar la [compilación de Windows en GitHub Actions](../.github/workflows/build.yml). La de `cebb9c1` compiló y pasó `test` y
+  `compatTest`. No abre el juego.
 - [ ] Medir memoria, VRAM y tiempos de fotograma en una partida larga con entradas, salidas y cambios de dimensión.
 
 ## Mejoras ya incorporadas
@@ -110,22 +111,57 @@ son de prueba y pueden cambiar entre ejecuciones. Usar otro nombre de mundo para
 - Todas las suites verifican la marca del mundo antes de reabrirlo.
 - `deployToPrism` comprueba que la carpeta existe y limpia versiones por identificador. R8 cubre las colisiones de nombre antes de copiar.
 
-## Siguientes mejoras propuestas
+## Plan de versiones
 
-El [plan de versiones](REVISION-26.4.1.md#plan-de-versiones-propuesto) es orientativo.
+**Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
+La referencia es [Splitscreen Co-op](https://www.curseforge.com/minecraft/mc-mods/splitscreen-co-op): igualarlo jugando con mando y
+superarlo al fabricar.
 
-### 0.3.0 estable · Calidad y compatibilidad
+Las versiones van por orden de importancia: si falta tiempo, se recorta por el final. Este plan sustituye al de la
+[revisión de la alfa](REVISION-26.4.1.md#plan-de-versiones-propuesto).
 
-- [ ] Encapsular el estado de cada invitado, modelar las etapas de conexión y separar las operaciones de perfiles del almacenamiento.
-- [ ] Reducir el estado estático compartido y evaluar formato, análisis estático y cobertura. Los datos del menú ya usan tipos explícitos.
-- [ ] Publicar versiones verificadas y automatizar la [matriz de compatibilidad](REVISION-26.4.1.md#compatibilidad) con un comando.
-- [ ] Añadir diagnóstico exportable de mods, versiones, motor gráfico y shaders. Evaluar primero Controlify.
-- [ ] Llevar el teclado en pantalla a los demás sitios donde se escribe: yunque, libros y buscadores.
-- [ ] Completar las validaciones de plataforma, hardware y partidas largas indicadas arriba.
+### 0.3.0 estable · Probada en el salón
 
-### 0.4.0 · Personalización y rendimiento
+**Terminada cuando** dos personas jueguen una tarde entera en Windows, en la tele y con sus mandos, sin fallos que corten la partida.
 
-- [ ] Añadir skins por perfil, más distribuciones para tres jugadores y pantalla completa temporal para uno.
+- [ ] Jugar esa tarde y apuntar aquí lo que falle o moleste. Lo que moleste decide el orden de la 0.4.0.
+- [ ] Completar las [validaciones pendientes](#validaciones-pendientes-en-la-rama-actual) de Windows y de mandos físicos.
+- [ ] Publicar la versión verificada.
+
+### 0.4.0 · Todo desde el sofá
+
+**Terminada cuando** se pueda abrir un mundo, jugar y salir sin tocar el teclado ni el ratón.
+
+- [ ] **Etapas de conexión.** Encapsular el estado de cada invitado y modelar cómo entra y sale. Va primero porque «Continuar» lo necesita.
+- [ ] **Continuar.** Un botón en el menú principal que abre el último mundo. El segundo mando puede pulsar START mientras carga y entra
+  en cuanto está listo. Hoy solo se puede entrar con el mundo ya abierto.
+- [ ] **Teclado en pantalla en todas partes.** Yunque, libros, buscadores y los campos al crear un mundo. Puede que alguna pantalla
+  necesite su propia versión, como los carteles.
+- [ ] **Inventario con casillas.** La cruceta va a la casilla de al lado y se repite al mantenerla. Al soltar el stick, el cursor se queda
+  en la casilla más cercana. Hoy la cruceta avanza una distancia fija y puede acabar entre dos.
+- [ ] **Ayuda de apuntado.** La cámara frena al pasar por una criatura. Solo con mando, por perfil y apagada de fábrica.
+
+### 0.5.0 · Como en consola
+
+**Terminada cuando** se pueda fabricar sin arrastrar objetos y cada perfil tenga su aspecto.
+
+- [ ] **Fabricar desde una lista.** Elegir la receta por categorías y fabricarla con A, en el inventario y en la mesa de trabajo. Con ratón
+  sigue la pantalla de siempre. Empezar por un prototipo sobre el libro de recetas de Minecraft, que ya sabe qué se puede fabricar y coloca
+  los ingredientes. Decidir si se ven también las recetas sin desbloquear.
+- [ ] **Skin por perfil.** Decidir qué ve quien entra por LAN.
+- [ ] **Pantallas.** Más distribuciones para tres jugadores y pantalla completa temporal para uno.
+
+### 0.6.0 · Rendimiento y calidad
+
 - [ ] Medir el coste de cambiar de contexto, procesar sonidos, dibujar el cursor y mantener una vista de Iris por jugador.
 - [ ] Probar resolución interna, distancia y partículas por jugador conservando la interfaz a resolución nativa.
+- [ ] Separar las operaciones de perfiles del almacenamiento y reducir el estado estático compartido.
+- [ ] Evaluar formato, análisis estático y cobertura. Los datos del menú ya usan tipos explícitos.
+- [ ] Automatizar la [matriz de compatibilidad](REVISION-26.4.1.md#compatibilidad) con un comando.
+- [ ] Añadir diagnóstico exportable de mods, versiones, motor gráfico y shaders. Evaluar primero Controlify.
 - [ ] Evaluar las [integraciones candidatas](REVISION-26.4.1.md#próximas-integraciones-que-conviene-evaluar) según la disponibilidad de versiones.
+
+### Fuera del plan
+
+Mods grandes como Create, otras versiones de Minecraft, giroscopio y gatillos adaptativos. Es mucho mantenimiento y aporta poco a una
+partida en el sofá.
