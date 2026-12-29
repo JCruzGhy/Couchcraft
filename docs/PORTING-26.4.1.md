@@ -418,6 +418,8 @@ All three are All Rights Reserved: only their class and method signatures were r
   - Trees share the threads that load and the queue that generates, and whoever asked first took all the room: with P1 always first, P2 had
     nothing after 40 s. They take turns to go first, and each has its part of the queue. Two players far apart in new places get their
     whole horizons at once, in 50 s. One alone takes 25 (RTX 5080, nothing else running).
+  - With every supported mod, in the arena, once settled: 250 FPS with four players without it, 88 with it, and 87 with it and only one tree. The
+    trees cost nothing: what costs is drawing the far terrain, also for one player (600 and 206).
 - **Xaero's World Map has one map for each world.** It closes the session of the other connection at each login, like its minimap, but it also
   locks the files of the map: the guest's stayed at "Preparing World Map...". Fix: `compat/xaeroworldmap` starts no
   session for guests, and then the mod shows them the one of P1. The minimap draws from it too, so for guests it goes back to mapping by itself

@@ -43,6 +43,9 @@ También Weapons Expanded: carga, y su tecla para cambiar de arma se pulsa desde
 Con Distant Horizons, en un sitio nuevo el paisaje lejano aparece por zonas y al principio se ven cortes. Uno solo lo tiene entero en 25 segundos,
 y dos separados, los dos a la vez en 50. Después queda guardado.
 
+Es con diferencia el que más pesa: jugando solo, de 600 FPS a 206, y con cuatro jugadores, de 250 a 88. Con dos, y con todos los mods gráficos, 221,
+todo a 1600 × 900. El arreglo no añade coste. Si a 4K se queda corto, es el primero que conviene quitar.
+
 ## Mapas, inventario y otros
 
 P2 ha pulsado todas las teclas de estos mods desde la rueda, sin cierres y sin que a P1 se le abriera nada. Algunas cambian algo para todos,
