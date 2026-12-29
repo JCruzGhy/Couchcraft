@@ -17,10 +17,9 @@ import java.util.WeakHashMap;
 import java.util.stream.IntStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
-import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.players.PlayerList;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -61,8 +60,8 @@ public final class Guests {
 
 	/** Why nobody can join as {@code profile} now, or null if someone can. */
 	public static @Nullable Component profileProblem(final Minecraft minecraft, final Profile profile) {
-		IntegratedServer server = minecraft.getSingleplayerServer();
-		if (server == null) {
+		LocalPlayer host = Couch.ready() ? Couch.primary().player() : null;
+		if (host == null || minecraft.getSingleplayerServer() == null) {
 			return Component.translatable("couchcraft.join.no_world");
 		}
 
@@ -71,9 +70,9 @@ public final class Guests {
 			return issue;
 		}
 
-		// Never log in over someone already on the server (a LAN friend with the same name or ID would be kicked).
-		PlayerList players = server.getPlayerList();
-		if (players.getPlayerByName(profile.name()) != null || players.getPlayer(profile.id()) != null) {
+		// P1's client-side list is safe to read here. Login checks again on the server thread before admitting the guest.
+		boolean sameName = host.connection.getOnlinePlayers().stream().anyMatch(info -> info.getProfile().name().equalsIgnoreCase(profile.name()));
+		if (sameName || host.connection.getPlayerInfo(profile.id()) != null) {
 			return Component.translatable("couchcraft.join.on_server", profile.name());
 		}
 
@@ -167,6 +166,17 @@ public final class Guests {
 	/** Also safe from inside the guest's own scope. */
 	public static void requestRemove(final PlayerContext guest) {
 		REQUESTS.add(() -> remove(Minecraft.getInstance(), guest));
+	}
+
+	/** Show a late rejection on P1's surviving view. A deliberate removal may already have won the race. */
+	public static void disconnected(final PlayerContext guest, final Component reason) {
+		REQUESTS.add(() -> {
+			if (!guest.removed) {
+				Minecraft minecraft = Minecraft.getInstance();
+				remove(minecraft, guest);
+				CouchToast.show(minecraft, reason);
+			}
+		});
 	}
 
 	/** Leaves P1 alone with the real window, also from inside P1's scope: quitting starts from their menu. */

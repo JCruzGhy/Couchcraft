@@ -27,7 +27,7 @@ public final class GuestDisconnects {
 		PlayerContext guest = Guests.byConnection(connection);
 		if (guest != null) {
 			LOGGER.info("[Couchcraft] {} disconnected: {}", guest.name, details.reason().getString());
-			Guests.requestRemove(guest);
+			Guests.disconnected(guest, details.reason());
 		}
 
 		return true;
