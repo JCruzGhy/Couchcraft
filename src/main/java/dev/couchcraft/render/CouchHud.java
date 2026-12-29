@@ -157,13 +157,19 @@ public final class CouchHud {
 	}
 
 	private static @Nullable Component hintBeforeTheWorld(final Minecraft minecraft, final PlayerContext primary, final String start) {
+		boolean loading = PadOwners.isWorldLoading(minecraft);
+		if (!loading && !(minecraft.gui.screen() instanceof TitleScreen)) {
+			// The other menus have buttons there.
+			return null;
+		}
+
 		long waiting = Gamepads.connected().stream().filter(Gamepad::isWaitingToJoin).count();
 		if (waiting > 0L) {
 			return Component.translatable("couchcraft.hint.waiting", waiting);
 		}
 
 		// Until P1 has a controller, the first one to press something is theirs.
-		return primary.pad != null || PadOwners.isWorldLoading(minecraft) ? Component.translatable("couchcraft.hint.join_early", start) : null;
+		return primary.pad != null || loading ? Component.translatable("couchcraft.hint.join_early", start) : null;
 	}
 
 	/** In the bottom right corner, on as many lines as it takes to stay clear of the hotbar. */
