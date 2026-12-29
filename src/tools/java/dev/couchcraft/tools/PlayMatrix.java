@@ -51,7 +51,8 @@ public final class PlayMatrix {
 		Round.of("iris", "shaders", "vulkan", "withIris"),
 		Round.of("iris", "shaders", "opengl", "withIris"),
 		Round.of("allmods", "session", "vulkan", "withAllMods"),
-		Round.of("allmods", "gameplay", "vulkan", "withAllMods")
+		Round.of("allmods", "gameplay", "vulkan", "withAllMods"),
+		Round.of("allmods", "endurance", "vulkan", "withAllMods")
 	);
 
 	private final Path project;
