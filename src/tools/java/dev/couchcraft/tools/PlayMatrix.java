@@ -174,7 +174,11 @@ public final class PlayMatrix {
 
 		// The dragon dies only once, so every round has a world of its own.
 		String world = "Matrix-" + this.stamp + "-" + round.name;
-		List<String> arguments = new ArrayList<>(List.of("runClient", "-PcouchDev=" + world, "-PcouchSuite=" + round.suite, "-PcouchFolder=" + game.getFileName()));
+		// Gradle deletes what a task left the last time if it goes somewhere else now. With one history for both lanes, that is what the other plays.
+		String history = "--project-cache-dir=.gradle/" + game.getFileName();
+		List<String> arguments = new ArrayList<>(
+			List.of("runClient", history, "-PcouchDev=" + world, "-PcouchSuite=" + round.suite, "-PcouchFolder=" + game.getFileName())
+		);
 		round.mods.forEach(mods -> arguments.add("-P" + mods));
 		Path folder = Files.createDirectories(this.results.resolve(round.name));
 		Path log = folder.resolve("gradle.log");
