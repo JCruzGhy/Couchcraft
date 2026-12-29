@@ -21,7 +21,8 @@ Read before changing code:
 - add `-PwithIris` to put Sodium 0.9.4 + Iris 1.12.5 on the dev client's classpath (versions in `gradle.properties`)
 - add `-PwithSodium` for Sodium alone, and `-PcouchSuite=gameplay` (fixed-seed 4p arena, End/Nether, pad interactions, settings, stress),
   `-PcouchSuite=controllers` (profiles, chat, signs and controls, in a minute), `-PcouchSuite=menus` (inventories, recipe book, anvil,
-  books and searches, in a minute), `-PcouchSuite=return` (quitting, Continue, P1 on controllers, settings, in a minute) or `-PcouchSuite=shaders` (every pack in
+  books and searches, in a minute), `-PcouchSuite=return` (quitting, Continue, P1 on controllers, settings, in a minute),
+  `-PcouchSuite=crafting` (the crafting list), `-PcouchSuite=together` (skins, vibration, layouts, going to each other) or `-PcouchSuite=shaders` (every pack in
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft

@@ -89,7 +89,7 @@ The menus follow Minecraft's language, in English or Spanish.
 | Hotbar | LB / RB |
 | Sprint · Sneak (toggle) | L3 · R3 |
 | Pause · Player list | START · BACK |
-| Perspective · Swap hands · Chat | D-pad ↑ · D-pad ↓ · D-pad → |
+| Perspective · Swap hands · Chat · Craft | D-pad ↑ · D-pad ↓ · D-pad → · D-pad ← |
 | **In menus** | Stick or D-pad to the next button or slot, A click, X shift-click, Y right-click, B back, L3 free cursor |
 | **Leave the game** | Hold BACK + START |
 
@@ -117,11 +117,18 @@ Controller players get a cursor in their own colour that goes from slot to slot 
 keyboard for the chat, signs, anvils, books, searches and any other text box. A corner of the screen says what the buttons do right now,
 and a picture of the controller comes up the first time someone plays with a profile.
 
+### Crafting without slots
+
+On a controller, a crafting table opens a list of what you know how to make: what you have enough for first, and what is missing in red for
+the rest. **A** makes one, **X** as many as possible, **LB** / **RB** change the category. **D-pad ←** opens it anywhere for what doesn't
+need a table. Vanilla's slots are one button away, and the mouse still opens them.
+
 ### Different worlds, same couch
 
 ![Two players side by side: one in an Overworld forest by a river, the other in the Nether next to lava.](docs/assets/readme/nether-split.jpg)
 
-Players don't have to stay together. One of you can be in the Nether while the others build in the Overworld.
+Players don't have to stay together. One of you can be in the Nether while the others build in the Overworld, and *Go to…* in the
+pause menu takes you to each other.
 
 ### Profiles: your save comes back with you
 
@@ -135,6 +142,8 @@ point are saved with the world, the same way as in multiplayer. Guests keep that
 - **Renaming keeps your save.** A profile has a fixed ID that never changes, and that ID is what your worlds save you
   under. Rename *Player2* to *Steve* and Steve still has Player2's diamonds.
 - Each profile has its own save in every world you play, so the same profile can be in three different worlds.
+- Each profile has its own **skin**: one of the 18 that come with the game, or any `.png` in `config/couchcraft-skins`. Only the views on
+  this computer show it; players on your LAN see Minecraft's default.
 
 Profiles live in `config/couchcraft-profiles.json`. If that file ever has something invalid, the profiles that can be
 read are kept and the original is copied to `couchcraft-profiles.broken.json`. If an existing file cannot be read,
@@ -192,7 +201,8 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
   turns green while you press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
-  cursor speed, rumble on damage, aim assist, whether the screen says what the buttons do, and which button does what. Choosing
+  cursor speed, vibration, aim assist, crafting from a list, whether the screen says what the buttons do, and which button does what.
+  Guests can also have their own auto-jump and field of view. Choosing
   a button that is taken swaps the two actions, and START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
 - **Settings for everyone.** The join hint, the two-player layout and whether controllers work while you are in another
   window.
@@ -208,6 +218,8 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `twoPlayerLayout` | `STACKED` | `STACKED` (P1 on top) or `SIDE_BY_SIDE` |
+| `threePlayerLayout` | `WIDE_TOP` | Where the wide view goes: `WIDE_TOP`, `WIDE_BOTTOM`, `WIDE_LEFT` or `WIDE_RIGHT` |
+| `canGoToPlayers` | `true` | *Go to…* in the pause menu |
 | `guestNames` | `Player2..4` | Only used once, to create the first profiles. Manage profiles in the settings screen. |
 | `guestsInheritCheats` | `true` | Guests may use commands when the world allows them |
 | `showJoinHint` | `true` | "START to join" hint while a controller is free |
@@ -221,7 +233,10 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `swapSticks` | `false` | Look with the left stick and walk with the right one |
 | `stickDeadzone` | `0.16` | Stick deadzone |
 | `cursorSpeed` | `300` | Speed of the free cursor of the menus (L3), GUI pixels per second |
-| `rumble` | `true` | Rumble on damage |
+| `rumble` | `true` | Vibration: damage, mining, bows and explosions |
+| `craftFromList` | `true` | Crafting tables open a list instead of their slots |
+| `autoJump` | | `true` or `false`. Without it, what Minecraft's options say |
+| `fov` | `29` | Field of view, from 30 to 110. Below 30, what Minecraft's options say |
 | `aimAssist` | `false` | The camera slows down while it passes over a creature |
 | `buttonHints` | `true` | Say on screen what the buttons do right now |
 | `buttons` | | The button of each action, called as on an Xbox controller |
@@ -288,8 +303,9 @@ joining, walking, looking, menus, two-, three- and four-player layouts, losing a
 
 Every script plays with controllers: it reaches buttons and slots with the D-pad or the stick, so what a controller can't reach fails.
 Add `-PcouchSuite=controllers` for a short one about choosing a profile, writing in the chat and on a sign, and everyone's
-controls, `-PcouchSuite=menus` for inventories, the recipe book, anvils, books and searches, and `-PcouchSuite=return` for quitting,
-continuing from the title screen and P1 on controllers.
+controls, `-PcouchSuite=menus` for inventories, the recipe book, anvils, books and searches, `-PcouchSuite=return` for quitting,
+continuing from the title screen and P1 on controllers, `-PcouchSuite=crafting` for the crafting list, and `-PcouchSuite=together` for
+skins, vibration, layouts and going to each other.
 
 Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
 portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and

@@ -44,11 +44,16 @@ public enum ScreenPart {
 	}
 
 	/** One part for each player, in the order they are given out. */
-	public static List<ScreenPart> forPlayers(final int players, final TwoPlayerLayout twoPlayerLayout) {
+	public static List<ScreenPart> forPlayers(final int players, final TwoPlayerLayout twoPlayerLayout, final ThreePlayerLayout threePlayerLayout) {
 		return switch (players) {
 			case 1 -> List.of(FULL);
 			case 2 -> twoPlayerLayout == TwoPlayerLayout.STACKED ? List.of(TOP, BOTTOM) : List.of(LEFT, RIGHT);
-			case 3 -> List.of(TOP, BOTTOM_LEFT, BOTTOM_RIGHT);
+			case 3 -> switch (threePlayerLayout) {
+				case WIDE_TOP -> List.of(TOP, BOTTOM_LEFT, BOTTOM_RIGHT);
+				case WIDE_BOTTOM -> List.of(BOTTOM, TOP_LEFT, TOP_RIGHT);
+				case WIDE_LEFT -> List.of(LEFT, TOP_RIGHT, BOTTOM_RIGHT);
+				case WIDE_RIGHT -> List.of(RIGHT, TOP_LEFT, BOTTOM_LEFT);
+			};
 			default -> List.of(TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT);
 		};
 	}

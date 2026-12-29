@@ -9,6 +9,7 @@ import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLJoystick;
 import org.lwjgl.sdl.SDL_VirtualJoystickDesc;
+import org.lwjgl.sdl.SDL_VirtualJoystickDescRumbleCallback;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -25,6 +26,12 @@ final class VirtualPad {
 	private int id;
 	private long joystick;
 	private boolean steersWithStick;
+	/** The strongest it has vibrated since it was last asked, from 0 to 1. */
+	private float strongest;
+	private final SDL_VirtualJoystickDescRumbleCallback onRumble = SDL_VirtualJoystickDescRumbleCallback.create((userdata, low, high) -> {
+		this.strongest = Math.max(this.strongest, Math.max(Short.toUnsignedInt(low), Short.toUnsignedInt(high)) / 65535.0F);
+		return true;
+	});
 	private ByteBuffer name;
 
 	VirtualPad(final String label) {
@@ -81,6 +88,7 @@ final class VirtualPad {
 			desc.naxes((short)SDLGamepad.SDL_GAMEPAD_AXIS_COUNT);
 			desc.nbuttons((short)SDLGamepad.SDL_GAMEPAD_BUTTON_COUNT);
 			desc.name(this.name);
+			desc.Rumble(this.onRumble);
 			int id = SDLJoystick.SDL_AttachVirtualJoystick(desc);
 			if (id == 0) {
 				Checks.fail("virtual-pad", "could not attach it: " + SDLError.SDL_GetError(), null);
@@ -93,6 +101,17 @@ final class VirtualPad {
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false);
 		}
+	}
+
+	boolean hasVibrated() {
+		return this.strongest > 0.0F;
+	}
+
+	/** How hard it has vibrated since the last time this was asked. */
+	float takeVibration() {
+		float felt = this.strongest;
+		this.strongest = 0.0F;
+		return felt;
 	}
 
 	/** Like pulling the cable. */

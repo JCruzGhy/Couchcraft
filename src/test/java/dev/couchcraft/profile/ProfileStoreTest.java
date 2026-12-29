@@ -49,6 +49,7 @@ class ProfileStoreTest {
 		Profile ana = new Profile(ANA, "Ana");
 		ana.lastDevice = "pad-1";
 		ana.lastPlayed = 42L;
+		ana.skin = "slim/alex";
 		ProfileStore.write(this.file, List.of(ana));
 
 		Profile read = ProfileStore.read(this.file).getFirst();
@@ -57,6 +58,7 @@ class ProfileStoreTest {
 		assertEquals("Ana", read.name());
 		assertEquals("pad-1", read.lastDevice());
 		assertEquals(42L, read.lastPlayed());
+		assertEquals("slim/alex", read.skin());
 	}
 
 	/** Those saved by earlier versions don't say it. */

@@ -6,6 +6,8 @@ import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.context.ScreenPart;
+import dev.couchcraft.context.ThreePlayerLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
@@ -42,7 +44,7 @@ public final class CouchScreen extends OptionsSubScreen {
 	private record PlayerRow(PlayerContext player, String name, @Nullable Profile profile) {
 	}
 
-	private record Rows(List<PlayerRow> players, TwoPlayerLayout layout, List<String> profiles, List<Gamepad> pads) {
+	private record Rows(List<PlayerRow> players, List<ScreenPart> parts, List<String> profiles, List<Gamepad> pads) {
 	}
 
 	public CouchScreen(final @Nullable Screen lastScreen) {
@@ -110,6 +112,11 @@ public final class CouchScreen extends OptionsSubScreen {
 		);
 		controls.active = !player.isChoosing();
 		this.list.addSmall(controls, Couch.isSplit() ? this.screenButton(player) : null);
+
+		Profile profile = player.profile();
+		if (profile != null) {
+			this.list.addSmall(button(Component.translatable("couchcraft.settings.skin"), () -> this.minecraft.gui.setScreen(new SkinScreen(this, profile))), null);
+		}
 
 		this.refreshers.add(() -> {
 			name.setMessage(playerLabel(player));
@@ -208,6 +215,16 @@ public final class CouchScreen extends OptionsSubScreen {
 					ScreenLayout.markDirty();
 				})
 		);
+		this.list.addSmall(
+			CycleButton.onOffBuilder(config.canGoToPlayers)
+				.create(Component.translatable("couchcraft.settings.can_go_to_players"), (button, value) -> config.canGoToPlayers = value),
+			CycleButton.builder(CouchScreen::layoutLabel, config.threePlayerLayout)
+				.withValues(ThreePlayerLayout.values())
+				.create(Component.translatable("couchcraft.settings.three_players"), (button, value) -> {
+					config.threePlayerLayout = value;
+					ScreenLayout.markDirty();
+				})
+		);
 		this.list.addBig(
 			CycleButton.onOffBuilder(config.padsInBackground)
 				.create(Component.translatable("couchcraft.settings.background"), (button, value) -> config.padsInBackground = value)
@@ -216,6 +233,10 @@ public final class CouchScreen extends OptionsSubScreen {
 
 	private static Component layoutLabel(final TwoPlayerLayout layout) {
 		return Component.translatable(layout == TwoPlayerLayout.STACKED ? "couchcraft.settings.stacked" : "couchcraft.settings.side_by_side");
+	}
+
+	private static Component layoutLabel(final ThreePlayerLayout layout) {
+		return Component.translatable("couchcraft.settings.wide", ScreenPart.forPlayers(3, TwoPlayerLayout.STACKED, layout).getFirst().label());
 	}
 
 	// ---------------------------------------------------------------- widgets
@@ -242,7 +263,7 @@ public final class CouchScreen extends OptionsSubScreen {
 	private static Rows rows() {
 		return new Rows(
 			ScreenLayout.players().stream().map(player -> new PlayerRow(player, player.name(), player.profile())).toList(),
-			CouchConfig.get().twoPlayerLayout,
+			ScreenLayout.parts(),
 			Profiles.get().all().stream().map(Profile::name).toList(),
 			Gamepads.connected()
 		);

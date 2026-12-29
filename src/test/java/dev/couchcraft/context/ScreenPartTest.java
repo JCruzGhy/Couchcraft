@@ -10,9 +10,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 class ScreenPartTest {
-	private record Split(int players, int width, int height, TwoPlayerLayout twoPlayerLayout) {
+	private record Split(int players, int width, int height, TwoPlayerLayout twoPlayerLayout, ThreePlayerLayout threePlayerLayout) {
 		List<ScreenPart> parts() {
-			return ScreenPart.forPlayers(this.players, this.twoPlayerLayout);
+			return ScreenPart.forPlayers(this.players, this.twoPlayerLayout, this.threePlayerLayout);
 		}
 
 		List<Viewport> viewports() {
@@ -25,8 +25,10 @@ class ScreenPartTest {
 		List<Split> splits = new ArrayList<>();
 		for (int[] window : windows) {
 			for (TwoPlayerLayout twoPlayerLayout : TwoPlayerLayout.values()) {
-				for (int players = 1; players <= Couch.MAX_PLAYERS; players++) {
-					splits.add(new Split(players, window[0], window[1], twoPlayerLayout));
+				for (ThreePlayerLayout threePlayerLayout : ThreePlayerLayout.values()) {
+					for (int players = 1; players <= Couch.MAX_PLAYERS; players++) {
+						splits.add(new Split(players, window[0], window[1], twoPlayerLayout, threePlayerLayout));
+					}
 				}
 			}
 		}

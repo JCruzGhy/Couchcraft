@@ -3,6 +3,7 @@
 	"package": "dev.couchcraft.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"CameraMixin",
 		"ClientCommonPacketListenerImplMixin",
 		"ClientConfigurationPacketListenerImplMixin",
 		"ClientHandshakePacketListenerImplMixin",
@@ -12,11 +13,14 @@
 		"IntegratedServerMixin",
 		"LevelExtractorMixin",
 		"LocalPlayerMixin",
+		"MenuScreensMixin",
 		"MinecraftMixin",
 		"MouseHandlerMixin",
+		"MultiPlayerGameModeMixin",
 		"OptionsMixin",
 		"PauseScreenMixin",
 		"PacketProcessorMixin",
+		"PlayerInfoMixin",
 		"PostChainCacheMixin",
 		"ScreenshotMixin",
 		"SDLEventHandlerMixin",
@@ -38,6 +42,7 @@
 		"access.MinecraftAccessor",
 		"access.MouseHandlerAccessor",
 		"access.ParticleEngineAccessor",
+		"access.SkinManagerAccessor",
 		"access.ToggleKeyMappingAccessor"
 	],
 	"injectors": {

@@ -17,8 +17,9 @@ public final class LostControllers {
 	private LostControllers() {
 	}
 
+	/** Not for whoever is out of sight: they are away, so theirs has only gone to sleep. */
 	static void lost(final Minecraft minecraft, final PlayerContext player, final Gamepad pad) {
-		if (canStop(minecraft) && player.isInWorld() && (!player.primary || pad.wasActiveInLast(IDLE_MILLIS))) {
+		if (canStop(minecraft) && player.isInWorld() && !ScreenLayout.isHidden(player) && (!player.primary || pad.wasActiveInLast(IDLE_MILLIS))) {
 			player.missingPad = pad;
 		}
 	}

@@ -3,6 +3,7 @@ package dev.couchcraft.config;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.context.ThreePlayerLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import java.io.IOException;
 import java.io.Reader;
@@ -23,6 +24,9 @@ public final class CouchConfig {
 
 	/** STACKED (P1 on top, the console default) or SIDE_BY_SIDE. */
 	public TwoPlayerLayout twoPlayerLayout = TwoPlayerLayout.STACKED;
+	public ThreePlayerLayout threePlayerLayout = ThreePlayerLayout.WIDE_TOP;
+	/** Whether players can go straight to another one, from the pause menu. */
+	public boolean canGoToPlayers = true;
 	/** What guests were called before profiles existed. Only read to create the first profiles. */
 	public String[] guestNames = {"Player2", "Player3", "Player4"};
 	/** When the world has cheats enabled, guests may use commands too. */
@@ -98,6 +102,8 @@ public final class CouchConfig {
 		// Widgets in another player's open settings screen still hold this instance.
 		CouchConfig saved = Files.notExists(path) ? new CouchConfig() : read(path);
 		this.twoPlayerLayout = saved.twoPlayerLayout;
+		this.threePlayerLayout = saved.threePlayerLayout;
+		this.canGoToPlayers = saved.canGoToPlayers;
 		this.guestNames = saved.guestNames;
 		this.guestsInheritCheats = saved.guestsInheritCheats;
 		this.controls = saved.controls;
@@ -111,6 +117,10 @@ public final class CouchConfig {
 		CouchConfig defaults = new CouchConfig();
 		if (this.twoPlayerLayout == null) {
 			this.twoPlayerLayout = defaults.twoPlayerLayout;
+		}
+
+		if (this.threePlayerLayout == null) {
+			this.threePlayerLayout = defaults.threePlayerLayout;
 		}
 
 		if (this.guestNames == null) {

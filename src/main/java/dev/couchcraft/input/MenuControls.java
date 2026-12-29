@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.FloatingKeyboard;
+import dev.couchcraft.gui.Tabbed;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +69,10 @@ public final class MenuControls {
 		this.click(minecraft, pad, PadButton.X, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT);
 		this.click(minecraft, pad, PadButton.Y, InputConstants.MOUSE_BUTTON_RIGHT, 0);
 		this.scroll(minecraft, pad, controls, seconds);
+		if (screen instanceof Tabbed tabs && (pad.pressed(PadButton.LB) || pad.pressed(PadButton.RB))) {
+			tabs.changeTab(pad.pressed(PadButton.RB) ? 1 : -1);
+		}
+
 		if (pad.pressed(PadButton.A)) {
 			this.openKeyboard(minecraft);
 		}

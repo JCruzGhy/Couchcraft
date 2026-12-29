@@ -5,7 +5,6 @@ import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
@@ -20,18 +19,23 @@ public final class PadController {
 	private final PlayerContext player;
 	private final WorldControls world = new WorldControls();
 	private final MenuControls menu;
+	private final Rumble rumble;
 	private long lastFrameNanos = Util.getNanos();
 	private long leaveHeldSince = NOT_HELD;
-	private int lastHurtTime;
 	private @Nullable Gamepad lastPad;
 
 	public PadController(final PlayerContext player) {
 		this.player = player;
 		this.menu = new MenuControls(player.primary);
+		this.rumble = new Rumble(player);
 	}
 
 	public MenuControls menu() {
 		return this.menu;
+	}
+
+	Rumble rumble() {
+		return this.rumble;
 	}
 
 	/** Whether this player has just done something with a controller, and not with the keyboard. */
@@ -72,7 +76,7 @@ public final class PadController {
 			this.world.releaseAll(minecraft.options);
 		}
 
-		this.rumbleOnDamage(minecraft.player, pad);
+		this.rumble.frame(minecraft);
 	}
 
 	/** A guest leaves by holding BACK and START. */
@@ -95,14 +99,5 @@ public final class PadController {
 		pad.rumble(0.6F, 0.2F, 250);
 		Guests.requestRemove(this.player);
 		return true;
-	}
-
-	private void rumbleOnDamage(final @Nullable LocalPlayer player, final Gamepad pad) {
-		int hurtTime = player == null ? 0 : player.hurtTime;
-		if (hurtTime > this.lastHurtTime && this.player.controls().rumble) {
-			pad.rumble(0.45F, 0.75F, 180);
-		}
-
-		this.lastHurtTime = hurtTime;
 	}
 }

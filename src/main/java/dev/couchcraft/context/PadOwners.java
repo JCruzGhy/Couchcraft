@@ -39,6 +39,10 @@ public final class PadOwners {
 
 			if (pad.owner() == null) {
 				offer(minecraft, pad);
+			} else if (ScreenLayout.isHidden(pad.owner()) && pad.anyPressed().isPresent()) {
+				// Only to come back: they can't see what else it would do.
+				pad.consumeAll();
+				ScreenLayout.share();
 			}
 		}
 	}

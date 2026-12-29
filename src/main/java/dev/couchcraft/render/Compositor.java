@@ -8,6 +8,7 @@ import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.Viewport;
 import java.util.List;
 import org.joml.Vector4f;
@@ -39,7 +40,7 @@ public final class Compositor {
 		for (PlayerContext context : contexts) {
 			RenderTarget source = context.gameRenderer.mainRenderTarget();
 			GpuTexture color = source.getColorTexture();
-			if (color == null) {
+			if (color == null || ScreenLayout.isHidden(context)) {
 				continue;
 			}
 

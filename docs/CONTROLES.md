@@ -45,6 +45,7 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | **Cruceta ↑** | Cambiar la cámara |
 | **Cruceta ↓** | Pasar el objeto a la otra mano |
 | **Cruceta →** | Abrir el chat |
+| **Cruceta ←** | Fabricar sin mesa |
 | **START** | Pausa |
 | **BACK** (mantener) | Lista de jugadores |
 
@@ -68,6 +69,27 @@ Para tirar algo, cógelo y sigue hacia fuera del inventario.
 | **Y** | Clic derecho: coger la mitad o dejar uno |
 | Stick derecho | Desplazar la lista |
 | **B** | Volver o cerrar; también salta los créditos |
+
+## Fabricar
+
+Con mando, la mesa de trabajo abre una lista con todo lo que sabes hacer. Sin mesa, **cruceta ←** abre la misma lista con lo que cabe en
+dos por dos.
+
+| Botón | Acción |
+| --- | --- |
+| **A** | Fabricar uno |
+| **X** | Fabricar todo lo posible |
+| **LB** / **RB** | Categoría anterior / siguiente |
+
+Primero sale lo que puedes hacer ya. Lo demás se ve apagado, y al ponerte encima dice en rojo lo que falta. Las recetas se aprenden al
+coger sus ingredientes, como siempre. El último botón de arriba lleva a las casillas de Minecraft, y en tus controles puedes volver a
+ellas para siempre.
+
+## Encontrarse y repartir la pantalla
+
+- **Ir con un compañero:** en el menú de pausa. Te lleva a su lado, también desde otra dimensión. Se puede quitar en los ajustes.
+- **Toda la ventana para uno:** en los ajustes, en **Pantalla**. Sirve para cuando los demás se van un rato: siguen en el mundo, sin verse,
+  y la pantalla se vuelve a dividir en cuanto uno pulsa un botón.
 
 ## Escribir con el mando
 

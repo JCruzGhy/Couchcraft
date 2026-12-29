@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -61,8 +62,17 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 			}
 		}
 
+		int half = (mapWidth - MARGIN) / 2;
 		this.addRenderableWidget(
-			Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(left, top + mapHeight + MARGIN, mapWidth, ROW).build()
+			Button.builder(Component.translatable("couchcraft.settings.whole_window"), button -> this.takeWholeWindow())
+				.bounds(left, top + mapHeight + MARGIN, half, ROW)
+				.tooltip(Tooltip.create(Component.translatable("couchcraft.settings.whole_window_hint")))
+				.build()
+		);
+		this.addRenderableWidget(
+			Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose())
+				.bounds(left + mapWidth - half, top + mapHeight + MARGIN, half, ROW)
+				.build()
 		);
 	}
 
@@ -76,6 +86,16 @@ public final class ScreenSelectScreen extends Screen implements CursorHint {
 		}
 
 		this.onClose();
+	}
+
+	/** Straight back to the game, which is what it's for. */
+	private void takeWholeWindow() {
+		if (this.stillValid()) {
+			this.minecraft.gui.setScreen(null);
+			ScreenLayout.giveWindowTo(this.player);
+		} else {
+			this.onClose();
+		}
 	}
 
 	/** A controller can confirm before the next tick, even after a slot has been refilled. */
