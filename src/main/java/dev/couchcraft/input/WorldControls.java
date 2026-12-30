@@ -1,19 +1,23 @@
 package dev.couchcraft.input;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.gui.CraftScreen;
 import dev.couchcraft.gui.PadChatScreen;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Inventory;
 import org.jspecify.annotations.Nullable;
 
@@ -41,6 +45,8 @@ final class WorldControls {
 
 	/** Which of those this controller is holding down, so releases always match presses. */
 	private final Set<PadAction> holding = EnumSet.noneOf(PadAction.class);
+	/** The same for the keys of the stick, and the one of sneaking. */
+	private final Set<KeyMapping> walking = new HashSet<>();
 	private final KeyWheel wheel = new KeyWheel();
 	/** The key chosen on the wheel, which is down for a moment. */
 	private @Nullable KeyMapping tapped;
@@ -61,6 +67,10 @@ final class WorldControls {
 
 		if (pad.pressed(controls.button(PadAction.SNEAK)) && player.input instanceof CouchInput input) {
 			input.toggleSneak();
+		}
+
+		if (player.input instanceof CouchInput input) {
+			this.holdWalkingKeys(minecraft.options, input.fromPad(pad, controls));
 		}
 
 		this.updateWheel(minecraft.options, pad, controls);
@@ -119,18 +129,57 @@ final class WorldControls {
 	}
 
 	private void press(final Options options, final PadAction action) {
-		press(KEYS.get(action).apply(options));
+		sharing(options, KEYS.get(action).apply(options)).forEach(WorldControls::press);
 		this.holding.add(action);
 	}
 
 	private void release(final Options options, final PadAction action) {
 		if (this.holding.remove(action)) {
-			KEYS.get(action).apply(options).setDown(false);
+			sharing(options, KEYS.get(action).apply(options)).forEach(key -> key.setDown(false));
 		}
+	}
+
+	/** On a keyboard, those that mods have on the same key go down with it: descending with the one of sprinting, or carrying with the one of sneaking. */
+	private static Stream<KeyMapping> sharing(final Options options, final KeyMapping key) {
+		return key.isUnbound() ? Stream.of(key) : Stream.of(options.keyMappings).filter(key::same);
+	}
+
+	/** {@link CouchInput} does the walking, but whoever steers a ship or a train of a mod is asked for their keys. */
+	private void holdWalkingKeys(final Options options, final Input stick) {
+		this.hold(options, options.keyUp, stick.forward());
+		this.hold(options, options.keyDown, stick.backward());
+		this.hold(options, options.keyLeft, stick.left());
+		this.hold(options, options.keyRight, stick.right());
+		this.hold(options, options.keyShift, stick.shift());
+	}
+
+	private void hold(final Options options, final KeyMapping key, final boolean down) {
+		// CouchInput already sneaks, and keeps it apart from Minecraft's own key.
+		Stream<KeyMapping> keys = sharing(options, key).filter(shared -> shared != options.keyShift);
+		if (down && this.walking.add(key)) {
+			keys.forEach(WorldControls::press);
+		} else if (down && key != options.keyShift) {
+			// Minecraft lets go of every key when its window is left, and a mod that steers with them, in every tick.
+			key.setDown(true);
+		} else if (!down && this.walking.remove(key)) {
+			keys.forEach(shared -> shared.setDown(false));
+		}
+	}
+
+	/** Whether this controller is doing what the key {@code value} of a keyboard would. */
+	boolean isHolding(final Options options, final int value) {
+		Stream<KeyMapping> held = Stream.concat(this.walking.stream(), this.holding.stream().map(action -> KEYS.get(action).apply(options)));
+		return held.map(key -> ((KeyMappingAccessor)key).couchcraft$key()).anyMatch(key -> key.getType() == InputConstants.Type.KEYBOARD && key.getValue() == value);
+	}
+
+	/** A mod that steers something with them lets go of them, so that the player stays where they are. */
+	boolean isSteering() {
+		return this.walking.stream().anyMatch(key -> key != Minecraft.getInstance().options.keyShift && !((KeyMappingAccessor)key).couchcraft$isDownRaw());
 	}
 
 	void releaseAll(final Options options) {
 		Set.copyOf(this.holding).forEach(action -> this.release(options, action));
+		this.holdWalkingKeys(options, Input.EMPTY);
 		this.releaseTapped();
 		this.wheel.close();
 	}

@@ -103,6 +103,9 @@ need a table. Vanilla's slots are one button away, and the mouse still opens the
 Mods add keys to the keyboard, like the one that opens a backpack. Hold **BACK** and they are around a wheel, with a page for each mod: point
 at one with the stick you look with and let go of **BACK** to press it. It only counts for whoever pressed it, guests included.
 
+Ships and trains of other mods are steered with the stick you walk with. A key that a mod shares with one of Minecraft's is pressed with the button for
+that one, as on a keyboard.
+
 ### Different worlds, same couch
 
 ![Two players side by side: one in an Overworld forest by a river, the other in the Nether next to lava.](docs/assets/readme/nether-split.jpg)
@@ -170,6 +173,9 @@ on with their own things. It can also open them always as the same profile, for 
 - **JourneyMap.** Maps for player 1 and shows its minimap in player 1's view only.
 - **Distant Horizons.** Every player gets their own horizon, near the others or far from them, also in another dimension.
 - **Dynamic Crosshair.** Each player's crosshair follows what that player is looking at.
+- **Create Beta, Exposure, Sails and Airships, Hands-On Delight and Particular.** Each player drives, photographs, sails and cooks on their own.
+- **Serene Seasons.** The same season for everyone, wherever they are.
+- **AmbientSounds and Presence Footsteps.** There is one pair of speakers: the air is that of where player 1 is, and each step sounds once.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you
   play alone.
 

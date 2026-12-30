@@ -1,0 +1,16 @@
+# Things to do together: fly, take photos, paint, play music and follow quests.
+# Played with -PwithMods=content,together. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+dungeonconfig:gdJWYMbV # 1.26.12.1
+forge-config-api-port:m3XFVcWH # 26.4.4
+polymer:0.19.1+26.4.1
+
+sails-and-airships:1.0.8+26.4
+exposure-new-port:kpToxLQf # 26.4.1.1
+joy-of-painting:26.4.1-1.0.0
+music-maker-mod:26.4.1-1.0.0
+trailmark:VmGcIfHV # 1.26.12.2
+lootr:rl0d9B7P # 1.26.43.126
+universal-graves:3.14.1+26.4.1

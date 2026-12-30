@@ -281,6 +281,34 @@ Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their cla
   session for guests, and then the mod shows them the one of P1. The minimap draws from it too, so for guests it goes back to mapping by itself
   (`compat/xaerominimap`, `SupportModsMixin`).
 
+### Three ways a mod gets the wrong player (2026-12-30)
+
+Found while trying 60 mods with two players. The first two are fixed in the core, for any mod.
+
+- **Later.** `Minecraft#schedule` and `RenderSystem#queueFencedTask` run what they were given with P1 live. `ScreenOpener` of Create opens every
+  menu through the first, and `Screenshot#takeScreenshot` answers through the second. `BlockableEventLoopMixin` and `RenderSystemMixin` wrap what a
+  guest leaves there (`Couch#forWhoeverIsLive`).
+- **The keyboard.** Mods steer with `Options#keyUp` and the like, or with `InputConstants#isKeyDown`. `WorldControls` holds the walking keys down
+  while the stick is tilted, and `InputConstantsMixin` answers for the controller of whoever is live. Create sets those keys up again in every
+  tick while a train is driven: `CouchInput` takes that as a sign that the stick isn't for walking.
+- **Another thread.** Whoever is live there is anybody. Exposure uploaded from a worker with `Minecraft#getConnection` (`TaskMixin`), and Serene
+  Seasons asks for `Minecraft.level` while the terrain is made, which a guest who is coming in hasn't got (`SeasonalWorld`).
+
+What a mod keeps in statics is in `SharedState`, a list of fields for each mod that `PlayerStatics` swaps. If the field is a constant, an empty mixin
+with `@NotFinal` on its class makes it one that can change (`CompatMixinPlugin#postApply`).
+
+- **Architectury** joins the parts of big packets under the ID of who sent them, which on a client is none (`SplitPacketTransformerMixin`).
+- **Diegesis**, the library of Hands-On Delight, has eight singletons, and `ClientStations#tick` forgets every pot if the level isn't the one of the
+  last tick. The blocks that it hides are asked for from the threads that make the terrain, so those are of everybody at once
+  (`HiddenBlocksOfAll`).
+- **Create Beta** 6.0.10-4 draws with Vulkan: Flywheel finds no OpenGL, turns itself off and leaves the drawing to Minecraft. `RAILWAYS`, the trains
+  and tracks that a client knows, is emptied when anybody leaves, so each player has theirs.
+- **AmbientSounds** listens where P1 is. **Presence Footsteps** gives each step to one player (`StepsHeardOnce`): `SoundCopies` can't tell they are
+  the same, because the mod plays another sound for whoever isn't "the" player.
+- **Xaero's World Map** reads regions on a thread of its own, which waits for the render thread (`BlockStateShortShapeCache`) while it holds what the
+  server needs to close. `System.exit` with the world open made all three wait for each other. Leaving the world first goes on running tasks.
+- **Fabric API and some mods do more in a development client**, and Gradle's is one. `AsInstalled`, in `src/dev`, answers that it isn't.
+
 ## Found while playing on Windows (2026-12-29)
 
 - **XInput has no ports.** SDL reads nearly every Xbox-like controller on Windows through XInput, with no serial number and

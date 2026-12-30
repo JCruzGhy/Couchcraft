@@ -1,0 +1,22 @@
+# Animals, pets, the sea and a bigger kitchen, on top of Farmer's Delight.
+# Played with -PwithMods=content,farm. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+delight-lib:26.12.22-26.2-fabric
+diegesis-api:1.0.0-beta.36+26.4.1-fabric
+forge-config-api-port:m3XFVcWH # 26.4.4
+geckolib:bIvIVKMZ # 5.6
+puzzles-lib:l7g01Nk8 # 26.4.6
+shatterbyte-lib:WKdaYQSO # 0.7.0-beta.7+26.4
+
+# Animals
+re-animal:mfVIDuoi # 0.7.4+26.4.1
+redomesticate:3.0.0+26.4.1-fabric
+new-sea-life:sXa2LowK # 26.4.1
+untitled-duck-mod:2.0.0-fabric+26.4.1
+horse-expert:ukIAZMW4 # 26.4.1
+
+# Farm and kitchen, with content.txt. Cosy Farms too, which is only on CurseForge
+handson-delight:1.10.0+26.4.1-fabric
+more-delight:26.12.22-26.3-fabric

@@ -153,10 +153,22 @@ public final class Harness {
 		}
 	}
 
-	/** The game's own shutdown hook saves the world. */
+	/**
+	 * Out of the world first, as people do. The game can save it while it exits too, but Xaero's World Map may be waiting then for the thread
+	 * that exits, and nobody ever finished.
+	 */
 	private static void finish() {
 		VirtualPad.detachAll();
 		RealInput.releaseAll();
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.level != null) {
+			try {
+				minecraft.disconnectWithProgressScreen();
+			} catch (RuntimeException e) {
+				Checks.fail("closing-the-world", "it threw", e);
+			}
+		}
+
 		Checks.logSummary();
 		System.exit(Checks.anyFailed() ? 1 : 0);
 	}

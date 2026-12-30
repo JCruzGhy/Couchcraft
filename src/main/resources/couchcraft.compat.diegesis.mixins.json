@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.diegesis.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClearBlocksMixin",
+		"HiddenBlocksMixin",
+		"OneForEachPlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

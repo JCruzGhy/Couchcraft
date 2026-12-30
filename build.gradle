@@ -114,9 +114,15 @@ def supportedMods = [
 	"maven.modrinth:xaeros-world-map:${project.xaeros_world_map_version}",
 	"maven.modrinth:journeymap:${project.journeymap_version}",
 	"maven.modrinth:sound-physics-remastered:${project.sound_physics_version}",
+	"maven.modrinth:architectury-api:${project.architectury_version}",
 	"maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}",
 	"maven.modrinth:distanthorizons:${project.distant_horizons_version}",
 ]
+
+// The mods of config/mods/<list>.txt, as dependencies.
+def modsOf = { list ->
+	file("config/mods/${list}.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }.findAll().collect { "maven.modrinth:$it" }
+}
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -127,6 +133,7 @@ dependencies {
 	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	compileOnly "maven.modrinth:iris:${project.iris_version}"
 	compileOnly "maven.modrinth:distanthorizons:${project.distant_horizons_version}"
+	compileOnly "maven.modrinth:exposure-new-port:${project.exposure_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -143,7 +150,7 @@ dependencies {
 	// ./gradlew runClient -PwithMods=content,graphics -> with those of config/mods/content.txt and graphics.txt, which have no compat code.
 	if (project.hasProperty("withMods")) {
 		project.property("withMods").split(",").each { list ->
-			file("config/mods/${list}.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }.findAll().each { runtimeOnly "maven.modrinth:$it" }
+			modsOf(list).each { runtimeOnly it }
 		}
 	}
 
@@ -154,6 +161,10 @@ dependencies {
 	testImplementation sourceSets.tools.output
 
 	supportedMods.each { compatMods it }
+	// Couchcraft has code for some of these too.
+	["content", "farm", "ambience", "together", "seasons"].each { list -> modsOf(list).each { compatMods it } }
+	// Only on CurseForge, so it is tested if its file is there.
+	compatMods fileTree("run/completo/mods") { include "create-beta-*.jar" }
 }
 
 processResources {
@@ -190,7 +201,12 @@ jar {
 tasks.withType(Test).configureEach {
 	def testGameDir = layout.buildDirectory.dir("test-game/$name").get().asFile
 	workingDir = testGameDir
-	doFirst { workingDir.mkdirs() }
+	// Serene Seasons only accepts 26.4, and this says otherwise.
+	def accepted = file("config/mods/fabric_loader_dependencies.json")
+	doFirst {
+		new File(workingDir, "config").mkdirs()
+		new File(workingDir, "config/fabric_loader_dependencies.json").bytes = accepted.bytes
+	}
 	testLogging {
 		events "failed", "skipped"
 		exceptionFormat = "full"

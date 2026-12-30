@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.1` · 30 de diciembre de 2026
+**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.1-mods` · 30 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -25,7 +25,7 @@ Las partidas automáticas usan mandos virtuales y van en silencio. Esto solo se 
 - [ ] **Compartir un mundo.** Marcarlo, abrirlo un día cada uno, y que el que lo abrió se vaya mientras el otro sigue.
 - [ ] **Encontrarse.** Ir con el otro desde el menú de pausa. Dar toda la ventana a uno y volver.
 - [ ] **Sonido.** En dimensiones distintas, y la música de los créditos.
-- [ ] **Con los mods elegidos.** Una tarde con los de [MODS.md](MODS.md).
+- [ ] **Con los mods elegidos.** Una tarde con [los principales](MODS.md#los-principales).
 - [ ] **Salir.** Guardar desde el mando y volver al día siguiente con todo en su sitio.
 
 Antes de publicarla, también:
@@ -34,6 +34,28 @@ Antes de publicarla, también:
 
 Sin fecha, porque no hacen falta para la meta: tres y cuatro mandos físicos, mandos de PlayStation y Nintendo, LAN con otro PC y otra cuenta, y
 Linux.
+
+## 0.8.1 · La combinación completa
+
+**Terminada cuando** dos jugadores jueguen con [la combinación](COMBINACION.md) en un mundo nuevo, sin cierres y con cada uno viendo y manejando lo suyo. Lo que no se pueda arreglar se
+quita. Todo va en la rama `feat/0.8.1-mods`.
+
+- [x] **El botón de mundo compartido** al crear y editar mundos.
+- [x] **Los mods principales**, escritos y medidos: [cuáles son](MODS.md#los-principales).
+- [x] **Elegir los demás.** 60 mods en siete listas. Leídos por dentro, sin abrir el juego.
+- [x] **Etapa a etapa.** Las siete abren y pasan con dos jugadores. [Qué se ha visto](MODS.md#la-combinación-por-etapas).
+- [x] **Create β con Vulkan.** Funciona, y los trenes se quedan.
+- [x] **Todo junto**, con los archivos de `run/completo`: 789 comprobaciones sin fallos ni cierres, y [medido](MODS.md#lo-que-cuesta-la-combinación). Entre criaturas, a 4K, 30 y 34 FPS, por 39 y 46 con solo `content`.
+- [x] **Serene Seasons, añadido** a `run/completo`, forzándolo. Probado entero con `content`; con todos los demás a la vez, **sin acabar de probar**.
+- [x] **Distant Horizons, fuera.** Funciona, pero quita entre un cuarto y dos quintos de los FPS.
+- [ ] **Con los mandos de verdad**, lo que el guion no hace:
+  - Montar un tren y conducirlo, cada uno el suyo y uno de pasajero.
+  - Volar un dirigible con motor de ghast. El guion solo sube y baja.
+  - Cocinar una receta entera en Hands-On Delight.
+  - Escuchar: pisadas, ambiente y los instrumentos de Music Maker.
+  - Morir, y recoger la tumba.
+  - Escribir en un ordenador de CC: Tweaked, y seguir una misión de Trailmark.
+- [ ] **El 25 de enero**, volver a buscar los mods que faltan y decidir si se sigue en la 26.4.1: [por qué no se baja a la 26.3](COMBINACION.md#y-bajar-a-la-263).
 
 ## 0.8.0 · Perfiles y optimización
 
@@ -47,8 +69,7 @@ los mods elegidos.
   [un ajuste de Java](AJUSTES.md#si-hay-tirones). **Falta notarlo en la tele.**
 - [x] **Limpiar el código.** Lo que Couchcraft repetía en cada fotograma y se veía en las medidas, y `CouchScreen`, que hacía dos cosas.
 - [x] **Jugar y medir con lo último.** Las 23 partidas de la matriz pasan, y la limpieza ni quita ni da FPS.
-- [ ] **Medir también con Entity Culling e ImmediatelyFast.** Ya están en la lista de [gráficos](MODS.md#gráficos-y-rendimiento) y alivian el hilo que
-  dibuja, pero las medidas a 4K se hicieron sin ellos. No hay para la 26.4.1 ningún mod que reparta el dibujo entre hilos.
+- [x] **Medir también con Entity Culling e ImmediatelyFast.** [No se notan](MODS.md#lo-que-cuesta).
 
 Qué esperar a 4K, con Complementary y los mods de contenido: unos 180 FPS volando sobre terreno nuevo, donde manda la gráfica, y unos 90 entre
 120 criaturas, donde manda un solo hilo del procesador, el que dibuja. Los demás hilos no le ayudan: Minecraft lo hace
@@ -56,7 +77,10 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 ## Más adelante
 
-- **Radiante.** Trazado de rayos para dos jugadores. Se modifica Radiante, y aquí va en la rama `feat/compatibility-radiante-0.8.0-beta.1`: [plan](RADIANTE.md).
+- **Radiante.** Trazado de rayos para dos jugadores. **Aparcado:** se juega con Iris y Complementary Unbound. Lo que Couchcraft necesita para él ya está en `main`, y no hace nada
+  sin Radiante. [Lo hecho](RADIANTE.md).
+- **Cambiar menos veces de jugador.** Con todos los mods, pasar su estado de un jugador a otro es un 2,3 % del hilo que dibuja, menos de 1 FPS: se hace en cada paquete que recibe
+  un invitado. Atendiendo juntos los paquetes seguidos del mismo invitado sería mucho menos.
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
 - **Pasar un perfil a una cuenta de Minecraft.** Tendrá sentido el día que haya una segunda.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).

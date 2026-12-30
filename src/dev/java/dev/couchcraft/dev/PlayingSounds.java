@@ -19,6 +19,10 @@ final class PlayingSounds {
 		Players.changeOptions(options -> options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.01));
 	}
 
+	static void turnOff() {
+		Players.changeOptions(options -> options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
+	}
+
 	/** One for each player who hears it on their own. */
 	static long underWater() {
 		return count(UnderLiquidAmbientSoundInstance.class);

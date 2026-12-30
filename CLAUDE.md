@@ -8,7 +8,8 @@ Read before changing code:
 - `docs/PORTING-26.4.1.md` : how Minecraft, Sodium, Iris and other mods work inside, and what that means for several players
 - `docs/ESTADO.md` : what is left to do, what hasn't been tested and what was discarded
 - `docs/CAMBIOS.md` : what was solved in each version, and how it was checked
-- `docs/RADIANTE.md` : what this branch is for: Radiante with two players, what was measured and what is left here
+- `docs/MODS.md` : the mods and packs that are played with, to install them again, and every other that was tried
+- `docs/RADIANTE.md` : Radiante with two players, set aside: what was measured and what is left here
 
 ## Commands (Windows, run from the repo root)
 
@@ -28,7 +29,8 @@ Read before changing code:
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
 - `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
-  Everything they add is found by the script itself. Parts: `menus`, `belongings`, `keys`, `creatures`, `worlds` and `horizon`. Mods in
+  Everything they add is found by the script itself. Parts: `menus`, `belongings`, `doing` (photographs, paintings, cooking, sailing, sounds and seasons), `creatures`,
+  `worlds`, `horizon` and `keys`. The other lists are in `docs/COMBINACION.md`. Mods in
   `run/automated/mods/` are loaded too, so any other can be tried without changing the project
 - `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
   API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `flux_dlss`, `alone`, `alone_dlss`, `rain`, `switching`

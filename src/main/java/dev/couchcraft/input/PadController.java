@@ -38,6 +38,16 @@ public final class PadController {
 		return this.world.wheel();
 	}
 
+	/** Whether the controller is doing what the key {@code value} of a keyboard would. */
+	public boolean isHolding(final int value) {
+		return this.world.isHolding(Minecraft.getInstance().options, value);
+	}
+
+	/** Whether the stick moves something of a mod, and not the player. */
+	boolean isSteering() {
+		return this.world.isSteering();
+	}
+
 	Rumble rumble() {
 		return this.rumble;
 	}

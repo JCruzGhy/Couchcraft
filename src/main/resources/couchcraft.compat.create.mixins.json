@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.create.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"OneForEachPlayerMixin",
+		"ThresholdSwitchScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

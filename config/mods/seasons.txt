@@ -1,0 +1,8 @@
+# The seasons of the year. Its author only accepts 26.4: fabric_loader_dependencies.json, here beside, has to be in the config folder of the game.
+# Played with -PwithMods=content,seasons. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+glitchcore:SDZAamTT # 26.3.0.0.7
+
+serene-seasons:i1k80doX # 26.1.2.0.13

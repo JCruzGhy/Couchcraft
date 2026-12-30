@@ -22,10 +22,12 @@ final class ModsSuite extends Suite {
 	ModsSuite() {
 		this.parts.put("menus", new ModsMenus(this.host, this.pad));
 		this.parts.put("belongings", new ModsBelongings(this.host, this.pad));
-		this.parts.put("keys", new KeysOnTheWheel(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
+		this.parts.put("doing", new ModsDoing(this.host, this.pad));
 		this.parts.put("creatures", new ModsCreatures());
 		this.parts.put("worlds", new ModsWorlds());
 		this.parts.put("horizon", new ModsHorizon());
+		// The last one: some change how everything looks, like the one that turns the shaders off.
+		this.parts.put("keys", new KeysOnTheWheel(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
 	}
 
 	static boolean isFromAMod(final Identifier id) {
@@ -50,9 +52,14 @@ final class ModsSuite extends Suite {
 		this.at(500L, "world rules", Arena::prepareWorld);
 		this.at(500L, "an empty arena", Arena::clear);
 		this.padForHost(this.host);
+		this.at(500L, "wait for a smooth frame rate", () -> Harness.holdUntilStable("1p with mods", 60_000L));
+		this.measure(100L, "1p-with-mods", 3_000L);
+		this.capture(100L, "alone");
 		this.join(this.pad);
 		this.at(100L, "both to their places", () -> toTheirPlaces(1.0));
 		this.at(500L, "wait for a smooth frame rate", () -> Harness.holdUntilStable("2p with mods", 60_000L));
+		this.measure(100L, "2p-with-mods", 3_000L);
+		this.capture(100L, "together");
 		this.includeChosen(this.parts);
 		this.tap(100L, this.pad, PadButton.START, "P2 can still pause");
 		this.at(300L, "check it", () -> Checks.check("still-playing", Players.get(1).gui.screen() != null, "P2 screen " + Players.get(1).gui.screen()));

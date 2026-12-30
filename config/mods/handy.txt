@@ -1,0 +1,37 @@
+# Maps, recipes, orders and shortcuts: what makes the rest comfortable to play. Also the tools to measure it.
+# Played with -PwithMods=content,handy. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+architectury-api:23.3.6+fabric
+cloth-config:26.4.173+fabric
+collective:26.4.1-9.12-fabric+forge+neo
+forge-config-api-port:m3XFVcWH # 26.4.4
+jamlib:RZN27fIi # 2.3.3+26.4.x
+puzzles-lib:l7g01Nk8 # 26.4.6
+
+# Seeing and finding
+rei:26.4.827+fabric
+jade:26.4.3+fabric
+xaeros-minimap:fabric-26.4-26.6.4
+xaeros-world-map:fabric-26.4-1.47.5
+appleskin:3.0.10+mc26.4
+shulkerboxtooltip:5.4.4+26.4-fabric
+dynamiccrosshair:9.16+26.4-fabric
+modmenu:22.0.0-rc.3
+
+# Less work
+inventory-sorting:3.0.3+fabric-26.4
+easy-anvils:9PEaOpqM # 26.4.1
+easy-magic:pJOLoIYV # 26.4.1
+fallingtree:26.4.1-26.4.1.2
+rightclickharvest:bHcbJKAe # 4.7.2+26.4.x
+double-doors:26.4.1-7.7-fabric+forge+neo
+carry-on:vOtUnmZZ # 2.13.1
+visual-workbench:I2DHyzWt # 26.4.1
+
+# Speed, and tools to measure it
+lithium:mc26.4-0.27.1-fabric
+ferrite-core:9.0.0-fabric
+spark:1.10.203-fabric
+chunky:bxJB76HB # 1.5.123

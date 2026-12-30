@@ -3,7 +3,101 @@
 Minecraft 26.4.1, Fabric, 29 de diciembre de 2026. Windows 11, RTX 5080, Vulkan y dos jugadores con mandos virtuales. Con mandos de
 verdad, [falta](ESTADO.md#estable--falta-probarla-en-el-salón).
 
-Las versiones exactas están en [config/mods](../config/mods). Se pueden tener todos a la vez, y ninguno es obligatorio.
+**[Los principales](#los-principales)** son con los que se juega: si hay que montar el juego de nuevo, son esos. El resto son los demás que se han probado, por si se quieren
+añadir. Las versiones exactas de estos están en [config/mods](../config/mods). Se pueden tener todos a la vez.
+
+## Los principales
+
+Elegidos el 30 de diciembre de 2026, después de comparar con Radiante. Los ha jugado una persona sola un rato, y dos jugadores con mandos virtuales.
+**Falta jugarlos los dos, con los mandos de verdad.** Todo está en Modrinth, menos Couchcraft.
+
+### Mods
+
+Con Fabric Loader 0.20.1 o posterior y Java 25, en `mods/`:
+
+| Mod | Versión | Para qué |
+| --- | --- | --- |
+| **Couchcraft** | 0.8.1-beta.1, de `build/libs/` | Jugar los dos |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | 0.170.1+26.4.1 | La necesitan los demás |
+| [Sodium](https://modrinth.com/mod/sodium) | mc26.4-0.9.4-fabric | Dibuja el mundo más rápido. Lo necesita Iris |
+| [Iris](https://modrinth.com/mod/iris) | 1.12.5+26.4.1-fabric | Los shaders |
+| [Continuity](https://modrinth.com/mod/continuity) | 3.0.1+26.3 | Une el cristal, y los bordes de hierba y arena de rotrBLOCKS |
+| [Entity Texture Features](https://modrinth.com/mod/entitytexturefeatures) (ETF) | 7.2.11-fabric-26.4 | Las texturas de las criaturas |
+| [Entity Model Features](https://modrinth.com/mod/entity-model-features) (EMF) | 3.3.17-fabric-26.4 | Sus animaciones |
+
+### Shader
+
+[Complementary Unbound](https://modrinth.com/shader/complementary-unbound) r5.10.1, en `shaderpacks/`. En sus ajustes (`I`), dos cosas:
+
+- **Perfil:** *Very High*.
+- **RP Support:** *labPBR*. Viene en otro modo, y sin esto no se ven el relieve ni los brillos de rotrBLOCKS.
+
+### Paquetes de recursos
+
+En `resourcepacks/`, y en el menú **en este orden, de arriba abajo**. El de arriba manda sobre los demás:
+
+| | Paquete | Versión | Qué pone |
+| --- | --- | --- | --- |
+| 1 | [Fresh Animations: Player Extension](https://modrinth.com/resourcepack/fa-player-extension) | 1.1 | Cómo os movéis vosotros |
+| 2 | Criaturas ModernArch + Fresh Animations | Se hace, abajo | Animales, aldeanos y monstruos |
+| 3 | [rotrBLOCKS: Emiores](https://modrinth.com/resourcepack/rotrblocks-emiores) | 26.1-1.13, 128x | Minerales que brillan |
+| 4 | [rotrBLOCKS: Dense Grass](https://modrinth.com/resourcepack/rotrblocks-dense-grass) | 26.1-1.13 | Hierba espesa |
+| 5 | [rotrBLOCKS: CTM](https://modrinth.com/resourcepack/rotrblocks-ctm) | 26.1-1.13, 128x | Bordes que se unen |
+| 6 | [rotrBLOCKS](https://modrinth.com/resourcepack/rotrblocks) | V89, **3D Foliage**, 128x | Los bloques, y las hojas con volumen |
+
+128x es lo más que rotrBLOCKS da gratis. Si va justo de FPS, el *2D Foliage* en lugar del *3D Foliage*: con dos jugadores a 1440p, en un bosque, 145 FPS en vez de 87.
+
+**El de las criaturas** no se descarga: sale de juntar tres, porque enteros cambiarían también los bloques. Se bajan a una carpeta
+[ModernArch](https://modrinth.com/resourcepack/modernarch) 5.0.2 de 128x, su [FA Extension](https://modrinth.com/resourcepack/modernarch-fa-extension) 2.1 y
+[Fresh Animations](https://modrinth.com/resourcepack/fresh-animations) 1.11.3, y con Python:
+
+```powershell
+python config\packs\creatures.py <carpeta> "Criaturas ModernArch + Fresh Animations.zip"
+```
+
+**Es solo para casa:** sus autores no dejan repartirlo cambiado.
+
+### Ajustes del juego
+
+Distancia de dibujado 16, de simulación 12, sin VSync y con los FPS sin límite. Memoria de Java, 8 GB.
+
+### Lo que cuesta
+
+Dos jugadores a 4K con todo lo anterior, cambiando una sola cosa cada vez. Doce segundos por medida, una pasada de cada una y dos de la primera. Entre dos pasadas iguales hay
+hasta 2 FPS de diferencia.
+
+| | Entre 120 criaturas | Al volver a verlas | En un bosque |
+| --- | ---: | ---: | ---: |
+| **Tal cual** | **42** | **48** | **66** |
+| Los objetos con la textura de Minecraft, no la de 128x | 56 | 67 | |
+| Sin EMF ni ETF: criaturas sin animar | 60 | 64 | |
+| Sombras a 128 bloques en vez de 192 | 47 | 55 | 67 |
+| Con Entity Culling | 43 | 49 | |
+| Con ImmediatelyFast | 41 | 47 | |
+
+- **Los objetos a 128x** pesan mucho aunque haya pocos a la vista: Minecraft les pone una cara por cada trozo de borde, y pasan de unas 34 a unas 300. Es lo primero que quiere
+  arreglar [Cadencia](https://github.com/JCruzGhy/Cadencia), sin cambiar cómo se ven.
+- **EMF y ETF no se quitan**, aunque den FPS. Las texturas de vaca, cerdo, aldeano y demás animados tienen los ojos aparte, y sin ellos se quedan vacíos.
+- **Entity Culling e ImmediatelyFast** no se notan aquí. No hacen falta.
+- **En el bosque** manda la gráfica, por las hojas 3D.
+
+### Lo que se podría añadir
+
+Tienen versión para la 26.4. Salvo el primero, **no se han probado** con dos jugadores.
+
+| | Qué daría |
+| --- | --- |
+| [Distant Horizons](#gráficos-y-rendimiento) | Ver el paisaje hasta muy lejos. Probado: funciona, y es lo que más FPS cuesta |
+| [Particular Reforged](https://modrinth.com/mod/particular-reforged) | Salpicaduras, bruma en las cascadas, hojas que caen, vaho |
+| [AmbientSounds](https://modrinth.com/mod/ambientsounds) | Viento, pájaros, grillos y mar |
+| [Euphoria Patches](https://modrinth.com/mod/euphoria-patches) | Más efectos para Complementary, que se eligen uno a uno |
+| [ItemPhysic Lite](https://modrinth.com/mod/itemphysic-lite) | Los objetos se quedan en el suelo en vez de flotar |
+| [Terralith](https://modrinth.com/mod/terralith) | Paisajes más variados, con los bloques de siempre. Solo en un mundo nuevo |
+
+### La combinación completa
+
+Además de los de arriba, [más de 90 mods](COMBINACION.md) que se pueden tener todos a la vez. Jugados el 30 de diciembre de 2026 con el guion, dos jugadores y mandos virtuales: sin cierres y con cada uno
+en lo suyo. **Falta jugarla con los mandos de verdad.** [Qué se ha visto en cada etapa](#la-combinación-por-etapas) y [lo que cuesta](#lo-que-cuesta-la-combinación).
 
 ## Casa, cocina y exploración
 
@@ -27,16 +121,66 @@ Funcionan los 13. Cada jugador abre lo suyo, aunque los dos usen el mismo tipo d
 
 También Weapons Expanded: carga, y su tecla para cambiar de arma se pulsa desde la rueda. No se ha peleado con sus armas.
 
+## La combinación, por etapas
+
+30 de diciembre de 2026, cada una con `content`, en un mundo nuevo, con Iris y Complementary Unbound. El guion coloca y usa los bloques, pulsa las teclas, y mira las criaturas, los biomas y las
+estructuras. Los arreglos, en [CAMBIOS](CAMBIOS.md#081-beta1).
+
+| Etapa | ¿Abre? | Qué se ha visto con dos jugadores |
+| --- | --- | --- |
+| `handy` | Sí | **Necesitaba un arreglo:** REI echaba a P2 al entrar. Cada uno abre sus recetas, su mapa, Jade y el ordenador de inventario |
+| `village` | Sí | Sin fallos. **Fuera Villager Linker:** lleva dentro una copia vieja de Mod Menu, y con los dos el juego no llega ni al menú |
+| `farm` | Sí | Todos los animales, vistos por los dos. **Hands-On Delight necesitaba arreglos:** cada uno cocina en su olla, con su cursor, y uno sigue cuando el otro se va |
+| `ambience` | Sí | **Necesitaba arreglos:** pisadas dobles y ambiente acelerado. El ambiente es el de donde está P1. Comprobado contando sonidos, **sin escucharlo** |
+| `world` | Sí | Los biomas, estructuras y monstruos de cada mod, también en el Nether y el End. En el End salen los de Nullscape y no los de Biomes O' Plenty |
+| `together` | Sí | **Necesitaba arreglos.** P2 hace una foto, pinta un cuadro, navega un barco y sube y baja un dirigible sin que a P1 le cambie nada. También los instrumentos, los cofres de Lootr y el libro de Trailmark |
+| `trains` | Sí | **Create β funciona con Vulkan.** Todos sus menús, los ordenadores de CC: Tweaked y Tom's Storage, uno para cada uno. Kaleidoscope Tavern no dejaba abrir el juego con Create β: arreglado. **No se ha montado ni conducido ningún tren** |
+| `seasons` | Sí, forzado | Serene Seasons solo acepta la 26.4: hace falta [este archivo](../config/mods/fabric_loader_dependencies.json) en `config/`. **Necesitaba un arreglo.** Las hojas y la hierba cambian con la estación en las dos vistas |
+
+Cosas que se notan y no son fallos:
+
+- La terminal de Tom's Storage es muy alta: con la pantalla partida en horizontal se sale un poco por arriba y por abajo.
+- En el ordenador de inventario, abrir los ajustes y ordenar están en la misma tecla. Desde la rueda siempre abre los ajustes: para ordenar, el botón del propio inventario.
+- Aparcar el dirigible pide mantener su tecla, y la rueda solo da un toque.
+- El registro se queja de dos recetas de Create para flores de Biomes O' Plenty y de que Jade no puede leer Exposure. No se nota jugando.
+
+### Lo que cuesta la combinación
+
+Dos jugadores a 4K, con los paquetes y ajustes de [los principales](#los-principales), en FPS. Una pasada de cada etapa, dos de la primera y tres de «todo junto». Entre dos pasadas iguales hay
+hasta 3 FPS de diferencia entre criaturas y hasta 11 volando, así que una etapa que cambia menos de eso no se nota.
+
+| | Entre 120 criaturas | Al volver a verlas | Volando juntos | Volando separados |
+| --- | ---: | ---: | ---: | ---: |
+| **`content`** | **39** | **46** | **71** | **71** |
+| Con `handy` | 36 | 42 | 66 | 69 |
+| Con `village` | 38 | 47 | 71 | 78 |
+| Con `farm` | 33 | 45 | 71 | 79 |
+| Con `ambience` | 37 | 45 | 72 | 71 |
+| Con `together` | 35 | 41 | 71 | 68 |
+| Con `trains` | 32 | 43 | 71 | 74 |
+| Con `world` | 39 | 46 | 131 (otro terreno) | 153 (otro terreno) |
+| Con `seasons` | 37 | 45 | 71 | 72 |
+| **Todo junto** | **30** | **34** | **107 (otro terreno)** | **127 (otro terreno)** |
+| Todo junto y Distant Horizons | 19 | 23 | 63 | 99 |
+
+- **`world` cambia el terreno**, así que volando no se puede comparar con las demás: «todo junto» solo con «todo junto y Distant Horizons».
+- **Entre criaturas manda el procesador**, no la gráfica, que va al 30 %. Ninguna etapa cuesta mucho por sí sola: se van sumando.
+- **Memoria:** de 3 a 5 GB de los 8 que tiene Java. **Abrir:** 50 segundos hasta el menú, por 23 con `content`, y 15 más para un mundo nuevo.
+
+**Distant Horizons.** Con todo puesto, los dos separados y quietos en lo alto, con el horizonte ya hecho: de 118 a 69 FPS, y de 102 a 79 con P2 en el End. Mientras lo prepara, entre criaturas quita un
+tercio, y hay parones de hasta tres décimas al entrar P2. En un sitio nuevo tarda minuto y medio en estar hecho para los dos.
+
 ## Gráficos y rendimiento
 
 | Mod | Qué se ha visto |
 | --- | --- |
 | Sodium e Iris, con Complementary | Ya funcionaban. Repetidos con los de esta lista |
+| rotrBLOCKS y sus complementos, ModernArch y Fresh Animations: Player Extension | Bloques, criaturas y jugadores, bien en las dos vistas. El registro solo se queja de una imagen de rotrBLOCKS con mayúsculas en el nombre, y no se nota |
 | Distant Horizons | **Necesitaba arreglos, que ya lleva Couchcraft.** Cada jugador tiene su horizonte, también lejos del otro o en otra dimensión |
 | Continuity | El cristal unido, en todas las vistas |
 | ETF, EMF y Fresh Animations | Las criaturas se mueven con sus animaciones en las cuatro vistas |
-| ImmediatelyFast | Ningún texto ni barra se cruza de una vista a otra |
-| Entity Culling | Cada uno ve a sus criaturas, mirando a sitios distintos |
+| ImmediatelyFast | Ningún texto ni barra se cruza de una vista a otra. [No da FPS](#lo-que-cuesta) |
+| Entity Culling | Cada uno ve a sus criaturas, mirando a sitios distintos. [No da FPS](#lo-que-cuesta) |
 | FerriteCore y Lithium | Entrar, morir, viajar y salir sin diferencias |
 | Sound Physics Remastered | Como antes: su eco se detiene mientras la pantalla está dividida |
 
@@ -48,10 +192,11 @@ todo a 1600 × 900. El arreglo no añade coste. Si a 4K se queda corto, es el pr
 
 ## Radiante, en lugar de Sodium e Iris
 
-**Todavía no sirve para dos jugadores.** Probada la 1.4.0 el 29 de diciembre de 2026, a 2560 × 1440. Carga y se juega, pero va a unos 25 FPS y,
-si os separáis, se mezclan los mundos. Con su modo normal hay además mucho ruido; con el nuevo, Flux, casi nada.
+Sustituye a los dos y a los shaders: no puede estar en la misma instancia. La versión de Modrinth no sirve para dos jugadores. [La nuestra](https://github.com/JCruzGhy/Radiante),
+la 1.4.0-couch.4, sí, y lleva DLSS para cada uno. **Aparcada:** se ha elegido Complementary Unbound, que se ve como se quería y va parecido. Quedó sin mirar que el agua vista
+desde arriba hace cosas raras. Con ella no sirven las hojas 3D de rotrBLOCKS.
 
-Lo medido y lo que falta por hacer, en [RADIANTE.md](RADIANTE.md). Sustituye a Sodium, Iris y los shaders: no puede estar en la misma instancia.
+Lo medido, en [RADIANTE.md](RADIANTE.md).
 
 ## Mapas, inventario y otros
 

@@ -1,0 +1,21 @@
+# A new world to explore. Only for worlds made with them.
+# Played with -PwithMods=content,world. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+cristel-lib:fabric-26.3-3.1.13
+forge-config-api-port:m3XFVcWH # 26.4.4
+puzzles-lib:l7g01Nk8 # 26.4.6
+
+# Land
+terralith:yyBrw40Z # 3.0.0+26.4
+continents:QVwNpAAq # 1.2.1+26.4
+
+# Places and beasts
+structory:K8fQA6YD # 1.3.18+26.4
+towns-and-towers:1.13.13
+mutant-monsters:Q8YEp3WI # 26.4.2
+
+# Nether and End
+incendium:f3TUtZeg # 6.0.1+26.4
+nullscape:OsMN3CTr # 2.0.1+26.4

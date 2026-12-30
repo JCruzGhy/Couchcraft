@@ -38,16 +38,25 @@ public final class CouchInput extends KeyboardInput {
 			return;
 		}
 
-		boolean inMenu = Minecraft.getInstance().gui.screen() != null;
-		ControlSettings controls = context.controls();
-		Stick tilt = controls.swapSticks ? context.pad.rightStick() : context.pad.leftStick();
-		float[] stick = inMenu ? CENTERED : PadMath.radial(tilt.x(), tilt.y(), controls.stickDeadzone);
+		boolean busy = Minecraft.getInstance().gui.screen() != null || context.controller.isSteering();
+		float[] stick = busy ? CENTERED : stick(context.pad, context.controls());
 		float left = -stick[0];
 		float forward = -stick[1];
 		this.keyPresses = withPad(this.keyPresses, left, forward, this.sneaking);
 		if (left != 0.0F || forward != 0.0F) {
 			this.moveVector = new Vec2(left, forward);
 		}
+	}
+
+	private static float[] stick(final Gamepad pad, final ControlSettings controls) {
+		Stick tilt = controls.swapSticks ? pad.rightStick() : pad.leftStick();
+		return PadMath.radial(tilt.x(), tilt.y(), controls.stickDeadzone);
+	}
+
+	/** Only what the controller holds. */
+	Input fromPad(final Gamepad pad, final ControlSettings controls) {
+		float[] stick = stick(pad, controls);
+		return withPad(Input.EMPTY, -stick[0], -stick[1], this.sneaking);
 	}
 
 	/** What the keyboard holds plus what the controller holds. */

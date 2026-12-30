@@ -32,4 +32,5 @@ What can be checked of the first part is in `config/checkstyle/checkstyle.xml`, 
 - Couchcraft must work with none of them installed, Sodium and Iris included.
 - Compat code only runs behind `FabricLoader.getInstance().isModLoaded(...)`. Its mixins have their own config,
   `couchcraft.compat.<mod id>.mixins.json`, with `CompatMixinPlugin`, which skips them when the mod is absent.
+- What a mod keeps once for "the" player, in statics, goes in `SharedState` and needs no mixin, unless it is a constant: `@NotFinal`.
 - Licenses: Sodium is Polyform Shield, so read it but never copy its code. Iris is LGPL-3.0. Couchcraft is MIT.

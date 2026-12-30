@@ -1,0 +1,15 @@
+# Sounds and small touches that make it feel real.
+# Played with -PwithMods=content,ambience. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+baguettelib:92IBVUV2 # 2.0.9
+creativecore:sNncWsDz # 2.14.28
+forge-config-api-port:m3XFVcWH # 26.4.4
+
+ambientsounds:KSL0eIGu # 6.4.1
+presence-footsteps:1.15.0+26.4
+particular-reforged:3q1Zqc8e # 1.6.3
+itemphysic-lite:zeSCv7un # 1.6.13
+snow-under-trees:ZhTBrrAh # v1.7.1
+euphoria-patches:1.11.8-r5.10.1-fabric
