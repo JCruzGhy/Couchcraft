@@ -214,7 +214,7 @@ como la de esconder el minimapa.
 
 ## No están para la 26.4.1
 
-Mirado en Modrinth el 29 de diciembre de 2026.
+Mirado en Modrinth el 29 de diciembre de 2026. Otros veinte, mirados el 30, en [la ronda de la 0.8.2](RONDA-0.8.2.md#los-que-no-se-pueden-todavía).
 
 | Mod | Hasta qué versión llega | En su lugar |
 | --- | --- | --- |
@@ -223,7 +223,6 @@ Mirado en Modrinth el 29 de diciembre de 2026.
 | Alex's Caves Continued | 26.3 | Nada parecido. The Sift añade otro mundo que explorar |
 | Create Fly | 26.3 | Nada parecido |
 | Sophisticated Backpacks | En 26.4.1 solo para NeoForge | Traveler's Backpack |
-| Serene Seasons | 26.4 exacta: no arranca en la 26.4.1 | Esperar a la siguiente |
 | Valhelsia Furniture | Necesita una biblioteca que no está para Fabric 26.4.1 | Skniro's Furniture |
 | Let's Do Vinery | 1.21.1 | Kaleidoscope Tavern |
 | Better Combat · Epic Fight | 26.3 · 1.21.1, sin Fabric | Weapons Expanded |

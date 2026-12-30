@@ -9,6 +9,7 @@ Read before changing code:
 - `docs/ESTADO.md` : what is left to do, what hasn't been tested and what was discarded
 - `docs/CAMBIOS.md` : what was solved in each version, and how it was checked
 - `docs/MODS.md` : the mods and packs that are played with, to install them again, and every other that was tried
+- `docs/RONDA-0.8.2.md` : the mods to try next, what each one keeps for a single player, and those discarded
 - `docs/RADIANTE.md` : Radiante with two players, set aside: what was measured and what is left here
 
 ## Commands (Windows, run from the repo root)

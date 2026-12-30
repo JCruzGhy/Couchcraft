@@ -1,0 +1,12 @@
+# More places to find: medieval towns, sunken cities, mines and towers. All of them are built with Minecraft's blocks.
+# To be played with -PwithMods=content,world,ruins. See content.txt for what each line is, and docs/RONDA-0.8.2.md for what to look at.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+
+epic-structures-villages:K0ZGj4xI # 2.0.1
+hopo-better-underwater-ruins:5VOh2OW7 # 1.2.10
+hopo-better-mineshaft:FBUlFjb5 # 1.3.9
+structory-towers:IqpOe6Di # 1.0.20+26.4
+# Made for 26.3. It has no code, only buildings
+tidal-towns:ahvrY85Y # 2.0

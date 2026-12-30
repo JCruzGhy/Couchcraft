@@ -6,6 +6,8 @@ Lo que hay que hacer con ella, en [ESTADO.md](ESTADO.md#081--la-combinación-com
 **Jugada con el guion, y falta con los mandos de verdad.** Dos jugadores virtuales han pasado por todas las etapas y por la combinación entera en un mundo nuevo, el 30 de diciembre de 2026: sin
 cierres y con cada uno viendo y manejando lo suyo. [Qué se ha visto y cuánto cuesta](MODS.md#la-combinación-por-etapas). De los 60 mods nuevos ha salido uno, Villager Linker.
 
+**Lo siguiente** son 18 mods pequeños, sin probar todavía: [la ronda de la 0.8.2](RONDA-0.8.2.md).
+
 ## Lo que cambia respecto al listado
 
 **No hace falta la 26.3 para tener Create y trenes.** El listado no encontró Create para la 26.4.1. Existe [Create β](https://www.curseforge.com/minecraft/mc-mods/create-beta), del 28 de
@@ -86,13 +88,13 @@ De cada etapa hay que apuntar en [MODS.md](MODS.md) si abre, qué falla con dos 
 - **Un mundo de la 26.4.1 no se abre en la 26.3**, y cada versión habría que probarla dos veces.
 
 **Se vuelve a mirar el 25 de enero de 2027.** Solo se haría si para entonces faltan mods sin los que no se quiere jugar, como Alex's Caves o los Macaw's, y sería cambiarse del todo a la
-26.3, no mantener las dos. Antes sale más barato probar si alguno de ellos funciona forzándolo.
+26.3, no mantener las dos. Forzar los de la 26.3 no es un atajo: [de los seis que se miraron no sirve ninguno](RONDA-0.8.2.md#los-que-no-se-pueden-todavía).
 
 ## Lo que se queda fuera
 
 | Mod | Por qué |
 | --- | --- |
-| Alex's Mobs y Alex's Caves, los Macaw's, Vinery, Better Archeology, Tidal Towns, Naturalist, Immersive Aircraft, Melodies y Paintings, Nature's y Explorer's Compass, Tectonic, Geophilic, Explorify, Stellarity, Wizards, Paladins, Wakes | No hay versión para la 26.4 |
+| Alex's Mobs y Alex's Caves, los Macaw's, Vinery, Better Archeology, Naturalist, Immersive Aircraft, Melodies y Paintings, Nature's y Explorer's Compass, Tectonic, Geophilic, Explorify, Stellarity, Wizards, Paladins, Wakes | No hay versión para la 26.4 |
 | Create Aeronautics | Fabric llega a la 26.3. Sails and Airships cubre lo de volar |
 | Villager Linker | Lleva dentro una copia vieja de Mod Menu: con los dos, el juego no llega al menú. Tampoco jugando solo |
 | BuildCraft, Tech Reborn, Extended Drawers | Create y Tom's Simple Storage ya lo hacen |

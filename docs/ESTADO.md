@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.1-mods` · 30 de diciembre de 2026
+**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.2-mods` · 30 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -34,6 +34,19 @@ Antes de publicarla, también:
 
 Sin fecha, porque no hacen falta para la meta: tres y cuatro mandos físicos, mandos de PlayStation y Nintendo, LAN con otro PC y otra cuenta, y
 Linux.
+
+## 0.8.2 · Un mundo con más vida
+
+**Terminada cuando** los mods de [la ronda](RONDA-0.8.2.md) que funcionen con dos jugadores estén en la combinación, y los demás descartados con su motivo. Va en la rama `feat/0.8.2-mods`, que sale
+de la de la 0.8.1.
+
+- [x] **Elegir.** De 45 propuestos, 15 a probar y tres más que no estaban. Casi todos leídos por dentro, sin abrir el juego. [Cuáles y por qué](RONDA-0.8.2.md).
+- [ ] **`friends`.** Levantar al otro cuando cae, señalar y retos compartidos. Revive Your Teammates y Ping Wheel necesitarán arreglo.
+- [ ] **`camp`.** Caballos, mascotas que viajan, hogueras, sitios con nombre y acuarios. Areas y Wandering Traveler necesitarán arreglo.
+- [ ] **`snow`.** Nieve que se acumula. Lo más difícil de arreglar es la de las hojas.
+- [ ] **`ruins`.** Ciudades medievales, ruinas hundidas, minas y torres. Contar cuántas salen.
+- [ ] **Copias de seguridad** que se hagan solas y se puedan recuperar.
+- [ ] **Todo junto**, medido a 4K, sin tocar `run/completo`, que ya tiene un mundo empezado.
 
 ## 0.8.1 · La combinación completa
 
