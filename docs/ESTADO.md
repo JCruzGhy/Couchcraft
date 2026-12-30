@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.0` · 30 de diciembre de 2026
+**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.1` · 30 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -56,7 +56,7 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 ## Más adelante
 
-- **Radiante.** Trazado de rayos para dos jugadores. Va por su lado, con su propio [plan](RADIANTE.md).
+- **Radiante.** Trazado de rayos para dos jugadores. Se modifica Radiante, y aquí va en la rama `feat/compatibility-radiante-0.8.0-beta.1`: [plan](RADIANTE.md).
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
 - **Pasar un perfil a una cuenta de Minecraft.** Tendrá sentido el día que haya una segunda.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).

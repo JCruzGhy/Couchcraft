@@ -23,6 +23,8 @@ public final class HostSeat {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	/** For the world that is about to open, or null for the account. */
 	private static @Nullable Profile chosen;
+	/** Whether the world that is about to be created is shared, or null for what the settings say. */
+	private static @Nullable Boolean shareNew;
 
 	private HostSeat() {
 	}
@@ -33,7 +35,8 @@ public final class HostSeat {
 	 * @param world its folder, or null for a new one
 	 */
 	public static void ask(final Minecraft minecraft, final @Nullable Path world, final Runnable open, final Runnable cancel) {
-		Optional<Profile> known = world != null && SharedWorld.isMarked(world) ? Optional.empty() : whoPlaysByDefault();
+		boolean shared = world == null ? sharesNew() : SharedWorld.isMarked(world);
+		Optional<Profile> known = shared ? Optional.empty() : whoPlaysByDefault();
 		known.ifPresentOrElse(
 			profile -> openAs(profile, open),
 			() -> minecraft.gui.setScreen(new WhoPlaysScreen(profile -> openAs(profile, open), cancel))
@@ -50,22 +53,33 @@ public final class HostSeat {
 		return Optional.ofNullable(config.whoPlays == null ? Profiles.get().account() : Profiles.get().byId(config.whoPlays));
 	}
 
+	/** The settings decide, until somebody says otherwise for that world. */
+	public static boolean sharesNew() {
+		return shareNew != null ? shareNew : CouchConfig.get().askWhoPlays;
+	}
+
+	public static void shareNew(final boolean shared) {
+		shareNew = shared;
+	}
+
 	private static void openAs(final Profile profile, final Runnable open) {
 		chosen = profile;
 		open.run();
 	}
 
-	/** Whoever was going to play doesn't any more, because the world could not be opened. */
+	/** Whoever was going to play doesn't any more, because the world could not be opened, or was not created. */
 	public static void forget() {
 		chosen = null;
+		shareNew = null;
 	}
 
 	/** A world is opening, with nobody in the one before. */
 	public static void take(final Minecraft minecraft, final Path world, final boolean isNew) {
-		if (isNew && CouchConfig.get().askWhoPlays) {
-			SharedWorld.mark(world, true);
+		if (isNew && sharesNew() && !SharedWorld.mark(world, true)) {
+			CouchToast.show(minecraft, CouchConfig.saveFailure());
 		}
 
+		shareNew = null;
 		if (!Couch.ready()) {
 			return;
 		}

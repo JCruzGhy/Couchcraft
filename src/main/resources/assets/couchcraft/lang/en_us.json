@@ -16,6 +16,7 @@
 	"couchcraft.join.full": "All %s places are taken",
 	"couchcraft.join.in_use": "%s is already playing",
 	"couchcraft.join.on_server": "%s is already in this world",
+	"couchcraft.radiante.original": "This Radiante is for one player: it will be slow and mix your worlds. Use the one at JCruzGhy/Radiante",
 
 	"couchcraft.lost.title": "Controller disconnected",
 	"couchcraft.lost.whose": "%s%s's controller has disconnected",
@@ -61,7 +62,6 @@
 	"couchcraft.settings.who_plays": "Who opens the worlds",
 	"couchcraft.settings.who_plays_ask": "Ask",
 	"couchcraft.settings.who_plays_always": "Always %s",
-	"couchcraft.settings.shared_world": "This world always asks who plays",
 	"couchcraft.settings.join_hint": "Join hint",
 	"couchcraft.settings.two_players": "2 players",
 	"couchcraft.settings.stacked": "Stacked",
@@ -178,6 +178,8 @@
 	"couchcraft.position.bottom_left": "Bottom left",
 	"couchcraft.position.bottom_right": "Bottom right",
 
+	"couchcraft.worlds.shared": "Shared world",
+	"couchcraft.worlds.shared_hint": "It always asks who plays when it opens. Each profile has its own inventory and progress there.",
 	"couchcraft.profiles.who_plays": "Who is going to play?",
 	"couchcraft.profiles.title": "Who's playing?  %s",
 	"couchcraft.profiles.title_add": "Add a player · who's playing?",

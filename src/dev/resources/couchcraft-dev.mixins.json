@@ -3,6 +3,7 @@
 	"package": "dev.couchcraft.dev.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"GameRendererMixin",
 		"GamepadsMixin",
 		"HarnessMixin",
 		"MouseButtonAccessor",

@@ -16,6 +16,7 @@
 	"couchcraft.join.full": "Las %s plazas están ocupadas",
 	"couchcraft.join.in_use": "%s ya está jugando",
 	"couchcraft.join.on_server": "%s ya está en este mundo",
+	"couchcraft.radiante.original": "Este Radiante es para un solo jugador: irá lento y se mezclarán los mundos. Usa el de JCruzGhy/Radiante",
 
 	"couchcraft.lost.title": "Mando desconectado",
 	"couchcraft.lost.whose": "%sSe ha desconectado el mando de %s",
@@ -61,7 +62,6 @@
 	"couchcraft.settings.who_plays": "Al abrir un mundo, juega",
 	"couchcraft.settings.who_plays_ask": "Preguntar",
 	"couchcraft.settings.who_plays_always": "Siempre %s",
-	"couchcraft.settings.shared_world": "Este mundo pregunta siempre quién juega",
 	"couchcraft.settings.join_hint": "Aviso para entrar",
 	"couchcraft.settings.two_players": "2 jugadores",
 	"couchcraft.settings.stacked": "Arriba/abajo",
@@ -178,6 +178,8 @@
 	"couchcraft.position.bottom_left": "Abajo izquierda",
 	"couchcraft.position.bottom_right": "Abajo derecha",
 
+	"couchcraft.worlds.shared": "Mundo compartido",
+	"couchcraft.worlds.shared_hint": "Al abrirlo pregunta siempre quién juega. Cada perfil tiene ahí su inventario y su progreso.",
 	"couchcraft.profiles.who_plays": "¿Quién va a jugar?",
 	"couchcraft.profiles.title": "¿Quién juega?  %s",
 	"couchcraft.profiles.title_add": "Añadir jugador · ¿quién juega?",

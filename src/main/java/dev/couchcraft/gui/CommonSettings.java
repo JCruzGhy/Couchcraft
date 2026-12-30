@@ -2,7 +2,6 @@ package dev.couchcraft.gui;
 
 import dev.couchcraft.Report;
 import dev.couchcraft.config.CouchConfig;
-import dev.couchcraft.config.SharedWorld;
 import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.ScreenPart;
@@ -10,7 +9,6 @@ import dev.couchcraft.context.ThreePlayerLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -35,7 +33,7 @@ final class CommonSettings {
 		list.addBig(this.whoPlaysButton());
 		IntegratedServer server = this.minecraft.getSingleplayerServer();
 		if (server != null) {
-			list.addBig(this.sharedWorldButton(server.getWorldPath(LevelResource.ROOT)));
+			list.addBig(SharedWorldButton.of(this.minecraft, server.getWorldPath(LevelResource.ROOT), 310));
 		}
 
 		list.addSmall(
@@ -89,16 +87,6 @@ final class CommonSettings {
 
 		Profile profile = choice.get();
 		return profile.isAccount() ? Component.translatable("couchcraft.settings.account") : Component.translatable("couchcraft.settings.who_plays_always", profile.name());
-	}
-
-	/** Saved straight away, and not with the settings: it belongs to the world. */
-	private CycleButton<Boolean> sharedWorldButton(final Path world) {
-		return CycleButton.onOffBuilder(SharedWorld.isMarked(world)).create(Component.translatable("couchcraft.settings.shared_world"), (button, shared) -> {
-			if (!SharedWorld.mark(world, shared)) {
-				button.setValue(!shared);
-				CouchToast.show(this.minecraft, CouchConfig.saveFailure());
-			}
-		});
 	}
 
 	private void copyReport() {

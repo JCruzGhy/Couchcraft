@@ -51,9 +51,18 @@ public final class Capture {
 		}
 
 		logState(minecraft, name);
-		Path file = minecraft.gameDirectory.toPath().resolve("couchcraft-dev").resolve(name + ".png");
 		WRITING.incrementAndGet();
-		Screenshot.takeScreenshot(target, image -> Util.ioPool().execute(() -> write(image, file)));
+		Screenshot.takeScreenshot(target, image -> Util.ioPool().execute(() -> write(image, file(name))));
+	}
+
+	/** Another picture that goes with them. It is closed once written. */
+	static void save(final NativeImage image, final String name) {
+		WRITING.incrementAndGet();
+		Util.ioPool().execute(() -> write(image, file(name)));
+	}
+
+	private static Path file(final String name) {
+		return Minecraft.getInstance().gameDirectory.toPath().resolve("couchcraft-dev").resolve(name + ".png");
 	}
 
 	private static void write(final NativeImage image, final Path file) {

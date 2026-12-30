@@ -25,7 +25,7 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 
 **Ajustes para todos**
 - **Al abrir un mundo, juega**: [quién lo abre](#quién-abre-los-mundos).
-- **Este mundo pregunta siempre quién juega**: solo sale dentro de un mundo. Lo marca como compartido.
+- **Mundo compartido**: solo sale dentro de un mundo. Hace que pregunte siempre quién juega. También está [al crearlo y al editarlo](#quién-abre-los-mundos).
 - **Aviso para entrar**: muestra en pantalla qué botón pulsar para entrar.
 - **2 jugadores**: una pantalla encima de otra o lado a lado.
 - **3 jugadores**: en qué lado va la pantalla ancha.
@@ -41,9 +41,15 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
 | **Siempre** un perfil | Quien usa una cuenta que no es suya |
 | **Preguntar** | Un PC en el que juegan varios |
 
-Con **Preguntar**, antes de cargar el mundo sale una tarjeta por perfil, y el cursor empieza en el último que jugó con ese mando. Los mundos
-nuevos quedan marcados como **compartidos**: preguntan siempre, diga lo que diga este ajuste. La marca va en la carpeta del mundo, en
-`couchcraft.json`, y viaja con él.
+Con **Preguntar**, antes de cargar el mundo sale una tarjeta por perfil, y el cursor empieza en el último que jugó con ese mando.
+
+Un **mundo compartido** pregunta siempre, diga lo que diga este ajuste. El botón **Mundo compartido** está en tres sitios:
+
+- Al **crear** un mundo, en la primera pestaña. Con **Preguntar**, empieza puesto.
+- Al **editarlo**, desde la lista de mundos. Se guarda al pulsarlo, aunque luego se cancele.
+- Con el mundo abierto, en estos ajustes.
+
+La marca va en la carpeta del mundo, en `couchcraft.json`, y viaja con él.
 
 Cada perfil tiene lo suyo en cada mundo, lo abra quien lo abra. Un mundo compartido también se puede abrir sin Couchcraft: entonces juega la
 cuenta, con lo de la cuenta.

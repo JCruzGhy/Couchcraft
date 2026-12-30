@@ -137,7 +137,8 @@ The Minecraft account is a profile too, and by default it is who opens the world
 Couchcraft ask *Who is going to play?* before a world loads, with a card for each profile: anyone can open it, alone or not, and go
 on with their own things. It can also open them always as the same profile, for someone who plays on an account that isn't theirs.
 
-- A world can be marked to always ask, whatever the setting says. The mark is in the world's folder, and worlds made while the setting asks have it.
+- A **shared world** always asks, whatever the setting says. The button is in the menus to create a world and to edit it, and in the settings while it is open.
+  The mark is in the world's folder, and goes with it.
 - The account stays the owner of the world, so it can still be opened without Couchcraft.
 - When P1 saves and quits with somebody else playing, they can leave alone: the other player takes P1's place after a few seconds of
   loading, with everything they had and whatever they were riding.
