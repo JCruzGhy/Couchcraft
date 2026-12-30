@@ -2,7 +2,7 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
-## 0.8.0-beta.1 · En marcha
+## 0.8.0-beta.1
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 | La cuenta es un perfil | Se crea solo. A ella no le sale el dibujo de los botones la primera vez, como hasta ahora. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) |
 | Lo que dejan los que se van | Cada invitado que salía dejaba en memoria lo que otros mods guardaban para él, como su minimapa. Ahora se libera. | `profiles` y `session` con todos los mods |
 | Medir siempre lo mismo | La partida `performance` mide a dos jugadores entre criaturas y volando sobre terreno nuevo. | [Resultados](PORTING-26.4.1.md#the-slowest-frames) |
-| Menos trabajo en cada fotograma | Copiar las teclas entre jugadores y buscar el perfil de cada skin ya no recorren mapas ni listas de más. | [KeyStateTest](../src/test/java/dev/couchcraft/context/KeyStateTest.java). **Sin jugar ni medir todavía** |
+| Menos trabajo en cada fotograma | Copiar las teclas entre jugadores y buscar el perfil de cada skin ya no recorren mapas ni listas de más. | [KeyStateTest](../src/test/java/dev/couchcraft/context/KeyStateTest.java). `performance`, cuatro pasadas alternadas: sin diferencia, 88 FPS antes y 89 después |
 | Partidas de dos en dos | Tras cambiar el código, una podía borrar las clases de la otra y las dos fallaban al empezar. Cada una tiene ya su propio historial de Gradle. | Las rondas de `profiles` a la vez |
 | Partidas de prueba a 1440p | Se juegan a 2560 × 1440, más cerca de la tele 4K. Los FPS de versiones anteriores son a 1600 × 900 y no se pueden comparar. | `menus` y `session` |
 | Pruebas para dos jugadores | `gradlew.bat matrix` juega 12 partidas en vez de 23. Las largas de cuatro se piden con `-PcouchPlayers=4`. | [PlayMatrixTest](../src/test/java/dev/couchcraft/tools/PlayMatrixTest.java) |
