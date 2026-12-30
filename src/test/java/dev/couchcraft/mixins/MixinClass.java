@@ -23,20 +23,22 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @param targets the classes it changes
  * @param methods the methods its injectors name in those classes, as {@code name} or {@code name(descriptor)}
+ * @param optional whether the classes it changes may not be there
  */
-record MixinClass(String name, List<String> targets, List<String> methods) {
+record MixinClass(String name, List<String> targets, List<String> methods, boolean optional) {
 	private static final List<String> MODS = List.of("couchcraft", "couchcraft-dev");
 	private static final String COMPAT_PREFIX = "couchcraft.compat.";
 	private static final String CONFIG_SUFFIX = ".mixins.json";
 	private static final String MIXIN_ANNOTATION = "Lorg/spongepowered/asm/mixin/Mixin;";
+	private static final String PSEUDO_ANNOTATION = "Lorg/spongepowered/asm/mixin/Pseudo;";
 
-	/** The mixins that apply here: the core ones, and those for the mods that are installed. */
+	/** The mixins that apply here: the core ones, and those for the mods that are installed. Some can do without what they change. */
 	static List<MixinClass> installed() throws IOException {
 		List<MixinClass> mixins = new ArrayList<>();
 		for (String mod : MODS) {
 			for (String config : configs(mod)) {
 				if (!config.startsWith(COMPAT_PREFIX) || FabricLoader.getInstance().isModLoaded(modOf(config))) {
-					mixins.addAll(inConfig(mod, config));
+					inConfig(mod, config).stream().filter(mixin -> !mixin.optional || mixin.targets.stream().allMatch(MixinClass::exists)).forEach(mixins::add);
 				}
 			}
 		}
@@ -44,7 +46,11 @@ record MixinClass(String name, List<String> targets, List<String> methods) {
 		return mixins;
 	}
 
-	/** The IDs of the mods that have a compat mixin config, {@code couchcraft.compat.<mod>.mixins.json}. */
+private static boolean exists(final String className) {
+	return MixinClass.class.getClassLoader().getResource(className.replace('.', '/') + ".class") != null;
+}
+
+/** The IDs of the mods that have a compat mixin config, {@code couchcraft.compat.<mod>.mixins.json}. */
 	static List<String> modsWithMixins() throws IOException {
 		return configs("couchcraft").stream().filter(config -> config.startsWith(COMPAT_PREFIX)).map(MixinClass::modOf).toList();
 	}
@@ -78,7 +84,8 @@ record MixinClass(String name, List<String> targets, List<String> methods) {
 		Stream<String> classes = listValue(mixin, "value").map(type -> ((Type)type).getClassName());
 		Stream<String> classNames = listValue(mixin, "targets").map(String.class::cast);
 		Stream<String> methods = node.methods.stream().flatMap(MixinClass::annotations).flatMap(annotation -> listValue(annotation, "method")).map(String.class::cast);
-		return new MixinClass(name, Stream.concat(classes, classNames).toList(), methods.distinct().toList());
+		boolean optional = node.invisibleAnnotations.stream().anyMatch(annotation -> annotation.desc.equals(PSEUDO_ANNOTATION));
+		return new MixinClass(name, Stream.concat(classes, classNames).toList(), methods.distinct().toList(), optional);
 	}
 
 	private static Stream<AnnotationNode> annotations(final MethodNode method) {
