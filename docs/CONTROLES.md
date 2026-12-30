@@ -66,6 +66,9 @@ Muchos mods añaden teclas al teclado, como la de abrir una mochila. Con mando e
 Es una pulsación corta: las teclas que hay que mantener, como la de hablar en un chat de voz, no sirven desde la rueda. Las que solo valen
 dentro de un menú no salen.
 
+**Barcos, dirigibles y trenes** se llevan con el stick de andar, como si fuera W, A, S y D. Una tecla de un mod que está en la misma que una de Minecraft se pulsa con el botón de esa: el
+dirigible sube con saltar (**A**) y baja con correr (**L3**).
+
 ## En los menús
 
 El cursor salta de un botón o una casilla a otro, y va con ellos si se mueven. P1 tiene el suyo: el puntero del ratón se esconde

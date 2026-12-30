@@ -8,6 +8,15 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 | --- | --- | --- |
 | Mundo compartido, a la vista | El botón solo estaba en los ajustes, con el mundo ya abierto. Ahora también al crear un mundo y al editarlo, con una explicación al ponerse encima. Al crearlo compartido ya pregunta quién juega. | `return`, con mando y a 1440p, donde menos sitio hay |
 | Los mods principales | Qué instalar, con sus versiones, su orden y sus ajustes, para montar el juego de nuevo. El paquete de criaturas se hace con un programa pequeño. | [Lista y medidas](MODS.md#los-principales), a 4K y con dos jugadores |
+| Lo que un mod deja para luego | Muchos mods abren sus menús en el fotograma siguiente, y entonces manda P1: el menú de P2 se abría en la pantalla de P1. Ahora cada tarea recuerda de quién es. Lo mismo con las capturas que devuelve la gráfica. | `controllers`, sin mods, y los menús de Create |
+| Pilotar con el stick | El stick movía al jugador, pero no «pulsaba» las teclas de andar, y los barcos y trenes de los mods preguntan por ellas. Ahora sí. Un botón pulsa también las teclas de los mods que están en la misma tecla que la suya, como en un teclado. | `controllers`, y en `mods` P2 navega un barco, sube y baja un dirigible y carga un cofre con Carry On. **Los trenes, sin conducir** |
+| Cada uno con lo suyo en más mods | Create, Exposure, Sails and Airships, Particular y Hands-On Delight guardan una sola vez lo que hace «el» jugador. Couchcraft lo cambia con el resto de su estado. | `mods`, parte `doing`: una foto, un cuadro, dos ollas a la vez y un barco. `compatTest` comprueba los nombres |
+| REI ya no echa a P2 | Las recetas llegan en trozos a los dos a la vez, y se mezclaban en un sitio común. P2 salía expulsado nada más entrar. | `mods` con `handy` |
+| Las fotos de P2 no se pierden | Se enviaban al servidor con la conexión de quien estuviera activo en ese instante. Si era P1, se tiraban y salían en blanco. | Cinco partidas, y el guion comprueba que se guarda |
+| Pisadas y ambiente, una vez | Dos jugadores juntos oían cada pisada dos veces. El viento y los pájaros iban al doble de velocidad. Ahora el ambiente es el de donde está P1, porque hay un solo par de altavoces. | El guion cuenta los sonidos: 7 pisadas lejos y 7 juntos |
+| Cierres de los propios mods | El interruptor de umbral de Create sin nada delante, el atril vacío de Skniro's Furniture y la taberna junto a Create β cerraban el juego o echaban a todos, también jugando solo. | `mods` con cada uno |
+| Estaciones | Con Serene Seasons el juego se cerraba al entrar P2. | `mods` con `seasons` |
+| Las partidas de prueba, como un juego instalado | Gradle abre el juego en modo desarrollo, y ahí Sails and Airships no arrancaba y con Cristel Lib no se podía crear ningún mundo. Ahora se comporta como uno instalado. También sale del mundo antes de cerrar: apagando de golpe, con el mapa de Xaero, a veces no terminaba. | `mods` con `world` y `together`, y cuatro cierres seguidos con todos los mods |
 
 ## 0.8.0-beta.1
 
