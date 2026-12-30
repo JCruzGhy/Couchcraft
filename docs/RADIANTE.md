@@ -1,6 +1,6 @@
 # Radiante con dos jugadores: la parte de Couchcraft
 
-30 de diciembre de 2026 · Rama `feat/compatibility-radiante` · Con nuestra copia de Radiante, 1.4.0-couch.1, Minecraft 26.4.1 y una RTX 5080.
+30 de diciembre de 2026 · Rama `feat/compatibility-radiante-0.8.0-beta.1` · Con nuestra copia de Radiante, 1.4.0-couch.1, Minecraft 26.4.1 y una RTX 5080.
 
 **Funciona con dos y con cuatro jugadores.** A 4K, dos van entre 81 y 121 FPS con Flux sin reescalar. Lo medido y lo probado está en el
 [estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
