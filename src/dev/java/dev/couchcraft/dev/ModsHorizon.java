@@ -6,6 +6,8 @@ import net.minecraft.world.level.Level;
 /** Both players high up, together and then far from each other, for the mods that draw what is far away. */
 final class ModsHorizon extends Steps {
 	private static final long TRAVEL_TIMEOUT_MILLIS = 60_000L;
+	/** With Radiante it is not Distant Horizons who draws it, so there is no asking how much is ready. */
+	private static final long TRACED_HORIZON_MILLIS = 40_000L;
 	/** Distant Horizons makes the terrain of a new place little by little, and here it makes that of two. */
 	private static final long HORIZON_TIMEOUT_MILLIS = 180_000L;
 	private static final double MOST_OF_IT = 0.9;
@@ -44,7 +46,9 @@ final class ModsHorizon extends Steps {
 	/** @param least how much P2 has to see, as in {@link FarTerrain#ready} */
 	private void look(final String name, final double least) {
 		this.at(500L, "wait for " + name, () -> Harness.holdUntilStable(name, TRAVEL_TIMEOUT_MILLIS));
-		if (FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+		if (FabricLoader.getInstance().isModLoaded("radiante")) {
+			this.at(TRACED_HORIZON_MILLIS, "time for what is far away", () -> { });
+		} else if (FabricLoader.getInstance().isModLoaded("distanthorizons")) {
 			this.at(100L, "wait for what is far away", () -> Harness.holdUntil(name + ": a horizon for each", HORIZON_TIMEOUT_MILLIS, () ->
 				FarTerrain.ready(0) > MOST_OF_IT && FarTerrain.ready(1) > least));
 			this.at(100L, "check it", () -> Checks.check(

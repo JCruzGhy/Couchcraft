@@ -1,6 +1,9 @@
 # Radiante con dos jugadores: la parte de Couchcraft
 
-29 de diciembre de 2026 · Rama `feat/compatibility-radiante` · Medido con Radiante 1.4.0, Minecraft 26.4.1 y una RTX 5080.
+30 de diciembre de 2026 · Rama `feat/compatibility-radiante` · Con nuestra copia de Radiante, 1.4.0-couch.1, Minecraft 26.4.1 y una RTX 5080.
+
+**Funciona con dos y con cuatro jugadores.** A 4K, dos van entre 81 y 121 FPS con Flux sin reescalar. Lo medido y lo probado está en el
+[estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
 
 ## Decidido
 
@@ -12,7 +15,7 @@ el ruido, que está en su motor, y su modo Flux también fallaría con los jugad
 
 Por qué falla hoy, en [VIEWS.md](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/VIEWS.md) (en inglés).
 
-## Qué se ha medido
+## Qué se midió con el Radiante original
 
 Un jugador, mirando al mismo bosque. FPS a resolución completa y, entre paréntesis, dibujando a menos y ampliando la imagen:
 
@@ -33,8 +36,6 @@ Ruido: cuánto cambia la imagen de un fotograma a otro sin que se mueva nada, de
 Con el Radiante original, dos jugadores a 1440p van a 23 FPS, también con Flux. La gráfica solo necesita 2,3 ms por vista: el resto del tiempo es el
 procesador. Lo medido desde entonces, en el [estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
 
-Sin medir: dos jugadores a 4K, exteriores de noche, agua, lluvia y una partida larga.
-
 ## Pasos de Couchcraft
 
 Los números son los del plan común, así que faltan los que solo tocan Radiante.
@@ -42,20 +43,19 @@ Los números son los del plan común, así que faltan los que solo tocan Radiant
 - [x] **0. Una prueba fija** que mide FPS y ruido en el mismo sitio, con uno y con dos jugadores: `-PcouchSuite=radiante`. Repetida, con dos jugadores da
   lo mismo. Con uno varía más, así que para eso está la parte `alone`.
 - [x] **1. `compat/radiante`.** Llama a Radiante al cambiar de jugador, al entrar y al salir (`ContextCompat`). Lo busca por su nombre: Couchcraft compila
-  y funciona sin él, y avisa si el instalado es el original, que no vale para dos.
-  Con los cambios de Radiante, dos jugadores juntos van a 65 FPS a 4K con Flux solo. A 1440p, de 17 a 102.
-  - [ ] El aviso solo sale en el registro. Falta que lo vean los jugadores.
-- [ ] **4. Una partida normal.** Entrar, salir y cambiar el reparto de la pantalla, en `endurance`. Decidir qué hacer si alguien entra con PT puesto.
-- [ ] **5. Que quede comprobado.** Una ronda con Radiante en `matrix`, cuatro jugadores y una tarde con mandos de verdad.
-- [ ] **6. El resto de los mods,** uno a uno y con dos jugadores: contenido, Continuity, ETF, EMF y Fresh Animations, ImmediatelyFast, Entity Culling,
-  Sound Physics y Distant Horizons. Physics Mod, el último.
-
-Si los FPS, el ruido o el terreno no salen, se deja, y para dos jugadores se sigue con Sodium, Iris y Complementary.
+  y funciona sin él. Si el instalado es el original, que no vale para dos, lo dice en pantalla al entrar alguien.
+- [x] **4. Una partida normal.** Con el trazado puesto pasan `endurance`, `session`, `return`, `profiles`, `together` y `controllers`. En `menus` fallan tres comprobaciones de las
+  ayudas, porque Radiante añade teclas y sale «Mantener: mods», como con cualquier mod que las tenga.
+  Con PT puesto se puede entrar igual: va más lento (45 FPS a 4K), pero limpio.
+- [ ] **5. Que quede comprobado.** Con cuatro jugadores funciona. Falta una ronda con Radiante en `matrix`, y **una tarde con mandos de verdad**.
+- [ ] **6. El resto de los mods,** uno a uno y con dos jugadores.
+  - [x] Distant Horizons: cada uno tiene su paisaje lejano, a 40.000 bloques del otro, a 200 FPS a 1440p.
+  - [ ] Contenido, Continuity, ETF, EMF y Fresh Animations, ImmediatelyFast, Entity Culling y Sound Physics. Physics Mod, el último.
 
 ## Para quien siga
 
 - Radiante es GPL-3.0 y Couchcraft MIT: **se lee, pero no se copia**. Couchcraft solo usa lo que haya en `com.g2806.radiante.api`.
 - Se ha medido con la 1.4.0, de su página de GitHub. En Modrinth, para la 26.4.1, está la 1.2.2, que **no trae Flux**.
 - Necesita Vulkan y Fabric API, y no puede ir con Sodium ni Iris. La primera vez tarda un minuto en preparar sus shaders.
-- «Flux solo» es, en sus ajustes: Ray Tracer, **Radiante Flux**; Upscaler, **Native**.
+- «Flux solo» es, en sus ajustes: Ray Tracer, **Radiante Flux**; Upscaler, **Native**. Es lo recomendado para dos en la tele.
 - `RADIANTE_DEV_PROFILE=1` escribe en el registro en qué se va el tiempo.
