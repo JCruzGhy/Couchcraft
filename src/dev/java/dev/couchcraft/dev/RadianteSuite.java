@@ -2,6 +2,7 @@ package dev.couchcraft.dev;
 
 import dev.couchcraft.dev.RadianteControl.Tracer;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
@@ -28,11 +29,13 @@ final class RadianteSuite extends Suite {
 			this.parts.put(tracer.name().toLowerCase(Locale.ROOT), new Measures(tracer));
 		}
 
-		this.parts.put("alone", new Alone());
+		this.parts.put("alone", new Alone(Tracer.FLUX));
+		this.parts.put("alone_dlss", new Alone(Tracer.FLUX_DLSS));
 		this.parts.put("rain", new Rain());
 		this.parts.put("switching", new Switching());
 		this.parts.put("room", new Room());
 		this.parts.put("overlay", new Overlay());
+		this.parts.put("creatures", new Creatures());
 		this.parts.put("trees", new Trees(Tracer.FLUX));
 		this.parts.put("trees_dlss", new Trees(Tracer.FLUX_DLSS));
 	}
@@ -57,12 +60,18 @@ final class RadianteSuite extends Suite {
 
 	/** Whether one player still has what they had, for longer and once the world around has loaded. */
 	private static final class Alone extends Steps {
+		private final Tracer tracer;
+
+		private Alone(final Tracer tracer) {
+			this.tracer = tracer;
+		}
+
 		@Override
 		void write() {
-			this.at(100L, "draw with Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.at(100L, "draw with " + this.tracer, () -> RadianteControl.choose(this.tracer));
 			this.at(100L, "build the arena", Arena::build);
 			this.at(500L, "P1 to their viewpoint", () -> Arena.toViewpoint(0));
-			this.at(500L, "wait for the shaders", () -> Harness.holdUntil("alone drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(Tracer.FLUX)));
+			this.at(500L, "wait for the shaders", () -> Harness.holdUntil("alone drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(this.tracer)));
 			this.measure(LOADING_MILLIS, "alone", 2L * MEASURED_MILLIS);
 			this.capture(100L, "alone");
 		}
@@ -222,6 +231,84 @@ final class RadianteSuite extends Suite {
 			});
 			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(this.tracer)));
 			this.at(LOADING_MILLIS, "measure how still it is", () -> {
+				Noise.begin(name);
+				Harness.holdUntil("the frames of " + name, 60_000L, Noise::isDone);
+			});
+			this.capture(100L, name);
+		}
+	}
+
+	/**
+	 * Creatures with all that is drawn on them (armour, glint, eyes, an outline, light of their own), as each player sees them: together, far
+	 * away and in another dimension. They keep still, so that the captures of two versions can be compared; the last ones walk.
+	 */
+	private static final class Creatures extends Steps {
+		private static final String STILL = "NoAI:1b,Silent:1b,PersistenceRequired:1b,Invulnerable:1b,Rotation:[180f,0f]";
+		private static final String ARMOUR = ",equipment:{head:{id:\"minecraft:diamond_helmet\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:protection\":1}}},"
+			+ "chest:{id:\"minecraft:iron_chestplate\",count:1,components:{\"minecraft:trim\":{material:\"minecraft:gold\",pattern:\"minecraft:wild\"}}},"
+			+ "mainhand:{id:\"minecraft:diamond_sword\",count:1,components:{\"minecraft:enchantments\":{\"minecraft:sharpness\":1}}}}";
+
+		@Override
+		void write() {
+			this.at(100L, "draw with Flux and DLSS", () -> RadianteControl.choose(Tracer.FLUX_DLSS));
+			this.at(100L, "an empty arena, with a pool", () -> {
+				Arena.clear();
+				Arena.fill(-8, -1, 0, 8, -1, 2, "water");
+			});
+			this.at(500L, "creatures with all they can wear", () -> {
+				summonThem(0);
+				lookAtThem(0, -2);
+			});
+			this.look("creatures-alone");
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.at(500L, "P2 among them too", () -> lookAtThem(1, 3));
+			this.look("creatures-together");
+			this.at(100L, "P2 far away", () -> lookAtThem(1, FAR));
+			this.at(3_000L, "a floor there too, with others", () -> {
+				Arena.fill(FAR - 22, 0, -22, FAR + 22, 24, 22, "air");
+				Arena.fill(FAR - 22, -2, -22, FAR + 22, -1, 22, "smooth_stone");
+				summonThem(FAR);
+				lookAtThem(1, FAR);
+			});
+			this.look("creatures-apart");
+			this.at(100L, "P2 to the Nether, with others", () -> {
+				String nether = "execute in minecraft:the_nether run ";
+				Harness.command(nether + "fill -8 60 -8 8 66 8 minecraft:air");
+				Harness.command(nether + "fill -8 59 -8 8 59 8 minecraft:smooth_stone");
+				Harness.command(nether + "tp " + Players.name(1) + " 0.5 60 -4.5 0 10");
+				Harness.command(nether + "summon minecraft:piglin 2 60 2 {" + STILL + ARMOUR + ",IsImmuneToZombification:1b}");
+				Harness.command(nether + "summon minecraft:blaze -2 60 2 {" + STILL + "}");
+			});
+			this.look("creatures-nether");
+			this.at(100L, "together again, and others that walk", () -> {
+				lookAtThem(1, 3);
+				for (int i = 0; i < 24; i++) {
+					Arena.summon(List.of("cow", "chicken", "wolf", "villager").get(i % 4), i % 6 * 2 - 5, 0, i / 6 * 2 + 6, "PersistenceRequired:1b,Silent:1b");
+				}
+			});
+			this.capture(SETTLING_MILLIS, "creatures-walking-1");
+			this.capture(300L, "creatures-walking-2");
+		}
+
+		/** In a row, facing who looks at them. */
+		private static void summonThem(final int x) {
+			Arena.summon("zombie", x - 3, 0, 4, STILL + ARMOUR);
+			Arena.summon("skeleton", x - 1, 0, 4, STILL + ",Glowing:1b,equipment:{head:{id:\"minecraft:leather_helmet\",count:1},mainhand:{id:\"minecraft:bow\",count:1}}");
+			Arena.summon("horse", x + 2, 0, 4, STILL + ",Tame:1b,equipment:{body:{id:\"minecraft:diamond_horse_armor\",count:1}}");
+			Arena.summon("enderman", x + 5, 0, 4, STILL + ",carriedBlockState:\"minecraft:grass_block\"");
+			Arena.summon("creeper", x - 6, 0, 4, STILL + ",powered:1b");
+			Arena.summon("end_crystal", x + 7, 0, 5, "ShowBottom:1b");
+			Arena.summon("item", x + 1, 0, 3, "Item:{id:\"minecraft:glowstone\",count:1},PickupDelay:32767s,Age:-32768s");
+		}
+
+		private static void lookAtThem(final int slot, final int x) {
+			Arena.teleport(slot, x + 0.5, 0.0, -4.5, x < FAR / 2 ? 0.5 : x + 0.5, 1.6, 4.0);
+		}
+
+		private void look(final String name) {
+			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(Tracer.FLUX_DLSS)));
+			this.at(2L * SETTLING_MILLIS, "measure how still it is", () -> {
 				Noise.begin(name);
 				Harness.holdUntil("the frames of " + name, 60_000L, Noise::isDone);
 			});
