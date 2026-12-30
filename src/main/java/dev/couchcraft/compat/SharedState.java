@@ -28,6 +28,7 @@ final class SharedState {
 		// The ship under their feet, the cannon they aim, the periscope they look through and how far their camera is.
 		new Mod("magicdrive", statics -> statics
 			.fresh("net.sailsandblimps.mod.client.ClientZoomState", "multiplier", () -> 1.0F)
+			.empty("net.sailsandblimps.mod.client.EngageReadoutHud", "lines", "shownAtMs")
 			.fresh("net.sailsandblimps.mod.client.DeckAttachment", "seedShipId", () -> -1)
 			.empty("net.sailsandblimps.mod.client.DeckAttachment", "seedLocal", "seedHold", "seedTicks", "seedFlips", "ship", "pose", "ticksSinceContact",
 				"lastSentLocal", "ticksSinceSend")
@@ -42,7 +43,8 @@ final class SharedState {
 			.empty("com.leclowndu93150.particular.CommonClass", "currentDimension")
 			.fresh("com.leclowndu93150.particular.CommonClass", "cascades", ConcurrentHashMap::new)
 			.empty("com.leclowndu93150.particular.FabricClientEvents", "cascadeCleanupTicks")),
-		new Mod("create", CreateState::addTo)
+		new Mod("create", CreateState::addTo),
+		new Mod("diegesis", CookingState::addTo)
 	);
 
 	private SharedState() {

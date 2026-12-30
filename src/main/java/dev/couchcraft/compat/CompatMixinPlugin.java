@@ -3,16 +3,20 @@ package dev.couchcraft.compat;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
  * Plugin for the compat mixin configs ({@code couchcraft.compat.<mod>.mixins.json}, package {@code dev.couchcraft.compat.<mod>.mixin}):
- * a config's mixins only apply when the mod named by its package is installed, so Couchcraft runs unchanged without it.
+ * a config's mixins only apply when the mod named by its package is installed, so Couchcraft runs unchanged without it. It also does what
+ * {@link NotFinal} says.
  */
 public final class CompatMixinPlugin implements IMixinConfigPlugin {
 	private static final String PREFIX = "dev.couchcraft.compat.";
+	private static final String NOT_FINAL = "Ldev/couchcraft/compat/NotFinal;";
 	private boolean modLoaded;
 
 	@Override
@@ -48,5 +52,9 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public void postApply(final String targetClassName, final ClassNode targetClass, final String mixinClassName, final IMixinInfo mixinInfo) {
+		List<AnnotationNode> annotations = mixinInfo.getClassNode(0).invisibleAnnotations;
+		if (annotations != null && annotations.stream().anyMatch(annotation -> annotation.desc.equals(NOT_FINAL))) {
+			targetClass.fields.stream().filter(field -> (field.access & Opcodes.ACC_STATIC) != 0).forEach(field -> field.access &= ~Opcodes.ACC_FINAL);
+		}
 	}
 }

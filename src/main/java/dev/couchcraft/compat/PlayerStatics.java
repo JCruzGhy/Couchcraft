@@ -5,6 +5,8 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -49,37 +51,42 @@ final class PlayerStatics implements ContextCompat {
 		return this;
 	}
 
-/** One that starts with the first of its kind, as idle as it gets. */
-PlayerStatics first(final String className, final String fieldName) throws ReflectiveOperationException {
-	VarHandle field = find(className, fieldName);
-	this.statics.add(new Static(field, () -> field.varType().getEnumConstants()[0]));
-	return this;
-}
-
-/** Those that start with a new object of their own type. */
-PlayerStatics made(final String className, final String... fieldNames) throws ReflectiveOperationException {
-	for (String fieldName : fieldNames) {
+	/** One that starts with the first of its kind, as idle as it gets. */
+	PlayerStatics first(final String className, final String fieldName) throws ReflectiveOperationException {
 		VarHandle field = find(className, fieldName);
-		Constructor<?> constructor = field.varType().getConstructor();
-		this.statics.add(new Static(field, () -> make(constructor)));
+		this.statics.add(new Static(field, () -> field.varType().getEnumConstants()[0]));
+		return this;
 	}
 
-	return this;
-}
+	/** Those that start with a new object of their own type. */
+	PlayerStatics made(final String className, final String... fieldNames) throws ReflectiveOperationException {
+		for (String fieldName : fieldNames) {
+			VarHandle field = find(className, fieldName);
+			Constructor<?> constructor = field.varType().getDeclaredConstructor();
+			constructor.setAccessible(true);
+			this.statics.add(new Static(field, () -> make(constructor)));
+		}
 
-private static Object make(final Constructor<?> constructor) {
-	try {
-		return constructor.newInstance();
-	} catch (ReflectiveOperationException e) {
-		throw new IllegalStateException("Could not make another " + constructor.getDeclaringClass(), e);
+		return this;
 	}
-}
 
-private static VarHandle find(final String className, final String fieldName) throws ReflectiveOperationException {
+	private static Object make(final Constructor<?> constructor) {
+		try {
+			return constructor.newInstance();
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Could not make another " + constructor.getDeclaringClass(), e);
+		}
+	}
+
+	private static VarHandle find(final String className, final String fieldName) throws ReflectiveOperationException {
 		// Not initialized here: the class may read the mod's settings, which may not be loaded yet.
 		Class<?> owner = Class.forName(className, false, PlayerStatics.class.getClassLoader());
-		Class<?> type = owner.getDeclaredField(fieldName).getType();
-		return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findStaticVarHandle(owner, fieldName, type);
+		Field field = owner.getDeclaredField(fieldName);
+		if (Modifier.isFinal(field.getModifiers())) {
+			throw new IllegalAccessException(field + " is final: its class needs a mixin with @NotFinal");
+		}
+
+		return MethodHandles.privateLookupIn(owner, MethodHandles.lookup()).findStaticVarHandle(owner, fieldName, field.getType());
 	}
 
 	@Override

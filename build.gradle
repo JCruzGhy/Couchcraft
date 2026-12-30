@@ -162,7 +162,7 @@ dependencies {
 
 	supportedMods.each { compatMods it }
 	// Couchcraft has code for some of these too.
-	["content", "ambience", "together"].each { list -> modsOf(list).each { compatMods it } }
+	["content", "farm", "ambience", "together"].each { list -> modsOf(list).each { compatMods it } }
 	// Only on CurseForge, so it is tested if its file is there.
 	compatMods fileTree("run/completo/mods") { include "create-beta-*.jar" }
 }
