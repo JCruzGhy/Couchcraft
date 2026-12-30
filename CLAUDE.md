@@ -32,7 +32,8 @@ Read before changing code:
   `run/automated/mods/` are loaded too, so any other can be tried without changing the project
 - `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
   API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `flux_dlss`, `alone`, `rain`, `switching`
-  (settings changed with both playing), `room` (a dark room, still and after turning) and `trees`, `trees_dlss` (leaves). `NOISE` comes with a map of where the
+  (settings changed with both playing), `room` (a dark room, still and after turning) `trees`, `trees_dlss` (leaves)
+  and `overlay` (the depth other mods draw against, to compare two versions bit by bit). `NOISE` comes with a map of where the
   picture trembles, `noise-*.png`. Leave the graphics card alone while it plays, or the numbers are worth nothing
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`

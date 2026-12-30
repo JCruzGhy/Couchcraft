@@ -32,6 +32,7 @@ final class RadianteSuite extends Suite {
 		this.parts.put("rain", new Rain());
 		this.parts.put("switching", new Switching());
 		this.parts.put("room", new Room());
+		this.parts.put("overlay", new Overlay());
 		this.parts.put("trees", new Trees(Tracer.FLUX));
 		this.parts.put("trees_dlss", new Trees(Tracer.FLUX_DLSS));
 	}
@@ -167,6 +168,34 @@ final class RadianteSuite extends Suite {
 		}
 	}
 
+	/**
+	 * How far everything is, for what other mods draw in the world: it has to stay behind the walls of the traced one. In a box always at the
+	 * same height and place, so the numbers of two games can be compared to the last bit.
+	 */
+	private static final class Overlay extends Steps {
+		@Override
+		void write() {
+			this.at(100L, "draw with Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.at(500L, "a closed box, with a wall and a gap in it", () -> {
+				inOverworld("fill -20 199 -20 20 210 20 smooth_stone");
+				inOverworld("fill -19 200 -19 19 209 19 air");
+				inOverworld("fill -3 200 -6 9 203 -6 stone_bricks");
+				inOverworld("fill 2 200 -6 3 202 -6 air");
+				inOverworld("tp " + Players.name(0) + " 0.5 200 -15.5 0 10");
+				inOverworld("tp " + Players.name(1) + " 7.5 200 -15.5 0 10");
+			});
+			this.at(500L, "wait for the shaders", () -> Harness.holdUntil("overlay drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(Tracer.FLUX)));
+			this.at(LOADING_MILLIS, "how far everything is", () -> Depth.request("overlay"));
+			this.capture(SETTLING_MILLIS, "overlay");
+		}
+
+		private static void inOverworld(final String command) {
+			Harness.command("execute in minecraft:overworld run " + command);
+		}
+	}
+
 	/** Leaves that sway, near and far: over the trees, and in their shade with bright ground beyond. Always the same two places. */
 	private static final class Trees extends Steps {
 		private static final String OVER_THEM = "6.5 82 8.5";
@@ -234,7 +263,11 @@ final class RadianteSuite extends Suite {
 			this.at(100L, "P2 drops it", () -> Harness.command("clear " + Players.name(1)));
 
 			this.at(100L, "P2 far away", () -> toTheFloor(1, FAR));
-			this.at(3_000L, "a floor there too", () -> Arena.fill(FAR - 22, -2, -22, FAR + 22, -1, 22, "smooth_stone"));
+			// The arena is not at the same height in every world, and this was a cave in one and a forest in another.
+			this.at(3_000L, "a floor there too, with nothing on it", () -> {
+				Arena.fill(FAR - 22, 0, -22, FAR + 22, 24, 22, "air");
+				Arena.fill(FAR - 22, -2, -22, FAR + 22, -1, 22, "smooth_stone");
+			});
 			this.still("2p-apart");
 			this.frameRate("2p-apart");
 			this.at(100L, "P2 to the Nether", () -> {
