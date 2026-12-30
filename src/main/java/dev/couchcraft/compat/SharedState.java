@@ -1,0 +1,82 @@
+package dev.couchcraft.compat;
+
+import com.mojang.logging.LogUtils;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+
+/** What each mod keeps once for the whole game, and here every player needs their own. */
+final class SharedState {
+	private static final Logger LOGGER = LogUtils.getLogger();
+
+	static final List<Mod> MODS = List.of(
+		// Whether to draw the crosshair, and which one. Without this, everybody's was that of whoever ticked last.
+		new Mod("dynamiccrosshair", statics -> statics
+			.copied("mod.crend.dynamiccrosshair.component.CrosshairHandler", "activeCrosshair")
+			.fresh("mod.crend.dynamiccrosshair.component.CrosshairHandler", "shouldShowCrosshair", () -> true)
+			.empty("mod.crend.dynamiccrosshair.component.CrosshairHandler", "forceShowCrosshair", "crosshairVisibleFor", "state")),
+		// The camera somebody is looking through, and what it does to what they see.
+		new Mod("exposure", statics -> statics
+			.empty("io.github.mortuusars.exposure.client.camera.CameraClient", "activeViewfinder")
+			.empty("io.github.mortuusars.exposure.client.render.FovModifier", "restoringAnimation")
+			.fresh("io.github.mortuusars.exposure.client.render.FovModifier", "lastFov", () -> -1.0)
+			.fresh("io.github.mortuusars.exposure.client.render.FovModifier", "overrideFov", () -> -1.0)
+			.empty("io.github.mortuusars.exposure.client.render.GammaModifier", "offset")
+			.empty("io.github.mortuusars.exposure.client.util.Shader", "suppressViewfinder")
+			.empty("io.github.mortuusars.exposure.client.capture.CaptureShader", "shader")),
+		// The ship under their feet, the cannon they aim, the periscope they look through and how far their camera is.
+		new Mod("magicdrive", statics -> statics
+			.fresh("net.sailsandblimps.mod.client.ClientZoomState", "multiplier", () -> 1.0F)
+			.fresh("net.sailsandblimps.mod.client.DeckAttachment", "seedShipId", () -> -1)
+			.empty("net.sailsandblimps.mod.client.DeckAttachment", "seedLocal", "seedHold", "seedTicks", "seedFlips", "ship", "pose", "ticksSinceContact",
+				"lastSentLocal", "ticksSinceSend")
+			.empty("net.sailsandblimps.mod.client.CannonAim", "active", "waitForRelease", "shipId", "pos", "held", "sinceSend", "sentYaw", "straighten",
+				"straightenIn")
+			.fresh("net.sailsandblimps.mod.client.PeriscopeView", "shipId", () -> -1)
+			.fresh("net.sailsandblimps.mod.client.PeriscopeView", "headDy", () -> 1)
+			.fresh("net.sailsandblimps.mod.client.PeriscopeView", "sentYaw", () -> Float.NaN)
+			.empty("net.sailsandblimps.mod.client.PeriscopeView", "active", "lower", "ticksSinceSend")),
+		// The waterfalls around them, which it forgets when the dimension changes. In two dimensions at once, that was every tick.
+		new Mod("particular", statics -> statics
+			.empty("com.leclowndu93150.particular.CommonClass", "currentDimension")
+			.fresh("com.leclowndu93150.particular.CommonClass", "cascades", ConcurrentHashMap::new)
+			.empty("com.leclowndu93150.particular.FabricClientEvents", "cascadeCleanupTicks")),
+		new Mod("create", CreateState::addTo)
+	);
+
+	private SharedState() {
+	}
+
+	@FunctionalInterface
+	interface Fields {
+		PlayerStatics addTo(PlayerStatics statics) throws ReflectiveOperationException;
+	}
+
+	record Mod(String id, Fields fields) {
+		boolean isInstalled() {
+			return FabricLoader.getInstance().isModLoaded(this.id);
+		}
+
+		/** Fails if the mod no longer has the fields this needs. */
+		PlayerStatics statics() throws ReflectiveOperationException {
+			return this.fields.addTo(new PlayerStatics());
+		}
+
+		@Override
+		public String toString() {
+			return this.id;
+		}
+	}
+
+	static void register() {
+		MODS.stream().filter(Mod::isInstalled).forEach(mod -> {
+			try {
+				Compat.register(mod.statics());
+				LOGGER.info("[Couchcraft] {} found: every player gets their own state in it", mod);
+			} catch (ReflectiveOperationException | RuntimeException e) {
+				LOGGER.error("[Couchcraft] {} found, but its state could not be reached: the players will share it", mod, e);
+			}
+		});
+	}
+}

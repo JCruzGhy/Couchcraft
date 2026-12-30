@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.exposure.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ExposureClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

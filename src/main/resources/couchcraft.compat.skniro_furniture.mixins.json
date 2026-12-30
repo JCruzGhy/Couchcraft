@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.skniro_furniture.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BookDeskBlockEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

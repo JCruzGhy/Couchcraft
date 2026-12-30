@@ -1,7 +1,6 @@
 package dev.couchcraft.compat;
 
 import dev.couchcraft.compat.distanthorizons.DistantHorizonsCompat;
-import dev.couchcraft.compat.dynamiccrosshair.DynamicCrosshairCompat;
 import dev.couchcraft.compat.iris.IrisCompat;
 import dev.couchcraft.compat.radiante.RadianteCompat;
 import dev.couchcraft.context.PlayerContext;
@@ -25,10 +24,6 @@ public final class Compat {
 			IrisCompat.register();
 		}
 
-		if (FabricLoader.getInstance().isModLoaded("dynamiccrosshair")) {
-			DynamicCrosshairCompat.register();
-		}
-
 		if (FabricLoader.getInstance().isModLoaded("distanthorizons")) {
 			DistantHorizonsCompat.register();
 		}
@@ -36,6 +31,8 @@ public final class Compat {
 		if (FabricLoader.getInstance().isModLoaded("radiante")) {
 			RadianteCompat.register();
 		}
+
+		SharedState.register();
 	}
 
 	/** The one everybody sees the world with, if any. */
