@@ -11,7 +11,7 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 | Irse sin cerrar el mundo | Si P1 guarda y sale con alguien más dentro, puede irse solo. El otro pasa a su sitio, con toda la ventana, su mando y su montura, en medio segundo. | `profiles`, con dos y con tres jugadores, y con todos los mods adaptados |
 | Cerrar Minecraft desde la pausa | Guarda y cierra el juego, sin pasar por el menú principal. | `profiles` acaba así |
 | El color va con el perfil | Hay ocho. Dos jugadores nunca llevan el mismo: el segundo recibe uno libre mientras tanto. | [PlayerColorTest](../src/test/java/dev/couchcraft/profile/PlayerColorTest.java) y capturas de `profiles` |
-| La cuenta es un perfil | Se crea solo. La primera vez que se juega con ella y un mando, también sale el dibujo de los botones. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) |
+| La cuenta es un perfil | Se crea solo. A ella no le sale el dibujo de los botones la primera vez, como hasta ahora. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) |
 | Lo que dejan los que se van | Cada invitado que salía dejaba en memoria lo que otros mods guardaban para él, como su minimapa. Ahora se libera. | `profiles` y `session` con todos los mods |
 | Medir siempre lo mismo | La partida `performance` mide a dos jugadores entre criaturas y volando sobre terreno nuevo. | [Resultados](PORTING-26.4.1.md#the-slowest-frames) |
 | Menos trabajo en cada fotograma | Copiar las teclas entre jugadores y buscar el perfil de cada skin ya no recorren mapas ni listas de más. | [KeyStateTest](../src/test/java/dev/couchcraft/context/KeyStateTest.java). **Sin jugar ni medir todavía** |

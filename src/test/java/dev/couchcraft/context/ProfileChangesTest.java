@@ -114,6 +114,14 @@ class ProfileChangesTest {
 	}
 
 	@Test
+	void onlyWhoeverPlaysWithANewProfileIsShownTheController(@TempDir final Path directory) {
+		Profiles profiles = new Profiles(directory.resolve("profiles.json"), HOST);
+
+		assertTrue(profiles.account().knowsController());
+		assertFalse(profiles.create("Steve").knowsController());
+	}
+
+	@Test
 	void nobodyElseCanBeCalledLikeTheAccount(@TempDir final Path directory) {
 		assertNull(new Profiles(directory.resolve("profiles.json"), HOST).create("host"));
 	}
