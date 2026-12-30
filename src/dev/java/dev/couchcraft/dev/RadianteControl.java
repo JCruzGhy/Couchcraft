@@ -37,7 +37,19 @@ final class RadianteControl {
 		return (boolean)call(PIPELINE, "usesFlux") == tracer.flux
 			&& !(boolean)call(CLIENT + "gui.PipelineCompile", "running")
 			&& (boolean)call(CLIENT + "render.RadianteRenderer", "isRayTracingEnabled")
-			&& (boolean)call(CLIENT + "render.ChunkManager", "hasBuiltEverything");
+			&& hasBuiltEverything();
+	}
+
+	/** The original has one terrain for everyone, ours one for each view. */
+	private static boolean hasBuiltEverything() {
+		String terrain = CLIENT + "render.ChunkManager";
+		try {
+			Class<?> type = Class.forName(terrain);
+			boolean ours = Arrays.stream(type.getMethods()).anyMatch(method -> method.getName().equals("here"));
+			return (boolean)type.getMethod("hasBuiltEverything").invoke(ours ? call(terrain, "here") : null);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Radiante has changed", e);
+		}
 	}
 
 	private static Object call(final String type, final String name, final Object... arguments) {
