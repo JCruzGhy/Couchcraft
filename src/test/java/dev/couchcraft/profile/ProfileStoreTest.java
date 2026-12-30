@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.players.NameAndId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -110,6 +111,20 @@ class ProfileStoreTest {
 		assertNull(ProfileStore.read(this.file));
 		assertEquals(truncated, Files.readString(this.file));
 		assertEquals(truncated, Files.readString(this.backup));
+	}
+
+	@Test
+	void theAccountIsKeptApartSoAProfileCanHaveItsName() {
+		Profile account = Profile.ofAccount(new NameAndId(BEN, "Ana"));
+		account.lastDevice = "pad-1";
+		ProfileStore.write(this.file, List.of(account, new Profile(ANA, "Ana")));
+
+		List<Profile> read = ProfileStore.read(this.file);
+
+		assertEquals(List.of(ANA, BEN), read.stream().map(Profile::id).toList());
+		assertFalse(read.getFirst().isAccount());
+		assertTrue(read.getLast().isAccount());
+		assertEquals("pad-1", read.getLast().lastDevice());
 	}
 
 	@Test

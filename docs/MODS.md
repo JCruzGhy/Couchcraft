@@ -1,7 +1,7 @@
 # Mods probados con Couchcraft
 
-Minecraft 26.4.1, Fabric, 29 de diciembre de 2026. Windows 11, RTX 5080, Vulkan y dos jugadores con mandos virtuales. **Falta jugarlos con
-mandos de verdad**, una tarde entera.
+Minecraft 26.4.1, Fabric, 29 de diciembre de 2026. Windows 11, RTX 5080, Vulkan y dos jugadores con mandos virtuales. Con mandos de
+verdad, [falta](ESTADO.md#estable--falta-probarla-en-el-salón).
 
 Las versiones exactas están en [config/mods](../config/mods). Se pueden tener todos a la vez, y ninguno es obligatorio.
 
@@ -46,6 +46,13 @@ y dos separados, los dos a la vez en 50. Después queda guardado.
 Es con diferencia el que más pesa: jugando solo, de 600 FPS a 206, y con cuatro jugadores, de 250 a 88. Con dos, y con todos los mods gráficos, 221,
 todo a 1600 × 900. El arreglo no añade coste. Si a 4K se queda corto, es el primero que conviene quitar.
 
+## Radiante, en lugar de Sodium e Iris
+
+**Todavía no sirve para dos jugadores.** Probada la 1.4.0 el 29 de diciembre de 2026, a 2560 × 1440. Carga y se juega, pero va a unos 25 FPS y,
+si os separáis, se mezclan los mundos. Con su modo normal hay además mucho ruido; con el nuevo, Flux, casi nada.
+
+Lo medido y lo que falta por hacer, en [RADIANTE.md](RADIANTE.md). Sustituye a Sodium, Iris y los shaders: no puede estar en la misma instancia.
+
 ## Mapas, inventario y otros
 
 P2 ha pulsado todas las teclas de estos mods desde la rueda, sin cierres y sin que a P1 se le abriera nada. Algunas cambian algo para todos,
@@ -76,8 +83,6 @@ Mirado en Modrinth el 29 de diciembre de 2026.
 | Let's Do Vinery | 1.21.1 | Kaleidoscope Tavern |
 | Better Combat · Epic Fight | 26.3 · 1.21.1, sin Fabric | Weapons Expanded |
 | ReplayMod · Figura | 26.3 · 1.21.4 | Custom Player Models, para los modelos |
-
-The Twilight Forest Re26 sí está, pero no se ha probado: la lista de partida ya recomendaba dejarlo fuera del mundo principal.
 
 ## Probar otro mod
 

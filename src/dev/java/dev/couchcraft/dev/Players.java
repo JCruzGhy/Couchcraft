@@ -77,8 +77,14 @@ final class Players {
 		return profile;
 	}
 
+	/** Everyone but the Minecraft account, which P1 plays with. */
+	static List<Profile> guestProfiles(final Profiles profiles) {
+		return profiles.all().stream().filter(profile -> !profile.isAccount()).toList();
+	}
+
+	/** As many as that for the guests. */
 	static void ensureProfiles(final Profiles profiles, final int count) {
-		for (int i = profiles.all().size(); i < count; i++) {
+		for (int i = guestProfiles(profiles).size(); i < count; i++) {
 			createProfile(profiles);
 		}
 	}
@@ -88,7 +94,7 @@ final class Players {
 		addGuest(free != null ? free : createProfile(Profiles.get()));
 	}
 
-	private static void addGuest(final Profile profile) {
+	static void addGuest(final Profile profile) {
 		Profiles.get().markKnowsController(profile);
 		Guests.requestAdd(profile);
 	}
@@ -96,7 +102,7 @@ final class Players {
 	/** All of them in the same frame, each with a profile of their own. */
 	static void addGuests(final int count) {
 		ensureProfiles(Profiles.get(), count);
-		Profiles.get().all().stream().limit(count).forEach(Players::addGuest);
+		guestProfiles(Profiles.get()).stream().limit(count).forEach(Players::addGuest);
 	}
 
 	/** So the picture of the controller doesn't come up in the scripts that aren't about it. */

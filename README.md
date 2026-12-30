@@ -35,7 +35,7 @@ You can open the world to LAN. Local guests cannot join an online server with th
 2. [Build Couchcraft](#build-from-source) and put the mod JAR from `build/libs/` in that instance's `mods` folder.
 3. Start the Fabric instance and connect a controller. Minecraft includes SDL3. Fabric API is optional.
 
-This version is in beta. See the [test results and remaining checks](docs/ESTADO.md) for details in Spanish.
+This version is in beta. [What is left to do](docs/ESTADO.md) is written in Spanish.
 
 ## Play
 
@@ -129,7 +129,19 @@ Profiles live in `config/couchcraft-profiles.json`. If that file ever has someth
 read are kept and the original is copied to `couchcraft-profiles.broken.json`. If an existing file cannot be read,
 Couchcraft tries `couchcraft-profiles.backup.json`, then `couchcraft-profiles.previous.json`. The latter keeps the
 profile list before the last create, rename or delete. A failed save shows an in-game warning and leaves the previous
-values in place. The host plays as their own Minecraft account.
+values in place.
+
+### A world that belongs to several people
+
+The Minecraft account is a profile too, and by default it is who opens the worlds. If several people share the computer, a setting makes
+Couchcraft ask *Who is going to play?* before a world loads, with a card for each profile: anyone can open it, alone or not, and go
+on with their own things. It can also open them always as the same profile, for someone who plays on an account that isn't theirs.
+
+- A world can be marked to always ask, whatever the setting says. The mark is in the world's folder, and worlds made while the setting asks have it.
+- The account stays the owner of the world, so it can still be opened without Couchcraft.
+- When P1 saves and quits with somebody else playing, they can leave alone: the other player takes P1's place after a few seconds of
+  loading, with everything they had and whatever they were riding.
+- P1 can also save and close Minecraft in one go, from the same menu.
 
 ### House rules
 
@@ -138,7 +150,7 @@ values in place. The host plays as their own Minecraft account.
 - **Every sound once.** Each player's copy of the world hears the same sounds, so Couchcraft drops the duplicates and
   plays each sound from the nearest player's point of view.
 - **Leaving is personal.** When a guest picks *Save and Quit*, gets kicked, or holds BACK + START, only that guest
-  leaves. When the host quits, everyone's progress is saved.
+  leaves. When P1 quits, they choose whether to leave alone or to close the world for everyone.
 - **The ending is for everyone.** When one player leaves the End after the dragon, every couch player who is there gets the
   credits too. Each one can hold A to go faster or close them with B, and stays where they were.
 - **Guests share the cheats.** If the world has cheats on, guests can use commands too.
@@ -175,7 +187,7 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 </p>
 
 - **Profiles.** Every saved profile, who's playing on it right now, *Rename* (and delete), and *New profile*.
-- **Players.** Every player with their colour and what they play with. Pick a controller for any player; if
+- **Players.** Every player with their colour, which goes with their profile and can be changed, and what they play with. Pick a controller for any player; if
   another player holds it, the two swap. P1's *Keyboard only* means no controller. **Screen** chooses which part of
   the window a player gets (Top left, Bottom, ...); whoever had it moves to the old spot. Add or remove players here.
 - **Controllers.** Every connected controller, numbered, with its owner and, if it tells, its battery. A light next to it
@@ -183,9 +195,9 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
   which one is which.
 - **Controls.** Every player has their own: turn and up/down speed, invert look, swapped sticks, stick deadzone, menu
   cursor speed, vibration, aim assist, crafting from a list, whether the screen says what the buttons do, and which button does what.
-  Guests can also have their own auto-jump and field of view. Choosing
-  a button that is taken swaps the two actions, and START always pauses. A guest's are saved in their profile, which uses P1's until they change something.
-- **Settings for everyone.** Choose the layouts for two and three players, enable travel between players, show the
+  Every profile can also have its own auto-jump and field of view. Choosing
+  a button that is taken swaps the two actions, and START always pauses. They are saved in the profile, which uses the Minecraft account's until they change something.
+- **Settings for everyone.** Choose who opens the worlds, the layouts for two and three players, enable travel between players, show the
   join hint and decide whether controllers work in the background. **Copy report** copies the versions, the graphics card, the controllers and the mods, to paste where you explain a problem. It
   doesn't say who plays.
 
@@ -202,11 +214,13 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `twoPlayerLayout` | `STACKED` | `STACKED` (P1 on top) or `SIDE_BY_SIDE` |
 | `threePlayerLayout` | `WIDE_TOP` | Where the wide view goes: `WIDE_TOP`, `WIDE_BOTTOM`, `WIDE_LEFT` or `WIDE_RIGHT` |
 | `canGoToPlayers` | `true` | *Go to…* in the pause menu |
+| `askWhoPlays` | `false` | Ask who P1 is each time a world opens |
+| `whoPlays` | | The ID of the profile that opens the worlds when nobody asks. Without it, the Minecraft account |
 | `guestNames` | `Player2..4` | Only used once, to create the first profiles. Manage profiles in the settings screen. |
 | `guestsInheritCheats` | `true` | Guests may use commands when the world allows them |
 | `showJoinHint` | `true` | "START to join" hint while a controller is free |
 | `padsInBackground` | `true` | Controllers work while another window has the focus |
-| `controls` | | P1's controls, with the keys below. A profile that has its own keeps them in `couchcraft-profiles.json` |
+| `controls` | | The Minecraft account's controls, with the keys below. A profile that has its own keeps them in `couchcraft-profiles.json` |
 
 | Key in `controls` | Default | Meaning |
 | --- | --- | --- |
@@ -269,42 +283,12 @@ To run a development client:
 ```sh
 ./gradlew runClient                  # dev client with the mod
 ./gradlew runClient -PcouchGuests=1  # adds one guest once you're in a world
-./gradlew runClient -PcouchDev=Test  # automated test session (see below)
+./gradlew runClient -PcouchDev=Test  # a test session that plays by itself, with virtual controllers
 ```
 
-Automated runs have their own game directory, `run/automated/`, with separate worlds, profiles, options and mods.
-Use a fresh world name for each type of script. The session can only reopen a marked session world. The gameplay and
-shader suites share marked arena worlds. Use `-PcouchWorld` and `-PcouchGuests` only for manual runs.
-
-`-PcouchDev=<world>` creates or reopens that test world, plugs in virtual SDL controllers and plays a scripted session:
-joining, walking, looking, menus, two-, three- and four-player layouts, losing a controller, death, the Nether, resizing and leaving. It writes captures to
-`run/automated/couchcraft-dev/`, then closes the game; the command fails if a check did.
-
-The controller scripts use virtual SDL devices and navigate with the D-pad or stick. Physical controllers can stay connected.
-Add `-PcouchSuite=controllers` for a short one about choosing a profile, writing in the chat and on a sign, and everyone's
-controls, `-PcouchSuite=menus` for inventories, the recipe book, anvils, books and searches, `-PcouchSuite=return` for quitting,
-continuing from the title screen and P1 on controllers, `-PcouchSuite=crafting` for the crafting list, and `-PcouchSuite=together` for
-skins, vibration, layouts and going to each other.
-
-Add `-PcouchSuite=gameplay` for a four-player script in a fixed-seed world. It covers an arena of block entities, fluids,
-portals and mobs, status effects and screen overlays, spectating mobs, block interactions on a controller, the Nether and
-the End (dragon fight and credits), graphics settings changes and a stress pass. To play only some parts, name them:
-`-PcouchParts=screens,views,blocks,dimensions,options,stress,leaving`. The dragon dies once per world, so `dimensions`
-needs a new one each time.
-
-`-PcouchSuite=mods` has two players try whatever mods are installed. `-PwithMods=content` downloads those of `config/mods/content.txt`, and
-`graphics` and `extras` are the other lists.
-
-`-PcouchSuite=shaders` cycles through every shader pack in `run/automated/shaderpacks/`. `-PwithSodium` puts Sodium on the dev
-client, and `-PwithIris` puts Sodium and Iris on it.
-
-The arena suites only open worlds created for these tests. The scripts log their
-checks as `CHECK PASS`/`CHECK FAIL`, frame-time samples as `PERF`, and end with a summary of what failed. Leaving the
-test world ends the script.
-
-Run `./gradlew matrix` to play the compatibility matrix, two games at a time. Use `-Ponly=controllers,crafting` to
-select rounds by name. Results, logs and screenshots go to `run/matrix/<date>/`. The [development guide](CLAUDE.md)
-lists the other scripts and their requirements.
+The scripts play in `run/automated/`, with worlds, profiles and options of their own, never in yours. They leave their captures in
+`run/automated/couchcraft-dev/`, and the command fails if a check did. There are more scripts, for menus, mods, shaders or whole
+combinations of them: the [development guide](CLAUDE.md) lists them all.
 
 The code is in four source sets: `src/main` is the mod, `src/dev` plays the scripts, `src/test` has the tests and `src/tools` what the
 build runs. Only the first one ends up in the jar.

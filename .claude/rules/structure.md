@@ -11,7 +11,8 @@
 
 ## Packages of the mod (`dev.couchcraft`)
 
-- `context`: the players. `Couch` (whose state is live), `Guests` (joining and leaving), `PadOwners` (who plays with each controller),
+- `context`: the players. `Couch` (whose state is live), `Guests` (joining and leaving), `HostSeat` (who has P1's place),
+  `HostRelay` (P1 leaves and a guest takes it), `PadOwners` (who plays with each controller),
   `ScreenLayout` (who has each part of the window), `PlayerContext` (everything one player owns)
 - `input`: controllers. `Gamepad` reads one, `WorldControls` and `MenuControls` turn it into actions
 - `gui`: screens, notices and `Translations`. `render`: joining the views, and the overlay. `sound`: one pair of speakers for everyone
@@ -21,6 +22,7 @@
 
 ## Rules of the architecture
 
+- P1 is a place, not a person: any profile can have it, and the Minecraft account is one of them.
 - At rest, the live state is P1's and there is no virtual window, which is exactly vanilla. Anything done as another player goes
   inside `try (Couch.Scope ignored = Couch.enter(player))`, or `Couch.forEachPlayer`, `forEachGuest` or `asPrimary`.
 - Joining and leaving wait for the next frame through the queue in `Guests`. Never remove a player in the middle of a scope.

@@ -2,44 +2,62 @@ package dev.couchcraft.context;
 
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import dev.couchcraft.mixin.access.ToggleKeyMappingAccessor;
-import java.util.IdentityHashMap;
-import java.util.Map;
+import java.util.Collection;
+import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.ToggleKeyMapping;
 
 /**
  * One player's copy of every key binding's live state. {@code KeyMapping} keeps that state in static-reachable
- * instances, so it is saved and restored whenever the active player changes.
+ * instances, so it is saved and restored whenever the active player changes, which is many times in each frame.
  */
 public final class KeyState {
-	private static final int DOWN = 1;
-	private static final int RELEASED_BY_SCREEN = 2;
-
-	private final Map<KeyMapping, int[]> states = new IdentityHashMap<>();
+	private List<Key> keys = List.of();
 
 	public void saveFromLive() {
-		for (KeyMapping mapping : KeyMappingAccessor.couchcraft$all().values()) {
-			KeyMappingAccessor access = (KeyMappingAccessor)mapping;
-			int flags = access.couchcraft$isDownRaw() ? DOWN : 0;
-			if (mapping instanceof ToggleKeyMapping && ((ToggleKeyMappingAccessor)mapping).couchcraft$releasedByScreen()) {
-				flags |= RELEASED_BY_SCREEN;
-			}
-
-			int[] state = this.states.computeIfAbsent(mapping, k -> new int[2]);
-			state[0] = flags;
-			state[1] = access.couchcraft$clickCount();
-		}
+		this.addMissing();
+		this.keys.forEach(Key::saveFromLive);
 	}
 
 	public void loadIntoLive() {
-		for (KeyMapping mapping : KeyMappingAccessor.couchcraft$all().values()) {
-			KeyMappingAccessor access = (KeyMappingAccessor)mapping;
-			int[] state = this.states.get(mapping);
-			int flags = state == null ? 0 : state[0];
-			access.couchcraft$setDownRaw((flags & DOWN) != 0);
-			access.couchcraft$setClickCount(state == null ? 0 : state[1]);
-			if (mapping instanceof ToggleKeyMapping) {
-				((ToggleKeyMappingAccessor)mapping).couchcraft$setReleasedByScreen((flags & RELEASED_BY_SCREEN) != 0);
+		this.addMissing();
+		this.keys.forEach(Key::loadIntoLive);
+	}
+
+	/** All of them the first time. Later only if a mod adds one while the game runs. */
+	private void addMissing() {
+		Collection<KeyMapping> all = KeyMappingAccessor.couchcraft$all().values();
+		if (this.keys.size() != all.size()) {
+			this.keys = all.stream().map(Key::new).toList();
+		}
+	}
+
+	/** Not pressed until something else is saved. */
+	private static final class Key {
+		private final KeyMapping mapping;
+		private boolean down;
+		private int clicks;
+		private boolean releasedByScreen;
+
+		private Key(final KeyMapping mapping) {
+			this.mapping = mapping;
+		}
+
+		private void saveFromLive() {
+			KeyMappingAccessor access = (KeyMappingAccessor)this.mapping;
+			this.down = access.couchcraft$isDownRaw();
+			this.clicks = access.couchcraft$clickCount();
+			if (this.mapping instanceof ToggleKeyMapping) {
+				this.releasedByScreen = ((ToggleKeyMappingAccessor)this.mapping).couchcraft$releasedByScreen();
+			}
+		}
+
+		private void loadIntoLive() {
+			KeyMappingAccessor access = (KeyMappingAccessor)this.mapping;
+			access.couchcraft$setDownRaw(this.down);
+			access.couchcraft$setClickCount(this.clicks);
+			if (this.mapping instanceof ToggleKeyMapping) {
+				((ToggleKeyMappingAccessor)this.mapping).couchcraft$setReleasedByScreen(this.releasedByScreen);
 			}
 		}
 	}

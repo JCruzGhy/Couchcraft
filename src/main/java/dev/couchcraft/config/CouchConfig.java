@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 import org.jspecify.annotations.Nullable;
@@ -31,8 +32,12 @@ public final class CouchConfig {
 	public String[] guestNames = {"Player2", "Player3", "Player4"};
 	/** When the world has cheats enabled, guests may use commands too. */
 	public boolean guestsInheritCheats = true;
-	/** P1's, and those of the profiles that have none of their own. */
+	/** Those of the Minecraft account, and of the profiles that have none of their own. */
 	public ControlSettings controls = new ControlSettings();
+	/** Whether to choose who P1 is each time a world opens. Some worlds ask by themselves, see {@link SharedWorld}. */
+	public boolean askWhoPlays;
+	/** The ID of the profile that opens the worlds that don't ask. Null for the Minecraft account. */
+	public @Nullable UUID whoPlays;
 	public boolean showJoinHint = true;
 	/** Couch players are often looking at a TV while the window has focus elsewhere. */
 	public boolean padsInBackground = true;
@@ -106,6 +111,8 @@ public final class CouchConfig {
 		this.canGoToPlayers = saved.canGoToPlayers;
 		this.guestNames = saved.guestNames;
 		this.guestsInheritCheats = saved.guestsInheritCheats;
+		this.askWhoPlays = saved.askWhoPlays;
+		this.whoPlays = saved.whoPlays;
 		this.controls = saved.controls;
 		this.showJoinHint = saved.showJoinHint;
 		this.padsInBackground = saved.padsInBackground;

@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.StringUtil;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -73,9 +74,11 @@ final class ProfileStore {
 		}
 
 		List<Profile> profiles = new ArrayList<>();
+		JsonObject root;
 		boolean complete = true;
 		try (Reader reader = Files.newBufferedReader(path)) {
-			for (JsonElement element : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("profiles")) {
+			root = JsonParser.parseReader(reader).getAsJsonObject();
+			for (JsonElement element : root.getAsJsonArray("profiles")) {
 				complete &= addIfValid(profiles, element);
 			}
 		} catch (IOException | RuntimeException e) {
@@ -91,12 +94,28 @@ final class ProfileStore {
 			}
 		}
 
+		if (root.has("account")) {
+			addAccount(profiles, root.get("account"));
+		}
+
 		return profiles;
+	}
+
+	/** It is apart because a profile can have its name, and because an earlier version would take it for one more profile. */
+	private static void addAccount(final List<Profile> profiles, final JsonElement element) {
+		try {
+			JsonObject json = element.getAsJsonObject();
+			profiles.add(withSettings(Profile.ofAccount(identity(json)), json));
+		} catch (RuntimeException e) {
+			LOGGER.warn("[Couchcraft] Could not read what was saved for the Minecraft account: {}", element, e);
+		}
 	}
 
 	private static boolean addIfValid(final List<Profile> profiles, final JsonElement element) {
 		try {
-			Profile profile = fromJson(element.getAsJsonObject());
+			JsonObject json = element.getAsJsonObject();
+			NameAndId identity = identity(json);
+			Profile profile = withSettings(new Profile(identity.id(), identity.name()), json);
 			if (StringUtil.isValidPlayerName(profile.name) && !profile.name.isBlank() && isNew(profiles, profile)) {
 				profiles.add(profile);
 				return true;
@@ -132,18 +151,29 @@ final class ProfileStore {
 
 	static boolean write(final Path path, final List<Profile> profiles) {
 		JsonArray array = new JsonArray();
-		profiles.forEach(profile -> array.add(toJson(profile)));
 		JsonObject root = new JsonObject();
 		root.add("profiles", array);
+		for (Profile profile : profiles) {
+			if (profile.isAccount()) {
+				root.add("account", toJson(profile));
+			} else {
+				array.add(toJson(profile));
+			}
+		}
+
 		return ConfigFiles.write(path, root);
 	}
 
-	private static Profile fromJson(final JsonObject json) {
-		Profile profile = new Profile(UUID.fromString(json.get("id").getAsString()), json.get("name").getAsString());
+	private static NameAndId identity(final JsonObject json) {
+		return new NameAndId(UUID.fromString(json.get("id").getAsString()), json.get("name").getAsString());
+	}
+
+	private static Profile withSettings(final Profile profile, final JsonObject json) {
 		profile.lastDevice = json.has("lastDevice") ? json.get("lastDevice").getAsString() : null;
 		profile.lastPlayed = json.has("lastPlayed") ? json.get("lastPlayed").getAsLong() : 0L;
 		profile.controls = json.has("controls") ? controlsFromJson(json.get("controls")) : null;
 		profile.skin = json.has("skin") ? json.get("skin").getAsString() : null;
+		profile.color = json.has("color") ? ConfigFiles.GSON.fromJson(json.get("color"), PlayerColor.class) : null;
 		profile.knowsController = json.has("knowsController") && json.get("knowsController").getAsBoolean();
 		return profile;
 	}
@@ -158,7 +188,7 @@ final class ProfileStore {
 
 			return controls;
 		} catch (RuntimeException e) {
-			LOGGER.warn("[Couchcraft] Could not read the controls of a profile, using P1's: {}", json, e);
+			LOGGER.warn("[Couchcraft] Could not read the controls of a profile, using the account's: {}", json, e);
 			return null;
 		}
 	}
@@ -168,6 +198,7 @@ final class ProfileStore {
 		json.addProperty("id", profile.id.toString());
 		json.addProperty("name", profile.name);
 		json.addProperty("knowsController", profile.knowsController);
+		json.add("color", ConfigFiles.GSON.toJsonTree(profile.color));
 		if (profile.skin != null) {
 			json.addProperty("skin", profile.skin);
 		}

@@ -1,21 +1,27 @@
 package dev.couchcraft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.HostRelay;
+import dev.couchcraft.context.HostSeat;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.gui.LeaveWorldScreen;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.render.Compositor;
 import dev.couchcraft.sound.CreditsMusic;
 import dev.couchcraft.sound.SoundRouter;
+import java.util.UUID;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyboardHandler;
@@ -33,6 +39,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.sounds.Music;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -54,6 +62,10 @@ public abstract class MinecraftMixin {
 	@Shadow
 	@Final
 	private Window window;
+
+	@Shadow
+	@Final
+	public Gui gui;
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void couchcraft$registerReloadListener(final GameConfig gameConfig, final CallbackInfo ci) {
@@ -238,6 +250,28 @@ public abstract class MinecraftMixin {
 		return !Couch.isSplit();
 	}
 
+	// ---------------------------------------------------------------- opening a world
+
+	@Inject(
+		method = "doWorldLoad",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;disconnectWithProgressScreen()V", shift = At.Shift.AFTER)
+	)
+	private void couchcraft$takeTheHostSeat(
+		final CallbackInfo ci, @Local(argsOnly = true) final LevelStorageSource.LevelStorageAccess world, @Local(argsOnly = true) final boolean isNew
+	) {
+		HostSeat.take((Minecraft)(Object)this, world.getLevelPath(LevelResource.ROOT), isNew);
+	}
+
+	@ModifyExpressionValue(method = "doWorldLoad", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/User;getName()Ljava/lang/String;"))
+	private String couchcraft$comeInWithTheirName(final String account) {
+		return Couch.ready() ? Couch.primary().name() : account;
+	}
+
+	@ModifyExpressionValue(method = "doWorldLoad", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/User;getProfileId()Ljava/util/UUID;"))
+	private UUID couchcraft$comeInWithTheirId(final UUID account) {
+		return Couch.ready() ? Couch.primary().profile().id() : account;
+	}
+
 	// ---------------------------------------------------------------- leaving
 
 	@Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("HEAD"), cancellable = true)
@@ -254,12 +288,24 @@ public abstract class MinecraftMixin {
 		}
 	}
 
+	@Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("TAIL"))
+	private void couchcraft$leaveTheHostSeat(final CallbackInfo ci) {
+		HostSeat.leave();
+	}
+
+	/** "Save and Quit" only takes a guest out, and P1 can leave without closing the world for the others. */
 	@Inject(method = "disconnectFromWorld", at = @At("HEAD"), cancellable = true)
-	private void couchcraft$guestSaveAndQuit(final Component message, final CallbackInfo ci) {
-		if (Couch.ready() && Couch.isGuestActive()) {
+	private void couchcraft$saveAndQuit(final Component message, final CallbackInfo ci) {
+		if (Couch.isGuestActive()) {
 			Guests.requestRemove(Couch.current());
 			ci.cancel();
+			return;
 		}
+
+		HostRelay.heir().ifPresent(heir -> {
+			this.gui.setScreen(new LeaveWorldScreen(heir));
+			ci.cancel();
+		});
 	}
 
 	@Inject(method = "resizeGui", at = @At("TAIL"))

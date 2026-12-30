@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.KeyboardShortcuts;
+import dev.couchcraft.profile.PlayerColor;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -46,11 +47,13 @@ public final class Couch {
 
 		Guests.processRequests();
 		Guests.update(minecraft);
+		HostRelay.update(minecraft);
 		Gamepads.poll(minecraft.isWindowActive() || CouchConfig.get().padsInBackground);
 		PadOwners.update(minecraft);
 		LostControllers.update(minecraft);
 		KeyboardShortcuts.poll(minecraft);
 		ScreenLayout.update(minecraft);
+		shareColors();
 		forEachPlayer(() -> current.controller.frame(minecraft));
 	}
 
@@ -77,6 +80,14 @@ public final class Couch {
 	static void remove(final PlayerContext guest) {
 		CONTEXTS.remove(guest);
 		ScreenLayout.share();
+	}
+
+	/** Every frame: who is here changes, and so does the color of a profile. */
+	private static void shareColors() {
+		List<PlayerColor> colors = PlayerColor.share(CONTEXTS.stream().map(player -> player.profile() == null ? null : player.profile().color()).toList());
+		for (int i = 0; i < colors.size(); i++) {
+			CONTEXTS.get(i).setColor(colors.get(i));
+		}
 	}
 
 	// ---------------------------------------------------------------- scopes

@@ -1,6 +1,7 @@
 package dev.couchcraft.input;
 
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.profile.PlayerColor;
 import java.nio.IntBuffer;
 import java.util.EnumSet;
 import java.util.Optional;
@@ -38,6 +39,8 @@ public final class Gamepad {
 	private boolean waitingToJoin;
 	private long identifyUntil;
 	private boolean ledLit;
+	/** What its light shows, or null while it is nobody's. */
+	private @Nullable PlayerColor lightColor;
 	private OptionalInt battery = OptionalInt.empty();
 
 	Gamepad(final int instanceId, final long handle, final String name) {
@@ -88,6 +91,10 @@ public final class Gamepad {
 
 		if (this.isActive()) {
 			this.lastActiveMillis = System.currentTimeMillis();
+		}
+
+		if (this.owner != null && this.owner.color() != this.lightColor && !this.isIdentifying()) {
+			this.applyOwnerLights();
 		}
 
 		this.updateIdentifyBlink();
@@ -160,15 +167,16 @@ public final class Gamepad {
 	}
 
 	private void applyOwnerLights() {
+		this.lightColor = this.owner == null ? null : this.owner.color();
 		if (!this.connected) {
 			return;
 		}
 
-		if (this.owner == null) {
+		if (this.lightColor == null) {
 			SDLGamepad.SDL_SetGamepadPlayerIndex(this.handle, -1);
 			SDLGamepad.SDL_SetGamepadLED(this.handle, (byte)0, (byte)0, (byte)0);
 		} else {
-			int color = this.owner.color();
+			int color = this.lightColor.argb();
 			SDLGamepad.SDL_SetGamepadPlayerIndex(this.handle, this.owner.slot);
 			SDLGamepad.SDL_SetGamepadLED(this.handle, (byte)(color >> 16 & 0xFF), (byte)(color >> 8 & 0xFF), (byte)(color & 0xFF));
 		}

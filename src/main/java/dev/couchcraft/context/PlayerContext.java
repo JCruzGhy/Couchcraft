@@ -9,17 +9,19 @@ import dev.couchcraft.mixin.access.CloudRendererInvoker;
 import dev.couchcraft.mixin.access.HudAccessor;
 import dev.couchcraft.mixin.access.MinecraftAccessor;
 import dev.couchcraft.mixin.access.ParticleEngineAccessor;
+import dev.couchcraft.profile.PlayerColor;
 import dev.couchcraft.profile.Profile;
+import dev.couchcraft.profile.Profiles;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
@@ -28,7 +30,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.extract.LevelExtractor;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -43,14 +44,11 @@ import org.jspecify.annotations.Nullable;
  * Slot 0 is the primary player and owns vanilla's original instances; guests get their own.
  */
 public final class PlayerContext {
-	private static final int[] COLORS = {0xFFFFC400, 0xFF2F5BFF, 0xFFE5372B, 0xFF16A05A};
-
 	public final int slot;
 	public final boolean primary;
 	private GuestStage stage;
-	private String name;
-	private UUID profileId;
 	private @Nullable Profile profile;
+	private PlayerColor color = PlayerColor.YELLOW;
 	private @Nullable Connection connection;
 
 	public final GameRenderer gameRenderer;
@@ -94,8 +92,6 @@ public final class PlayerContext {
 
 	PlayerContext(
 		final int slot,
-		final String name,
-		final UUID profileId,
 		final GameRenderer gameRenderer,
 		final LevelRenderer levelRenderer,
 		final LevelExtractor levelExtractor,
@@ -107,8 +103,6 @@ public final class PlayerContext {
 		this.screenOrder = slot;
 		this.primary = slot == 0;
 		this.stage = this.primary ? GuestStage.PLAYING : GuestStage.CHOOSING;
-		this.name = name;
-		this.profileId = profileId;
 		this.gameRenderer = gameRenderer;
 		this.levelRenderer = levelRenderer;
 		this.levelExtractor = levelExtractor;
@@ -122,8 +116,6 @@ public final class PlayerContext {
 	static PlayerContext primary(final Minecraft minecraft) {
 		PlayerContext context = new PlayerContext(
 			0,
-			minecraft.getUser().getName(),
-			minecraft.getUser().getProfileId(),
 			minecraft.gameRenderer,
 			minecraft.levelRenderer,
 			minecraft.levelExtractor,
@@ -131,6 +123,7 @@ public final class PlayerContext {
 			minecraft.gui,
 			minecraft.mouseHandler
 		);
+		context.profile = Profiles.get().account();
 		context.cameraType = minecraft.options.getCameraType();
 		// The host doesn't "join"; their badge only appears when they pick up a controller.
 		context.badgeSince = Long.MIN_VALUE / 2;
@@ -139,8 +132,6 @@ public final class PlayerContext {
 
 	/** Builds a guest's private engines. Must run on the render thread, inside a virtual window of the guest's size. */
 	static PlayerContext guest(final Minecraft minecraft, final int slot) {
-		// Until they pick a profile.
-		String name = "Player" + (slot + 1);
 		GameRenderer gameRenderer = new GameRenderer(
 			minecraft, new FirstPersonHandsAndItemsRenderer(minecraft), minecraft.getModelManager(), minecraft.getItemModelResolver()
 		);
@@ -161,7 +152,7 @@ public final class PlayerContext {
 		((HudAccessor)hud).couchcraft$setWaypointStyles(((HudAccessor)minecraft.gui.hud).couchcraft$waypointStyles());
 		Gui gui = new Gui(minecraft, hud, gameRenderer.gameRenderState().guiRenderState);
 		PlayerContext context = new PlayerContext(
-			slot, name, UUIDUtil.createOfflinePlayerUUID(name), gameRenderer, levelRenderer, levelExtractor, particleEngine, gui, new MouseHandler(minecraft)
+			slot, gameRenderer, levelRenderer, levelExtractor, particleEngine, gui, new MouseHandler(minecraft)
 		);
 		context.reloadResources(minecraft);
 		Compat.create(context);
@@ -221,6 +212,12 @@ public final class PlayerContext {
 
 	/** Takes this guest, who must be live, out of the world they were in. */
 	void leaveWorld(final Minecraft minecraft) {
+		ClientPacketListener listener = minecraft.getConnection();
+		if (listener != null) {
+			// Mods free here what they keep for each connection.
+			listener.close();
+		}
+
 		this.levelExtractor.setLevel(null);
 		this.particleEngine.setLevel(null);
 		this.gameRenderer.setLevel(null);
@@ -252,13 +249,17 @@ public final class PlayerContext {
 
 	// ---------------------------------------------------------------- who they are, and how far they have got
 
-	/** From here on they are {@code profile}: their name, their save and their controls change together. */
+	/** A guest has chosen {@code profile}: from here on their name, their save and their controls are those. */
 	void take(final Profile profile) {
 		this.advanceTo(GuestStage.WAITING);
 		this.profile = profile;
-		this.name = profile.name();
-		this.profileId = profile.id();
 		this.badgeSince = System.currentTimeMillis();
+	}
+
+	/** P1's place is for {@code profile} from now on. See {@link HostSeat}. */
+	void playAs(final Profile profile) {
+		this.profile = profile;
+		this.guideShown = false;
 	}
 
 	void setConnection(final Connection connection) {
@@ -267,7 +268,7 @@ public final class PlayerContext {
 
 	void advanceTo(final GuestStage next) {
 		if (next.compareTo(this.stage) <= 0) {
-			throw new IllegalStateException(this.name + " can't go from " + this.stage + " to " + next);
+			throw new IllegalStateException(this.name() + " can't go from " + this.stage + " to " + next);
 		}
 
 		this.stage = next;
@@ -296,14 +297,10 @@ public final class PlayerContext {
 
 	/** For a guest who is still choosing, "Player N". */
 	public String name() {
-		return this.name;
+		return this.profile == null ? "Player" + (this.slot + 1) : this.profile.name();
 	}
 
-	public UUID profileId() {
-		return this.profileId;
-	}
-
-	/** Null for the host, and for a guest who is still choosing. */
+	/** Null for a guest who is still choosing. */
 	public @Nullable Profile profile() {
 		return this.profile;
 	}
@@ -322,8 +319,13 @@ public final class PlayerContext {
 		return this.frame;
 	}
 
-	public int color() {
-		return COLORS[this.slot % COLORS.length];
+	/** Nobody else has it now. See {@link PlayerColor#share}. */
+	public PlayerColor color() {
+		return this.color;
+	}
+
+	void setColor(final PlayerColor color) {
+		this.color = color;
 	}
 
 	public ControlSettings controls() {
@@ -332,7 +334,7 @@ public final class PlayerContext {
 
 	/** "P1", in the player's color. */
 	public MutableComponent tag() {
-		return Component.literal("P" + (this.slot + 1)).withColor(this.color() & 0xFFFFFF);
+		return Component.literal("P" + (this.slot + 1)).withColor(this.color.rgb());
 	}
 
 	/** The player entity, whether or not this context is currently live. */
