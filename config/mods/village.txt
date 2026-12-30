@@ -15,6 +15,5 @@ reconnectible-chains:3.0.0+26.4.1-fabric
 
 # Village
 villagers-tasks:3.4.0+mod
-villager-linker:1.4.2+26.4.x-fabric
 villager-names:4.6.1+26.4-fabric
 trading-post:iythuA6l # 26.4.1
