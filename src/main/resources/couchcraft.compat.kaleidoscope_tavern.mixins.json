@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.kaleidoscope_tavern.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"PonderCompatMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
