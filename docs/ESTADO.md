@@ -46,8 +46,8 @@ quita. Todo va en la rama `feat/0.8.1-mods`.
 - [x] **Etapa a etapa.** Las siete abren y pasan con dos jugadores. [Qué se ha visto](MODS.md#la-combinación-por-etapas).
 - [x] **Create β con Vulkan.** Funciona, y los trenes se quedan.
 - [x] **Todo junto**, con los archivos de `run/completo`: 789 comprobaciones sin fallos ni cierres, y [medido](MODS.md#lo-que-cuesta-la-combinación). Entre criaturas, a 4K, 30 y 34 FPS, por 39 y 46 con solo `content`.
-- [x] **Serene Seasons.** Funciona forzándolo. **Falta decidir si se añade** a `run/completo`.
-- [x] **Distant Horizons.** Funciona. **Falta decidir si compensa:** quita entre un cuarto y dos quintos de los FPS.
+- [x] **Serene Seasons, añadido** a `run/completo`, forzándolo. Probado entero con `content`; con todos los demás a la vez, **sin acabar de probar**.
+- [x] **Distant Horizons, fuera.** Funciona, pero quita entre un cuarto y dos quintos de los FPS.
 - [ ] **Con los mandos de verdad**, lo que el guion no hace:
   - Montar un tren y conducirlo, cada uno el suyo y uno de pasajero.
   - Volar un dirigible con motor de ghast. El guion solo sube y baja.

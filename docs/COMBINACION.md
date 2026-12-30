@@ -25,8 +25,8 @@ Cada etapa es una lista de `Couchcraft/config/mods/`, con sus versiones exactas.
 | 5 | `world` | Un mundo nuevo que explorar, con monstruos grandes | Terralith, Continents, Structory, Towns and Towers, Mutant Monsters, Incendium (Nether), Nullscape (End) |
 | 6 | `together` | Cosas para hacer los dos | Sails and Airships, Exposure, Joy of Painting, Music Maker, Trailmark, Lootr, Universal Graves |
 | 7 | `trains` | Máquinas, trenes y ordenadores | Create β, Steam 'n' Rails, CC: Tweaked, Tom's Simple Storage |
-| 8 | Aparte | Ver el paisaje hasta muy lejos | Distant Horizons. Funciona. **Falta decidir si se queda**, porque es lo que más FPS cuesta |
-| 9 | `seasons`, aparte | Las estaciones del año | Serene Seasons. Funciona, y **falta decidir si se queda** |
+| 8 | Aparte | Ver el paisaje hasta muy lejos | Distant Horizons. Funciona, y **se queda fuera**: es lo que más FPS cuesta |
+| 9 | `seasons` | Las estaciones del año | Serene Seasons, forzado: solo acepta la 26.4 |
 
 Añadidos que no estaban en el listado: **Joy of Painting**, del autor de los otros Xerca, porque Immersive Paintings no está para la 26.4, y **Mutant Monsters**, porque no había ningún
 enemigo grande. Particular, ItemPhysic Lite y Euphoria Patches ya se habían propuesto.
@@ -53,7 +53,7 @@ etapa `world` no tiene ese problema: Terralith, Continents, Structory, Towns and
 
 **Siempre en un mundo nuevo.** La etapa `world` no se puede quitar de un mundo ya creado, y Create tampoco sin perder lo construido.
 
-La partida está montada en `Couchcraft\run\completo`, con todo menos Distant Horizons y las estaciones, vuestros perfiles y los mismos ajustes. No toca la vuestra, que sigue en `run\iris`. En PowerShell:
+La partida está montada en `Couchcraft\run\completo`, con todo menos Distant Horizons, vuestros perfiles y los mismos ajustes. No toca la vuestra, que sigue en `run\iris`. En PowerShell:
 
 ```powershell
 cd C:\Users\juanc\Desktop\Projects\Couchcraft
