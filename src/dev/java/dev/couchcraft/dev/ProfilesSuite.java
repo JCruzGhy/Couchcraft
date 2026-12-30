@@ -48,7 +48,7 @@ final class ProfilesSuite extends Suite {
 		this.capture(500L, "p01-pause");
 		this.press(this.padA, 0, Component.translatable("couchcraft.menu.open"));
 		this.push(500L, this.padA, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY, 1.0F, 1_500L, "P1 scrolls to the end");
-		this.press(this.padA, 0, CommonComponents.optionNameValue(Component.translatable("couchcraft.settings.shared_world"), CommonComponents.OPTION_OFF));
+		this.press(this.padA, 0, CommonComponents.optionNameValue(Component.translatable("couchcraft.worlds.shared"), CommonComponents.OPTION_OFF));
 		this.at(300L, "check it is marked", () -> check("world-marked", SharedWorld.isMarked(folder()), "the world asks who plays"));
 		this.capture(100L, "p02-settings");
 		this.tap(300L, this.padA, PadButton.B, "P1 closes the settings");
