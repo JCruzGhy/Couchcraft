@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"overrides": {
+		"sereneseasons": {
+			"-depends": {
+				"minecraft": ""
+			},
+			"+depends": {
+				"minecraft": ">=26.4"
+			}
+		}
+	}
+}

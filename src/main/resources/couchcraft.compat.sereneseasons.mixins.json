@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.sereneseasons.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BirchColorMixin",
+		"SeasonColorUtilMixin",
+		"SeasonHandlerClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
