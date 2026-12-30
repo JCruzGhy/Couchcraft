@@ -24,6 +24,7 @@
 	},
 	"mixins": [
 		"couchcraft.mixins.json",
+		"couchcraft.compat.architectury.mixins.json",
 		"couchcraft.compat.distanthorizons.mixins.json",
 		"couchcraft.compat.iris.mixins.json",
 		"couchcraft.compat.journeymap.mixins.json",
