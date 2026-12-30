@@ -30,6 +30,7 @@ final class RadianteSuite extends Suite {
 
 		this.parts.put("alone", new Alone());
 		this.parts.put("rain", new Rain());
+		this.parts.put("switching", new Switching());
 	}
 
 	@Override
@@ -83,6 +84,35 @@ final class RadianteSuite extends Suite {
 			this.at(100L, "it rains", () -> Harness.command("weather rain"));
 			this.capture(SOAKING_MILLIS, "rain-wet");
 			this.at(100L, "it stops", () -> Harness.command("weather clear"));
+		}
+	}
+
+	/** What P1 changes in Radiante's settings while somebody else is playing goes for both, and nobody ends up with a black screen. */
+	private static final class Switching extends Steps {
+		@Override
+		void write() {
+			this.at(100L, "draw with Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.at(100L, "build the arena", Arena::build);
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.at(500L, "both to their viewpoints", () -> {
+				Arena.toViewpoint(0);
+				Arena.toViewpoint(1);
+			});
+			this.look("switching-flux", Tracer.FLUX);
+			this.at(100L, "draw with PT", () -> RadianteControl.choose(Tracer.PT));
+			this.look("switching-pt", Tracer.PT);
+			this.at(100L, "back to Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.look("switching-flux-again", Tracer.FLUX);
+			this.at(100L, "without ray tracing", RadianteControl::toggle);
+			this.capture(SETTLING_MILLIS, "switching-off");
+			this.at(100L, "with it again", RadianteControl::toggle);
+			this.look("switching-on", Tracer.FLUX);
+		}
+
+		private void look(final String name, final Tracer tracer) {
+			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(tracer)));
+			this.capture(SETTLING_MILLIS, name);
 		}
 	}
 

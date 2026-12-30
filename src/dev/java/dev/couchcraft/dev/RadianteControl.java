@@ -2,6 +2,7 @@ package dev.couchcraft.dev;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
+import net.minecraft.client.Minecraft;
 
 /** What Radiante's own settings screen does, for {@link RadianteSuite}. By name: our copy isn't published anywhere the build could take it from. */
 final class RadianteControl {
@@ -30,6 +31,16 @@ final class RadianteControl {
 	static void choose(final Tracer tracer) {
 		call(PIPELINE, "switchTracer", tracer.flux, "render_pipeline.preset." + tracer.preset);
 		call(CLIENT + "pipeline.PipelineBuild", "build");
+	}
+
+	/** Ray tracing on or off, as its key does it. */
+	static void toggle() {
+		Minecraft minecraft = Minecraft.getInstance();
+		try {
+			Class.forName(CLIENT + "RadianteClient").getMethod("toggleRayTracing", Minecraft.class).invoke(null, minecraft);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Radiante has changed", e);
+		}
 	}
 
 	/** Until its shaders are ready Minecraft draws the world, and a section that is missing changes what is measured. */

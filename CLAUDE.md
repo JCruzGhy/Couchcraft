@@ -31,7 +31,8 @@ Read before changing code:
   Everything they add is found by the script itself. Parts: `menus`, `belongings`, `keys`, `creatures`, `worlds` and `horizon`. Mods in
   `run/automated/mods/` are loaded too, so any other can be tried without changing the project
 - `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
-  API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `alone` and `rain`. Leave the computer alone while it plays, or the numbers are worth nothing
+  API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `alone`, `rain` and `switching` (settings
+  changed with both playing). Leave the computer alone while it plays, or the numbers are worth nothing
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
 - `-PcouchSuite=performance` measures two players among creatures and flying over new terrain, always the same, in a new world: compare the `PERF`
