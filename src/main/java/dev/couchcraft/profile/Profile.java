@@ -87,8 +87,9 @@ public final class Profile {
 		return this.color;
 	}
 
+	/** Taken for granted of the account: whoever opens their own world isn't interrupted. */
 	public boolean knowsController() {
-		return this.knowsController;
+		return this.account || this.knowsController;
 	}
 
 	/** How controllers behave for whoever plays with this profile: the account's settings until they change something. */

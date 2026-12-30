@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.0` · 29 de diciembre de 2026
+**0.8.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.0` · 30 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -30,8 +30,7 @@ Las partidas automáticas usan mandos virtuales y van en silencio. Esto solo se 
 
 Antes de publicarla, también:
 
-- [ ] La matriz entera, con `-PcouchPlayers=4`, y los guiones `keyboard` y `lan`. En la 0.7.0 pasaron 20 de sus 21 partidas a la primera y la otra
-  al repetirla. `keyboard` y `lan` no se repiten desde la 0.5.0 y la 0.6.1.
+- [ ] Los guiones `keyboard` y `lan`. No se repiten desde la 0.5.0 y la 0.6.1. La matriz entera, para cuatro, pasó en la 0.8.0.
 
 Sin fecha, porque no hacen falta para la meta: tres y cuatro mandos físicos, mandos de PlayStation y Nintendo, LAN con otro PC y otra cuenta, y
 Linux.
@@ -47,8 +46,7 @@ los mods elegidos.
 - [x] **Quitar tirones.** Los peores no son del mod: son las pausas de Java al liberar memoria. Se acortan con
   [un ajuste de Java](AJUSTES.md#si-hay-tirones). **Falta notarlo en la tele.**
 - [x] **Limpiar el código.** Lo que Couchcraft repetía en cada fotograma y se veía en las medidas, y `CouchScreen`, que hacía dos cosas.
-- [ ] **Jugar y medir con lo último.** Después de la limpieza no se ha jugado nada. Primero `performance`, que además dice si se ha ganado algo, y
-  luego la matriz: `profiles` con todos los mods es la que falta por pasar entera.
+- [x] **Jugar y medir con lo último.** Las 23 partidas de la matriz pasan, y la limpieza ni quita ni da FPS.
 - [ ] **Medir también con Entity Culling e ImmediatelyFast.** Ya están en la lista de [gráficos](MODS.md#gráficos-y-rendimiento) y alivian el hilo que
   dibuja, pero las medidas a 4K se hicieron sin ellos. No hay para la 26.4.1 ningún mod que reparta el dibujo entre hilos.
 

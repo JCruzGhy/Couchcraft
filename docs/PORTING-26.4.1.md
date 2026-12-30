@@ -350,7 +350,8 @@ an RTX 5080. Four runs with G1, Java's usual garbage collector, and two with ZGC
 - **Tried and left out**: ticking each player's world in a different frame, with a clock for each guest. Both ticks are only 5 % of the thread, and
   three runs with it and three without gave the same.
 - Of Couchcraft's own code only two things could be seen: copying the keys between players (1.3 %) and looking for the profile of each skin (0.5 %).
-  Neither searches in a map or makes streams any more. That has not been measured again yet.
+  Neither searches in a map or makes streams any more. Measured in turns,
+  two runs each: no difference, 88 FPS before and 89 after.
 
 ## Radiante 1.4.0 and two players (2026-12-29)
 

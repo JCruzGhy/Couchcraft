@@ -62,7 +62,7 @@ final class ControllersSuite extends Suite {
 			Profiles.get().all().forEach(Profiles.get()::delete);
 			Players.ensureProfiles(Profiles.get(), PROFILES);
 
-			Profile last = Profiles.get().all().getLast();
+			Profile last = Players.guestProfiles(Profiles.get()).getLast();
 			Profiles.get().changeControls(last, new ControlSettings());
 			this.lastProfile = last.name();
 		});
