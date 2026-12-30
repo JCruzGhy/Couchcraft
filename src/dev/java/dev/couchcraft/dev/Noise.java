@@ -13,12 +13,19 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * How much each player's picture changes from one frame to the next while nothing moves: one {@code NOISE} line in the log for each. Only
- * looks at part of the lower half, to the left, where neither the hand nor the hotbar are.
+ * How much each player's picture changes from one frame to the next while nothing moves, and how many of ten thousand values jump: one
+ * {@code NOISE} line in the log for each. The numbers are only of part of the lower half, to the left, where neither the hand nor the hotbar
+ * are. A map of the whole picture goes with the captures: the brighter a place, the more it changes.
  */
 public final class Noise {
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int FRAMES = 24;
+	/** Of 255. A change as large as this is seen as a spark. */
+	private static final int SPARK = 8;
+	/** The map has one pixel for each square of so many. */
+	private static final int MAP_SCALE = 3;
+	/** A place that changes by eight of 255 in every frame is white. */
+	private static final int MAP_GAIN = 32;
 	private static final double LEFT = 0.1;
 	private static final double RIGHT = 0.6;
 	private static final double TOP = 0.55;
@@ -36,6 +43,8 @@ public final class Noise {
 		private @Nullable NativeImage last;
 		private int frames;
 		private double change;
+		private double sparks;
+		private int @Nullable [] map;
 		private double brightness;
 	}
 
@@ -67,6 +76,7 @@ public final class Noise {
 
 	private static void compare(final View view, final NativeImage image) {
 		long change = 0L;
+		long sparks = 0L;
 		long brightness = 0L;
 		long values = 0L;
 		for (int y = (int)(image.getHeight() * TOP); y < image.getHeight() * BOTTOM; y++) {
@@ -74,7 +84,9 @@ public final class Noise {
 				int now = image.getPixel(x, y);
 				int before = view.last == null ? now : view.last.getPixel(x, y);
 				for (int shift = 0; shift < 24; shift += 8) {
-					change += Math.abs((now >> shift & 0xFF) - (before >> shift & 0xFF));
+					int difference = Math.abs((now >> shift & 0xFF) - (before >> shift & 0xFF));
+					change += difference;
+					sparks += difference >= SPARK ? 1L : 0L;
 					brightness += now >> shift & 0xFF;
 					values++;
 				}
@@ -82,27 +94,60 @@ public final class Noise {
 		}
 
 		if (view.last != null) {
+			addToMap(view, image);
 			view.last.close();
 		}
 
 		view.last = image;
 		view.frames++;
 		view.change += (double)change / values;
+		view.sparks += 10_000.0 * sparks / values;
 		view.brightness += (double)brightness / values;
 		if (VIEWS.values().stream().allMatch(each -> each.frames == FRAMES)) {
 			finish();
 		}
 	}
 
+	private static void addToMap(final View view, final NativeImage image) {
+		int width = image.getWidth() / MAP_SCALE;
+		int height = image.getHeight() / MAP_SCALE;
+		if (view.map == null) {
+			view.map = new int[width * height];
+		}
+
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				int now = image.getPixel(x * MAP_SCALE, y * MAP_SCALE);
+				int before = view.last.getPixel(x * MAP_SCALE, y * MAP_SCALE);
+				for (int shift = 0; shift < 24; shift += 8) {
+					view.map[y * width + x] += Math.abs((now >> shift & 0xFF) - (before >> shift & 0xFF));
+				}
+			}
+		}
+	}
+
+	private static void drawMap(final View view, final String file) {
+		int width = view.last.getWidth() / MAP_SCALE;
+		NativeImage picture = new NativeImage(width, view.map.length / width, false);
+		for (int i = 0; i < view.map.length; i++) {
+			int grey = Math.min(255, view.map[i] * MAP_GAIN / (3 * (FRAMES - 1)));
+			picture.setPixel(i % width, i / width, 0xFF000000 | grey << 16 | grey << 8 | grey);
+		}
+
+		Capture.save(picture, file);
+	}
+
 	private static void finish() {
 		VIEWS.forEach((slot, view) -> {
+			drawMap(view, "noise-" + name + "-" + Players.tag(slot));
 			view.last.close();
 			LOGGER.info(
-				"[Couchcraft/dev] NOISE {} {} change={} brightness={}",
+				"[Couchcraft/dev] NOISE {} {} change={} brightness={} sparks={}",
 				name,
 				Players.tag(slot),
 				String.format(Locale.ROOT, "%.3f", view.change / (FRAMES - 1)),
-				String.format(Locale.ROOT, "%.1f", view.brightness / FRAMES)
+				String.format(Locale.ROOT, "%.1f", view.brightness / FRAMES),
+				String.format(Locale.ROOT, "%.1f", view.sparks / (FRAMES - 1))
 			);
 		});
 		VIEWS.clear();

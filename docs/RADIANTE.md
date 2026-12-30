@@ -1,8 +1,8 @@
 # Radiante con dos jugadores: la parte de Couchcraft
 
-30 de diciembre de 2026 · Rama `feat/compatibility-radiante-0.8.0-beta.1` · Con nuestra copia de Radiante, 1.4.0-couch.1, Minecraft 26.4.1 y una RTX 5080.
+30 de diciembre de 2026 · Rama `feat/compatibility-radiante-0.8.0-beta.1` · Con nuestra copia de Radiante, 1.4.0-couch.2, Minecraft 26.4.1 y una RTX 5080.
 
-**Funciona con dos y con cuatro jugadores.** A 4K, dos van entre 81 y 121 FPS con Flux sin reescalar. Lo medido y lo probado está en el
+**Funciona con dos y con cuatro jugadores.** A 4K, dos van entre 114 y 127 FPS con Flux y DLSS en Quality. Lo medido y lo probado está en el
 [estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
 
 ## Decidido
@@ -59,5 +59,5 @@ Los números son los del plan común, así que faltan los que solo tocan Radiant
 - Radiante es GPL-3.0 y Couchcraft MIT: **se lee, pero no se copia**. Couchcraft solo usa lo que haya en `com.g2806.radiante.api`.
 - Se ha medido con la 1.4.0, de su página de GitHub. En Modrinth, para la 26.4.1, está la 1.2.2, que **no trae Flux**.
 - Necesita Vulkan y Fabric API, y no puede ir con Sodium ni Iris. La primera vez tarda un minuto en preparar sus shaders.
-- «Flux solo» es, en sus ajustes: Ray Tracer, **Radiante Flux**; Upscaler, **Native**. Es lo recomendado para dos en la tele.
+- «Flux solo» es, en sus ajustes: Ray Tracer, **Radiante Flux**; Upscaler, **Native**. Para jugar, mejor **DLSS** en *Quality*, sin *Ray Reconstruction*: más FPS, y las hojas lejanas no parpadean.
 - `RADIANTE_DEV_PROFILE=1` escribe en el registro en qué se va el tiempo.

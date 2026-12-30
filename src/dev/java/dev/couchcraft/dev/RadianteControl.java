@@ -16,6 +16,8 @@ final class RadianteControl {
 	enum Tracer {
 		/** Every pixel of the window, without an upscaler. */
 		FLUX(true, "rt_nrd"),
+		/** Fewer pixels, made bigger and smoothed by DLSS, in the mode of {@code radiante/pipeline.yaml}. */
+		FLUX_DLSS(true, "rt_nrd_dlss"),
 		/** Fewer pixels, cleaned and made bigger by DLSS. Without its files in {@code radiante/dlss/} it is done by another, which looks worse. */
 		PT(false, "rt_dlss");
 
@@ -29,8 +31,18 @@ final class RadianteControl {
 	}
 
 	static void choose(final Tracer tracer) {
+		neverSlowDown();
 		call(PIPELINE, "switchTracer", tracer.flux, "render_pipeline.preset." + tracer.preset);
 		call(CLIENT + "pipeline.PipelineBuild", "build");
+	}
+
+	/** It draws 15 frames a second while another window has the focus, and nobody should have to leave the computer alone. */
+	private static void neverSlowDown() {
+		try {
+			Class.forName(CLIENT + "option.Options").getField("backgroundFrameRate").setInt(null, 0);
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Radiante has changed", e);
+		}
 	}
 
 	/** Ray tracing on or off, as its key does it. */

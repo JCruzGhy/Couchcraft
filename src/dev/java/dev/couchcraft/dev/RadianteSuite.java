@@ -31,6 +31,9 @@ final class RadianteSuite extends Suite {
 		this.parts.put("alone", new Alone());
 		this.parts.put("rain", new Rain());
 		this.parts.put("switching", new Switching());
+		this.parts.put("room", new Room());
+		this.parts.put("trees", new Trees(Tracer.FLUX));
+		this.parts.put("trees_dlss", new Trees(Tracer.FLUX_DLSS));
 	}
 
 	@Override
@@ -113,6 +116,87 @@ final class RadianteSuite extends Suite {
 		private void look(final String name, final Tracer tracer) {
 			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(tracer)));
 			this.capture(SETTLING_MILLIS, name);
+		}
+	}
+
+	/** Indoors, where most light has bounced and little of it is found at a time: by day through a window, and at night with a lantern. */
+	private static final class Room extends Steps {
+		private static final long CHAT_FADES_MILLIS = 10_000L;
+
+		@Override
+		void write() {
+			this.at(100L, "draw with Flux", () -> RadianteControl.choose(Tracer.FLUX));
+			this.at(100L, "an empty arena", Arena::clear);
+			this.at(100L, "a room with a window", () -> {
+				Arena.fill(-6, 0, -20, 13, 5, -3, "white_terracotta");
+				Arena.fill(-5, 0, -19, 12, 4, -4, "air");
+				Arena.fill(-6, 1, -12, -6, 2, -10, "air");
+			});
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.at(CHAT_FADES_MILLIS, "the chat is gone", () -> { });
+			this.stillAndTurned("room-day");
+			this.at(100L, "night, and a lantern", () -> {
+				Harness.command("time set 18000");
+				Arena.set(4, 0, -7, "lantern");
+			});
+			this.stillAndTurned("room-night");
+		}
+
+		private void stillAndTurned(final String name) {
+			this.at(500L, "both look at the floor", () -> {
+				Measures.toTheFloor(0, 0);
+				Measures.toTheFloor(1, 7);
+			});
+			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(Tracer.FLUX)));
+			this.at(SETTLING_MILLIS, "measure how still it is", () -> {
+				Noise.begin(name);
+				Harness.holdUntil("the frames of " + name, 60_000L, Noise::isDone);
+			});
+			this.capture(100L, name);
+			// A wall that had not been seen until now has no earlier pictures to be cleaned with.
+			this.at(100L, "both turn round", () -> {
+				Arena.teleport(0, 0.5, 0.0, -5.5, 0.5, 5.0, -19.0);
+				Arena.teleport(1, 7.5, 0.0, -5.5, 7.5, 5.0, -19.0);
+			});
+			this.at(150L, "measure how it settles", () -> {
+				Noise.begin(name + "-turned");
+				Harness.holdUntil("the frames of " + name + " turned", 60_000L, Noise::isDone);
+			});
+			this.capture(100L, name + "-turned");
+		}
+	}
+
+	/** Leaves that sway, near and far: over the trees, and in their shade with bright ground beyond. Always the same two places. */
+	private static final class Trees extends Steps {
+		private static final String OVER_THEM = "6.5 82 8.5";
+		private static final String UNDER_THEM = "-9.5 69 -0.5";
+		private final Tracer tracer;
+
+		private Trees(final Tracer tracer) {
+			this.tracer = tracer;
+		}
+
+		@Override
+		void write() {
+			this.at(100L, "draw with " + this.tracer, () -> RadianteControl.choose(this.tracer));
+			this.at(100L, "P2 joins", Players::addGuest);
+			this.waitForPlayers(2);
+			this.look("trees-1", 0, 180);
+			this.look("trees-2", 90, 0);
+		}
+
+		private void look(final String name, final int yaw1, final int yaw2) {
+			this.at(500L, "look round", () -> {
+				Harness.command("execute in minecraft:overworld run tp " + Players.name(0) + " " + OVER_THEM + " " + yaw1 + " 5");
+				Harness.command("execute in minecraft:overworld run tp " + Players.name(1) + " " + UNDER_THEM + " " + yaw2 + " 5");
+			});
+			this.at(500L, "wait for " + name, () -> Harness.holdUntil(name + " drawn", SHADERS_TIMEOUT_MILLIS, () -> RadianteControl.isDrawing(this.tracer)));
+			this.at(LOADING_MILLIS, "measure how still it is", () -> {
+				Noise.begin(name);
+				Harness.holdUntil("the frames of " + name, 60_000L, Noise::isDone);
+			});
+			this.capture(100L, name);
 		}
 	}
 
