@@ -96,7 +96,7 @@ Tienen versión para la 26.4. Salvo el primero, **no se han probado** con dos ju
 
 ### Por probar
 
-Hay 60 mods más elegidos para la 26.4.1, en listas que van de menos a más riesgo: `handy`, `village`, `farm`, `ambience`, `world`, `together` y `trains`. Sus archivos se han leído por
+Hay [60 mods más](COMBINACION.md) elegidos para la 26.4.1, en listas que van de menos a más riesgo: `handy`, `village`, `farm`, `ambience`, `world`, `together` y `trains`. Sus archivos se han leído por
 dentro y no les falta ninguna biblioteca, pero **ninguna lista se ha jugado**. Se prueban de una en una, con `content` y en un mundo nuevo:
 
 ```powershell

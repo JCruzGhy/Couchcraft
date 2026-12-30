@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.1` · 30 de diciembre de 2026
+**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.1-mods` · 30 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -34,6 +34,24 @@ Antes de publicarla, también:
 
 Sin fecha, porque no hacen falta para la meta: tres y cuatro mandos físicos, mandos de PlayStation y Nintendo, LAN con otro PC y otra cuenta, y
 Linux.
+
+## 0.8.1 · La combinación completa
+
+**Terminada cuando** dos jugadores jueguen con [la combinación](COMBINACION.md) en un mundo nuevo, sin cierres y con cada uno viendo y manejando lo suyo. Lo que no se pueda arreglar se
+quita. Todo va en la rama `feat/0.8.1-mods`.
+
+- [x] **El botón de mundo compartido** al crear y editar mundos.
+- [x] **Los mods principales**, escritos y medidos: [cuáles son](MODS.md#los-principales).
+- [x] **Elegir los demás.** 60 mods en siete listas. Leídos por dentro, sin abrir el juego.
+- [ ] **Abrirlo.** Primero `content` y `handy`, con un jugador y con dos. No a la vez que otra partida o medida.
+- [ ] **Etapa a etapa**, con el guion `mods` y mirando las capturas: `handy`, `village`, `farm`, `ambience`, `world`, `together` y `trains`. De cada una, apuntar en [MODS.md](MODS.md)
+  si abre, qué falla y cuántos FPS cuesta, y arreglar en `compat/` lo que sea de Couchcraft.
+- [ ] **Create β con Vulkan**, solo y cuanto antes, aunque su etapa sea la última. Si no va, se caen también los trenes.
+- [ ] **Lo que no ve el guion:** pilotar un dirigible, hacer una foto, pintar, cocinar con las manos y subir a un tren, cada uno con su mando.
+- [ ] **Todo junto** en `run/completo`: memoria, tiempo de carga y FPS a 4K entre criaturas y volando.
+- [ ] **Distant Horizons**, al final, y decidir si compensa lo que cuesta.
+- [ ] **Serene Seasons.** Probar en una copia si funciona diciéndole a Fabric que acepte la 26.4.1. Es la única manera de tener estaciones hoy.
+- [ ] **El 25 de enero**, volver a buscar los mods que faltan y decidir si se sigue en la 26.4.1: [por qué no se baja a la 26.3](COMBINACION.md#y-bajar-a-la-263).
 
 ## 0.8.0 · Perfiles y optimización
 
