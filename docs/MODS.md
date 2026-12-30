@@ -94,6 +94,18 @@ Tienen versión para la 26.4. Salvo el primero, **no se han probado** con dos ju
 | [ItemPhysic Lite](https://modrinth.com/mod/itemphysic-lite) | Los objetos se quedan en el suelo en vez de flotar |
 | [Terralith](https://modrinth.com/mod/terralith) | Paisajes más variados, con los bloques de siempre. Solo en un mundo nuevo |
 
+### Por probar
+
+Hay 60 mods más elegidos para la 26.4.1, en listas que van de menos a más riesgo: `handy`, `village`, `farm`, `ambience`, `world`, `together` y `trains`. Sus archivos se han leído por
+dentro y no les falta ninguna biblioteca, pero **ninguna lista se ha jugado**. Se prueban de una en una, con `content` y en un mundo nuevo:
+
+```powershell
+.\gradlew.bat runClient -PwithIris -PcouchDev=Etapa1 -PcouchSuite=mods "-PwithMods=content,handy"
+```
+
+Las de `trains` necesitan [Create β](https://www.curseforge.com/minecraft/mc-mods/create-beta) 6.0.10-4, y a `farm` le falta
+[Cosy Farms](https://www.curseforge.com/minecraft/mc-mods/cosy-farms) 1.0.0. Solo están en CurseForge: su archivo se deja en `run/automated/mods/`.
+
 ## Casa, cocina y exploración
 
 Funcionan los 13. Cada jugador abre lo suyo, aunque los dos usen el mismo tipo de mueble a la vez, y todo se maneja con el mando.

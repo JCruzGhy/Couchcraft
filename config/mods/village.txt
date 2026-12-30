@@ -1,0 +1,20 @@
+# A nicer house, and a village with people who work.
+# Played with -PwithMods=content,village. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+forge-config-api-port:m3XFVcWH # 26.4.4
+puzzles-lib:l7g01Nk8 # 26.4.6
+yacl:3.9.12+26.4-fabric
+
+# House
+diagonal-windows:j9lpkAYs # 26.4.1
+diagonal-fences:zKaFJErG # 26.4.1
+diagonal-walls:DquSh3jL # 26.4.1
+reconnectible-chains:3.0.0+26.4.1-fabric
+
+# Village
+villagers-tasks:3.4.0+mod
+villager-linker:1.4.2+26.4.x-fabric
+villager-names:4.6.1+26.4-fabric
+trading-post:iythuA6l # 26.4.1

@@ -1,0 +1,9 @@
+# Machines and trains. They need Create Beta 6.0.10-4, which is only on CurseForge: its jar goes in the mods folder.
+# Played with -PwithMods=content,trains. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+
+create-fly-steam-n-rails-continued:SNR.B-STABLE-1.6.1
+cc-tweaked:rAnyHwym # 1.123.1
+toms-storage:26.4-2.13.1-fabric
