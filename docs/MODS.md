@@ -77,7 +77,7 @@ hasta 2 FPS de diferencia.
 
 - **Los objetos a 128x** pesan mucho aunque haya pocos a la vista: Minecraft les pone una cara por cada trozo de borde, y pasan de unas 34 a unas 300. Es lo primero que quiere
   arreglar [Cadencia](https://github.com/JCruzGhy/Cadencia), sin cambiar cómo se ven.
-- **Sin EMF** no basta con quitar el mod. Las texturas de vaca, cerdo, aldeano y demás animados tienen los ojos aparte, y se quedan sin ellos.
+- **EMF y ETF no se quitan**, aunque den FPS. Las texturas de vaca, cerdo, aldeano y demás animados tienen los ojos aparte, y sin ellos se quedan vacíos.
 - **Entity Culling e ImmediatelyFast** no se notan aquí. No hacen falta.
 - **En el bosque** manda la gráfica, por las hojas 3D.
 
