@@ -4,7 +4,7 @@
 - A bug that can be reproduced without the game gets a test that fails before the fix.
 - What can only be seen in the game gets a check in the scripts of `src/dev`. Changes to joining, controllers, menus or drawing are
   played with the session script, and with the parts of `gameplay` they affect. The `controllers`, `menus`, `return`,
-  `crafting` and `together` scripts take a minute each or less: play them often.
+  `profiles`, `crafting` and `together` scripts take a minute or two each: play them often.
 - The mod is made for two players first, but four have to work. Day to day, play the scripts for two. Before a version is released, the whole
   matrix: `-PcouchPlayers=4`.
 - Look at the captures as well as the checks. Some mistakes only show in the picture.
@@ -19,5 +19,6 @@
 - They only listen to virtual controllers, so real ones can stay connected. To play with those, `./gradlew.bat runClient` without a script.
 - Wait for a condition (`Harness.holdUntil`, `holdUntilStable`) instead of a fixed time when the game can take longer.
 - Capture names say what they show, like `g06-p2-places-stone`.
-- `dimensions` needs a new world each time: the dragon dies once.
+- `dimensions`, `profiles` and `performance` need a new world each time: the dragon dies once, nobody can have things yet, and the terrain has
+  to be new.
 - A mod is tried with `-PcouchSuite=mods`, and its captures are looked at. If it goes in the lists of `config/mods/`, `docs/MODS.md` says how it went.

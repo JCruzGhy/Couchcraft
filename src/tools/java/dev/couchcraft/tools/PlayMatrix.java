@@ -45,6 +45,7 @@ public final class PlayMatrix {
 		Round.of("minecraft", "controllers", "vulkan"),
 		Round.of("minecraft", "menus", "vulkan"),
 		Round.of("minecraft", "return", "vulkan"),
+		Round.of("minecraft", "profiles", "vulkan"),
 		Round.of("minecraft", "crafting", "vulkan"),
 		Round.of("minecraft", "together", "vulkan"),
 		Round.of("minecraft", "gameplay", "vulkan"),
@@ -57,6 +58,7 @@ public final class PlayMatrix {
 		Round.of("iris", "shaders", "vulkan", "withIris"),
 		Round.of("iris", "shaders", "opengl", "withIris"),
 		Round.of("allmods", "session", "vulkan", "withAllMods"),
+		Round.of("allmods", "profiles", "vulkan", "withAllMods"),
 		Round.of("allmods", "gameplay", "vulkan", "withAllMods"),
 		Round.of("allmods", "endurance", "vulkan", "withAllMods"),
 		Round.of("content", "mods", "vulkan", "withMods=content"),
@@ -174,7 +176,11 @@ public final class PlayMatrix {
 
 		// The dragon dies only once, so every round has a world of its own.
 		String world = "Matrix-" + this.stamp + "-" + round.name;
-		List<String> arguments = new ArrayList<>(List.of("runClient", "-PcouchDev=" + world, "-PcouchSuite=" + round.suite, "-PcouchFolder=" + game.getFileName()));
+		// Gradle deletes what a task left the last time if it goes somewhere else now. With one history for both lanes, that is what the other plays.
+		String history = "--project-cache-dir=.gradle/" + game.getFileName();
+		List<String> arguments = new ArrayList<>(
+			List.of("runClient", history, "-PcouchDev=" + world, "-PcouchSuite=" + round.suite, "-PcouchFolder=" + game.getFileName())
+		);
 		round.mods.forEach(mods -> arguments.add("-P" + mods));
 		Path folder = Files.createDirectories(this.results.resolve(round.name));
 		Path log = folder.resolve("gradle.log");

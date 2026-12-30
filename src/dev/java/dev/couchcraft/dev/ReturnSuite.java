@@ -37,14 +37,10 @@ final class ReturnSuite extends Suite {
 			this.savedSlot = Players.hotbarSlot(1);
 		});
 		this.padForHost(this.host);
-		this.tap(500L, this.host, PadButton.START, "P1 pauses");
-		this.goTo(this.host, 0, "P1 goes to save and quit", widgets -> widgets.stream()
-			.filter(widget -> widget.getMessage().getString().equals(CommonComponents.disconnectButtonLabel(true).getString()))
-			.findFirst());
-		this.at(100L, "P1 presses A on it", () -> {
-			this.host.button(PadButton.A, true);
-			Harness.comeBack(new Continuing(this.host, this.pad), new AnotherDay(), ReturnSuite::checkTitle);
-		});
+		this.saveAndQuit(this.host);
+		this.capture(500L, "r00-leaving-with-p2-in");
+		Component everyone = Component.translatable("couchcraft.leave.everyone");
+		this.closeWith(this.host, everyone, new Continuing(this.host, this.pad), new AnotherDay(), ReturnSuite::checkTitle);
 	}
 
 	/** Back at the title with guests gone: the GUI must be measured on the whole window, as when the game starts. */
@@ -142,6 +138,7 @@ final class ReturnSuite extends Suite {
 
 		private void settings() {
 			this.tap(900L, this.second, PadButton.START, "P1 pauses");
+			this.capture(500L, "r04b-p1-pause");
 			this.press(this.second, 0, Component.translatable("couchcraft.menu.open"));
 			this.press(this.second, 0, Component.translatable("couchcraft.settings.vibrate"), 1);
 			this.at(100L, "check it was P2's controller", () -> check("identify", Players.get(1).pad.isIdentifying(), "P2's pad is identifying"));
@@ -181,9 +178,7 @@ final class ReturnSuite extends Suite {
 				check("profile-deleted", gone && Players.get(0).gui.screen() instanceof CouchScreen, "gone = " + gone + ", P1 screen " + Players.get(0).gui.screen());
 			});
 			// Without pressing it, which would replace what whoever runs this has copied.
-			this.goTo(host, 0, "P1 goes to the report", widgets -> widgets.stream()
-				.filter(widget -> widget.getMessage().getString().equals(Component.translatable("couchcraft.settings.report").getString()))
-				.findFirst());
+			this.goTo(host, 0, Component.translatable("couchcraft.settings.report"));
 			this.capture(100L, "r07b-settings-report");
 			this.at(100L, "check the report says nobody's name", () -> {
 				String report = Report.of(Minecraft.getInstance());

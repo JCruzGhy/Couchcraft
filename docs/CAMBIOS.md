@@ -6,8 +6,18 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
+| Cualquiera abre el mundo | P1 es un sitio, no una persona: al abrir un mundo lo ocupa la cuenta de Minecraft, siempre el mismo perfil, o quien se elija en una pantalla con una tarjeta para cada uno. Cada perfil encuentra solo lo suyo. Un mundo se puede marcar para que pregunte siempre. | `profiles`: Luis lo abre, luego Ana, luego juntos, y con los mandos y el orden cambiados |
+| El mundo sigue siendo de la cuenta | Minecraft da al dueño siguiente las cosas del anterior. Ahora solo cuenta como dueña la cuenta, así que ese mundo se puede abrir sin Couchcraft. | `profiles` lee el dueño en `level.dat` cada vez que se cierra. **Abrirlo de verdad sin el mod no se ha probado** |
+| Irse sin cerrar el mundo | Si P1 guarda y sale con alguien más dentro, puede irse solo. El otro pasa a su sitio, con toda la ventana, su mando y su montura, en medio segundo. | `profiles`, con dos y con tres jugadores, y con todos los mods adaptados |
+| Cerrar Minecraft desde la pausa | Guarda y cierra el juego, sin pasar por el menú principal. | `profiles` acaba así |
+| El color va con el perfil | Hay ocho. Dos jugadores nunca llevan el mismo: el segundo recibe uno libre mientras tanto. | [PlayerColorTest](../src/test/java/dev/couchcraft/profile/PlayerColorTest.java) y capturas de `profiles` |
+| La cuenta es un perfil | Se crea solo. La primera vez que se juega con ella y un mando, también sale el dibujo de los botones. | [ProfileChangesTest](../src/test/java/dev/couchcraft/context/ProfileChangesTest.java) |
+| Lo que dejan los que se van | Cada invitado que salía dejaba en memoria lo que otros mods guardaban para él, como su minimapa. Ahora se libera. | `profiles` y `session` con todos los mods |
+| Medir siempre lo mismo | La partida `performance` mide a dos jugadores entre criaturas y volando sobre terreno nuevo. | [Resultados](PORTING-26.4.1.md#the-slowest-frames) |
+| Menos trabajo en cada fotograma | Copiar las teclas entre jugadores y buscar el perfil de cada skin ya no recorren mapas ni listas de más. | [KeyStateTest](../src/test/java/dev/couchcraft/context/KeyStateTest.java). **Sin jugar ni medir todavía** |
+| Partidas de dos en dos | Tras cambiar el código, una podía borrar las clases de la otra y las dos fallaban al empezar. Cada una tiene ya su propio historial de Gradle. | Las rondas de `profiles` a la vez |
 | Partidas de prueba a 1440p | Se juegan a 2560 × 1440, más cerca de la tele 4K. Los FPS de versiones anteriores son a 1600 × 900 y no se pueden comparar. | `menus` y `session` |
-| Pruebas para dos jugadores | `gradlew.bat matrix` juega 10 partidas en vez de 21. Las largas de cuatro se piden con `-PcouchPlayers=4`. | [PlayMatrixTest](../src/test/java/dev/couchcraft/tools/PlayMatrixTest.java) |
+| Pruebas para dos jugadores | `gradlew.bat matrix` juega 12 partidas en vez de 23. Las largas de cuatro se piden con `-PcouchPlayers=4`. | [PlayMatrixTest](../src/test/java/dev/couchcraft/tools/PlayMatrixTest.java) |
 | Documentos | Cada uno dice solo lo que sigue vigente. Los cambios tienen el suyo, que es este. | Enlaces revisados |
 
 ## 0.7.0-beta.1

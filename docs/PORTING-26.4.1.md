@@ -113,6 +113,27 @@ Only these reached Couchcraft:
   only when that mod is installed. Mixins into Iris and Distant Horizons compile against the mod
   (`compileOnly`), and the rest use string targets. The configs are `required`: a future version that doesn't fit stops the game at launch instead of drawing wrong.
 
+## Who owns a world, and changing it while it is open
+
+- `level.dat` says who opened the world last (`singleplayer_uuid`). `PlayerList#loadPlayerData` gives **that** player's things to whoever opens it
+  next, because vanilla takes them for the same person with another account. With several people opening the same world, each would get what
+  the one before had. `SavedOwner` lets only the Minecraft account inherit, wherever it plays, and never writes another owner
+  down. So the world can still be opened without Couchcraft, and a profile only ever loads what is under its own ID.
+- If the account inherits things from another owner and is saved, `PrimaryLevelData#singlePlayerUUID`, which is final, has to change in memory
+  too. Vanilla never needs to: its owner comes in only once for each time a world is open. Here the account can come in as a guest, leave and come back.
+- The server recognises its owner **by name** (`IntegratedServer#isSingleplayerOwner`), from the profile it is given in its constructor. The
+  name and the ID that P1 says when coming in (`Minecraft#doWorldLoad`) have to be the same.
+- When the owner's connection closes, `ServerCommonPacketListenerImpl#onDisconnect` stops the server. `HostRelay` takes the owner away first
+  (`setSingleplayerProfile(null)`), and only gives the server the new one when both players are out: with them still in, the guest
+  who takes over would stop it by leaving, or `IntegratedPlayerList#canPlayerLogin` would not let them back in.
+- P1 leaves with `Minecraft#clearClientLevel`, which is what vanilla uses to go back to the configuration phase: unlike `disconnect`, it leaves
+  the server alone. Closing the old connection must not reach `onDisconnect` on the client, which would end the game, so it is
+  marked as one that is nobody's (`Guests#abandon`).
+- `ClientPacketListener#close` is where mods free what they keep for each connection, like the textures of a minimap, so it is called for
+  whoever leaves, guests included. Distant Horizons takes it for the end of the world and stops its threads, and the next chunk to arrive
+  ended the game: `compat/distanthorizons` skips that while the world stays open for others.
+- Chat is only signed if the profile is the account's (`ClientPacketListener#setKeyPair`), so another profile hosting on LAN sends no keys.
+
 ## Sodium 0.9.4 internals that matter
 
 - **World renderer is per `LevelRenderer`.** `mixin.core.render.world.LevelRendererMixin` creates a `SodiumWorldRenderer` in
@@ -214,7 +235,7 @@ Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their cla
   `LocalPlayer.connection`), but `XaeroMinimapCore#onPlayNetHandler`, run at each login, closes the static `currentSession` first
   ("Previous hud session still active. Probably using MenuMobs. Forcing it to end..."). A guest joining closed the primary's session,
   chunk textures included, and the primary's minimap then wrote into a closed texture. Fix: `compat/xaerominimap` skips that first
-  `cleanupCurrentSession()` during a guest's login, so every player keeps their own minimap session; each still closes with its own
+  `cleanupCurrentSession()` with more than one player, also when P1's place changes hands, so every player keeps their own minimap session; each still closes with its own
   connection. Each viewport then shows its own minimap, position and dimension. (The log line still appears; it comes before the
   skipped call.)
 - **JourneyMap maps for one player.** Its client tick (`StateTickHandler#onClientTick`, on Fabric's END_CLIENT_TICK, which Couchcraft
@@ -302,7 +323,34 @@ With the mods people play with it is the other way round. Two players on the are
 | With Complementary Reimagined | 175 | 155 | 98 % |
 | With every supported mod, Distant Horizons too | 154 | 104 | 95 % |
 
-So the graphics card is the limit there, and nothing in the mod's own code would raise the average. The slowest frames weren't measured.
+So the graphics card is the limit there, and nothing in the mod's own code would raise the average.
+
+### The slowest frames
+
+The `performance` script: two players at 3840x2160 with the content mods, Sodium, Iris and Complementary, render distance 12, on an i7-13700KF and
+an RTX 5080. Four runs with G1, Java's usual garbage collector, and two with ZGC. The slowest frames are the average of the slowest 5 %.
+
+| Part | FPS | Graphics card | Slowest, G1 | Slowest, ZGC |
+|---|---|---|---|---|
+| 120 creatures that move, and the arena | 91 | 54 % | 17.4 ms | 16.5 ms |
+| Flying together over new terrain | 182 | 95 % | 8.6 ms | 7.7 ms |
+| Flying each on their own way | 187 | 95 % | 8.5 ms | 7.0 ms |
+
+- **Flying, the graphics card is the limit**, also while the terrain is being made. Two players together do prepare the same terrain twice, each in
+  their own world and for their own renderer, but on threads that have room to spare: together or apart it goes the same. Sharing it would
+  mean sharing the world of one player with another, which is what everything here avoids.
+- **Among creatures, one thread is the limit**: the one that draws. The processor looks idle because the other threads have nothing to do.
+  Half of that thread goes in the creatures: 28 to 30 % for the picture and 19 to 20 % for their shadows, once per player. The rest of the
+  shadows is 13 %, and `extract` 14 to 17 %. Whole players can't be drawn from two threads, because everything goes through the `Minecraft`
+  singleton. But most of what the creatures cost, 27 to 31 %, is `FeatureRenderDispatcher#prepareFrame` working out vertices, which hardly
+  touches the graphics card. Sharing that out is possible in theory. Sodium (static scratch memory in `EntityRenderer`) and Iris (which
+  creature it is, in `CapturedRenderingState`) take for granted that one thread does it.
+- **The longest frames are Java stopping everything to free memory**: 78 times in one run, 8 ms each and up to 26 ms. ZGC does it on the
+  threads that are idle. It takes 4 % of the FPS among creatures and wants more memory (6.6 GB in use, against 2 to 3).
+- **Tried and left out**: ticking each player's world in a different frame, with a clock for each guest. Both ticks are only 5 % of the thread, and
+  three runs with it and three without gave the same.
+- Of Couchcraft's own code only two things could be seen: copying the keys between players (1.3 %) and looking for the profile of each skin (0.5 %).
+  Neither searches in a map or makes streams any more. That has not been measured again yet.
 
 ## Radiante 1.4.0 and two players (2026-12-29)
 

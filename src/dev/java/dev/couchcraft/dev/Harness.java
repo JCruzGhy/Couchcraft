@@ -28,9 +28,11 @@ public final class Harness {
 	private static @Nullable Suite nextSuite = WORLD == null ? null : Suite.fromProperties();
 	private static boolean worldRequested;
 	/** Opens the world itself, from the title screen, frame by frame. */
-	private static @Nullable Runnable wayBack;
+	private static @Nullable AtTheTitle wayBack;
 	private static @Nullable Consumer<Minecraft> whenClosed;
 	private static int guestsToAdd = Integer.getInteger("couchcraft.devGuests", 0);
+	/** Whether the game has to close by itself now. */
+	private static boolean closing;
 	private static long lastFrame;
 	private static long smoothSince;
 
@@ -130,11 +132,25 @@ public final class Harness {
 	 *
 	 * @param check what to look at once it's closed
 	 */
-	static void comeBack(final Runnable way, final Suite suite, final Consumer<Minecraft> check) {
+	static void comeBack(final AtTheTitle way, final Suite suite, final Consumer<Minecraft> check) {
 		SCRIPT.stop();
 		wayBack = way;
 		whenClosed = check;
 		nextSuite = suite;
+	}
+
+	/** The script ends when the game closes by itself, because somebody is about to press the button for that. */
+	static void expectClosing() {
+		SCRIPT.stop();
+		closing = true;
+	}
+
+	/** Called when the game is going to close. */
+	public static void onClosing(final Minecraft minecraft) {
+		if (closing) {
+			Checks.check("closes-with-the-world-saved", minecraft.level == null && minecraft.getSingleplayerServer() == null, "no world is open");
+			finish();
+		}
 	}
 
 	/** The game's own shutdown hook saves the world. */

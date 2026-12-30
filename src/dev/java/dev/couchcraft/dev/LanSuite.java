@@ -37,7 +37,7 @@ final class LanSuite extends Suite {
 		this.at(500L, "P2 joins", () -> Guests.requestAdd(profile()));
 		this.waitForPlayers(2);
 		this.at(500L, "P2 has diamonds, and the world opens to this computer", () -> {
-			this.guestId = Players.get(1).profileId();
+			this.guestId = Players.get(1).profile().id();
 			onServer(server -> {
 				server.getPlayerList().getPlayer(this.guestId).getInventory().add(new ItemStack(Items.DIAMOND, DIAMONDS));
 				open(server);

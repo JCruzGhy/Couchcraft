@@ -22,6 +22,7 @@ Las partidas automáticas usan mandos virtuales y van en silencio. Esto solo se 
 - [ ] **Apuntar.** Con la ayuda y sin ella, con espada y con arco.
 - [ ] **Fabricar.** Llegar a las herramientas de piedra solo con la lista.
 - [ ] **Aspecto.** Elegir una skin para cada invitado y añadir una propia.
+- [ ] **Compartir un mundo.** Marcarlo, abrirlo un día cada uno, y que el que lo abrió se vaya mientras el otro sigue.
 - [ ] **Encontrarse.** Ir con el otro desde el menú de pausa. Dar toda la ventana a uno y volver.
 - [ ] **Sonido.** En dimensiones distintas, y la música de los créditos.
 - [ ] **Con los mods elegidos.** Una tarde con los de [MODS.md](MODS.md).
@@ -40,22 +41,26 @@ Linux.
 **Terminada cuando** cualquiera de los dos abra el mundo compartido con su mando y siga donde lo dejó, y dos jugadores no noten tirones a 4K con
 los mods elegidos.
 
-- [ ] **Perfiles.** [Propuesta y pasos](PERFILES.md). Pendiente del visto bueno.
-- [ ] **Medir donde duele.** Una partida fija que apunte FPS, el 5 % de fotogramas más lentos y la carga de la gráfica: dos jugadores a 4K, con los
-  mods de contenido, criaturas y terreno cargándose.
-- [ ] **Quitar tirones.** Buscar qué hace los fotogramas más lentos y arreglar lo que sea del mod. Mirar si dos jugadores juntos preparan dos
-  veces el mismo terreno, y si se puede evitar sin riesgo.
-- [ ] **Limpiar el código.** Lo repetido, lo que se busca o se copia en cada fotograma y las clases que hacen dos cosas. Sin cambiar nada de lo
-  que se ve, y midiendo antes y después.
+- [x] **Perfiles.** Cualquiera abre el mundo con el suyo, y puede irse sin cerrarlo. [Qué hace](AJUSTES.md#quién-abre-los-mundos) y
+  [cómo se comprobó](CAMBIOS.md). Falta lo que solo se ve jugando, arriba.
+- [x] **Medir donde duele.** La partida `performance`, siempre igual, apunta FPS, los fotogramas más lentos y la carga de la gráfica.
+- [x] **Quitar tirones.** Los peores no son del mod: son las pausas de Java al liberar memoria. Se acortan con
+  [un ajuste de Java](AJUSTES.md#si-hay-tirones). **Falta notarlo en la tele.**
+- [x] **Limpiar el código.** Lo que Couchcraft repetía en cada fotograma y se veía en las medidas, y `CouchScreen`, que hacía dos cosas.
+- [ ] **Jugar y medir con lo último.** Después de la limpieza no se ha jugado nada. Primero `performance`, que además dice si se ha ganado algo, y
+  luego la matriz: `profiles` con todos los mods es la que falta por pasar entera.
+- [ ] **Medir también con Entity Culling e ImmediatelyFast.** Ya están en la lista de [gráficos](MODS.md#gráficos-y-rendimiento) y alivian el hilo que
+  dibuja, pero las medidas a 4K se hicieron sin ellos. No hay para la 26.4.1 ningún mod que reparta el dibujo entre hilos.
 
-Qué esperar: a 4K con Complementary, dos jugadores van a unos 155 FPS, y a 104 con todos los mods que Couchcraft adapta. La gráfica está casi al
-100 %, así que optimizar el mod no subirá esa cifra: puede quitar tirones. Lo que más ahorra es prescindir de Distant Horizons, un tercio.
-Son [medidas](PORTING-26.4.1.md#where-the-time-goes-2026-12-29) en un sitio despejado y sin criaturas.
+Qué esperar a 4K, con Complementary y los mods de contenido: unos 180 FPS volando sobre terreno nuevo, donde manda la gráfica, y unos 90 entre
+120 criaturas, donde manda un solo hilo del procesador, el que dibuja. Los demás hilos no le ayudan: Minecraft lo hace
+así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-slowest-frames). Con Distant Horizons se pierde alrededor de un tercio.
 
 ## Más adelante
 
 - **Radiante.** Trazado de rayos para dos jugadores. Se modifica Radiante, y aquí va en la rama `feat/compatibility-radiante`: [plan](RADIANTE.md).
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
+- **Pasar un perfil a una cuenta de Minecraft.** Tendrá sentido el día que haya una segunda.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).
 
 ## Límites que se aceptan
@@ -77,4 +82,9 @@ Para no volver a proponerlo:
 - **Bajar la resolución** o limitar la distancia o las partículas. Siempre las de Minecraft, al 100 %.
 - **Ajustes gráficos para cada jugador.** Con la mitad de distancia para un invitado se gana alrededor de un 5 %.
 - **Error Prone, NullAway y SpotBugs.** 147 avisos y ningún fallo real, porque no entienden los mixins.
+- **Importar perfiles de Prism, o exportarlos.** Crear dos cuesta un minuto, y para llevarlos a otro PC basta copiar `saves/` y `config/`.
+- **Permitir o prohibir en cada mundo que entren o salgan jugadores.** Entrar ya exige pulsar START.
+- **Que los dos elijan perfil a la vez al abrir.** Los menús de Minecraft tienen un solo cursor: costaría mucho y ahorraría unos segundos.
+- **Repartir el trabajo de cada jugador en fotogramas distintos.** Hecho y medido tres veces: no se nota.
+- **Que dos jugadores juntos compartan el terreno.** Hoy se prepara dos veces, pero en hilos libres, y juntos o separados va igual.
 - **Otras versiones de Minecraft, giroscopio y gatillos adaptativos.** Mucho mantenimiento para lo que aportan.

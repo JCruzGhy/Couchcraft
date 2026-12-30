@@ -9,41 +9,70 @@ import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.DeviceKey;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.NameAndId;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * Guest profiles, stored in {@code config/couchcraft-profiles.json}. Until that file exists, they are the guests of
- * version 0.1.0 (Player2..4) with the IDs those players already had, so no existing saves are lost.
+ * Everyone who plays here, stored in {@code config/couchcraft-profiles.json}. Until that file exists, they are the guests of
+ * version 0.1.0 (Player2..4) with the IDs those players already had, so no existing saves are lost. The Minecraft account is always one of them.
  */
 public final class Profiles {
 	public static final int MAX_NAME_LENGTH = 16;
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static @Nullable Profiles instance;
 	private final Path path;
-	private final String hostName;
 	private final List<Profile> profiles;
+	private final Profile account;
 
-	public Profiles(final Path path, final String hostName) {
+	public Profiles(final Path path, final NameAndId account) {
 		this.path = path;
-		this.hostName = hostName;
 		List<Profile> saved = ProfileStore.load(path);
-		this.profiles = saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), hostName);
+		this.profiles = saved != null ? saved : ProfileStore.oldGuests(CouchConfig.get(), account.name());
+		this.account = this.claim(account);
+		this.profiles.stream().filter(profile -> profile.color == null).forEach(profile -> profile.color = this.leastUsedColor());
+	}
+
+	/** The profile of that account, called as it is now. If another one was used here before, what was kept of it goes. */
+	private Profile claim(final NameAndId account) {
+		Profile claimed = this.profiles.stream()
+			.filter(profile -> profile.isAccount() && profile.id.equals(account.id()))
+			.findFirst()
+			.orElseGet(() -> Profile.ofAccount(account));
+		claimed.name = account.name();
+		this.profiles.removeIf(Profile::isAccount);
+		// The first to get a color, so it keeps the one P1 always had.
+		this.profiles.addFirst(claimed);
+		return claimed;
+	}
+
+	private PlayerColor leastUsedColor() {
+		return Arrays.stream(PlayerColor.values())
+			.min(Comparator.comparingLong(color -> this.profiles.stream().filter(profile -> profile.color == color).count()))
+			.orElseThrow();
 	}
 
 	public static Profiles get() {
 		if (instance == null) {
-			instance = new Profiles(ConfigFiles.path("couchcraft-profiles.json"), Minecraft.getInstance().getUser().getName());
+			User user = Minecraft.getInstance().getUser();
+			instance = new Profiles(ConfigFiles.path("couchcraft-profiles.json"), new NameAndId(user.getProfileId(), user.getName()));
 		}
 
 		return instance;
+	}
+
+	/** The Minecraft account this game was started with. */
+	public Profile account() {
+		return this.account;
 	}
 
 	/** All profiles, most recently played first. */
@@ -53,9 +82,15 @@ public final class Profiles {
 		return sorted;
 	}
 
-	/** The one that saves under that ID, if any. */
+	/** The one that saves under that ID, if any. Asked for every player that is drawn, so it is a plain loop. */
 	public @Nullable Profile byId(final UUID id) {
-		return this.profiles.stream().filter(profile -> profile.id.equals(id)).findFirst().orElse(null);
+		for (Profile profile : this.profiles) {
+			if (profile.id.equals(id)) {
+				return profile;
+			}
+		}
+
+		return null;
 	}
 
 	/** The player currently using {@code profile}, if any. */
@@ -69,17 +104,21 @@ public final class Profiles {
 
 	/** The free profile this controller last played with, or else the most recent free profile. */
 	public @Nullable Profile suggestFor(final @Nullable String deviceKey) {
-		List<Profile> free = this.all().stream().filter(profile -> !inUse(profile)).toList();
+		return suggestFor(deviceKey, this.all().stream().filter(profile -> !inUse(profile)).toList());
+	}
+
+	/** The one of {@code choices} that controller last played with, or else the first. */
+	public static @Nullable Profile suggestFor(final @Nullable String deviceKey, final List<Profile> choices) {
 		if (deviceKey != null) {
-			for (Profile profile : free) {
+			for (Profile profile : choices) {
 				if (deviceKey.equals(profile.lastDevice)) {
 					return profile;
 				}
 			}
 		}
 
-		return free.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey))
-			.findFirst().or(() -> free.stream().findFirst()).orElse(null);
+		return choices.stream().filter(profile -> DeviceKey.canBeSame(profile.lastDevice, deviceKey))
+			.findFirst().or(() -> choices.stream().findFirst()).orElse(null);
 	}
 
 	/** A picker or editor can outlive a deletion, even if a new profile now has the same UUID. */
@@ -108,13 +147,9 @@ public final class Profiles {
 			return Component.translatable("couchcraft.name.invalid");
 		}
 
-		if (name.equalsIgnoreCase(this.hostName)) {
-			return Component.translatable("couchcraft.name.host");
-		}
-
 		for (Profile other : this.profiles) {
 			if (other != profile && other.name.equalsIgnoreCase(name)) {
-				return Component.translatable("couchcraft.name.taken");
+				return Component.translatable(other.isAccount() ? "couchcraft.name.account" : "couchcraft.name.taken");
 			}
 		}
 
@@ -139,6 +174,7 @@ public final class Profiles {
 
 		Profile profile = new Profile(id, name);
 		profile.lastPlayed = System.currentTimeMillis();
+		profile.color = this.leastUsedColor();
 		List<Profile> next = new ArrayList<>(this.profiles);
 		next.add(profile);
 		if (!this.save(next)) {
@@ -184,8 +220,12 @@ public final class Profiles {
 		return null;
 	}
 
-	/** Also while someone plays with it, who notices straight away. One that ends up like P1's goes back to following them. */
+	/** Also while someone plays with it, who notices straight away. One that ends up like the account's goes back to following them. */
 	public @Nullable Component changeControls(final Profile profile, final ControlSettings controls) {
+		if (profile.isAccount()) {
+			return CouchConfig.changeControls(controls);
+		}
+
 		ControlSettings own = controls.isSameAs(CouchConfig.get().controls) ? null : controls.copy();
 		return this.change(profile, changing -> changing.controls = own);
 	}
@@ -193,6 +233,11 @@ public final class Profiles {
 	/** Also while someone plays with it: everyone sees it straight away. */
 	public @Nullable Component changeSkin(final Profile profile, final String skin) {
 		return this.change(profile, changing -> changing.skin = skin);
+	}
+
+	/** Also while someone plays with it, unless somebody else has that color. */
+	public @Nullable Component changeColor(final Profile profile, final PlayerColor color) {
+		return this.change(profile, changing -> changing.color = color);
 	}
 
 	/** First in the file and then in the profile itself, which players and open menus hold. What went wrong, or null. */

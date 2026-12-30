@@ -9,6 +9,7 @@ import dev.couchcraft.context.TwoPlayerLayout;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -45,6 +46,8 @@ class CouchConfigTest {
 		config.controls.stickDeadzone = 0.25F;
 		config.controls.rumble = false;
 		config.padsInBackground = false;
+		config.askWhoPlays = true;
+		config.whoPlays = new UUID(0L, 1L);
 		config.write(this.file);
 
 		CouchConfig read = CouchConfig.read(this.file);
@@ -53,6 +56,8 @@ class CouchConfigTest {
 		assertEquals(0.25F, read.controls.stickDeadzone);
 		assertFalse(read.controls.rumble);
 		assertFalse(read.padsInBackground);
+		assertTrue(read.askWhoPlays);
+		assertEquals(new UUID(0L, 1L), read.whoPlays);
 	}
 
 	@Test

@@ -16,6 +16,11 @@ public abstract class HarnessMixin {
 		Harness.frame((Minecraft)(Object)this);
 	}
 
+	@Inject(method = "stop", at = @At("HEAD"))
+	private void couchcraft$checkClosing(final CallbackInfo ci) {
+		Harness.onClosing((Minecraft)(Object)this);
+	}
+
 	/** Couchcraft wraps this same call to draw every player and put the views together, so everything is ready after it. */
 	@Inject(
 		method = "renderFrame", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V", shift = At.Shift.AFTER)

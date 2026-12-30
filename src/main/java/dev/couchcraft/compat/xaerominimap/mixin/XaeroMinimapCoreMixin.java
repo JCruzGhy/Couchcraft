@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
  * split-screen player could have their own minimap. But the login hook assumes a single connection: when a second one logs in while a
  * session is still open, it logs "Previous hud session still active" and closes that session, chunk textures included. A guest's
  * join closed the primary's session while the primary's connection still held it, and the primary's next minimap draw wrote into a
- * closed texture. A guest's login (handled inside that guest's scope, see {@code PacketProcessorMixin}) now leaves the open session
- * alone; the cleanup in the same method's failure path is untouched, and every session still closes with its own connection.
+ * closed texture. With several players nobody's login closes the open session, also when P1's place changes hands; the cleanup in the same
+ * method's failure path is untouched, and every session still closes with its own connection.
  */
 @Mixin(targets = "xaero.common.core.XaeroMinimapCore")
 public abstract class XaeroMinimapCoreMixin {
@@ -20,6 +20,6 @@ public abstract class XaeroMinimapCoreMixin {
 		at = @At(value = "INVOKE", target = "Lxaero/common/core/XaeroMinimapCore;cleanupCurrentSession()V", ordinal = 0)
 	)
 	private static boolean couchcraft$keepOtherPlayersSession() {
-		return !Couch.isGuestActive();
+		return !Couch.isSplit();
 	}
 }

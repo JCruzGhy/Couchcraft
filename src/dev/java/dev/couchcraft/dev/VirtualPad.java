@@ -1,6 +1,7 @@
 package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
+import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.nio.ByteBuffer;
@@ -81,7 +82,10 @@ final class VirtualPad {
 
 	/** Wait for the mod to see this device, even when other pads are already connected. */
 	void connect() {
-		this.attach();
+		if (this.joystick == 0L) {
+			this.attach();
+		}
+
 		Harness.holdUntil("pad connected", 30_000L, () -> Gamepads.connected().stream().anyMatch(pad -> pad.instanceId() == this.id));
 	}
 
@@ -108,6 +112,11 @@ final class VirtualPad {
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER, false);
 			this.trigger(SDLGamepad.SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, false);
 		}
+	}
+
+	/** SDL gives every virtual pad the name of the first one, so that doesn't tell them apart. */
+	boolean isOf(final PlayerContext player) {
+		return player.pad != null && player.pad.instanceId() == this.id;
 	}
 
 	boolean hasVibrated() {

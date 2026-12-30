@@ -8,7 +8,6 @@ Read before changing code:
 - `docs/PORTING-26.4.1.md` : how Minecraft, Sodium, Iris and other mods work inside, and what that means for several players
 - `docs/ESTADO.md` : what is left to do, what hasn't been tested and what was discarded
 - `docs/CAMBIOS.md` : what was solved in each version, and how it was checked
-- `docs/PERFILES.md` : the proposal for 0.8.0, that anyone can start the game with their own profile
 - `docs/RADIANTE.md` : what this branch is for: Radiante with two players, what was measured and what is left here
 
 ## Commands (Windows, run from the repo root)
@@ -24,6 +23,7 @@ Read before changing code:
 - add `-PwithSodium` for Sodium alone, and `-PcouchSuite=gameplay` (fixed-seed 4p arena, End/Nether, pad interactions, settings, stress),
   `-PcouchSuite=controllers` (profiles, chat, signs and controls, in a minute), `-PcouchSuite=menus` (inventories, recipe book, anvil,
   books and searches, in a minute), `-PcouchSuite=return` (quitting, Continue, P1 on controllers, settings, in a minute),
+  `-PcouchSuite=profiles` (who opens a world, what each one finds, and leaving without closing it; always in a new world),
   `-PcouchSuite=crafting` (the crafting list), `-PcouchSuite=together` (skins, vibration, layouts, going to each other) or `-PcouchSuite=shaders` (every pack in
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
@@ -34,6 +34,8 @@ Read before changing code:
   API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `alone` and `rain`. Leave the computer alone while it plays, or the numbers are worth nothing
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
+- `-PcouchSuite=performance` measures two players among creatures and flying over new terrain, always the same, in a new world: compare the `PERF`
+  lines of the log. With nothing else running, and with `-PcouchSize=3840x2160` for the size of a TV
 - `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles
 - `./gradlew.bat matrix` : the scripts with each graphics backend and set of mods that has to work, two games at a time. The long ones for
   four players (`session`, `gameplay` and `endurance`) are only played with `-PcouchPlayers=4`.
@@ -41,6 +43,6 @@ Read before changing code:
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.
-  They play in a window of 2560x1440, or another with `-PcouchWindow=3840x2160`.
+  They play in a window of 2560x1440, or of `-PcouchSize`.
 - Backend for dev runs: `preferredGraphicsBackend:"vulkan"` or `"opengl"` in `run/options.txt`
 - Iris in dev runs: shader packs go in `run/shaderpacks/`, selection in `run/config/iris.properties` (`enableShaders`, `shaderPack`)
