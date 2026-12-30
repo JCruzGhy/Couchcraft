@@ -7,6 +7,7 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
 | Mundo compartido, a la vista | El botón solo estaba en los ajustes, con el mundo ya abierto. Ahora también al crear un mundo y al editarlo, con una explicación al ponerse encima. Al crearlo compartido ya pregunta quién juega. | `return`, con mando y a 1440p, donde menos sitio hay |
+| Los mods principales | Qué instalar, con sus versiones, su orden y sus ajustes, para montar el juego de nuevo. El paquete de criaturas se hace con un programa pequeño. | [Lista y medidas](MODS.md#los-principales), a 4K y con dos jugadores |
 
 ## 0.8.0-beta.1
 

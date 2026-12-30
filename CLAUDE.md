@@ -8,7 +8,8 @@ Read before changing code:
 - `docs/PORTING-26.4.1.md` : how Minecraft, Sodium, Iris and other mods work inside, and what that means for several players
 - `docs/ESTADO.md` : what is left to do, what hasn't been tested and what was discarded
 - `docs/CAMBIOS.md` : what was solved in each version, and how it was checked
-- `docs/RADIANTE.md` : what this branch is for: Radiante with two players, what was measured and what is left here
+- `docs/MODS.md` : the mods and packs that are played with, to install them again, and every other that was tried
+- `docs/RADIANTE.md` : Radiante with two players, set aside: what was measured and what is left here
 
 ## Commands (Windows, run from the repo root)
 
