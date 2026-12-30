@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -51,10 +52,39 @@ final class ControllersSuite extends Suite {
 		this.writingASign();
 		this.writingAHangingSign();
 		this.pressingTheKeysOfAMod();
+		this.steeringSomethingOfAMod();
+		this.leavingSomethingForLater();
 		this.ownControls();
 		this.controlsOpenTwice();
 		this.readingTheCredits();
 		this.inAnotherWindow();
+	}
+
+	/** Mods with ships and trains ask for the keys, and some for those of the keyboard itself. */
+	private void steeringSomethingOfAMod() {
+		this.at(300L, "P2 pushes the stick forward", () -> this.pad.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, -1.0F));
+		this.at(300L, "check only P2 holds the key", () -> check(
+			"stick-presses-the-key", holdsForward(1) && !holdsForward(0), "P1 " + holdsForward(0) + ", P2 " + holdsForward(1)
+		));
+		this.at(100L, "P2 lets go", () -> this.pad.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, 0.0F));
+		this.at(200L, "check the key is up", () -> check("stick-releases-the-key", !holdsForward(1), "P2 " + holdsForward(1)));
+	}
+
+	private static boolean holdsForward(final int slot) {
+		return Players.is(slot, minecraft -> {
+			KeyMapping forward = minecraft.options.keyUp;
+			return forward.isDown() && InputConstants.isKeyDown(forward.getDefaultKey().getValue());
+		});
+	}
+
+	/** Mods open many of their menus like this: not now, but before the next frame. */
+	private void leavingSomethingForLater() {
+		this.at(100L, "P2 leaves a menu to open later", () -> Players.as(1, minecraft -> minecraft.schedule(() -> minecraft.gui.setScreen(new GenericMessageScreen(Component.empty())))));
+		this.at(200L, "check it's P2's", () -> check(
+			"later-is-for-them", Players.get(1).gui.screen() instanceof GenericMessageScreen && Players.get(0).gui.screen() == null,
+			"P1 " + Players.get(0).gui.screen() + ", P2 " + Players.get(1).gui.screen()
+		));
+		this.at(50L, "it closes", () -> Players.openScreen(1, null));
 	}
 
 	private void choosingAProfile() {

@@ -14,6 +14,7 @@
 		"CreateWorldScreenMixin",
 		"EditWorldScreenMixin",
 		"GuiMixin",
+		"InputConstantsMixin",
 		"IntegratedServerMixin",
 		"LevelExtractorMixin",
 		"LocalPlayerMixin",

@@ -1,5 +1,6 @@
 package dev.couchcraft.mixin.access;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Map;
 import net.minecraft.client.KeyMapping;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,6 +12,9 @@ public interface KeyMappingAccessor {
 	static Map<String, KeyMapping> couchcraft$all() {
 		throw new AssertionError();
 	}
+
+	@Accessor("key")
+	InputConstants.Key couchcraft$key();
 
 	@Accessor("isDown")
 	boolean couchcraft$isDownRaw();
