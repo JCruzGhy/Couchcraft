@@ -29,6 +29,7 @@
 		"PlayerInfoMixin",
 		"PlayerListMixin",
 		"PostChainCacheMixin",
+		"RenderSystemMixin",
 		"ScreenshotMixin",
 		"SDLEventHandlerMixin",
 		"ServerLoginPacketListenerImplMixin",

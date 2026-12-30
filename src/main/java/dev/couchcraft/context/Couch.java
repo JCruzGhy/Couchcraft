@@ -182,7 +182,11 @@ public final class Couch {
 
 	/** {@code action} as whoever is live now, for when it runs later. */
 	public static Runnable forWhoeverIsLive(final Runnable action) {
-		PlayerContext player = current;
+		return forPlayer(current, action);
+	}
+
+	/** {@code action} as {@code player}, for when it runs later in the resting state. If they have left by then, it runs for nobody in particular. */
+	public static Runnable forPlayer(final @Nullable PlayerContext player, final Runnable action) {
 		if (player == null || player.primary) {
 			return action;
 		}
