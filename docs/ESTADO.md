@@ -43,14 +43,18 @@ quita. Todo va en la rama `feat/0.8.1-mods`.
 - [x] **El botón de mundo compartido** al crear y editar mundos.
 - [x] **Los mods principales**, escritos y medidos: [cuáles son](MODS.md#los-principales).
 - [x] **Elegir los demás.** 60 mods en siete listas. Leídos por dentro, sin abrir el juego.
-- [ ] **Abrirlo.** Primero `content` y `handy`, con un jugador y con dos. No a la vez que otra partida o medida.
-- [ ] **Etapa a etapa**, con el guion `mods` y mirando las capturas: `handy`, `village`, `farm`, `ambience`, `world`, `together` y `trains`. De cada una, apuntar en [MODS.md](MODS.md)
-  si abre, qué falla y cuántos FPS cuesta, y arreglar en `compat/` lo que sea de Couchcraft.
-- [ ] **Create β con Vulkan**, solo y cuanto antes, aunque su etapa sea la última. Si no va, se caen también los trenes.
-- [ ] **Lo que no ve el guion:** pilotar un dirigible, hacer una foto, pintar, cocinar con las manos y subir a un tren, cada uno con su mando.
-- [ ] **Todo junto** en `run/completo`: memoria, tiempo de carga y FPS a 4K entre criaturas y volando.
-- [ ] **Distant Horizons**, al final, y decidir si compensa lo que cuesta.
-- [ ] **Serene Seasons.** Probar en una copia si funciona diciéndole a Fabric que acepte la 26.4.1. Es la única manera de tener estaciones hoy.
+- [x] **Etapa a etapa.** Las siete abren y pasan con dos jugadores. [Qué se ha visto](MODS.md#la-combinación-por-etapas).
+- [x] **Create β con Vulkan.** Funciona, y los trenes se quedan.
+- [x] **Todo junto**, con los archivos de `run/completo`: sin cierres, y [medido](MODS.md#lo-que-cuesta-la-combinación). Entre criaturas, a 4K, 30 y 34 FPS, por 39 y 46 con solo `content`.
+- [x] **Serene Seasons.** Funciona forzándolo. **Falta decidir si se añade** a `run/completo`.
+- [x] **Distant Horizons.** Funciona. **Falta decidir si compensa:** quita entre un cuarto y dos quintos de los FPS.
+- [ ] **Con los mandos de verdad**, lo que el guion no hace:
+  - Montar un tren y conducirlo, cada uno el suyo y uno de pasajero.
+  - Volar un dirigible con motor de ghast. El guion solo sube y baja.
+  - Cocinar una receta entera en Hands-On Delight.
+  - Escuchar: pisadas, ambiente y los instrumentos de Music Maker.
+  - Morir, y recoger la tumba.
+  - Escribir en un ordenador de CC: Tweaked, y seguir una misión de Trailmark.
 - [ ] **El 25 de enero**, volver a buscar los mods que faltan y decidir si se sigue en la 26.4.1: [por qué no se baja a la 26.3](COMBINACION.md#y-bajar-a-la-263).
 
 ## 0.8.0 · Perfiles y optimización
@@ -75,6 +79,8 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 - **Radiante.** Trazado de rayos para dos jugadores. **Aparcado:** se juega con Iris y Complementary Unbound. Lo que Couchcraft necesita para él ya está en `main`, y no hace nada
   sin Radiante. [Lo hecho](RADIANTE.md).
+- **Cambiar menos veces de jugador.** Con todos los mods, pasar su estado de un jugador a otro es un 2,3 % del hilo que dibuja, menos de 1 FPS: se hace en cada paquete que recibe
+  un invitado. Atendiendo juntos los paquetes seguidos del mismo invitado sería mucho menos.
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
 - **Pasar un perfil a una cuenta de Minecraft.** Tendrá sentido el día que haya una segunda.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).

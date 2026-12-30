@@ -94,17 +94,10 @@ Tienen versión para la 26.4. Salvo el primero, **no se han probado** con dos ju
 | [ItemPhysic Lite](https://modrinth.com/mod/itemphysic-lite) | Los objetos se quedan en el suelo en vez de flotar |
 | [Terralith](https://modrinth.com/mod/terralith) | Paisajes más variados, con los bloques de siempre. Solo en un mundo nuevo |
 
-### Por probar
+### La combinación completa
 
-Hay [60 mods más](COMBINACION.md) elegidos para la 26.4.1, en listas que van de menos a más riesgo: `handy`, `village`, `farm`, `ambience`, `world`, `together` y `trains`. Sus archivos se han leído por
-dentro y no les falta ninguna biblioteca, pero **ninguna lista se ha jugado**. Se prueban de una en una, con `content` y en un mundo nuevo:
-
-```powershell
-.\gradlew.bat runClient -PwithIris -PcouchDev=Etapa1 -PcouchSuite=mods "-PwithMods=content,handy"
-```
-
-Las de `trains` necesitan [Create β](https://www.curseforge.com/minecraft/mc-mods/create-beta) 6.0.10-4, y a `farm` le falta
-[Cosy Farms](https://www.curseforge.com/minecraft/mc-mods/cosy-farms) 1.0.0. Solo están en CurseForge: su archivo se deja en `run/automated/mods/`.
+Además de los de arriba, [más de 90 mods](COMBINACION.md) que se pueden tener todos a la vez. Jugados el 30 de diciembre de 2026 con el guion, dos jugadores y mandos virtuales: sin cierres y con cada uno
+en lo suyo. **Falta jugarla con los mandos de verdad.** [Qué se ha visto en cada etapa](#la-combinación-por-etapas) y [lo que cuesta](#lo-que-cuesta-la-combinación).
 
 ## Casa, cocina y exploración
 
@@ -127,6 +120,55 @@ Funcionan los 13. Cada jugador abre lo suyo, aunque los dos usen el mismo tipo d
 | Mielon's The Sift | Sus criaturas, y P2 en su dimensión con P1 fuera de ella |
 
 También Weapons Expanded: carga, y su tecla para cambiar de arma se pulsa desde la rueda. No se ha peleado con sus armas.
+
+## La combinación, por etapas
+
+30 de diciembre de 2026, cada una con `content`, en un mundo nuevo, con Iris y Complementary Unbound. El guion coloca y usa los bloques, pulsa las teclas, y mira las criaturas, los biomas y las
+estructuras. Los arreglos, en [CAMBIOS](CAMBIOS.md#081-beta1).
+
+| Etapa | ¿Abre? | Qué se ha visto con dos jugadores |
+| --- | --- | --- |
+| `handy` | Sí | **Necesitaba un arreglo:** REI echaba a P2 al entrar. Cada uno abre sus recetas, su mapa, Jade y el ordenador de inventario |
+| `village` | Sí | Sin fallos. **Fuera Villager Linker:** lleva dentro una copia vieja de Mod Menu, y con los dos el juego no llega ni al menú |
+| `farm` | Sí | Todos los animales, vistos por los dos. **Hands-On Delight necesitaba arreglos:** cada uno cocina en su olla, con su cursor, y uno sigue cuando el otro se va |
+| `ambience` | Sí | **Necesitaba arreglos:** pisadas dobles y ambiente acelerado. El ambiente es el de donde está P1. Comprobado contando sonidos, **sin escucharlo** |
+| `world` | Sí | Los biomas, estructuras y monstruos de cada mod, también en el Nether y el End. En el End salen los de Nullscape y no los de Biomes O' Plenty |
+| `together` | Sí | **Necesitaba arreglos.** P2 hace una foto, pinta un cuadro, navega un barco y sube y baja un dirigible sin que a P1 le cambie nada. También los instrumentos, los cofres de Lootr y el libro de Trailmark |
+| `trains` | Sí | **Create β funciona con Vulkan.** Todos sus menús, los ordenadores de CC: Tweaked y Tom's Storage, uno para cada uno. Kaleidoscope Tavern no dejaba abrir el juego con Create β: arreglado. **No se ha montado ni conducido ningún tren** |
+| `seasons` | Sí, forzado | Serene Seasons solo acepta la 26.4: hace falta [este archivo](../config/mods/fabric_loader_dependencies.json) en `config/`. **Necesitaba un arreglo.** Las hojas y la hierba cambian con la estación en las dos vistas |
+
+Cosas que se notan y no son fallos:
+
+- La terminal de Tom's Storage es muy alta: con la pantalla partida en horizontal se sale un poco por arriba y por abajo.
+- En el ordenador de inventario, abrir los ajustes y ordenar están en la misma tecla. Desde la rueda siempre abre los ajustes: para ordenar, el botón del propio inventario.
+- Aparcar el dirigible pide mantener su tecla, y la rueda solo da un toque.
+- El registro se queja de dos recetas de Create para flores de Biomes O' Plenty y de que Jade no puede leer Exposure. No se nota jugando.
+
+### Lo que cuesta la combinación
+
+Dos jugadores a 4K, con los paquetes y ajustes de [los principales](#los-principales), en FPS. Una pasada de cada etapa, dos de la primera y tres de «todo junto». Entre dos pasadas iguales hay
+hasta 3 FPS de diferencia entre criaturas y hasta 11 volando, así que una etapa que cambia menos de eso no se nota.
+
+| | Entre 120 criaturas | Al volver a verlas | Volando juntos | Volando separados |
+| --- | ---: | ---: | ---: | ---: |
+| **`content`** | **39** | **46** | **71** | **71** |
+| Con `handy` | 36 | 42 | 66 | 69 |
+| Con `village` | 38 | 47 | 71 | 78 |
+| Con `farm` | 33 | 45 | 71 | 79 |
+| Con `ambience` | 37 | 45 | 72 | 71 |
+| Con `together` | 35 | 41 | 71 | 68 |
+| Con `trains` | 32 | 43 | 71 | 74 |
+| Con `world` | 39 | 46 | 131 (otro terreno) | 153 (otro terreno) |
+| Con `seasons` | 37 | 45 | 71 | 72 |
+| **Todo junto** | **30** | **34** | **107 (otro terreno)** | **127 (otro terreno)** |
+| Todo junto y Distant Horizons | 19 | 23 | 63 | 99 |
+
+- **`world` cambia el terreno**, así que volando no se puede comparar con las demás: «todo junto» solo con «todo junto y Distant Horizons».
+- **Entre criaturas manda el procesador**, no la gráfica, que va al 30 %. Ninguna etapa cuesta mucho por sí sola: se van sumando.
+- **Memoria:** de 3 a 5 GB de los 8 que tiene Java. **Abrir:** 50 segundos hasta el menú, por 23 con `content`, y 15 más para un mundo nuevo.
+
+**Distant Horizons.** Con todo puesto, los dos separados y quietos en lo alto, con el horizonte ya hecho: de 118 a 69 FPS, y de 102 a 79 con P2 en el End. Mientras lo prepara, entre criaturas quita un
+tercio, y hay parones de hasta tres décimas al entrar P2. En un sitio nuevo tarda minuto y medio en estar hecho para los dos.
 
 ## Gráficos y rendimiento
 
