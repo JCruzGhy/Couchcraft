@@ -2,6 +2,12 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.8.1-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Mundo compartido, a la vista | El botón solo estaba en los ajustes, con el mundo ya abierto. Ahora también al crear un mundo y al editarlo, con una explicación al ponerse encima. Al crearlo compartido ya pregunta quién juega. | `return`, con mando y a 1440p, donde menos sitio hay |
+
 ## 0.8.0-beta.1
 
 | Mejora | Cómo funciona | Comprobación |
