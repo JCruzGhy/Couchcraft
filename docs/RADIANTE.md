@@ -50,7 +50,9 @@ Los números son los del plan común, así que faltan los que solo tocan Radiant
 - [ ] **5. Que quede comprobado.** Con cuatro jugadores funciona. Falta una ronda con Radiante en `matrix`, y **una tarde con mandos de verdad**.
 - [ ] **6. El resto de los mods,** uno a uno y con dos jugadores.
   - [x] Distant Horizons: cada uno tiene su paisaje lejano, a 40.000 bloques del otro, a 200 FPS a 1440p.
-  - [ ] Contenido, Continuity, ETF, EMF y Fresh Animations, ImmediatelyFast, Entity Culling y Sound Physics. Physics Mod, el último.
+  - [x] Los de contenido (`config/mods/content.txt`): criaturas, mochilas, Waystones y biomas se ven y se usan bien. Pasan las 29 comprobaciones de `creatures` y `belongings`.
+  - [ ] Los de gráficos (`graphics.txt`): con ellos y dos jugadores el juego abre y no da errores, pero no se ha mirado cómo se ven. Radiante no puede ir con Sodium ni Iris.
+  - [ ] Sound Physics. Physics Mod, el último.
 
 ## Para quien siga
 
