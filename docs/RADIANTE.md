@@ -3,17 +3,17 @@
 30 de diciembre de 2026 · Rama `feat/compatibility-radiante-0.8.0-beta.1` · Con nuestra copia de Radiante, 1.4.0-couch.2, Minecraft 26.4.1 y una RTX 5080.
 
 **Funciona con dos y con cuatro jugadores.** A 4K, dos van entre 114 y 127 FPS con Flux y DLSS en Quality. Lo medido y lo probado está en el
-[estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
+[estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.2/docs/couch/ESTADO.md).
 
 ## Decidido
 
-**Se modifica Radiante**, en una [copia propia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md). Desde Couchcraft no se puede quitar
+**Se modifica Radiante**, en una [copia propia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.2/docs/couch/ESTADO.md). Desde Couchcraft no se puede quitar
 el ruido, que está en su motor, y su modo Flux también fallaría con los jugadores separados.
 
 - **Radiante** guarda una vista para cada jugador, con su imagen anterior, su terreno y sus cachés.
 - **Couchcraft** le dice a quién le toca dibujar, quién entra y quién sale. Es lo que ya hace con Iris.
 
-Por qué falla hoy, en [VIEWS.md](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/VIEWS.md) (en inglés).
+Por qué falla hoy, en [VIEWS.md](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.2/docs/couch/VIEWS.md) (en inglés).
 
 ## Qué se midió con el Radiante original
 
@@ -34,7 +34,7 @@ Ruido: cuánto cambia la imagen de un fotograma a otro sin que se mueva nada, de
 | Flux solo, habitación cerrada con antorchas | 0,77 | 0,46 |
 
 Con el Radiante original, dos jugadores a 1440p van a 23 FPS, también con Flux. La gráfica solo necesita 2,3 ms por vista: el resto del tiempo es el
-procesador. Lo medido desde entonces, en el [estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.1/docs/couch/ESTADO.md).
+procesador. Lo medido desde entonces, en el [estado de nuestra copia](https://github.com/JCruzGhy/Radiante/blob/feat/1.4.0-couch.2/docs/couch/ESTADO.md).
 
 ## Pasos de Couchcraft
 
