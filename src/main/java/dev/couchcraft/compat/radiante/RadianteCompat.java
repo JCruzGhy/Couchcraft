@@ -45,6 +45,7 @@ public final class RadianteCompat implements ContextCompat {
 			LOGGER.info("[Couchcraft] Radiante found: every player gets their own view");
 		} catch (ReflectiveOperationException e) {
 			LOGGER.warn("[Couchcraft] This Radiante draws for one player only. With guests it will be slow and mix their worlds: use the one at github.com/JCruzGhy/Radiante", e);
+			Compat.register(new OriginalRadiante());
 		}
 	}
 

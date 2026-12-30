@@ -16,6 +16,7 @@
 	"couchcraft.join.full": "Las %s plazas están ocupadas",
 	"couchcraft.join.in_use": "%s ya está jugando",
 	"couchcraft.join.on_server": "%s ya está en este mundo",
+	"couchcraft.radiante.original": "Este Radiante es para un solo jugador: irá lento y se mezclarán los mundos. Usa el de JCruzGhy/Radiante",
 
 	"couchcraft.lost.title": "Mando desconectado",
 	"couchcraft.lost.whose": "%sSe ha desconectado el mando de %s",

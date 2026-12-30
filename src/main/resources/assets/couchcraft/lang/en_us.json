@@ -16,6 +16,7 @@
 	"couchcraft.join.full": "All %s places are taken",
 	"couchcraft.join.in_use": "%s is already playing",
 	"couchcraft.join.on_server": "%s is already in this world",
+	"couchcraft.radiante.original": "This Radiante is for one player: it will be slow and mix your worlds. Use the one at JCruzGhy/Radiante",
 
 	"couchcraft.lost.title": "Controller disconnected",
 	"couchcraft.lost.whose": "%s%s's controller has disconnected",
