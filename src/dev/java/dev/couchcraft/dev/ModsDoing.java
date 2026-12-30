@@ -30,6 +30,10 @@ final class ModsDoing extends Steps {
 			this.include(new ModsCooking(this.host, this.pad));
 		}
 
+		if (FabricLoader.getInstance().isModLoaded("sereneseasons")) {
+			this.include(new ModsSeasons());
+		}
+
 		if (FabricLoader.getInstance().isModLoaded("magicdrive")) {
 			this.include(new ModsSailing(this.pad));
 		}

@@ -96,13 +96,13 @@ final class ModsBelongings extends Steps {
 			Harness.command("item replace entity " + Players.name(1) + " weapon.mainhand with waystones:waystone 2");
 			ModsSuite.toTheirPlaces(0.0);
 		});
-		this.place("P2 places a waystone");
+		this.place("P2 places a waystone", 7);
 		this.at(300L, "P2 far away", () -> {
 			Players.openScreen(1, null);
 			Arena.teleport(1, FAR + 0.5, 0.0, 0.5, FAR + 0.5, 0.0, 2.5);
 			Arena.holdForTeleport(1);
 		});
-		this.place("P2 places another");
+		this.place("P2 places another", FAR);
 		this.at(300L, "P2 looks at it with nothing in hand", () -> {
 			Players.openScreen(1, null);
 			Harness.command("clear " + Players.name(1));
@@ -122,8 +122,13 @@ final class ModsBelongings extends Steps {
 		));
 	}
 
-	private void place(final String label) {
+	/** Until it is there, which takes longer with many mods. */
+	private void place(final String label, final int x) {
 		this.at(400L, label, () -> this.pad.trigger(LEFT_TRIGGER, true));
-		this.at(100L, label + " (released)", () -> this.pad.trigger(LEFT_TRIGGER, false));
+		this.at(100L, label + " (released)", () -> {
+			this.pad.trigger(LEFT_TRIGGER, false);
+			Harness.holdUntil(label, OPEN_TIMEOUT_MILLIS, () -> !Players.get(1).player().level().getBlockState(Arena.at(x, 0, 2)).isAir());
+		});
+		this.at(700L, "time for its menu", () -> { });
 	}
 }
