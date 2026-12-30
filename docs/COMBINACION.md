@@ -6,7 +6,7 @@ Lo que hay que hacer con ella, en [ESTADO.md](ESTADO.md#081--la-combinación-com
 **Jugada con el guion, y falta con los mandos de verdad.** Dos jugadores virtuales han pasado por todas las etapas y por la combinación entera en un mundo nuevo, el 30 de diciembre de 2026: sin
 cierres y con cada uno viendo y manejando lo suyo. [Qué se ha visto y cuánto cuesta](MODS.md#la-combinación-por-etapas). De los 60 mods nuevos ha salido uno, Villager Linker.
 
-**Lo siguiente** son 18 mods pequeños, sin probar todavía: [la ronda de la 0.8.2](RONDA-0.8.2.md).
+**Lo siguiente** son 17 mods pequeños, sin probar todavía: [la ronda de la 0.8.2](RONDA-0.8.2.md).
 
 ## Lo que cambia respecto al listado
 

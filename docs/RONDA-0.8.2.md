@@ -4,8 +4,8 @@
 [la combinación completa](COMBINACION.md).
 
 **Nada de esto se ha abierto todavía en el juego.** Se ha mirado cada mod en Modrinth o CurseForge, y los que entran se han leído por dentro, menos
-Cycle Paintings, Nature Workshop y Fast Backups. De 45 propuestos se prueban 15, más tres que
-no estaban: Wandering Traveler, Nature Workshop y Fast Backups. Cuando se prueben, lo que se vea va a [MODS.md](MODS.md) y este documento se borra.
+Cycle Paintings y Nature Workshop. De 45 propuestos se prueban 15, más dos que
+no estaban: Wandering Traveler y Nature Workshop. Cuando se prueben, lo que se vea va a [MODS.md](MODS.md) y este documento se borra.
 
 ## Los que se prueban
 
@@ -62,10 +62,10 @@ Wandering Traveler no tiene dibujos para los biomas de Terralith ni Biomes O' Pl
 
 Con tantas estructuras, contarlas: en un mundo nuevo, cuántas de cada mod hay en un cuadrado de 2.000 bloques. Si estorban, se quita primero Structory: Towers.
 
-### Aparte: copias de seguridad
+### Copias de seguridad, sin mod
 
-[Fast Backups](https://modrinth.com/mod/fastback) 0.37.0 (`fastback:dBNQ8Scp`) en lugar de Mochi Backup, que **no acepta la 26.4.1**: su archivo pide la 26.4 o anterior. Guarda solo lo que cambia. Entra si
-hace la copia sola al salir del mundo, sin comandos después del primer día, y si se comprueba que **la copia se puede recuperar** con las cosas de los dos.
+Ni Mochi Backup, que **no acepta la 26.4.1**, ni Fast Backups. Prism Launcher puede ejecutar una orden al cerrar el juego (*Custom Commands*, *Post-exit*): un script que comprima `saves/` y `config/`, donde están
+los perfiles, y guarde solo las últimas copias. Se hace cuando el juego se monte en Prism, y **hay que probar a recuperar una**.
 
 ## Los que se descartan
 
