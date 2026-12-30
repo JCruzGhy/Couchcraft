@@ -14,12 +14,20 @@ final class ModsDoing extends Steps {
 
 	@Override
 	void write() {
+		if (FabricLoader.getInstance().isModLoaded("presencefootsteps") && FabricLoader.getInstance().isModLoaded("ambientsounds")) {
+			this.include(new ModsListening(this.pad));
+		}
+
 		if (FabricLoader.getInstance().isModLoaded("exposure")) {
-			this.include(new ModsPhotograph(this.pad));
+			this.include(new ModsPhotograph(this.host, this.pad));
 		}
 
 		if (FabricLoader.getInstance().isModLoaded("xercapaint")) {
 			this.include(new ModsPainting(this.host, this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("handson_delight")) {
+			this.include(new ModsCooking(this.host, this.pad));
 		}
 
 		if (FabricLoader.getInstance().isModLoaded("magicdrive")) {

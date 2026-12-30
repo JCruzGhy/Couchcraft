@@ -27,7 +27,10 @@ final class ModsSailing extends Steps {
 			Arena.fill(-20, -2, -20, 20, -1, 20, "water");
 			Arena.fill(-1, -1, -14, 1, -1, -8, "oak_planks");
 			Arena.fill(0, 0, -12, 0, 5, -12, "oak_log");
-			Arena.fill(-1, 2, -11, 1, 5, -11, "white_wool");
+			for (int sail = 0; sail < 12; sail++) {
+				set(sail % 3 - 1, 2 + sail / 3, -11, "magicdrive:sail");
+			}
+
 			set(0, 0, -9, "magicdrive:magic_drive[facing=south]");
 			Arena.teleport(0, -21.5, 0.0, -10.5, 0.5, 1.0, -10.5);
 			Arena.teleport(1, 0.5, 0.0, -9.6, 0.5, 0.5, -8.5);

@@ -23,6 +23,8 @@ final class ModsCreatures extends Steps {
 		for (int row = 0; row < rows.size(); row++) {
 			this.show(rows.get(row), "creatures-" + (row + 1));
 		}
+
+		this.at(100L, "the last ones go", Arena::clear);
 	}
 
 	private void show(final List<EntityType<?>> row, final String name) {

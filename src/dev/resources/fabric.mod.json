@@ -5,6 +5,11 @@
 	"name": "Couchcraft dev tools",
 	"description": "Plays scripted sessions to test Couchcraft. Only in the development client.",
 	"environment": "client",
+	"entrypoints": {
+		"preLaunch": [
+			"dev.couchcraft.dev.AsInstalled"
+		]
+	},
 	"mixins": [
 		"couchcraft-dev.mixins.json"
 	],
