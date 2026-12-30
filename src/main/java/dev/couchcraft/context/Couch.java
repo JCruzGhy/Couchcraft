@@ -180,6 +180,25 @@ public final class Couch {
 		}
 	}
 
+	/** {@code action} as whoever is live now, for when it runs later. */
+	public static Runnable forWhoeverIsLive(final Runnable action) {
+		PlayerContext player = current;
+		if (player == null || player.primary) {
+			return action;
+		}
+
+		return () -> {
+			if (player.isGone()) {
+				action.run();
+				return;
+			}
+
+			try (Scope ignored = enter(player)) {
+				action.run();
+			}
+		};
+	}
+
 	// ---------------------------------------------------------------- the whole couch
 
 	/** Pausing is a vote, except when somebody has lost their controller. */
