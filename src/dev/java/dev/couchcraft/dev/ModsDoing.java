@@ -18,6 +18,10 @@ final class ModsDoing extends Steps {
 			this.include(new ModsListening(this.pad));
 		}
 
+		if (FabricLoader.getInstance().isModLoaded("carryon")) {
+			this.include(new ModsCarrying(this.pad));
+		}
+
 		if (FabricLoader.getInstance().isModLoaded("exposure")) {
 			this.include(new ModsPhotograph(this.host, this.pad));
 		}
