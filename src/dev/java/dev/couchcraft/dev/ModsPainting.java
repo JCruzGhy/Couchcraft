@@ -11,10 +11,9 @@ final class ModsPainting extends Steps {
 	private static final int LEFT_TRIGGER = SDLGamepad.SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
 
 	private static final long REACH_TIMEOUT_MILLIS = 10_000L;
-	/** Where the mod puts the canvas, in parts of the screen, and how many pixels from there will do. */
+	/** Where the mod puts the canvas, in parts of the screen. */
 	private static final double CANVAS_X = 0.58;
 	private static final double CANVAS_Y = 0.35;
-	private static final double NEAR = 12.0;
 
 	private final VirtualPad host;
 	private final VirtualPad pad;
@@ -60,15 +59,9 @@ final class ModsPainting extends Steps {
 		});
 	}
 
-	/** With the stick, as far as it takes. */
 	private boolean isOnTheCanvas() {
 		Screen screen = Players.get(1).gui.screen();
-		double right = screen.width * CANVAS_X - Players.cursor(1).x();
-		double down = screen.height * CANVAS_Y - Players.cursor(1).y();
-		boolean there = Math.abs(right) < NEAR && Math.abs(down) < NEAR;
-		this.pad.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, there || Math.abs(right) < NEAR ? 0.0F : (float)Math.signum(right) * 0.6F);
-		this.pad.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, there || Math.abs(down) < NEAR ? 0.0F : (float)Math.signum(down) * 0.6F);
-		return there;
+		return Pilot.steersFreelyTo(this.pad, 1, screen.width * CANVAS_X, screen.height * CANVAS_Y);
 	}
 
 	private void pullBoth(final boolean pulled) {

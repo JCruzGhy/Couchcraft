@@ -5,6 +5,7 @@ import dev.couchcraft.input.PadButton;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -62,6 +63,6 @@ final class ModsSuite extends Suite {
 		this.capture(100L, "together");
 		this.includeChosen(this.parts);
 		this.tap(100L, this.pad, PadButton.START, "P2 can still pause");
-		this.at(300L, "check it", () -> Checks.check("still-playing", Players.get(1).gui.screen() != null, "P2 screen " + Players.get(1).gui.screen()));
+		this.at(300L, "check it", () -> Checks.check("still-playing", Players.get(1).gui.screen() instanceof PauseScreen, "P2 screen " + Players.get(1).gui.screen()));
 	}
 }
