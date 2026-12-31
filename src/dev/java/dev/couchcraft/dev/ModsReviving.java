@@ -58,7 +58,7 @@ final class ModsReviving extends Steps {
 	/** P2 presses on their wound, and P1 takes them somewhere else on their back. */
 	private void carry() {
 		this.fall(1, 0);
-		this.include(new KeysOnTheWheel(this.pads[1], () -> List.of(KeyMapping.get("key.reviveteammates.pressure"))));
+		this.include(new KeysInTheMenu(this.pads[1], () -> List.of(KeyMapping.get("key.reviveteammates.pressure"))));
 		this.at(500L, "check P2 lasts longer", () -> check(
 			"reviving-pressure", (boolean)InsideMods.call(state(0, 1), "pressure"), "P2 has " + InsideMods.field(state(0, 1), "seconds") + " seconds left"
 		));

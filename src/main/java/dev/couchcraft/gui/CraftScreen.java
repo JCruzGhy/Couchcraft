@@ -81,7 +81,7 @@ public final class CraftScreen extends AbstractContainerScreen<AbstractCraftingM
 		// Next to the tabs: any further, and going right along them would end in the list.
 		this.addRenderableWidget(new ItemButton(x + PADDING, y, TAB, icon, byHand, () -> false, this::openVanilla));
 		this.grid = this.addRenderableWidget(new CraftGrid(this.leftPos + PADDING, y + TAB + 14, COLUMNS, ROWS, this::make));
-		this.grid.show(this.list.crafts());
+		this.grid.showCrafts(this.list.crafts());
 	}
 
 	/** The slots of the menu aren't here: this is for not having to use them. */
@@ -94,7 +94,7 @@ public final class CraftScreen extends AbstractContainerScreen<AbstractCraftingM
 		this.category = category;
 		this.list = new CraftList(this.player, this.menu, category);
 		if (this.grid != null) {
-			this.grid.show(this.list.crafts());
+			this.grid.showCrafts(this.list.crafts());
 		}
 	}
 

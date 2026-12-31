@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * With its key on the same button as picking blocks, Ping Wheel looks only at the one of picking, and at nothing within reach. Whoever chooses
- * its key on the wheel presses that one alone, and wants to point at whatever they look at.
+ * its key in the menu presses that one alone, and wants to point at whatever they look at.
  */
 @Mixin(targets = "nx.pingwheel.common.util.InputUtils")
 public abstract class InputUtilsMixin {
@@ -20,9 +20,9 @@ public abstract class InputUtilsMixin {
 	public static KeyMapping KEY_BINDING_PING;
 
 	@ModifyReturnValue(method = "consumePingHotkey", at = @At("RETURN"))
-	private static boolean couchcraft$fromTheWheel(final boolean pressed) {
+	private static boolean couchcraft$fromTheMenu(final boolean pressed) {
 		PlayerContext player = Couch.current();
 		// Asked first: a press that Ping Wheel has seen must not count again in the next tick.
-		return player != null && player.controller.wheel().take(KEY_BINDING_PING) || pressed;
+		return player != null && player.controller.take(KEY_BINDING_PING) || pressed;
 	}
 }

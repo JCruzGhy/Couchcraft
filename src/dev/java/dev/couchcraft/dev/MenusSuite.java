@@ -298,8 +298,8 @@ final class MenusSuite extends Suite {
 
 	/** There is one more if any mod has keys, and Iris does. */
 	private static void checkHintsInWorld(final String name, final String... expected) {
-		boolean wheel = !ModKeys.of(Minecraft.getInstance().options.keyMappings).isEmpty();
-		checkHints(name, wheel ? Stream.concat(Stream.of(expected), Stream.of("mod_keys")).toArray(String[]::new) : expected);
+		boolean mods = !ModKeys.of(Minecraft.getInstance().options.keyMappings).isEmpty();
+		checkHints(name, mods ? Stream.concat(Stream.of(expected), Stream.of("mod_keys")).toArray(String[]::new) : expected);
 	}
 
 	private static void checkHints(final String name, final String... expected) {

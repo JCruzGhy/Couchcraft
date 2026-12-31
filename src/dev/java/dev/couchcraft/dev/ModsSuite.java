@@ -24,12 +24,15 @@ final class ModsSuite extends Suite {
 		this.parts.put("menus", new ModsMenus(this.host, this.pad));
 		this.parts.put("belongings", new ModsBelongings(this.host, this.pad));
 		this.parts.put("doing", new ModsDoing(this.host, this.pad));
+		this.parts.put("maps", new ModsMaps(this.pad));
+		this.parts.put("arms", new ModsArms(this.host, this.pad));
+		this.parts.put("turning", new ModsTurning(this.host, this.pad));
 		this.parts.put("creatures", new ModsCreatures());
 		this.parts.put("worlds", new ModsWorlds());
 		this.parts.put("counting", new ModsCounting());
 		this.parts.put("horizon", new ModsHorizon());
 		// The last one: some change how everything looks, like the one that turns the shaders off.
-		this.parts.put("keys", new KeysOnTheWheel(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
+		this.parts.put("keys", new KeysInTheMenu(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
 	}
 
 	static boolean isFromAMod(final Identifier id) {

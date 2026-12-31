@@ -126,10 +126,6 @@ public final class ButtonHints {
 	// ---------------------------------------------------------------- the world
 
 	private static List<Hint> inWorld(final Minecraft minecraft, final PlayerContext context, final LocalPlayer player) {
-		if (context.controller.wheel().isOpen()) {
-			return List.of();
-		}
-
 		List<Hint> hints = new ArrayList<>();
 		HitResult target = minecraft.hitResult;
 		if (target != null && target.getType() != HitResult.Type.MISS) {

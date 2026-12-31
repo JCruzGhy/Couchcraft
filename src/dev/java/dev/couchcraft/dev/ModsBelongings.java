@@ -63,9 +63,9 @@ final class ModsBelongings extends Steps {
 		this.capture(100L, "backpacks");
 		this.tap(200L, this.pad, PadButton.B, "P2 closes it");
 		this.tap(100L, this.host, PadButton.B, "P1 closes theirs");
-		KeysOnTheWheel wheel = new KeysOnTheWheel(this.pad, () -> List.of(KeyMapping.get("key.travelersbackpack.inventory")));
-		this.include(wheel);
-		this.at(0L, "check the key opened it", () -> check("backpack-from-the-wheel", wheel.opened() != null, "P2 got " + wheel.opened()));
+		KeysInTheMenu menu = new KeysInTheMenu(this.pad, () -> List.of(KeyMapping.get("key.travelersbackpack.inventory")));
+		this.include(menu);
+		this.at(0L, "check the key opened it", () -> check("backpack-from-the-menu", menu.opened() != null, "P2 got " + menu.opened()));
 		this.at(100L, "nobody has anything", () -> Harness.command("clear @a"));
 	}
 

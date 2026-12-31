@@ -3,6 +3,7 @@ package dev.couchcraft.input;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Util;
@@ -34,8 +35,14 @@ public final class PadController {
 		return this.menu;
 	}
 
-	public KeyWheel wheel() {
-		return this.world.wheel();
+	/** Presses a key of another mod for a moment, as this player. */
+	public void tap(final KeyMapping key) {
+		this.world.tap(key);
+	}
+
+	/** Whether {@code key} was the last one of those. Only once for each time, for the mods that don't look at their own key. */
+	public boolean take(final KeyMapping key) {
+		return this.world.take(key);
 	}
 
 	/** Whether the controller is doing what the key {@code value} of a keyboard would. */

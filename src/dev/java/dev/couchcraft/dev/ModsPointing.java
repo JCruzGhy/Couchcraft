@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Ping Wheel: each points at something for the other, from the wheel and with X, and then with P2 in the Nether. */
+/** Ping Wheel: each points at something for the other, from the menu and with X, and then with P2 in the Nether. */
 final class ModsPointing extends Steps {
 	private static final long SEND_TIMEOUT_MILLIS = 5_000L;
 	private static final String CORE = "nx.pingwheel.common.core.";
@@ -39,14 +39,11 @@ final class ModsPointing extends Steps {
 			forget();
 		});
 		this.at(0L, "a key of its own", () -> setKey(pingKey().getDefaultKey()));
-		this.include(new KeysOnTheWheel(this.pad, () -> List.of(pingKey())));
+		this.include(new KeysInTheMenu(this.pad, () -> List.of(pingKey())));
 		this.expect("pointing-p2", 1, 10.5);
-		this.at(100L, "the same key as picking blocks", () -> {
-			setKey(((KeyMappingAccessor)Minecraft.getInstance().options.keyPickItem).couchcraft$key());
-			// The stick that chose on the wheel turned them a little when BACK was let go of.
-			Arena.teleport(1, 4.5, 0.0, 0.5, 10.5, 3.0, WALL);
-		});
-		this.include(new KeysOnTheWheel(this.pad, () -> List.of(pingKey())));
+		this.at(100L, "the same key as picking blocks", () ->
+			setKey(((KeyMappingAccessor)Minecraft.getInstance().options.keyPickItem).couchcraft$key()));
+		this.include(new KeysInTheMenu(this.pad, () -> List.of(pingKey())));
 		this.expect("pointing-p2-same-key", 1, 10.5);
 		this.at(100L, "forget it", ModsPointing::forget);
 		this.tap(500L, this.host, PadButton.X, "P1 presses X");

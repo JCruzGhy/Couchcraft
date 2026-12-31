@@ -3,6 +3,7 @@ package dev.couchcraft.input;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.gui.CraftScreen;
+import dev.couchcraft.gui.ModKeysScreen;
 import dev.couchcraft.gui.PadChatScreen;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.EnumSet;
@@ -47,17 +48,19 @@ final class WorldControls {
 	private final Set<PadAction> holding = EnumSet.noneOf(PadAction.class);
 	/** The same for the keys of the stick, and the one of sneaking. */
 	private final Set<KeyMapping> walking = new HashSet<>();
-	private final KeyWheel wheel = new KeyWheel();
-	/** The key chosen on the wheel, which is down for a moment. */
+	private final ListButton listButton = new ListButton();
+	/** A key of another mod, which is down for a moment. */
 	private @Nullable KeyMapping tapped;
 	private long tappedAt;
-
-	KeyWheel wheel() {
-		return this.wheel;
-	}
+	/** The last one of those, until the mod takes it. */
+	private @Nullable KeyMapping untaken;
 
 	void frame(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls, final LocalPlayer player, final float seconds) {
 		for (PadAction action : KEYS.keySet()) {
+			if (action == PadAction.PLAYER_LIST) {
+				continue;
+			}
+
 			if (pad.pressed(controls.button(action))) {
 				this.press(minecraft.options, action);
 			} else if (!pad.held(controls.button(action))) {
@@ -73,11 +76,12 @@ final class WorldControls {
 			this.holdWalkingKeys(minecraft.options, input.fromPad(pad, controls));
 		}
 
-		this.updateWheel(minecraft.options, pad, controls);
+		if (this.tapped != null && Util.getMillis() - this.tappedAt >= TAP_MILLIS) {
+			this.releaseTapped();
+		}
+
 		int step = pad.pressed(controls.button(PadAction.NEXT_ITEM)) ? 1 : pad.pressed(controls.button(PadAction.PREVIOUS_ITEM)) ? -1 : 0;
-		if (step != 0 && this.wheel.isOpen()) {
-			this.wheel.turnPage(step);
-		} else if (step != 0) {
+		if (step != 0) {
 			moveSelection(minecraft, player, step);
 		}
 
@@ -87,32 +91,40 @@ final class WorldControls {
 			CraftScreen.open(minecraft, player.inventoryMenu);
 		} else if (pad.pressed(controls.button(PadAction.CHAT))) {
 			minecraft.gui.hud.getChat().openScreen(ChatComponent.ChatMethod.MESSAGE, PadChatScreen::new);
-		} else if (this.wheel.isOpen()) {
-			this.wheel.point(lookStick(pad, controls));
 		} else {
 			look(player, pad, controls, seconds);
+			this.updateListButton(minecraft, pad, controls);
 		}
 	}
 
-	/** It is on screen together with the list of players, for as long as that button is held. Letting go presses the chosen key. */
-	private void updateWheel(final Options options, final Gamepad pad, final ControlSettings controls) {
-		if (this.tapped != null && Util.getMillis() - this.tappedAt >= TAP_MILLIS) {
-			this.releaseTapped();
-		}
-
+	private void updateListButton(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls) {
 		PadButton button = controls.button(PadAction.PLAYER_LIST);
-		if (pad.pressed(button)) {
-			this.wheel.open(ModKeys.of(options.keyMappings));
-		} else if (!pad.held(button)) {
-			this.wheel.close().ifPresent(this::tap);
+		switch (this.listButton.update(pad.pressed(button), pad.held(button), () -> ModKeys.exist(minecraft.options.keyMappings), Util.getMillis())) {
+			case SHOW_LIST -> this.press(minecraft.options, PadAction.PLAYER_LIST);
+			case HIDE_LIST -> this.release(minecraft.options, PadAction.PLAYER_LIST);
+			case OPEN_KEYS -> ModKeysScreen.open(minecraft);
+			case NOTHING -> {
+			}
 		}
 	}
 
-	private void tap(final KeyMapping key) {
+	/** Presses a key of another mod for a moment. */
+	void tap(final KeyMapping key) {
 		this.releaseTapped();
 		press(key);
 		this.tapped = key;
 		this.tappedAt = Util.getMillis();
+		this.untaken = key;
+	}
+
+	/** Whether {@code key} was the last one of those. Only once for each time, for the mods that don't look at their own key. */
+	boolean take(final KeyMapping key) {
+		if (this.untaken != key) {
+			return false;
+		}
+
+		this.untaken = null;
+		return true;
 	}
 
 	private void releaseTapped() {
@@ -181,7 +193,7 @@ final class WorldControls {
 		Set.copyOf(this.holding).forEach(action -> this.release(options, action));
 		this.holdWalkingKeys(options, Input.EMPTY);
 		this.releaseTapped();
-		this.wheel.close();
+		this.listButton.stop();
 	}
 
 	/** To the next hotbar slot, or the next entry of the spectator menu. */

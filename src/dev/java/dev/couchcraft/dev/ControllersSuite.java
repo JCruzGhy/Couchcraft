@@ -203,15 +203,15 @@ final class ControllersSuite extends Suite {
 		});
 	}
 
-	/** Of one that has more than fit on the wheel. */
+	/** Of one with more than fit in the menu at once. */
 	private void pressingTheKeysOfAMod() {
 		KeyMapping[] before = Minecraft.getInstance().options.keyMappings;
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("couchcraft-dev", "test"));
 		List<KeyMapping> keys = IntStream.range(0, 10).mapToObj(i -> new KeyMapping("Test key " + i, InputConstants.UNKNOWN.getValue(), category)).toList();
 		this.at(300L, "a mod adds its keys", () -> setKeys(ArrayUtils.addAll(before, keys.toArray(KeyMapping[]::new))));
-		this.include(new KeysOnTheWheel(this.pad, () -> List.of(keys.getFirst(), keys.get(3), keys.getLast())));
+		this.include(new KeysInTheMenu(this.pad, () -> List.of(keys.getFirst(), keys.get(3), keys.getLast())));
 		this.at(100L, "check what the mod gets", () -> {
-			List<Integer> clicks = keys.stream().map(key -> KeysOnTheWheel.clicks(1, key)).toList();
+			List<Integer> clicks = keys.stream().map(key -> KeysInTheMenu.clicks(1, key)).toList();
 			check("mod-keys-pressed-once", clicks.equals(List.of(1, 0, 0, 1, 0, 0, 0, 0, 0, 1)), "P2 pressed them " + clicks + " times");
 			check("mod-keys-released", Players.is(1, minecraft -> keys.stream().noneMatch(KeyMapping::isDown)), "none is still down");
 		});
