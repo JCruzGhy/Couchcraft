@@ -157,7 +157,7 @@ Lo que conviene saber de estos:
 - **El botón de Horseman** que va de tu inventario al del caballo quedaba debajo de la lista de REI. En `run/completo` está movido a la izquierda, en `config/horseman-client.toml`.
 - **Hogueras:** en `run/completo` curan a 6 bloques y durante 10 segundos. De fábrica son 16 bloques y un minuto, y con una en casa no haría falta comer.
 - **Señalar con X** pide poner la tecla de Ping Wheel en el botón central del ratón. En `run/completo` ya está.
-- **Los avisos de Revive Your Teammates** nombran las teclas del teclado. Con mando: [cuáles son](CONTROLES.md#las-teclas-de-otros-mods). Rendirse pide mantener una, y el menú de **BACK** solo da un toque: a los 30 segundos se acaba solo.
+- **Revive Your Teammates** dice los botones del mando, y tiene dos propios para quien ha caído: [cuáles son](GUIA-RAPIDA.md#si-uno-cae). Los mensajes que dicen «clic derecho» los trae así el mod: es **LT**.
 - **Los retos y los títulos de los biomas están en inglés.** Para los retos hay un [paquete en español](https://modrinth.com/resourcepack/bacap-language-pack), sin probar.
 - **Los avisos de Areas** se han puesto en español en `config/serilum/areas.json`. No tapan los títulos de Wandering Traveler, que salen debajo.
 

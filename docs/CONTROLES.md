@@ -1,5 +1,7 @@
 # Controles de Couchcraft
 
+**Lo justo para jugar, en una página:** [guía rápida](GUIA-RAPIDA.md).
+
 Los nombres de los botones son los de un mando de Xbox. En otros mandos cuenta la **posición**, no la letra:
 
 | Xbox | PlayStation | Switch |
@@ -70,6 +72,8 @@ dentro de un menú no salen.
 **Barcos, dirigibles y trenes** se llevan con el stick de andar, como si fuera W, A, S y D. Una tecla de un mod que está en la misma que una de Minecraft se pulsa con el botón de esa: el
 dirigible sube con saltar (**A**) y baja con correr (**L3**).
 
+Cuando un mod dice en pantalla qué tecla pulsar, a quien juega con mando le sale su botón. Si solo está en el menú, pone **BACK ›** y su nombre.
+
 Con los mods de [la combinación](COMBINACION.md):
 
 | Para | Con el mando |
@@ -77,7 +81,9 @@ Con los mods de [la combinación](COMBINACION.md):
 | Señalar algo al otro | **X**, si no tienes ningún bloque a mano, o «Señalar lo que miro» en el menú de **BACK**, que vale también para lo que tienes cerca. **X** pide poner la tecla de Ping Wheel en el botón central del ratón |
 | Levantar al otro cuando cae | Mantener **LT** mirándolo, 8 segundos |
 | Llevarlo a la espalda, o dejarlo en el suelo | Agacharse con **R3** y **LT** · **R3** otra vez |
-| Apretarte la herida, para aguantar más | «Apretarme la herida», en el menú de **BACK**, y no moverte |
+| Apretarte la herida, para aguantar más | **X** cuando estás en el suelo, y no moverte |
+| Rendirte | Mantener **cruceta ↓** cuando estás en el suelo |
+| Moverte por el mapa grande | Stick izquierdo para moverlo y derecho para acercarlo. **Y**, opciones del punto del medio. La cruceta va a los botones, y **L3** suelta el cursor |
 | Agrandar el minimapa, y volver a encogerlo | «Agrandar o encoger el minimapa», en el menú de **BACK** |
 | Atar el caballo sin bajarte | Una rienda en su inventario, y **LT** en una valla |
 | Que el caballo reconozca el cuerno de cobre, y llamarlo | Agacharse y **LT** sobre él · **LT** al aire |
