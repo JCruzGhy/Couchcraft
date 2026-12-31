@@ -50,20 +50,21 @@ Son los de fábrica. Cada jugador puede cambiar los suyos, menos **START**, en s
 | **Cruceta →** | Abrir el chat |
 | **Cruceta ←** | Fabricar sin mesa |
 | **START** | Pausa |
-| **BACK** (mantener) | Lista de jugadores y, si hay mods con teclas propias, la [rueda](#las-teclas-de-otros-mods) |
+| **BACK** | Lo que se puede hacer con [otros mods](#las-teclas-de-otros-mods), si los hay |
+| **BACK** (mantener) | Lista de jugadores |
 
 En la esquina de abajo a la izquierda se ve qué hacen los botones en cada momento. Se puede quitar en los
 [controles](AJUSTES.md#controles-de-cada-jugador) de cada jugador.
 
 ## Las teclas de otros mods
 
-Muchos mods añaden teclas al teclado, como la de abrir una mochila. Con mando están en una rueda, y cada jugador pulsa las suyas:
+Muchos mods añaden teclas al teclado, como la de abrir una mochila. Con mando están en un menú, y cada jugador pulsa las suyas:
 
-1. Mantén **BACK**.
-2. Inclina el stick de mirar hacia la que quieras. **LB** / **RB** pasan al mod anterior o al siguiente.
-3. Suelta **BACK** para pulsarla. Si antes sueltas el stick, no pulsa nada.
+1. Pulsa **BACK**. No hay que mantenerlo.
+2. Arriba del todo está **Lo más usado**: el mapa, el minimapa, la mochila, señalar, las misiones… Debajo, cada mod con todo lo suyo. **LB** / **RB** pasan de uno a otro.
+3. **A** lo hace y vuelve al juego. **B** cierra sin hacer nada.
 
-Es una pulsación corta: las teclas que hay que mantener, como la de hablar en un chat de voz, no sirven desde la rueda. Las que solo valen
+Se abre por donde lo dejaste. Es una pulsación corta: las teclas que hay que mantener, como la de hablar en un chat de voz, no sirven desde ahí. Las que solo valen
 dentro de un menú no salen.
 
 **Barcos, dirigibles y trenes** se llevan con el stick de andar, como si fuera W, A, S y D. Una tecla de un mod que está en la misma que una de Minecraft se pulsa con el botón de esa: el
@@ -73,10 +74,11 @@ Con los mods de [la combinación](COMBINACION.md):
 
 | Para | Con el mando |
 | --- | --- |
-| Señalar algo al otro | **X**, si no tienes ningún bloque a mano, o «Ping Location» en la rueda, que vale también para lo que tienes cerca. **X** pide poner la tecla de Ping Wheel en el botón central del ratón |
+| Señalar algo al otro | **X**, si no tienes ningún bloque a mano, o «Señalar lo que miro» en el menú de **BACK**, que vale también para lo que tienes cerca. **X** pide poner la tecla de Ping Wheel en el botón central del ratón |
 | Levantar al otro cuando cae | Mantener **LT** mirándolo, 8 segundos |
 | Llevarlo a la espalda, o dejarlo en el suelo | Agacharse con **R3** y **LT** · **R3** otra vez |
-| Apretarte la herida, para aguantar más | «Presionar la herida», en la rueda, y no moverte |
+| Apretarte la herida, para aguantar más | «Apretarme la herida», en el menú de **BACK**, y no moverte |
+| Agrandar el minimapa, y volver a encogerlo | «Agrandar o encoger el minimapa», en el menú de **BACK** |
 | Atar el caballo sin bajarte | Una rienda en su inventario, y **LT** en una valla |
 | Que el caballo reconozca el cuerno de cobre, y llamarlo | Agacharse y **LT** sobre él · **LT** al aire |
 | Dar nombre a un sitio | Un cartel con `[area] 20` en la primera línea y el nombre debajo. El número es hasta dónde llega, en bloques |

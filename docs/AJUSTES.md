@@ -74,7 +74,7 @@ Un perfil que no ha cambiado nada usa los de la cuenta de Minecraft.
 | Vibración | Con el daño, al picar, al romper un bloque, con el arco y con las explosiones | Sí |
 | Ayuda para apuntar | La cámara frena al pasar por una criatura. Nunca se mueve sola | No |
 | Fabricar desde una lista | La mesa de trabajo abre la lista en vez de las casillas | Sí |
-| Salto automático y campo de visión | Los de Minecraft, pero solo para ti. No salen en los de la cuenta, que los cambia en Minecraft | Las de todos |
+| Salto automático y campo de visión | Los de Minecraft, pero solo para ti. No salen en los de la cuenta, que los cambia en Minecraft. Con uno encima del otro se ve algo menos por arriba y por abajo, para que los lados no salgan estirados; quien elija aquí el suyo tiene justo ese | Las de todos |
 | Mostrar los botones | Dice en pantalla qué hacen los botones en cada momento | Sí |
 
 Debajo están los **botones**: elige una acción y pulsa el botón que quieras para ella. Si ya lo usa otra acción, se los

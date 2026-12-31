@@ -17,7 +17,7 @@ Con Fabric Loader 0.20.1 o posterior y Java 25, en `mods/`:
 
 | Mod | Versión | Para qué |
 | --- | --- | --- |
-| **Couchcraft** | 0.8.2-beta.1, de `build/libs/` | Jugar los dos |
+| **Couchcraft** | 0.8.3-beta.1, de `build/libs/` | Jugar los dos |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | 0.170.1+26.4.1 | La necesitan los demás |
 | [Sodium](https://modrinth.com/mod/sodium) | mc26.4-0.9.4-fabric | Dibuja el mundo más rápido. Lo necesita Iris |
 | [Iris](https://modrinth.com/mod/iris) | 1.12.5+26.4.1-fabric | Los shaders |
@@ -113,14 +113,14 @@ Funcionan los 13. Cada jugador abre lo suyo, aunque los dos usen el mismo tipo d
 | Beautify Refabricated | Lámparas, persianas, cuadros y macetas se colocan y se usan |
 | Skniro's Furniture | Doce muebles con menú, del horno a la nevera. Sillas, sofás y camas también se usan. Sustituye a Macaw's Furniture |
 | Kaleidoscope Tavern | Escribir en el cartel, y las estanterías y taburetes. No se ha hecho vino ni cócteles |
-| Traveler's Backpack | La mochila de P2 no enseña nada a P1 y conserva lo guardado. Se abre en la mano o desde la [rueda](CONTROLES.md#las-teclas-de-otros-mods). Sustituye a Sophisticated Backpacks |
+| Traveler's Backpack | La mochila de P2 no enseña nada a P1 y conserva lo guardado. Se abre en la mano o desde el [menú de **BACK**](CONTROLES.md#las-teclas-de-otros-mods). Sustituye a Sophisticated Backpacks |
 | Waystones | P2 elige destino con el mando y viaja solo; P1 no se mueve |
 | Biomes O' Plenty | P2 en uno de sus biomas mientras P1 sigue en casa |
 | Dungeons and Taverns | P2 sobre una de sus estructuras. No se ha recorrido por dentro |
 | Friends & Foes | Sus diez criaturas, vistas por los dos, y una estructura. Sustituye a Alex's Mobs |
 | Mielon's The Sift | Sus criaturas, y P2 en su dimensión con P1 fuera de ella |
 
-También Weapons Expanded: carga, y su tecla para cambiar de arma se pulsa desde la rueda. No se ha peleado con sus armas.
+También Weapons Expanded: carga, y su tecla para cambiar de arma se pulsa desde el menú de **BACK**. No se ha peleado con sus armas.
 
 ## La combinación, por etapas
 
@@ -142,7 +142,7 @@ Las cuatro de la 0.8.2, el 31 de diciembre de 2026. Los arreglos, en [CAMBIOS](C
 
 | Etapa | ¿Abre? | Qué se ha visto con dos jugadores |
 | --- | --- | --- |
-| `friends` | Sí | **Necesitaba arreglos.** Cae uno y el otro lo levanta, en los dos sentidos; lo lleva a cuestas; se aprieta la herida desde la rueda; y si nadie llega, muere solo él. Se señala desde la rueda o con **X**. Con los retos compartidos, lo que consigue P2 le llega a P1, y cada uno mira los suyos |
+| `friends` | Sí | **Necesitaba arreglos.** Cae uno y el otro lo levanta, en los dos sentidos; lo lleva a cuestas; se aprieta la herida desde el menú; y si nadie llega, muere solo él. Se señala desde el menú o con **X**. Con los retos compartidos, lo que consigue P2 le llega a P1, y cada uno mira los suyos |
 | `camp` | Sí | **Necesitaba arreglos.** P2 monta, cambia de un inventario a otro, ata el caballo a una valla y lo llama con el cuerno. Su lobo viaja con él y el de P1 se queda. La hoguera cura solo a quien está al lado. P2 escribe un cartel con el mando, y cada uno recibe sus avisos. Los dos ven el cuadro que cambia P2. **Fuera Nature Workshop** |
 | `snow` | Sí | **Necesitaba un arreglo.** Los árboles nevados en las dos vistas, y los de P1 lo siguen con P2 en el Nether. También se cubren vallas, escaleras, losas y muros. **No se ha mirado sobre las vías de Create ni en vallas en diagonal** |
 | `ruins` | Sí | P2 sobre una estructura de cada mod, también las torres del Nether y del End. Tidal Towns, hecho para la 26.3, sale bien. No se ha entrado en las minas ni en las ciudades hundidas |
@@ -157,15 +157,15 @@ Lo que conviene saber de estos:
 - **El botón de Horseman** que va de tu inventario al del caballo quedaba debajo de la lista de REI. En `run/completo` está movido a la izquierda, en `config/horseman-client.toml`.
 - **Hogueras:** en `run/completo` curan a 6 bloques y durante 10 segundos. De fábrica son 16 bloques y un minuto, y con una en casa no haría falta comer.
 - **Señalar con X** pide poner la tecla de Ping Wheel en el botón central del ratón. En `run/completo` ya está.
-- **Los avisos de Revive Your Teammates** nombran las teclas del teclado. Con mando: [cuáles son](CONTROLES.md#las-teclas-de-otros-mods). Rendirse pide mantener una, y la rueda solo da un toque: a los 30 segundos se acaba solo.
+- **Los avisos de Revive Your Teammates** nombran las teclas del teclado. Con mando: [cuáles son](CONTROLES.md#las-teclas-de-otros-mods). Rendirse pide mantener una, y el menú de **BACK** solo da un toque: a los 30 segundos se acaba solo.
 - **Los retos y los títulos de los biomas están en inglés.** Para los retos hay un [paquete en español](https://modrinth.com/resourcepack/bacap-language-pack), sin probar.
 - **Los avisos de Areas** se han puesto en español en `config/serilum/areas.json`. No tapan los títulos de Wandering Traveler, que salen debajo.
 
 Cosas que se notan y no son fallos:
 
 - La terminal de Tom's Storage es muy alta: con la pantalla partida en horizontal se sale un poco por arriba y por abajo.
-- En el ordenador de inventario, abrir los ajustes y ordenar están en la misma tecla. Desde la rueda siempre abre los ajustes: para ordenar, el botón del propio inventario.
-- Aparcar el dirigible pide mantener su tecla, y la rueda solo da un toque.
+- En el ordenador de inventario, abrir los ajustes y ordenar están en la misma tecla. Desde el menú de **BACK** siempre abre los ajustes: para ordenar, el botón del propio inventario.
+- Aparcar el dirigible pide mantener su tecla, y el menú de **BACK** solo da un toque.
 - El registro se queja de dos recetas de Create para flores de Biomes O' Plenty y de que Jade no puede leer Exposure. No se nota jugando.
 
 ### Lo que cuesta la combinación
@@ -251,8 +251,9 @@ como la de esconder el minimapa.
 
 | Mod | Qué se ha visto |
 | --- | --- |
-| Xaero's World Map | **Necesitaba arreglos, que ya lleva Couchcraft.** Hay un solo mapa, el de lo que ve P1, y los demás pueden abrirlo. Cada uno conserva su minimapa |
-| Xaero's Minimap, JourneyMap y Dynamic Crosshair | Ya funcionaban. Repetidos con los de esta lista |
+| Xaero's World Map | **Necesitaba arreglos, que ya lleva Couchcraft.** Hay un solo mapa, y solo se descubre por donde pasa P1. Lo pueden abrir los dos a la vez, cada uno mirando donde quiera, y sale también el otro |
+| Xaero's Minimap | **Necesitaba arreglos, que ya lleva Couchcraft.** Cada uno tiene el suyo, y ve al otro como una flecha de su color si está cerca |
+| JourneyMap y Dynamic Crosshair | Ya funcionaban. Repetidos con los de esta lista |
 | Mod Menu, Jade y REI | Cada uno abre sus menús en su parte de la pantalla |
 | Simple Voice Chat | Carga y abre sus menús. No se ha hablado: hay un solo micrófono, y en el sofá no hace falta |
 | Custom Player Models | Carga y abre su menú de gestos. No se ha cambiado ningún modelo |

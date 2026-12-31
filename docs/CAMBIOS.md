@@ -2,6 +2,21 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.8.3-beta.1
+
+Lo que se vio jugando en la tele con los dos mandos el 31 de diciembre de 2026.
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| El mapa de P1 ya no deja a P2 a oscuras | Con el mapa abierto, Xaero deja de dibujar el mundo porque no se ve. Lo decidía una vez por fotograma, para todos. | `mods`, parte `maps`. Antes, la mitad de P2 en negro |
+| Cada uno con su mapa grande | El mapa se dibuja en un lienzo que era de los dos: con los dos abiertos se veía dos veces el último, el de P2. También el zoom era común. Ahora cada uno tiene los suyos. | `maps`, con los dos abiertos |
+| El otro, en los mapas | En el grande, una flecha de su color con su nombre, esté lejos o cerca. En el minimapa, una flecha en vez del punto blanco, si está cerca. Apuntan hacia donde mira. | `maps`, mirando cada uno a un lado |
+| El minimapa se puede encoger | Xaero apuntaba qué tecla estaba pulsada una vez para todos: P2 lo agrandaba, y al soltar se encogía el de P1. Además pedía mantener la tecla. Con mando, una pulsación lo agranda y otra lo encoge. | `maps` comprueba el tamaño después |
+| Menú de mods | **BACK** abre un menú y no hay que mantenerlo. Lo más usado va primero, dicho en claro. Sustituye a la rueda. [Cómo es](CONTROLES.md#las-teclas-de-otros-mods) | [ListButtonTest](../src/test/java/dev/couchcraft/input/ListButtonTest.java), [ModKeysTest](../src/test/java/dev/couchcraft/input/ModKeysTest.java) y `mods`, parte `keys` |
+| Los lados ya no se estiran | Con uno encima del otro, cada vista abarcaba 143° de lado a lado, y a pantalla completa son 112. Al girar, todo se ensanchaba dos o tres veces al irse a los bordes. Ahora son 120 como mucho, a cambio de ver menos por arriba y por abajo. | [FieldOfViewTest](../src/test/java/dev/couchcraft/render/FieldOfViewTest.java) y `mods`, parte `turning` |
+| El brazo ya no se suelta | Al flotar o salir del agua, el paquete de animaciones inclina el cuerpo, y Entity Model Features inclinaba también el brazo que ves tú, que no tiene cuerpo detrás. Pasaba también jugando solo y sin Cadencia. | `mods`, parte `arms`: antes, suelto en los dos; ahora, en su sitio |
+| Cada uno con su postura | A más de 20 bloques, Entity Model Features reutiliza la última postura de cada jugador, y no distinguía el brazo que ve uno del cuerpo que ve el otro. | [PoseOfEachViewTest](../src/test/java/dev/couchcraft/compat/entity_model_features/PoseOfEachViewTest.java). Leído en el código del mod: en el juego no se ha visto darse |
+
 ## 0.8.2-beta.1
 
 | Mejora | Cómo funciona | Comprobación |
@@ -59,7 +74,7 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
-| Teclas de otros mods | Mantener **BACK** saca una rueda con las teclas que añaden los mods, una página por mod. El stick de mirar elige y al soltar se pulsa, solo para ese jugador. Sin mods con teclas no cambia nada. | [KeyWheelTest](../src/test/java/dev/couchcraft/input/KeyWheelTest.java), [ModKeysTest](../src/test/java/dev/couchcraft/input/ModKeysTest.java), `controllers` y todas las teclas de los mods probados |
+| Teclas de otros mods | Mantener **BACK** saca una rueda con las teclas que añaden los mods, una página por mod. El stick de mirar elige y al soltar se pulsa, solo para ese jugador. Sin mods con teclas no cambia nada. | `KeyWheelTest`, que se fue con la rueda en la 0.8.3, [ModKeysTest](../src/test/java/dev/couchcraft/input/ModKeysTest.java), `controllers` y todas las teclas de los mods probados |
 | Distant Horizons | Cada jugador tiene su horizonte. Antes, si se separaban, ninguno lo tenía; si uno iba al End, el del otro se quedaba a oscuras; y a veces, al entrar un invitado, la hierba lejana se quedaba gris para todos. | `mods`, parte `horizon`, que mide cuánto horizonte tiene cada uno, y `gameplay` con cuatro jugadores en tres mundos |
 | Mapa del mundo de Xaero | Al entrar un invitado se cerraba el mapa de P1. Ahora sigue abierto, y los invitados ven ese mismo mapa: el mod no deja tener dos del mismo mundo. | `gradlew.bat compatTest` y una prueba aparte, con P2 lejos y en el Nether |
 | Mods de contenido y gráficos | Probados con dos jugadores: [cuáles y qué se ha visto](MODS.md). No han necesitado cambios. | Partida nueva `mods`, que encuentra sola lo que añade cada mod |

@@ -61,9 +61,9 @@ The menus follow Minecraft's language, in English or Spanish.
 | Attack / Use | RT / LT |
 | Hotbar | LB / RB |
 | Sprint · Sneak (toggle) | L3 · R3 |
-| Pause · Player list | START · BACK |
+| Pause · Player list | START · Hold BACK |
 | Perspective · Swap hands · Chat · Craft | D-pad ↑ · D-pad ↓ · D-pad → · D-pad ← |
-| Keys of other mods | Hold BACK, point with the right stick, let go. LB / RB for the next mod |
+| Keys of other mods | BACK |
 | **In menus** | Stick or D-pad to the next button or slot, A click, X shift-click, Y right-click, B back, L3 free cursor |
 | **Leave the game** | Hold BACK + START |
 
@@ -100,8 +100,8 @@ need a table. Vanilla's slots are one button away, and the mouse still opens the
 
 ### The keys of other mods
 
-Mods add keys to the keyboard, like the one that opens a backpack. Hold **BACK** and they are around a wheel, with a page for each mod: point
-at one with the stick you look with and let go of **BACK** to press it. It only counts for whoever pressed it, guests included.
+Mods add keys to the keyboard, like the one that opens a backpack. Press **BACK** and choose what to do from a menu: the usual things come first, and
+then those of each mod. **A** does it and **LB** / **RB** change the mod. It only counts for whoever pressed it, guests included.
 
 Ships and trains of other mods are steered with the stick you walk with. A key that a mod shares with one of Minecraft's is pressed with the button for
 that one, as on a keyboard.
@@ -168,8 +168,8 @@ on with their own things. It can also open them always as the same profile, for 
 - **Iris and shader packs.** Each player gets their own shader pipeline, so a player in the Nether and one in the
   Overworld both see the pack as intended. Tested with Complementary Reimagined and Unbound, BSL, Bliss, Photon, Solas,
   Sildur's Vibrant, MakeUp UltraFast, Miniature, PSX-Core, superDuperVanilla and Vanilla-Remake.
-- **Xaero's Minimap.** Every player gets their own minimap.
-- **Xaero's World Map.** It maps for player 1, and the others open that same map.
+- **Xaero's Minimap.** Every player gets their own minimap, with the others on it as arrows of their color.
+- **Xaero's World Map.** It maps for player 1, and everybody can open that map at once, each looking where they like. The others are on it too.
 - **JourneyMap.** Maps for player 1 and shows its minimap in player 1's view only.
 - **Distant Horizons.** Every player gets their own horizon, near the others or far from them, also in another dimension.
 - **Dynamic Crosshair.** Each player's crosshair follows what that player is looking at.
@@ -177,6 +177,7 @@ on with their own things. It can also open them always as the same profile, for 
 - **Revive Your Teammates, Ping Wheel and Better Advancements.** Each player falls, gets the other up, points at things and reads their goals on their own.
 - **Areas, Wandering Traveler and Horseman.** Whoever gets to a place is told, and nobody else. Going from one inventory to another leaves player 1's mouse alone.
 - **Snow! Real Magic!** The trees keep their snow when somebody else changes dimension.
+- **Entity Model Features.** The arm that a player sees and the body that the others see are animated apart.
 - **Serene Seasons.** The same season for everyone, wherever they are.
 - **AmbientSounds and Presence Footsteps.** There is one pair of speakers: the air is that of where player 1 is, and each step sounds once.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you
@@ -242,7 +243,7 @@ sliders' range are limited to it. A file that can't be read is left alone, with 
 | `rumble` | `true` | Vibration: damage, mining, bows and explosions |
 | `craftFromList` | `true` | Crafting tables open a list instead of their slots |
 | `autoJump` | | `true` or `false`. Without it, what Minecraft's options say |
-| `fov` | `29` | Field of view, from 30 to 110. Below 30, what Minecraft's options say |
+| `fov` | `29` | Field of view, from 30 to 110. Below 30, what Minecraft's options say, or less in a view much wider than high, which would stretch the sides |
 | `aimAssist` | `false` | The camera slows down while it passes over a creature |
 | `buttonHints` | `true` | Say on screen what the buttons do right now |
 | `buttons` | | The button of each action, called as on an Xbox controller |
@@ -318,7 +319,7 @@ what is missing.
   own can misbehave in split screen; the ones listed under [Works with](#works-with) have been handled.
 - If a shader pack uses different block lighting settings per dimension, everyone's terrain uses the settings of the
   pipeline that was built last.
-- The wheel of mod keys presses a key for a moment. One that has to be held, like push-to-talk, needs the keyboard.
+- The menu of mod keys presses a key for a moment. One that has to be held, like push-to-talk, needs the keyboard.
 - In small windows, half-screen views use a smaller GUI scale so the largest menus still fit.
 
 ## Troubleshooting

@@ -232,12 +232,17 @@ skipped, and the graphics card goes on reading the old image. `VulkanRenderPassC
 What it could explain: entering a world with the whole combination ended 6 times in 58 in `VK_ERROR_DEVICE_LOST` or "6s timeout reached when waiting for VK semaphore", in the first frames, when the pipeline and its targets are destroyed
 and made again. Two of the timeouts stopped at the same mark, the end of the terrain, with the graphics card idle.
 
-**That this is the cause has not been shown.** Counted while entering a world: 33,700 views made in ten seconds, 3,800 of them with the handle of one that was gone, 72,000 writes skipped, and none of those by mistake. That game
+**The first one with a stack** came the same day at 17:07, also on entering a world with every mod: an access violation inside `nvoglv64.dll`, in `vkCmdPipelineBarrier2KHR`. It was called by `VulkanSynchronization.sync`, from
+`MixinVulkanCommandEncoder#iris$syncImageCopy` and `RenderTargets.copyPreTranslucentDepth`. That call only takes a memory barrier, so what was broken is the command buffer it was being written into, by something recorded before it in that frame. Iris's
+`VulkanSamplerHeap.close` was looked at too, and it does wait for the graphics card. The report is `run/completo-measures/freezes/hs_err_pid23872.log`.
+
+**It is not the cause, or not the only one.** On 2026-12-31 at 16:56 a game with this change lost the graphics card on entering a world, one second after Iris made its atlases, as always. It was one of some 37 with every mod since the
+computer was restarted. Another game had been killed while it loaded, a minute and a half before. The driver logged `nvlddmkm` 153, as it did the other times. Before that, counted while entering a world: 33,700 views made in ten seconds, 3,800 of them with the handle of one that was gone, 72,000 writes skipped, and none of those by mistake. That game
 went well, and so did the other six that were watched. The validation layers, with synchronization too, only complain of Minecraft's own checkpoint marks. They would not show this one: they give each view a handle of its own.
 
 ## Other mods that assume one player
 
-Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their class and method signatures were read, with `javap`, to place the Mixins.
+Xaero's mods and JourneyMap are All Rights Reserved: only their signatures, and which methods and fields each method uses, were read, with `javap`, to place the Mixins.
 
 - **XaeroLib ends its GPU frame per extract.** `MixinGameRendererFabric` injects at the tail of `GameRenderer#extract` and calls
   `ClientEvents#onPostRenderTick`, which rotates the `DynamicGpuDataStorageMapped` behind each `CustomUniform`, clears its immediate
@@ -294,6 +299,15 @@ Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their cla
   locks the files of the map: the guest's stayed at "Preparing World Map...". Fix: `compat/xaeroworldmap` starts no
   session for guests, and then the mod shows them the one of P1. The minimap draws from it too, so for guests it goes back to mapping by itself
   (`compat/xaerominimap`, `SupportModsMixin`).
+- **What else Xaero's maps keep once** (0.8.3). `MapProcessor#actuallySkippingWorldRender` changes the argument of `Minecraft#renderFrame`, which is one for everybody. `GuiMap` draws on
+  `immediateRenderFBO` while it is extracted and only puts a blit of it in the GUI, so with two open both showed the last one; it is in `SharedState`, with the zoom. `KeyMappingController#pressed`
+  is one for each key: the tick of P1 let go of what P2 had pressed, and `HeldEnlargeMapFunction#onRelease` acted on the session of P1 (`KeysOfEach`).
+  `MinimapRenderer#getRenderAngle` is `270 - yaw`, or 90 with north up.
+- **Entity Model Features keeps the last pose of each creature by UUID** (`ASMAnimationHandler#lastResultsPerEntity`), and how many frames it has to last (`EMFLODHandler#lodEntityTimers`), for those
+  over 20 blocks away. The arm in first person is animated with the UUID of its owner too, so with P1 looking at P2 from afar each could take the pose of the other. Read in the code, not seen in a game. `PoseOfEachView` gives players another UUID there
+  for each viewer, and for the arm. Creatures go on sharing theirs, which saves time.
+- **It also moves the arm in first person with a body that is not there**, with one player too. `EMFModelPartVanilla#translateAndRotateNormally` puts the transform of the root before that of each part, and FA+Player leans the root
+  up to 40 degrees when somebody floats (`var.root_rx`). `EMFModelPartVanillaMixin` leaves it out for the arm.
 
 ### What changing player costs (2026-12-31)
 
@@ -327,8 +341,8 @@ with `@NotFinal` on its class makes it one that can change (`CompatMixinPlugin#p
   The threads that make the terrain read it, so swapping isn't enough: each player has their map, and those threads look in everybody's
   (`SnowOfAll`). The server sends the snow of a chunk again when it changes, so while it snows the loss doesn't last.
 - **Ping Wheel** takes the key in the tick and points in the next frame, from the camera of whoever is drawn first: P2's always went where P1 looked.
-  If its key is also the one of picking blocks, it only looks at the clicks of that one, and only with nothing within reach. The wheel presses the key of the mod alone, so
-  `InputUtilsMixin` asks the wheel too.
+  If its key is also the one of picking blocks, it only looks at the clicks of that one, and only with nothing within reach. The menu of `BACK` presses the key of the mod alone, so
+  `InputUtilsMixin` asks what was chosen there too.
 - **Areas**, **Wandering Traveler** and **Revive Your Teammates** compare the world or the connection with those of the last tick, and forget what they knew if it is
   another one. With two players that is twice in every tick.
 - **Areas** also asks whether the screen is one of the two of vanilla for signs. `PadSignScreen` is one of them for that.

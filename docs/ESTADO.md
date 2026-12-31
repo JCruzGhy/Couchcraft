@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.2-beta.1** · Minecraft 26.4.1 · Rama `feat/player-swap-0.8.2-beta.1`, sobre `fix/iris-vulkan-0.8.2-beta.1` y `feat/0.8.2-mods` · 31 de diciembre de 2026
+**0.8.3-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.3` · 31 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -34,6 +34,13 @@ Antes de publicarla, también:
 
 Sin fecha, porque no hacen falta para la meta: tres y cuatro mandos físicos, mandos de PlayStation y Nintendo, LAN con otro PC y otra cuenta, y
 Linux.
+
+## 0.8.3 · Lo que se vio en la tele
+
+**Terminada cuando** no quede nada de la lista de la primera partida con los mandos. Va en la rama `feat/0.8.3`. [Qué se ha arreglado](CAMBIOS.md#083-beta1).
+
+- [ ] **Con los mandos de verdad**, volver a mirar los mapas, el menú de **BACK**, el brazo al salir del agua y si el campo de visión es cómodo.
+- El mapa grande solo se descubre por donde pasa P1: Xaero no deja que dos escriban en el mismo.
 
 ## 0.8.2 · Un mundo con más vida
 
@@ -104,14 +111,14 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 - Las recetas sin desbloquear no salen en la lista de fabricar, porque el servidor no las coloca.
 - Quien entra por LAN ve la skin que Minecraft da a cada invitado, no la elegida.
-- La rueda de teclas da un toque. Mantener una pediría otro botón, y no queda ninguno libre.
+- El menú de teclas da un toque. Mantener una pediría otro botón, y no queda ninguno libre.
 - Con shaders, la primera vez que alguien va a cada dimensión la imagen se para unos segundos.
 
 ## A vigilar
 
 - **El juego se cierra o se queda pillado al entrar en el mundo**, a veces, con todos los mods y shaders: 6 de 58 partidas, también con un solo juego abierto. **La causa no está demostrada.** Iris con Vulkan tiene un error que lo explicaría, arreglado en la rama
-  `fix/iris-vulkan-0.8.2-beta.1`: [cuál](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). Desde entonces, y tras reiniciar el PC, no ha fallado ninguna de 27 partidas con todos los mods, 20 de ellas con ese arreglo. Tampoco se ha visto darse el error. Se sigue rastreando: las pruebas llevan un
-  contador, en `run/completo-measures/heapcheck`, y `enter.sh` entra en el mundo tantas veces como se le pida. Si vuelve a pasar con el arreglo, la causa es otra. **Lo siguiente sería apagar la luz de colores de Complementary** (`COLORED_LIGHTING`), que es lo que Iris hace justo después
+  0.8.2: [cuál](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). **No lo cura:** ha vuelto a pasar con él puesto, el 31 a las 16:56 y a las 17:07, en dos pruebas. Antes, y desde que se reinició el PC, no había fallado ninguna de unas 37 con todos los mods. Las dos vinieron
+  después de cerrar otra prueba a la fuerza mientras cargaba, y podría tener que ver: si el juego se cierra mal, **reiniciar el PC antes de seguir jugando**. La segunda dejó por fin [el punto exacto](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). Lo que dejó está en `run/completo-measures/freezes`. `enter.sh` entra en el mundo tantas veces como se le pida. **Lo siguiente sería apagar la luz de colores de Complementary** (`COLORED_LIGHTING`), que es lo que Iris hace justo después
   de donde se para la gráfica, y después, jugar con OpenGL.
 - **Un juego pillado puede no cerrarse** ni desde el Administrador de tareas, porque lo retiene el controlador de la gráfica. Entonces hay que reiniciar el PC. Y tras un cierre con error, Xaero's World Map puede dejar la ventana
   abierta para siempre: esa sí se cierra desde el Administrador de tareas.

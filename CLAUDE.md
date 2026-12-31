@@ -30,7 +30,7 @@ Read before changing code:
   gameplay one
 - `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
   Everything they add is found by the script itself. Parts: `menus`, `belongings`, `doing` (photographs, paintings, cooking, sailing, sounds, seasons, snow, pointing, goals,
-  reviving, horses, pets, camp fires and places with a name), `creatures`, `worlds`, `counting` (how many structures there are, in `COUNT` lines), `horizon` and `keys`. The other lists are in
+  reviving, horses, pets, camp fires and places with a name), `creatures`, `worlds`, `maps` (both with Xaero's maps), `arms` (what P2 sees of their own while swimming, with P1 far away), `turning` (the sides of the view), `counting` (how many structures there are, in `COUNT` lines), `horizon` and `keys`. The other lists are in
   `docs/COMBINACION.md`. Mods in `run/automated/mods/` are loaded too, so any other can be tried without changing the project, and data packs in `run/automated/datapacks/`
   go into the world
 - `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
