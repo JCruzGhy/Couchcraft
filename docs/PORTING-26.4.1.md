@@ -221,6 +221,20 @@ package name, `compat.<modid>.mixin`, isn't loaded) and `compat.iris`, Mixin con
 Verified with Complementary Reimagined r5.10.1 on Vulkan and OpenGL: each viewport has its own shading, shadows, sky and fog, the Nether
 guest gets the Nether pipeline while the others keep the Overworld, and a guest joining causes no chunk rebuild for the others.
 
+### A texture taken for one that is gone (2026-12-31)
+
+With Vulkan, Iris 1.12.5 keeps the textures of a pack in descriptor sets of its own (`VulkanSamplerHeap`), three of them, by turns of submission. `Frame.write` skips a descriptor equal to the last one written in its place, and
+views are compared by handle. Minecraft destroys views inside `VulkanCommandEncoder.submit`, two submissions after they are closed, and the driver gives their handles to new ones. A new view with the handle of an old one is
+skipped, and the graphics card goes on reading the old image. `VulkanRenderPassCache`, next to it, does drop its framebuffers when a view is destroyed.
+
+`VulkanSamplerHeapFrameMixin` forgets everything at the start of each submission. By then nothing uses that set, and every program asks for all its textures again when it is bound, so only what was going to be skipped is written.
+
+What it could explain: entering a world with the whole combination ended 6 times in 58 in `VK_ERROR_DEVICE_LOST` or "6s timeout reached when waiting for VK semaphore", in the first frames, when the pipeline and its targets are destroyed
+and made again. Two of the timeouts stopped at the same mark, the end of the terrain, with the graphics card idle.
+
+**That this is the cause has not been shown.** Counted while entering a world: 33,700 views made in ten seconds, 3,800 of them with the handle of one that was gone, 72,000 writes skipped, and none of those by mistake. That game
+went well, and so did the other six that were watched. The validation layers, with synchronization too, only complain of Minecraft's own checkpoint marks. They would not show this one: they give each view a handle of its own.
+
 ## Other mods that assume one player
 
 Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their class and method signatures were read, with `javap`, to place the Mixins.

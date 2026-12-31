@@ -111,8 +111,11 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 ## A vigilar
 
-- **El controlador de la gráfica se reinició** el 31 de diciembre a las 01:01 y cerró una partida (`VK_ERROR_DEVICE_LOST`), con dos juegos con todos los mods abiertos a la vez. Windows apunta otro igual el 30 a las
-  22:04. Con un solo juego abierto no se ha visto. Si pasa jugando, mirar primero el controlador, que es el 621.14.
+- **El juego se cierra o se queda pillado al entrar en el mundo**, a veces, con todos los mods y shaders: 6 de 58 partidas, también con un solo juego abierto. **La causa no está demostrada.** Iris con Vulkan tiene un error que lo explicaría, arreglado en la rama
+  `fix/iris-vulkan-0.8.2-beta.1`: [cuál](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). En las siete entradas que se vigilaron después no falló ninguna, ni se dio ese error. Se sigue rastreando: las pruebas llevan un
+  contador, en `run/completo-measures/heapcheck`, y `enter.sh` entra en el mundo tantas veces como se le pida. Si vuelve a pasar con el arreglo, la causa es otra. **El siguiente paso sería jugar con OpenGL.**
+- **Un juego pillado puede no cerrarse** ni desde el Administrador de tareas, porque lo retiene el controlador de la gráfica. Entonces hay que reiniciar el PC. Y tras un cierre con error, Xaero's World Map puede dejar la ventana
+  abierta para siempre: esa sí se cierra desde el Administrador de tareas.
 - **El guion usa el ratón de verdad para P1.** Si se pasa por encima de la ventana, le quita el cursor al mando, y `return` se queda esperando para siempre.
 - En la 0.6.1, una vez de cuatro, `together` falló en `whole-window` porque P1 tenía la pausa abierta. No se sabe por qué: quizá un Esc del teclado.
 
