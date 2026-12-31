@@ -295,6 +295,12 @@ Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their cla
   session for guests, and then the mod shows them the one of P1. The minimap draws from it too, so for guests it goes back to mapping by itself
   (`compat/xaerominimap`, `SupportModsMixin`).
 
+### What changing player costs (2026-12-31)
+
+With the whole combination, `PlayerStatics` swaps about 150 statics. A `MethodHandle` that is not a constant is called through `Invokers$Holder.invokeExact_MT`, which Java doesn't inline, so it took 0.9 ms of a 22 ms frame among creatures.
+`StaticFields` writes a hidden class for each owner, a nestmate of it, with plain `getstatic` and `putstatic`: half. The rest was how many times: `PacketProcessor` handles hundreds of packets in a row for the same guest, and each one
+was a swap there and back. `PacketTurns` keeps the guest live until a packet for somebody else, or the end of the queue. The integrated server has a `PacketProcessor` too, on its own thread, which is left alone.
+
 ### Three ways a mod gets the wrong player (2026-12-30)
 
 Found while trying 60 mods with two players. The first two are fixed in the core, for any mod.
