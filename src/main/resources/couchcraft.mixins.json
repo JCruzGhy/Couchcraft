@@ -26,6 +26,7 @@
 		"OptionsMixin",
 		"PauseScreenMixin",
 		"PacketProcessorMixin",
+		"PacketQueueMixin",
 		"PlayerInfoMixin",
 		"PlayerListMixin",
 		"PostChainCacheMixin",
