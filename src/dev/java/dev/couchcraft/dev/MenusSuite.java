@@ -5,12 +5,14 @@ import static dev.couchcraft.dev.Checks.check;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.TwoPlayerLayout;
 import dev.couchcraft.input.ButtonHints;
+import dev.couchcraft.input.ModKeys;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
@@ -201,16 +203,16 @@ final class MenusSuite extends Suite {
 			Harness.command("execute as " + Players.name(1) + " at @s run tp @s ~ 200 ~ 0 0");
 			Harness.command("execute at " + Players.name(1) + " run fill ~-3 ~-1 ~-1 ~3 ~-1 ~6 stone");
 		});
-		this.at(700L, "check the buttons P2 is told", () -> checkHints("hints-in-the-air", "inventory"));
+		this.at(700L, "check the buttons P2 is told", () -> checkHintsInWorld("hints-in-the-air", "inventory"));
 		this.at(100L, "P2 looks down, with something to eat", () -> {
 			// Nobody gets hungry in this world, and this can always be eaten.
 			Harness.command("item replace entity " + Players.name(1) + " weapon.mainhand with minecraft:golden_apple");
 			Harness.command("execute as " + Players.name(1) + " at @s run tp @s ~ ~ ~ 0 90");
 		});
-		this.at(500L, "check them again", () -> checkHints("hints-on-a-block", "mine", "eat", "inventory"));
+		this.at(500L, "check them again", () -> checkHintsInWorld("hints-on-a-block", "mine", "eat", "inventory"));
 		this.capture(100L, "m07-hints");
 		this.at(100L, "a crafting table below", () -> Harness.command("execute at " + Players.name(1) + " run setblock ~ ~-1 ~ minecraft:crafting_table"));
-		this.at(500L, "check them on a crafting table", () -> checkHints("hints-on-a-table", "mine", "open", "inventory"));
+		this.at(500L, "check them on a crafting table", () -> checkHintsInWorld("hints-on-a-table", "mine", "open", "inventory"));
 	}
 
 	/** The same turn, over a pig, without and with the aim assist. */
@@ -292,6 +294,12 @@ final class MenusSuite extends Suite {
 
 	private static void checkHotbar(final String name, final int expected) {
 		check(name, slotUnderCursor().filter(slot -> isHotbar(slot.slot(), expected)).isPresent(), "P2's cursor should be on slot " + expected + " of the hotbar");
+	}
+
+	/** There is one more if any mod has keys, and Iris does. */
+	private static void checkHintsInWorld(final String name, final String... expected) {
+		boolean wheel = !ModKeys.of(Minecraft.getInstance().options.keyMappings).isEmpty();
+		checkHints(name, wheel ? Stream.concat(Stream.of(expected), Stream.of("mod_keys")).toArray(String[]::new) : expected);
 	}
 
 	private static void checkHints(final String name, final String... expected) {
