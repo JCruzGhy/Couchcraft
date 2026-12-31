@@ -89,4 +89,16 @@ class KeyWheelTest {
 		this.wheel.open(keys(MAP, 1));
 		assertTrue(this.wheel.isOpen());
 	}
+
+	/** Ping Wheel does not look at its own key if it is also the one of picking blocks. */
+	@Test
+	void aModCanTakeWhatWasPressedOnce() {
+		List<KeyMapping> keys = keys(MAP, 2);
+		this.wheel.open(keys);
+		this.chooseAndClose(UP);
+		this.wheel.close();
+		assertFalse(this.wheel.take(keys.get(1)));
+		assertTrue(this.wheel.take(keys.get(0)));
+		assertFalse(this.wheel.take(keys.get(0)));
+	}
 }

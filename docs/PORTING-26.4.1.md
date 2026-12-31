@@ -327,6 +327,8 @@ with `@NotFinal` on its class makes it one that can change (`CompatMixinPlugin#p
   The threads that make the terrain read it, so swapping isn't enough: each player has their map, and those threads look in everybody's
   (`SnowOfAll`). The server sends the snow of a chunk again when it changes, so while it snows the loss doesn't last.
 - **Ping Wheel** takes the key in the tick and points in the next frame, from the camera of whoever is drawn first: P2's always went where P1 looked.
+  If its key is also the one of picking blocks, it only looks at the clicks of that one, and only with nothing within reach. The wheel presses the key of the mod alone, so
+  `InputUtilsMixin` asks the wheel too.
 - **Areas**, **Wandering Traveler** and **Revive Your Teammates** compare the world or the connection with those of the last tick, and forget what they knew if it is
   another one. With two players that is twice in every tick.
 - **Areas** also asks whether the screen is one of the two of vanilla for signs. `PadSignScreen` is one of them for that.

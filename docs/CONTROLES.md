@@ -73,7 +73,7 @@ Con los mods de [la combinación](COMBINACION.md):
 
 | Para | Con el mando |
 | --- | --- |
-| Señalar algo al otro | **X**, si no tienes ningún bloque a mano. Pide poner la tecla de Ping Wheel en el botón central del ratón |
+| Señalar algo al otro | **X**, si no tienes ningún bloque a mano, o «Ping Location» en la rueda, que vale también para lo que tienes cerca. **X** pide poner la tecla de Ping Wheel en el botón central del ratón |
 | Levantar al otro cuando cae | Mantener **LT** mirándolo, 8 segundos |
 | Llevarlo a la espalda, o dejarlo en el suelo | Agacharse con **R3** y **LT** · **R3** otra vez |
 | Apretarte la herida, para aguantar más | «Presionar la herida», en la rueda, y no moverte |

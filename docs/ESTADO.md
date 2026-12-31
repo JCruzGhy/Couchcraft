@@ -115,9 +115,8 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
   de donde se para la gráfica, y después, jugar con OpenGL.
 - **Un juego pillado puede no cerrarse** ni desde el Administrador de tareas, porque lo retiene el controlador de la gráfica. Entonces hay que reiniciar el PC. Y tras un cierre con error, Xaero's World Map puede dejar la ventana
   abierta para siempre: esa sí se cierra desde el Administrador de tareas.
+- **Una vez de tres, el caballo no acudió al cuerno** en `mods`, en 30 segundos. En las otras llegó, con el mismo código del mod. No se sabe por qué.
 - **El guion usa el ratón de verdad para P1.** Si se pasa por encima de la ventana, le quita el cursor al mando, y `return` se queda esperando para siempre.
-- **Tres comprobaciones del guion `menus` fallan**, y el 30 pasaban: a P2 se le avisa también de «Mantener: mods», y no se esperaba. Fallan igual sin los cambios del 31. Falta mirar por qué.
-- **Señalar desde la rueda no hace nada con vuestros ajustes**, porque la tecla de Ping Wheel comparte el botón central del ratón con coger bloques. Con **X** sí funciona.
 - En la 0.6.1, una vez de cuatro, `together` falló en `whole-window` porque P1 tenía la pausa abierta. No se sabe por qué: quizá un Esc del teclado.
 
 ## Descartado
