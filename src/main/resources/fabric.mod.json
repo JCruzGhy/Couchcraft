@@ -29,6 +29,7 @@
 		"couchcraft.compat.create.mixins.json",
 		"couchcraft.compat.diegesis.mixins.json",
 		"couchcraft.compat.distanthorizons.mixins.json",
+		"couchcraft.compat.entity_model_features.mixins.json",
 		"couchcraft.compat.exposure.mixins.json",
 		"couchcraft.compat.horseman.mixins.json",
 		"couchcraft.compat.iris.mixins.json",

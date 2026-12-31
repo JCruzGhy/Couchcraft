@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.entity_model_features.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ASMAnimationHandlerMixin",
+		"EMFLODHandlerMixin",
+		"EMFModelPartVanillaMixin",
+		"OldEMFAnimationHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

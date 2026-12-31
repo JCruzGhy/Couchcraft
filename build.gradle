@@ -117,6 +117,8 @@ def supportedMods = [
 	"maven.modrinth:architectury-api:${project.architectury_version}",
 	"maven.modrinth:dynamiccrosshair:${project.dynamic_crosshair_version}",
 	"maven.modrinth:distanthorizons:${project.distant_horizons_version}",
+	"maven.modrinth:entity-model-features:${project.emf_version}",
+	"maven.modrinth:entitytexturefeatures:${project.etf_version}",
 ]
 
 // The mods of config/mods/<list>.txt, as dependencies.
@@ -128,12 +130,14 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Compat code (dev.couchcraft.compat) compiles against Sodium, Iris and Distant Horizons in every build.
+	// Compat code (dev.couchcraft.compat) compiles against some mods in every build.
 	// Couchcraft must keep working with none of them installed, so compat code may only touch them behind a FabricLoader.isModLoaded check.
 	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
 	compileOnly "maven.modrinth:iris:${project.iris_version}"
 	compileOnly "maven.modrinth:distanthorizons:${project.distant_horizons_version}"
 	compileOnly "maven.modrinth:exposure-new-port:${project.exposure_version}"
+	compileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+	compileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
