@@ -4,6 +4,8 @@
 	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"GuiMapMixin",
+		"MapProcessorMixin",
 		"XaeroWorldMapCoreMixin"
 	],
 	"injectors": {

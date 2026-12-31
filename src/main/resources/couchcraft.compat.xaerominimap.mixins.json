@@ -4,6 +4,11 @@
 	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"CustomRenderTypesAccessor",
+		"EnlargeMapFunctionsMixin",
+		"KeyMappingControllerMixin",
+		"MinimapRendererMixin",
+		"RadarRendererMixin",
 		"SupportModsMixin",
 		"XaeroMinimapCoreMixin"
 	],

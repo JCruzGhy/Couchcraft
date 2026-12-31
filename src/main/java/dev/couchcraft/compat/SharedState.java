@@ -79,6 +79,12 @@ final class SharedState {
 		new Mod("snowrealmagic", statics -> statics
 			.fresh("snownee.snow.client.SnowyLeaves", "CHUNK_DATA", ConcurrentHashMap::new)
 			.empty("snownee.snow.client.SnowyLeaves", "cachedDimension")),
+		// What the open map is drawn on, and how close it is seen. With two open at once, both showed the one drawn last.
+		new Mod("xaeroworldmap", statics -> statics
+			.empty("xaero.map.gui.GuiMap", "immediateRenderFBO", "primaryScaleFBO", "hiddenUI")
+			.copied("xaero.map.gui.GuiMap", "destScale")
+			.copied("xaero.map.gui.GuiMap", "attachedCamera")
+			.copied("xaero.map.gui.GuiMap", "lastAmountOfRegionsViewed")),
 		new Mod("create", CreateState::addTo),
 		new Mod("diegesis", CookingState::addTo)
 	);

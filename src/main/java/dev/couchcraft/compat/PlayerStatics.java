@@ -1,5 +1,6 @@
 package dev.couchcraft.compat;
 
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import dev.couchcraft.context.PlayerContext;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * For mods that keep what "the" player is doing in statics: every player gets their own copy, swapped with the rest of their state.
@@ -141,6 +143,9 @@ final class PlayerStatics implements ContextCompat {
 
 	@Override
 	public void destroy(final PlayerContext context) {
-		this.values.remove(context);
+		Object[] left = this.values.remove(context);
+		if (left != null) {
+			Stream.of(left).filter(RenderTarget.class::isInstance).map(RenderTarget.class::cast).forEach(RenderTarget::destroyBuffers);
+		}
 	}
 }
