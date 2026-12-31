@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -15,8 +15,10 @@ import org.lwjgl.sdl.SDLKeycode;
 /**
  * Any kind of sign, with keys for whoever has no keyboard. The sign is at the top instead of in the middle, so that everything fits
  * in a quarter of the window.
+ * <p>
+ * It is one of vanilla's screens for the mods that ask whether somebody is writing on a sign.
  */
-public final class PadSignScreen extends AbstractSignEditScreen implements CursorHint {
+public final class PadSignScreen extends SignEditScreen implements CursorHint {
 	private static final int LINE_HEIGHT = 10;
 	private static final int TEXT_HEIGHT = 4 * LINE_HEIGHT;
 	private static final int TEXT_TOP = 32;
