@@ -72,9 +72,14 @@ public final class ControlSettings {
 		return this.autoJump != null ? this.autoJump : minecrafts;
 	}
 
+	/** Whether they have chosen one, instead of that of the options. */
+	public boolean hasOwnFov() {
+		return this.fov >= MIN_FOV;
+	}
+
 	/** @param minecrafts what the options say */
 	public int fov(final int minecrafts) {
-		return this.fov < MIN_FOV ? minecrafts : Math.round(this.fov);
+		return this.hasOwnFov() ? Math.round(this.fov) : minecrafts;
 	}
 
 	public ControlSettings copy() {
