@@ -11,7 +11,8 @@
 		"ShaderCachesMixin",
 		"SodiumTerrainPipelinesMixin",
 		"SystemTimeUniformsMixin",
-		"VanillaRenderingPipelineMixin"
+		"VanillaRenderingPipelineMixin",
+		"VulkanSamplerHeapFrameMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
