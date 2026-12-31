@@ -42,8 +42,7 @@ de la de la 0.8.1.
 
 - [x] **Elegir.** De 45 propuestos, 15 a probar y dos más que no estaban. [Los descartados](COMBINACION.md#lo-que-se-queda-fuera) y [los que tienen que esperar](COMBINACION.md#los-que-tienen-que-esperar).
 - [x] **Etapa a etapa.** 16 de los 17 funcionan con dos jugadores, siete de ellos con arreglos de Couchcraft. **Fuera Nature Workshop.** [Qué se ha visto](MODS.md#la-combinación-por-etapas).
-- [x] **Todo junto**, en `run/completa`, [medido a 4K](MODS.md#lo-que-cuesta-la-combinación), también dentro de una ciudad. `run/completo` no se ha tocado.
-- [ ] **Ponerlos en vuestra partida.** [Cómo](COMBINACION.md#cómo-probarla), con una copia del mundo hecha antes.
+- [x] **Todo junto**, en `run/completa`, [medido a 4K](MODS.md#lo-que-cuesta-la-combinación), también dentro de una ciudad. Es la única partida que queda: las de antes se han borrado.
 - [ ] **Con los mandos de verdad**, lo que el guion no hace:
   - Caer peleando, y que el otro llegue a tiempo. Si 30 segundos son pocos, se cambia en `config/reviveteammates.properties`.
   - Subir un caballo a un bote.
