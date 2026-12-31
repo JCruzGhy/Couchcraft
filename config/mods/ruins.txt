@@ -1,5 +1,5 @@
 # More places to find: medieval towns, sunken cities, mines and towers. All of them are built with Minecraft's blocks.
-# To be played with -PwithMods=content,world,ruins. See content.txt for what each line is, and docs/RONDA-0.8.2.md for what to look at.
+# Played with -PwithMods=content,world,ruins. See content.txt for what each line is, and docs/MODS.md for how they went.
 
 # What the others need
 fabric-api:0.170.1+26.4.1
