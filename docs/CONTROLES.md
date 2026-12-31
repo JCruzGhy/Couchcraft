@@ -69,6 +69,18 @@ dentro de un menú no salen.
 **Barcos, dirigibles y trenes** se llevan con el stick de andar, como si fuera W, A, S y D. Una tecla de un mod que está en la misma que una de Minecraft se pulsa con el botón de esa: el
 dirigible sube con saltar (**A**) y baja con correr (**L3**).
 
+Con los mods de [la combinación](COMBINACION.md):
+
+| Para | Con el mando |
+| --- | --- |
+| Señalar algo al otro | **X**, si no tienes ningún bloque a mano. Pide poner la tecla de Ping Wheel en el botón central del ratón |
+| Levantar al otro cuando cae | Mantener **LT** mirándolo, 8 segundos |
+| Llevarlo a la espalda, o dejarlo en el suelo | Agacharse con **R3** y **LT** · **R3** otra vez |
+| Apretarte la herida, para aguantar más | «Presionar la herida», en la rueda, y no moverte |
+| Atar el caballo sin bajarte | Una rienda en su inventario, y **LT** en una valla |
+| Que el caballo reconozca el cuerno de cobre, y llamarlo | Agacharse y **LT** sobre él · **LT** al aire |
+| Dar nombre a un sitio | Un cartel con `[area] 20` en la primera línea y el nombre debajo. El número es hasta dónde llega, en bloques |
+
 ## En los menús
 
 El cursor salta de un botón o una casilla a otro, y va con ellos si se mueven. P1 tiene el suyo: el puntero del ratón se esconde

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.sdl.SDLGamepad;
 
 /**
  * Takes a player's cursor to something on their screen with the D-pad or the stick, as a person would. What a controller can't reach
@@ -19,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 final class Pilot {
 	/** Long enough for the game to see each press and each release. */
 	private static final long HOLD_MILLIS = 60L;
+	/** How many pixels from a point will do, for a cursor that goes free. */
+	private static final double NEAR = 10.0;
 
 	private final VirtualPad pad;
 	private final int slot;
@@ -36,6 +39,15 @@ final class Pilot {
 		this.pad = pad;
 		this.slot = slot;
 		this.choice = choice;
+	}
+
+	/** Every frame, until it says it has arrived: for what isn't a widget, with a cursor that has been let go free. In GUI pixels. */
+	static boolean steersFreelyTo(final VirtualPad pad, final int slot, final double x, final double y) {
+		double right = x - Players.cursor(slot).x();
+		double down = y - Players.cursor(slot).y();
+		pad.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, Math.abs(right) < NEAR ? 0.0F : (float)Math.signum(right) * 0.6F);
+		pad.axis(SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY, Math.abs(down) < NEAR ? 0.0F : (float)Math.signum(down) * 0.6F);
+		return Math.abs(right) < NEAR && Math.abs(down) < NEAR;
 	}
 
 	/** Every frame, until it says it has arrived. */

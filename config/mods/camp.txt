@@ -1,0 +1,18 @@
+# Going on an expedition: horses, pets, camp fires, and places with a name. Also paintings for the house.
+# Played with -PwithMods=content,farm,camp. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+cloth-config:26.4.173+fabric
+collective:26.4.1-9.12-fabric+forge+neo
+forge-config-api-port:m3XFVcWH # 26.4.4
+
+# On the way
+horseman:RM6Wslug # 1.7.9
+followers-teleport-too:jBXsJpCn # 3.3
+healing-campfire:NEWfuboq # 7.2
+areas:q0789HPN # 8.1
+wandering-traveler:sAqy46bB # 2.0.0
+
+# At home. Left out, because it keeps a lot for one player only: nature-workshop:SiMlvitH (1.0.2)
+cycle-paintings:qbVjnqF0 # 5.0

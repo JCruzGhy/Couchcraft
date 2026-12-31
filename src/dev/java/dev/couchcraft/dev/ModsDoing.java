@@ -38,8 +38,35 @@ final class ModsDoing extends Steps {
 			this.include(new ModsSeasons());
 		}
 
+		if (FabricLoader.getInstance().isModLoaded("snowrealmagic")) {
+			this.include(new ModsSnow());
+		}
+
 		if (FabricLoader.getInstance().isModLoaded("magicdrive")) {
 			this.include(new ModsSailing(this.pad));
 		}
+
+		if (FabricLoader.getInstance().isModLoaded("pingwheel")) {
+			this.include(new ModsPointing(this.host, this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("betteradvancements")) {
+			this.include(new ModsGoals(this.host, this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("reviveteammates")) {
+			this.include(new ModsReviving(this.host, this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("horseman")) {
+			this.include(new ModsRiding(this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("followersteleporttoo")) {
+			this.include(new ModsPets());
+		}
+
+		this.include(new ModsCamping(this.pad));
+		this.include(new ModsPlaces(this.pad));
 	}
 }

@@ -5,6 +5,7 @@ import dev.couchcraft.input.PadButton;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -25,6 +26,7 @@ final class ModsSuite extends Suite {
 		this.parts.put("doing", new ModsDoing(this.host, this.pad));
 		this.parts.put("creatures", new ModsCreatures());
 		this.parts.put("worlds", new ModsWorlds());
+		this.parts.put("counting", new ModsCounting());
 		this.parts.put("horizon", new ModsHorizon());
 		// The last one: some change how everything looks, like the one that turns the shaders off.
 		this.parts.put("keys", new KeysOnTheWheel(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
@@ -62,6 +64,6 @@ final class ModsSuite extends Suite {
 		this.capture(100L, "together");
 		this.includeChosen(this.parts);
 		this.tap(100L, this.pad, PadButton.START, "P2 can still pause");
-		this.at(300L, "check it", () -> Checks.check("still-playing", Players.get(1).gui.screen() != null, "P2 screen " + Players.get(1).gui.screen()));
+		this.at(300L, "check it", () -> Checks.check("still-playing", Players.get(1).gui.screen() instanceof PauseScreen, "P2 screen " + Players.get(1).gui.screen()));
 	}
 }

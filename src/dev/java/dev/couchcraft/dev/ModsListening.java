@@ -54,7 +54,11 @@ final class ModsListening extends Steps {
 		this.at(100L, "check they sound once", () -> check(
 			"steps-once", this.count(STEPS) > 0 && this.count(STEPS) < this.alone * 1.5, this.alone + " steps far from P1, " + this.count(STEPS) + " next to them"
 		));
-		this.at(100L, "P2 to the Nether", () -> Harness.command("execute in minecraft:the_nether run tp " + Players.name(1) + " 0 100 0"));
+		this.at(100L, "P2 to the Nether", () -> {
+			// It is a long way down.
+			Harness.command("gamemode creative " + Players.name(1));
+			Harness.command("execute in minecraft:the_nether run tp " + Players.name(1) + " 0 100 0");
+		});
 		this.at(3_000L, "listen", this.heard::clear);
 		this.at(WALK_MILLIS, "check the air doesn't start again and again", () -> check(
 			"air-goes-on", this.count(AIR) <= this.airTogether + 3, this.airTogether + " started while together, " + this.count(AIR) + " with P2 in the Nether"

@@ -6,6 +6,9 @@ Lo que hay que hacer con ella, en [ESTADO.md](ESTADO.md#081--la-combinación-com
 **Jugada con el guion, y falta con los mandos de verdad.** Dos jugadores virtuales han pasado por todas las etapas y por la combinación entera en un mundo nuevo, el 30 de diciembre de 2026: sin
 cierres y con cada uno viendo y manejando lo suyo. [Qué se ha visto y cuánto cuesta](MODS.md#la-combinación-por-etapas). De los 60 mods nuevos ha salido uno, Villager Linker.
 
+**Con la 0.8.2 se le suman 15 mods pequeños**, para que el mundo tenga más vida: las etapas `friends`, `camp`, `snow` y `ruins` de abajo. Están montados aparte, en
+`run\completo-082`, y [no en vuestra partida](#cómo-probarla).
+
 ## Lo que cambia respecto al listado
 
 **No hace falta la 26.3 para tener Create y trenes.** El listado no encontró Create para la 26.4.1. Existe [Create β](https://www.curseforge.com/minecraft/mc-mods/create-beta), del 28 de
@@ -27,6 +30,10 @@ Cada etapa es una lista de `Couchcraft/config/mods/`, con sus versiones exactas.
 | 7 | `trains` | Máquinas, trenes y ordenadores | Create β, Steam 'n' Rails, CC: Tweaked, Tom's Simple Storage |
 | 8 | Aparte | Ver el paisaje hasta muy lejos | Distant Horizons. Funciona, y **se queda fuera**: es lo que más FPS cuesta |
 | 9 | `seasons` | Las estaciones del año | Serene Seasons, forzado: solo acepta la 26.4 |
+| 10 | `friends` | Levantar al otro cuando cae, señalar y retos compartidos | Revive Your Teammates, Ping Wheel, Better Advancements y, dentro del mundo, BlazeandCave's Advancements |
+| 11 | `camp` | Expediciones: caballos, mascotas, hogueras y sitios con nombre | Horseman, Followers Teleport Too, Healing Campfire, Areas, Wandering Traveler, Cycle Paintings |
+| 12 | `snow` | Nieve que se acumula en árboles, vallas y escaleras | Snow! Real Magic! |
+| 13 | `ruins` | Sitios que encontrar | Epic Structures: Villages, Hopo Better Underwater Ruins, Hopo Better Mineshaft, Structory: Towers, Tidal Towns |
 
 Añadidos que no estaban en el listado: **Joy of Painting**, del autor de los otros Xerca, porque Immersive Paintings no está para la 26.4, y **Mutant Monsters**, porque no había ningún
 enemigo grande. Particular, ItemPhysic Lite y Euphoria Patches ya se habían propuesto.
@@ -51,6 +58,12 @@ etapa `world` no tiene ese problema: Terralith, Continents, Structory, Towns and
 
 ## Cómo probarla
 
+**Lo nuevo de la 0.8.2** está en `Couchcraft\run\completo-082`: los mismos mods, perfiles y ajustes que `run\completo`, los 15 nuevos, y **sin ningún mundo**. Se abre con la misma orden de abajo, cambiando el final por
+`run/completo-082`. Los retos van dentro de cada mundo: se copia `datapacks\BlazeandCaves-Advancements-1.22.zip` a la carpeta `datapacks` del mundo, y para compartirlos se escribe una vez
+`/function blazeandcave:config/coop_on`, en un mundo con trucos.
+
+**`run\completo` ya tiene un mundo empezado.** Para ponerle los mods nuevos, antes se copia el mundo. En él, lo de `ruins` solo saldrá donde no se haya estado todavía.
+
 **Siempre en un mundo nuevo.** La etapa `world` no se puede quitar de un mundo ya creado, y Create tampoco sin perder lo construido.
 
 La partida está montada en `Couchcraft\run\completo`, con todo menos Distant Horizons, vuestros perfiles y los mismos ajustes. No toca la vuestra, que sigue en `run\iris`. En PowerShell:
@@ -69,8 +82,8 @@ Con el guion automático, que mira los menús, las teclas, las criaturas y los m
 .\gradlew.bat --no-daemon runClient -PwithIris -PcouchDev=Etapa1 -PcouchSuite=mods "-PwithMods=content,handy"
 ```
 
-Create β y Cosy Farms no están en Modrinth: para `trains` y `farm`, sus archivos se copian de `run\completo\mods` a `run\automated\mods`, y después se quitan. Para `seasons`, `config\mods\fabric_loader_dependencies.json`
-se copia a la carpeta `config` de la partida.
+Create β, Cosy Farms y Revive Your Teammates no están en Modrinth: para `trains`, `farm` y `friends`, sus archivos se copian de `run\completo-082\mods` a `run\automated\mods`, y después se quitan. Para `seasons`,
+`config\mods\fabric_loader_dependencies.json` se copia a la carpeta `config` de la partida. Para los retos, su `.zip` va en `run\automated\datapacks`, y el guion lo pone en el mundo.
 
 De cada etapa hay que apuntar en [MODS.md](MODS.md) si abre, qué falla con dos jugadores y cuántos FPS cuesta. Lo que no se pueda arreglar, fuera.
 
@@ -86,13 +99,36 @@ De cada etapa hay que apuntar en [MODS.md](MODS.md) si abre, qué falla con dos 
 - **Un mundo de la 26.4.1 no se abre en la 26.3**, y cada versión habría que probarla dos veces.
 
 **Se vuelve a mirar el 25 de enero de 2027.** Solo se haría si para entonces faltan mods sin los que no se quiere jugar, como Alex's Caves o los Macaw's, y sería cambiarse del todo a la
-26.3, no mantener las dos. Antes sale más barato probar si alguno de ellos funciona forzándolo.
+26.3, no mantener las dos. Forzar los de la 26.3 no es un atajo: [de los seis que se miraron no sirve ninguno](#los-que-tienen-que-esperar).
+
+## Los que tienen que esperar
+
+Mirados el 30 de diciembre de 2026: no tienen versión de Fabric para la 26.4. Se vuelve a mirar el [25 de enero](ESTADO.md#081--la-combinación-completa).
+
+| Mod | Hasta dónde llega en Fabric | Mientras tanto |
+| --- | --- | --- |
+| **Guard Villagers** | 26.2. Para la 26.4.1 solo hay NeoForge | Nada parecido |
+| **Let's Do** Vinery, Beachparty y HerbalBrews | 1.21.1. Vinery tiene una continuación de otro autor para la 26.3 | Kaleidoscope Tavern |
+| Let's Do Bakery y Brewery | 1.20.1, marcados como antiguos | Farmer's Delight y Kaleidoscope Tavern |
+| Farmer's Respite | En Modrinth, solo para Forge 1.20.1 | |
+| Naturalist, Alex's Caves Continued | 26.3 | Friends & Foes, Re:Animal y The Sift |
+| Fish of Thieves, Better Archeology | 26.3 | Sea Life y Hopo |
+| Chalk, Wakes, Immersive Melodies | 26.3 | Music Maker, para lo último |
+| Comforts | 26.2 | La mochila de Traveler's Backpack ya lleva saco de dormir |
+| Supplementaries, Amendments, Artifacts, Traveler's Titles | 26.1.2 | Wandering Traveler, para lo último |
+| Doggy Talents Next, Tide, Deeper and Darker, Handcrafted | 1.21 | Redomesticate y Skniro's Furniture |
+| Immersive Weathering | 1.20.1, parado desde enero de 2025 | |
+
+**Forzarlos no sirve.** Se ha comprobado con los seis que llegan a la 26.3 y llevan código: Chalk, Better Archeology, Fish of Thieves, Wakes, Naturalist e Immersive Melodies. Todos llaman a partes de
+Minecraft que en la 26.4 cambiaron de sitio, como `SoundType` o `RenderPipelines`. **Los tres primeros dicen aceptar la 26.4.1, y no hay que creerles.** Vinery y Alex's Caves Continued no se han mirado así.
+
+Tampoco hay nada para la 26.4.1 de dardos, billar, cartas, álbumes ni mantas de picnic.
 
 ## Lo que se queda fuera
 
 | Mod | Por qué |
 | --- | --- |
-| Alex's Mobs y Alex's Caves, los Macaw's, Vinery, Better Archeology, Tidal Towns, Naturalist, Immersive Aircraft, Melodies y Paintings, Nature's y Explorer's Compass, Tectonic, Geophilic, Explorify, Stellarity, Wizards, Paladins, Wakes | No hay versión para la 26.4 |
+| Alex's Mobs y Alex's Caves, los Macaw's, Vinery, Better Archeology, Naturalist, Immersive Aircraft, Melodies y Paintings, Nature's y Explorer's Compass, Tectonic, Geophilic, Explorify, Stellarity, Wizards, Paladins, Wakes | No hay versión para la 26.4 |
 | Create Aeronautics | Fabric llega a la 26.3. Sails and Airships cubre lo de volar |
 | Villager Linker | Lleva dentro una copia vieja de Mod Menu: con los dos, el juego no llega al menú. Tampoco jugando solo |
 | BuildCraft, Tech Reborn, Extended Drawers | Create y Tom's Simple Storage ya lo hacen |
@@ -104,3 +140,12 @@ De cada etapa hay que apuntar en [MODS.md](MODS.md) si abre, qué falla con dos 
 | Sound Physics Remastered | Su eco se para con la pantalla partida |
 | OS Weather, LambDynamicLights, Better Clouds, Visuality | Complementary y Particular ya cubren casi todo eso. Para más adelante |
 | Concurrent Chunk Management Engine | En alfa. Solo si explorar da tirones |
+| **Nature Workshop** | Acuarios y terrarios. Abre, pero son cuatro mods en uno, y guardan una sola vez para todo el juego los colores de los bloques pintados, el tiempo de dentro de los tanques y lo que se ve desde ellos. Arreglarlo complicaría mucho Couchcraft |
+| Pet Names | Innecesario: si queremos ponerle nombre a un animal, se lo ponemos |
+| Villager Death Messages | Más avisos en pantalla para algo que casi no se notará |
+| Snowballs Freeze Mobs | Una gracia de un día, y facilita demasiado las peleas |
+| ChoiceTheorem's Overhauled Village | Towns and Towers ya pone aldeas distintas en cada bioma. Además usa el mismo hueco que Epic Structures, y con sus números saldría una ciudad de cada treinta aldeas. **Es el repuesto** si Epic Structures falla |
+| Simple Revive | Más conocido, y se usa solo con agacharse. Pero mata de verdad y te hace reaparecer, así que Universal Graves haría una tumba con tus cosas en cada caída |
+| ChessMod | El único ajedrez para la 26.4.1. En alfa, y guarda una sola partida para todo el juego: no sirve para dos en el mismo PC |
+| Mailbox, Benched | Cartas para quien está en el mismo sofá, y bancos que ya tiene Skniro's Furniture |
+| Mochi Backup, Fast Backups | El primero no acepta la 26.4.1. Las copias de seguridad se harán [con Prism y sin ningún mod](ESTADO.md#más-adelante) |

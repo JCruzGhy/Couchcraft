@@ -4,11 +4,17 @@ import dev.couchcraft.input.PadButton;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.StructureTags;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLGamepad;
 
 /**
- * What two players notice when they play: a crowd of creatures that move, and new terrain while they fly over it, together and each on
- * their own way. Always the same, in a new world, to compare before and after a change. Nothing else should be running.
+ * What two players notice when they play: a crowd of creatures that move, new terrain while they fly over it, together and each on their own
+ * way, and the middle of a village. Always the same, in a new world, to compare before and after a change. Nothing else should be running.
  */
 final class PerformanceSuite extends Suite {
 	private static final int LEFT_Y = SDLGamepad.SDL_GAMEPAD_AXIS_LEFTY;
@@ -30,6 +36,7 @@ final class PerformanceSuite extends Suite {
 	PerformanceSuite() {
 		this.parts.put("creatures", new Creatures());
 		this.parts.put("flying", new Flying());
+		this.parts.put("village", new Village());
 	}
 
 	@Override
@@ -68,6 +75,47 @@ final class PerformanceSuite extends Suite {
 			this.at(3_000L, "P2 comes back", () -> Arena.toViewpoint(1));
 			this.at(1_000L, "wait for the arena again", () -> Harness.holdUntilStable("the arena again", 60_000L));
 			this.measure(1_000L, "2p-creatures-found", MEASURED_MILLIS);
+		}
+	}
+
+	/** The nearest one, which with some mods is a city. Both on the ground, each looking at it from one side, with the people who live there. */
+	private static final class Village extends Steps {
+		private static final long FIND_TIMEOUT_MILLIS = 60_000L;
+		private static final int FAR_IN_CHUNKS = 100;
+		/** Of the middle, to each side. */
+		private static final int ASIDE = 24;
+
+		private final AtomicReference<@Nullable BlockPos> middle = new AtomicReference<>();
+
+		@Override
+		void write() {
+			this.at(100L, "look for a village", () -> {
+				ServerLevel level = Minecraft.getInstance().getSingleplayerServer().overworld();
+				level.getServer().execute(() -> this.middle.set(level.findNearestMapStructure(StructureTags.VILLAGE, BlockPos.ZERO, FAR_IN_CHUNKS, false)));
+				Harness.holdUntil("a village", FIND_TIMEOUT_MILLIS, () -> this.middle.get() != null);
+			});
+			this.at(100L, "both can fly", () -> Harness.command("gamemode spectator @a"));
+			this.at(100L, "both over the village", () -> this.enter("positioned %d " + HEIGHT + " %d"));
+			this.at(1_000L, "wait for it", () -> Harness.holdUntilStable("the village", 60_000L));
+			// Now that it is loaded, there is ground to stand on.
+			this.at(100L, "both to its streets", () -> this.enter("positioned %d 0 %d positioned over motion_blocking_no_leaves"));
+			this.at(3_000L, "wait for its people", () -> Harness.holdUntilStable("the streets", 60_000L));
+			this.at(0L, "check they are there", () -> Players.forEach(slot -> {
+				BlockPos place = Players.get(slot).player().blockPosition();
+				Checks.check("in-the-village-" + Players.tag(slot), Math.abs(place.getX() - this.middle.get().getX()) <= ASIDE + 1 && place.getY() < HEIGHT, "at " + place.toShortString());
+			}));
+			this.measure(1_000L, "2p-village", MEASURED_MILLIS);
+			this.capture(100L, "f04-village");
+		}
+
+		/** @param where the part of the command that says it, with the place of the coordinates */
+		private void enter(final String where) {
+			BlockPos village = this.middle.get();
+			for (int slot = 0; slot < 2; slot++) {
+				int x = village.getX() + (slot == 0 ? -ASIDE : ASIDE);
+				String place = String.format(where, x, village.getZ());
+				Harness.command("execute in minecraft:overworld " + place + " run tp " + Players.name(slot) + " ~ ~1 ~ " + (slot == 0 ? EAST : WEST) + " 0");
+			}
 		}
 	}
 

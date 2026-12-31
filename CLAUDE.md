@@ -29,9 +29,10 @@ Read before changing code:
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
 - `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
-  Everything they add is found by the script itself. Parts: `menus`, `belongings`, `doing` (photographs, paintings, cooking, sailing, sounds and seasons), `creatures`,
-  `worlds`, `horizon` and `keys`. The other lists are in `docs/COMBINACION.md`. Mods in
-  `run/automated/mods/` are loaded too, so any other can be tried without changing the project
+  Everything they add is found by the script itself. Parts: `menus`, `belongings`, `doing` (photographs, paintings, cooking, sailing, sounds, seasons, snow, pointing, goals,
+  reviving, horses, pets, camp fires and places with a name), `creatures`, `worlds`, `counting` (how many structures there are, in `COUNT` lines), `horizon` and `keys`. The other lists are in
+  `docs/COMBINACION.md`. Mods in `run/automated/mods/` are loaded too, so any other can be tried without changing the project, and data packs in `run/automated/datapacks/`
+  go into the world
 - `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
   API in `run/automated/mods/`. Parts: `flux`, `pt` (with DLSS, if its files are in `run/automated/radiante/dlss/`), `flux_dlss`, `alone`, `alone_dlss`, `rain`, `switching`
   (settings changed with both playing), `room` (a dark room, still and after turning) `trees`, `trees_dlss` (leaves),
@@ -40,7 +41,7 @@ Read before changing code:
 - `-PcouchSuite=keyboard` presses the computer's own keys and moves its mouse, only on Windows: leave both alone for the minute it takes
 - `-PcouchSuite=lan` waits for another game on the same computer, to start at the same time with `./gradlew.bat runClient -PcouchFriend`
 - `-PcouchSuite=performance` measures two players among creatures and flying over new terrain, always the same, in a new world: compare the `PERF`
-  lines of the log. With nothing else running, and with `-PcouchSize=3840x2160` for the size of a TV. Parts: `creatures` and `flying`
+  lines of the log. With nothing else running, and with `-PcouchSize=3840x2160` for the size of a TV. Parts: `creatures`, `flying` and `village`
 - `-PcouchSuite=endurance` has three guests join, change dimension and leave eight times, and checks that the memory settles
 - `./gradlew.bat matrix` : the scripts with each graphics backend and set of mods that has to work, two games at a time. The long ones for
   four players (`session`, `gameplay` and `endurance`) are only played with `-PcouchPlayers=4`.

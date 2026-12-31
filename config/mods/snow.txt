@@ -1,0 +1,8 @@
+# Snow that piles up on stairs, fences and leaves. With the seasons, which need their own file: see seasons.txt.
+# Played with -PwithMods=content,ambience,seasons,snow. See content.txt for what each line is, and docs/MODS.md for how they went.
+
+# What the others need
+fabric-api:0.170.1+26.4.1
+kiwi:axD41CRQ # 26.4.2
+
+snow-real-magic:GblXmGFQ # 26.4.4, the last one that isn't a beta
