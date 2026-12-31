@@ -1,18 +1,17 @@
 package dev.couchcraft.compat;
 
 import dev.couchcraft.context.PlayerContext;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * For mods that keep what "the" player is doing in statics: every player gets their own copy, swapped with the rest of their state.
@@ -22,37 +21,27 @@ import java.util.function.Supplier;
  */
 final class PlayerStatics implements ContextCompat {
 	private final List<Static> statics = new ArrayList<>();
+	private final List<Owner> owners = new ArrayList<>();
 	private final Map<PlayerContext, Object[]> values = new IdentityHashMap<>();
 
-	/**
-	 * @param getter and the setter take and give an {@code Object}: this runs many times in each frame, and converting is what costs
-	 * @param fresh what it holds for somebody who has just come in
-	 */
-	private record Static(MethodHandle getter, MethodHandle setter, Supplier<Object> fresh) {
-		private Static(final Field field, final Supplier<Object> fresh) throws ReflectiveOperationException {
-			MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(field.getDeclaringClass(), MethodHandles.lookup());
-			this(
-				lookup.unreflectGetter(field).asType(MethodType.methodType(Object.class)),
-				lookup.unreflectSetter(field).asType(MethodType.methodType(void.class, Object.class)),
-				fresh
-			);
+	/** @param fresh what it holds for somebody who has just come in */
+	private record Static(Field field, Supplier<Object> fresh) {
+	}
+
+	/** @param first where the values of its fields begin */
+	private record Owner(StaticFields fields, int first) {
+	}
+
+	/** Once all of them are here. Those of the same class are read and written together. */
+	PlayerStatics build() throws ReflectiveOperationException {
+		Map<Class<?>, List<Static>> byOwner = this.statics.stream().collect(Collectors.groupingBy(each -> each.field.getDeclaringClass(), LinkedHashMap::new, Collectors.toList()));
+		this.statics.clear();
+		for (Map.Entry<Class<?>, List<Static>> owner : byOwner.entrySet()) {
+			this.owners.add(new Owner(StaticFields.of(owner.getKey(), owner.getValue().stream().map(Static::field).toList()), this.statics.size()));
+			this.statics.addAll(owner.getValue());
 		}
 
-		private Object get() {
-			try {
-				return (Object)this.getter.invokeExact();
-			} catch (Throwable e) {
-				throw new IllegalStateException("Could not read what a mod keeps", e);
-			}
-		}
-
-		private void set(final Object value) {
-			try {
-				this.setter.invokeExact(value);
-			} catch (Throwable e) {
-				throw new IllegalStateException("Could not change what a mod keeps", e);
-			}
-		}
+		return this;
 	}
 
 	/** Those that hold nothing for somebody who has just come in: null, zero or false. */
@@ -75,8 +64,8 @@ final class PlayerStatics implements ContextCompat {
 	/** One that starts like that of whoever is live, for what the mod replaces instead of changing it inside. */
 	PlayerStatics copied(final String className, final String fieldName) throws ReflectiveOperationException {
 		Field field = find(className, fieldName);
-		Static copied = new Static(field, () -> null);
-		this.statics.add(new Static(field, copied::get));
+		field.setAccessible(true);
+		this.statics.add(new Static(field, () -> live(field)));
 		return this;
 	}
 
@@ -97,6 +86,14 @@ final class PlayerStatics implements ContextCompat {
 		}
 
 		return this;
+	}
+
+	private static Object live(final Field field) {
+		try {
+			return field.get(null);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException("Could not read what a mod keeps", e);
+		}
 	}
 
 	private static Object make(final Constructor<?> constructor) {
@@ -127,8 +124,8 @@ final class PlayerStatics implements ContextCompat {
 	public void save(final PlayerContext context) {
 		// P1's are the mod's own, taken the first time P1 stops being live.
 		Object[] saved = this.values.computeIfAbsent(context, ignored -> new Object[this.statics.size()]);
-		for (int i = 0; i < saved.length; i++) {
-			saved[i] = this.statics.get(i).get();
+		for (Owner owner : this.owners) {
+			owner.fields.read(saved, owner.first);
 		}
 	}
 
@@ -136,8 +133,8 @@ final class PlayerStatics implements ContextCompat {
 	public void load(final PlayerContext context) {
 		Object[] saved = this.values.get(context);
 		if (saved != null) {
-			for (int i = 0; i < saved.length; i++) {
-				this.statics.get(i).set(saved[i]);
+			for (Owner owner : this.owners) {
+				owner.fields.write(saved, owner.first);
 			}
 		}
 	}

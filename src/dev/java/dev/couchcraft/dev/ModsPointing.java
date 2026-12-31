@@ -2,6 +2,7 @@ package dev.couchcraft.dev;
 
 import static dev.couchcraft.dev.Checks.check;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
 import java.util.List;
@@ -37,14 +38,17 @@ final class ModsPointing extends Steps {
 			Arena.teleport(1, 4.5, 0.0, 0.5, 10.5, 3.0, WALL);
 			forget();
 		});
+		this.at(0L, "a key of its own", () -> setKey(pingKey().getDefaultKey()));
 		this.include(new KeysOnTheWheel(this.pad, () -> List.of(pingKey())));
 		this.expect("pointing-p2", 1, 10.5);
 		this.at(100L, "the same key as picking blocks", () -> {
-			KeyMapping key = pingKey();
-			key.setKey(((KeyMappingAccessor)Minecraft.getInstance().options.keyPickItem).couchcraft$key());
-			KeyMapping.resetMapping();
-			forget();
+			setKey(((KeyMappingAccessor)Minecraft.getInstance().options.keyPickItem).couchcraft$key());
+			// The stick that chose on the wheel turned them a little when BACK was let go of.
+			Arena.teleport(1, 4.5, 0.0, 0.5, 10.5, 3.0, WALL);
 		});
+		this.include(new KeysOnTheWheel(this.pad, () -> List.of(pingKey())));
+		this.expect("pointing-p2-same-key", 1, 10.5);
+		this.at(100L, "forget it", ModsPointing::forget);
 		this.tap(500L, this.host, PadButton.X, "P1 presses X");
 		this.expect("pointing-p1", 0, -3.5);
 		this.at(100L, "P2 looks at P1's", () -> {
@@ -87,6 +91,12 @@ final class ModsPointing extends Steps {
 
 	private static KeyMapping pingKey() {
 		return (KeyMapping)InsideMods.field(InsideMods.type("nx.pingwheel.common.util.InputUtils"), "KEY_BINDING_PING");
+	}
+
+	private static void setKey(final InputConstants.Key key) {
+		pingKey().setKey(key);
+		KeyMapping.resetMapping();
+		forget();
 	}
 
 	private static void forget() {

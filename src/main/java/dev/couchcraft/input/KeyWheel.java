@@ -19,6 +19,8 @@ public final class KeyWheel {
 	/** Kept when it closes: people often want the same mod again. */
 	private int pageNumber;
 	private @Nullable KeyMapping chosen;
+	/** The last one that was pressed from here, until a mod takes it. */
+	private @Nullable KeyMapping pressed;
 
 	/** @param keys clockwise, from the top */
 	public record Page(KeyMapping.Category category, List<KeyMapping> keys) {
@@ -48,7 +50,18 @@ public final class KeyWheel {
 		Optional<KeyMapping> key = Optional.ofNullable(this.chosen);
 		this.pages = List.of();
 		this.chosen = null;
+		key.ifPresent(chosenKey -> this.pressed = chosenKey);
 		return key;
+	}
+
+	/** Whether {@code key} was the last one pressed from here. Only once for each time, for the mods that don't look at their own key. */
+	public boolean take(final KeyMapping key) {
+		if (this.pressed != key) {
+			return false;
+		}
+
+		this.pressed = null;
+		return true;
 	}
 
 	void turnPage(final int step) {

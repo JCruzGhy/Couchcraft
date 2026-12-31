@@ -4,6 +4,7 @@
 	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"InputUtilsMixin",
 		"OneForEachPlayerMixin"
 	],
 	"injectors": {

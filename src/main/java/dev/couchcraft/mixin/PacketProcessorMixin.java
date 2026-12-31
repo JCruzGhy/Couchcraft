@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
+import dev.couchcraft.context.PacketTurns;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.mixin.access.ClientCommonPacketListenerImplAccessor;
 import dev.couchcraft.mixin.access.ClientHandshakePacketListenerImplAccessor;
@@ -40,10 +41,9 @@ public abstract class PacketProcessorMixin {
 				return;
 			}
 
-			try (Couch.Scope ignored = Couch.enter(guest)) {
-				original.call();
-			}
+			PacketTurns.asGuest(guest, original::call);
 		} else if (connection != null) {
+			PacketTurns.end();
 			Couch.asPrimary(original::call);
 		} else {
 			original.call();

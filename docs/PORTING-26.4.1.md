@@ -221,6 +221,20 @@ package name, `compat.<modid>.mixin`, isn't loaded) and `compat.iris`, Mixin con
 Verified with Complementary Reimagined r5.10.1 on Vulkan and OpenGL: each viewport has its own shading, shadows, sky and fog, the Nether
 guest gets the Nether pipeline while the others keep the Overworld, and a guest joining causes no chunk rebuild for the others.
 
+### A texture taken for one that is gone (2026-12-31)
+
+With Vulkan, Iris 1.12.5 keeps the textures of a pack in descriptor sets of its own (`VulkanSamplerHeap`), three of them, by turns of submission. `Frame.write` skips a descriptor equal to the last one written in its place, and
+views are compared by handle. Minecraft destroys views inside `VulkanCommandEncoder.submit`, two submissions after they are closed, and the driver gives their handles to new ones. A new view with the handle of an old one is
+skipped, and the graphics card goes on reading the old image. `VulkanRenderPassCache`, next to it, does drop its framebuffers when a view is destroyed.
+
+`VulkanSamplerHeapFrameMixin` forgets everything at the start of each submission. By then nothing uses that set, and every program asks for all its textures again when it is bound, so only what was going to be skipped is written.
+
+What it could explain: entering a world with the whole combination ended 6 times in 58 in `VK_ERROR_DEVICE_LOST` or "6s timeout reached when waiting for VK semaphore", in the first frames, when the pipeline and its targets are destroyed
+and made again. Two of the timeouts stopped at the same mark, the end of the terrain, with the graphics card idle.
+
+**That this is the cause has not been shown.** Counted while entering a world: 33,700 views made in ten seconds, 3,800 of them with the handle of one that was gone, 72,000 writes skipped, and none of those by mistake. That game
+went well, and so did the other six that were watched. The validation layers, with synchronization too, only complain of Minecraft's own checkpoint marks. They would not show this one: they give each view a handle of its own.
+
 ## Other mods that assume one player
 
 Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their class and method signatures were read, with `javap`, to place the Mixins.
@@ -281,6 +295,12 @@ Xaero's Minimap, XaeroLib and JourneyMap are All Rights Reserved: only their cla
   session for guests, and then the mod shows them the one of P1. The minimap draws from it too, so for guests it goes back to mapping by itself
   (`compat/xaerominimap`, `SupportModsMixin`).
 
+### What changing player costs (2026-12-31)
+
+With the whole combination, `PlayerStatics` swaps about 150 statics. A `MethodHandle` that is not a constant is called through `Invokers$Holder.invokeExact_MT`, which Java doesn't inline, so it took 0.9 ms of a 22 ms frame among creatures.
+`StaticFields` writes a hidden class for each owner, a nestmate of it, with plain `getstatic` and `putstatic`: half. The rest was how many times: `PacketProcessor` handles hundreds of packets in a row for the same guest, and each one
+was a swap there and back. `PacketTurns` keeps the guest live until a packet for somebody else, or the end of the queue. The integrated server has a `PacketProcessor` too, on its own thread, which is left alone.
+
 ### Three ways a mod gets the wrong player (2026-12-30)
 
 Found while trying 60 mods with two players. The first two are fixed in the core, for any mod.
@@ -307,6 +327,8 @@ with `@NotFinal` on its class makes it one that can change (`CompatMixinPlugin#p
   The threads that make the terrain read it, so swapping isn't enough: each player has their map, and those threads look in everybody's
   (`SnowOfAll`). The server sends the snow of a chunk again when it changes, so while it snows the loss doesn't last.
 - **Ping Wheel** takes the key in the tick and points in the next frame, from the camera of whoever is drawn first: P2's always went where P1 looked.
+  If its key is also the one of picking blocks, it only looks at the clicks of that one, and only with nothing within reach. The wheel presses the key of the mod alone, so
+  `InputUtilsMixin` asks the wheel too.
 - **Areas**, **Wandering Traveler** and **Revive Your Teammates** compare the world or the connection with those of the last tick, and forget what they knew if it is
   another one. With two players that is twice in every tick.
 - **Areas** also asks whether the screen is one of the two of vanilla for signs. `PadSignScreen` is one of them for that.

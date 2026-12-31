@@ -115,7 +115,7 @@ final class SharedState {
 
 		/** Fails if the mod no longer has the fields this needs. */
 		PlayerStatics statics() throws ReflectiveOperationException {
-			return this.fields.addTo(new PlayerStatics());
+			return this.fields.addTo(new PlayerStatics()).build();
 		}
 
 		@Override

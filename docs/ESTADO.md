@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.2-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.2-mods` · 31 de diciembre de 2026
+**0.8.2-beta.1** · Minecraft 26.4.1 · Rama `feat/player-swap-0.8.2-beta.1`, sobre `fix/iris-vulkan-0.8.2-beta.1` y `feat/0.8.2-mods` · 31 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -42,8 +42,7 @@ de la de la 0.8.1.
 
 - [x] **Elegir.** De 45 propuestos, 15 a probar y dos más que no estaban. [Los descartados](COMBINACION.md#lo-que-se-queda-fuera) y [los que tienen que esperar](COMBINACION.md#los-que-tienen-que-esperar).
 - [x] **Etapa a etapa.** 16 de los 17 funcionan con dos jugadores, siete de ellos con arreglos de Couchcraft. **Fuera Nature Workshop.** [Qué se ha visto](MODS.md#la-combinación-por-etapas).
-- [x] **Todo junto**, en `run/completo-082`, [medido a 4K](MODS.md#lo-que-cuesta-la-combinación), también dentro de una ciudad. `run/completo` no se ha tocado.
-- [ ] **Ponerlos en vuestra partida.** [Cómo](COMBINACION.md#cómo-probarla), con una copia del mundo hecha antes.
+- [x] **Todo junto**, en `run/completo`, [medido a 4K](MODS.md#lo-que-cuesta-la-combinación), también dentro de una ciudad. Es la única partida que queda: las de antes se han borrado.
 - [ ] **Con los mandos de verdad**, lo que el guion no hace:
   - Caer peleando, y que el otro llegue a tiempo. Si 30 segundos son pocos, se cambia en `config/reviveteammates.properties`.
   - Subir un caballo a un bote.
@@ -97,8 +96,6 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
   solo las últimas copias. Se hace cuando el juego se monte en Prism, y **hay que probar a recuperar una**.
 - **Radiante.** Trazado de rayos para dos jugadores. **Aparcado:** se juega con Iris y Complementary Unbound. Lo que Couchcraft necesita para él ya está en `main`, y no hace nada
   sin Radiante. [Lo hecho](RADIANTE.md).
-- **Cambiar menos veces de jugador.** Con todos los mods, pasar su estado de un jugador a otro es un 2,3 % del hilo que dibuja, menos de 1 FPS: se hace en cada paquete que recibe
-  un invitado. Atendiendo juntos los paquetes seguidos del mismo invitado sería mucho menos.
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
 - **Pasar un perfil a una cuenta de Minecraft.** Tendrá sentido el día que haya una segunda.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).
@@ -112,8 +109,13 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 ## A vigilar
 
-- **El controlador de la gráfica se reinició** el 31 de diciembre a las 01:01 y cerró una partida (`VK_ERROR_DEVICE_LOST`), con dos juegos con todos los mods abiertos a la vez. Windows apunta otro igual el 30 a las
-  22:04. Con un solo juego abierto no se ha visto. Si pasa jugando, mirar primero el controlador, que es el 621.14.
+- **El juego se cierra o se queda pillado al entrar en el mundo**, a veces, con todos los mods y shaders: 6 de 58 partidas, también con un solo juego abierto. **La causa no está demostrada.** Iris con Vulkan tiene un error que lo explicaría, arreglado en la rama
+  `fix/iris-vulkan-0.8.2-beta.1`: [cuál](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). Desde entonces, y tras reiniciar el PC, no ha fallado ninguna de 27 partidas con todos los mods, 20 de ellas con ese arreglo. Tampoco se ha visto darse el error. Se sigue rastreando: las pruebas llevan un
+  contador, en `run/completo-measures/heapcheck`, y `enter.sh` entra en el mundo tantas veces como se le pida. Si vuelve a pasar con el arreglo, la causa es otra. **Lo siguiente sería apagar la luz de colores de Complementary** (`COLORED_LIGHTING`), que es lo que Iris hace justo después
+  de donde se para la gráfica, y después, jugar con OpenGL.
+- **Un juego pillado puede no cerrarse** ni desde el Administrador de tareas, porque lo retiene el controlador de la gráfica. Entonces hay que reiniciar el PC. Y tras un cierre con error, Xaero's World Map puede dejar la ventana
+  abierta para siempre: esa sí se cierra desde el Administrador de tareas.
+- **Una vez de tres, el caballo no acudió al cuerno** en `mods`, en 30 segundos. En las otras llegó, con el mismo código del mod. No se sabe por qué.
 - **El guion usa el ratón de verdad para P1.** Si se pasa por encima de la ventana, le quita el cursor al mando, y `return` se queda esperando para siempre.
 - En la 0.6.1, una vez de cuatro, `together` falló en `whole-window` porque P1 tenía la pausa abierta. No se sabe por qué: quizá un Esc del teclado.
 
