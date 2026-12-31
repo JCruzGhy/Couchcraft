@@ -7,7 +7,7 @@ Lo que hay que hacer con ella, en [ESTADO.md](ESTADO.md#081--la-combinación-com
 cierres y con cada uno viendo y manejando lo suyo. [Qué se ha visto y cuánto cuesta](MODS.md#la-combinación-por-etapas). De los 60 mods nuevos ha salido uno, Villager Linker.
 
 **Con la 0.8.2 se le suman 15 mods pequeños**, para que el mundo tenga más vida: las etapas `friends`, `camp`, `snow` y `ruins` de abajo. Está todo montado en
-`run\completa`: [cómo abrirla](#cómo-probarla).
+`run\completo`: [cómo abrirla](#cómo-probarla).
 
 ## Lo que cambia respecto al listado
 
@@ -60,17 +60,17 @@ etapa `world` no tiene ese problema: Terralith, Continents, Structory, Towns and
 
 **Siempre en un mundo nuevo.** La etapa `world` no se puede quitar de un mundo ya creado, y Create tampoco sin perder lo construido.
 
-La partida está montada en `Couchcraft\run\completa`, con todo menos Distant Horizons, vuestros perfiles y ajustes, y **sin ningún mundo**. En PowerShell:
+La partida está montada en `Couchcraft\run\completo`, con todo menos Distant Horizons, vuestros perfiles y ajustes, y **sin ningún mundo**. En PowerShell:
 
 ```powershell
 cd C:\Users\juanc\Desktop\Projects\Couchcraft
 $env:JAVA_HOME = (Get-Item "$HOME\.jdks\jdk-25*" | Select-Object -First 1).FullName
-.\gradlew.bat --no-daemon runClient -PwithIris --args="--username Jugador1 --width 2560 --height 1440 --gameDir C:/Users/juanc/Desktop/Projects/Couchcraft/run/completa"
+.\gradlew.bat --no-daemon runClient -PwithIris --args="--username Jugador1 --width 2560 --height 1440 --gameDir C:/Users/juanc/Desktop/Projects/Couchcraft/run/completo"
 ```
 
 La primera vez necesita internet, para los dibujos de Create.
 
-**Los retos** van dentro de cada mundo: se copia `run\completa\datapacks\BlazeandCaves-Advancements-1.22.zip` a la carpeta `datapacks` del mundo y se vuelve a abrir. Para compartirlos se escribe una vez
+**Los retos** van dentro de cada mundo: se copia `run\completo\datapacks\BlazeandCaves-Advancements-1.22.zip` a la carpeta `datapacks` del mundo y se vuelve a abrir. Para compartirlos se escribe una vez
 `/function blazeandcave:config/coop_on`, en un mundo con trucos.
 
 Con el guion automático, que mira los menús, las teclas, las criaturas y los mundos de cada mod con dos jugadores, se prueba etapa a etapa:
@@ -79,7 +79,7 @@ Con el guion automático, que mira los menús, las teclas, las criaturas y los m
 .\gradlew.bat --no-daemon runClient -PwithIris -PcouchDev=Etapa1 -PcouchSuite=mods "-PwithMods=content,handy"
 ```
 
-Create β, Cosy Farms y Revive Your Teammates no están en Modrinth: para `trains`, `farm` y `friends`, sus archivos se copian de `run\completa\mods` a `run\automated\mods`, y después se quitan. Para `seasons`,
+Create β, Cosy Farms y Revive Your Teammates no están en Modrinth: para `trains`, `farm` y `friends`, sus archivos se copian de `run\completo\mods` a `run\automated\mods`, y después se quitan. Para `seasons`,
 `config\mods\fabric_loader_dependencies.json` se copia a la carpeta `config` de la partida. Para los retos, su `.zip` va en `run\automated\datapacks`, y el guion lo pone en el mundo.
 
 De cada etapa hay que apuntar en [MODS.md](MODS.md) si abre, qué falla con dos jugadores y cuántos FPS cuesta. Lo que no se pueda arreglar, fuera.
