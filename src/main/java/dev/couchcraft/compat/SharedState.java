@@ -1,6 +1,8 @@
 package dev.couchcraft.compat;
 
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
@@ -43,6 +45,22 @@ final class SharedState {
 			.empty("com.leclowndu93150.particular.CommonClass", "currentDimension")
 			.fresh("com.leclowndu93150.particular.CommonClass", "cascades", ConcurrentHashMap::new)
 			.empty("com.leclowndu93150.particular.FabricClientEvents", "cascadeCleanupTicks")),
+		// Who is down, which it forgets when the world of the player changes, and whom they are helping.
+		new Mod("reviveteammates", statics -> statics
+			.fresh("net.herobrinecraft.revive.client.ClientState", "STATES", HashMap::new)
+			.empty("net.herobrinecraft.revive.client.ClientState", "level")
+			.fresh("net.herobrinecraft.revive.client.ReviveClient", "revivingId", () -> -1)
+			.empty("net.herobrinecraft.revive.client.ReviveClient", "giveUpTicks", "heartbeat", "carryCooldown")),
+		// What is being pointed at, seen from where they are. Who pressed the key points in the next frame, and that was always P1.
+		new Mod("pingwheel", statics -> statics
+			.fresh("nx.pingwheel.common.core.PingManager", "PING_REPO", ArrayList::new)
+			.empty("nx.pingwheel.common.core.PingManager", "target")
+			.empty("nx.pingwheel.common.core.PingController", "pingQueued", "pingSequence", "lastPing")
+			.empty("nx.pingwheel.common.core.GameContext", "dimension", "lastWorld")),
+		// The page of tabs, when they don't fit in one.
+		new Mod("betteradvancements", statics -> statics
+			.empty("betteradvancements.common.gui.BetterAdvancementsScreen", "tabPage", "maxPages")
+			.fresh("betteradvancements.common.gui.BetterAdvancementsScreen", "zoom", () -> 1.0F)),
 		new Mod("create", CreateState::addTo),
 		new Mod("diegesis", CookingState::addTo)
 	);

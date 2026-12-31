@@ -1,5 +1,5 @@
 # Playing as a pair: pointing at things and goals for both. Revive Your Teammates belongs here too, but it is only on CurseForge.
-# To be played with -PwithMods=content,together,friends. See content.txt for what each line is, and docs/RONDA-0.8.2.md for what to look at.
+# Played with -PwithMods=content,together,friends. See content.txt for what each line is, and docs/MODS.md for how they went.
 
 # What the others need
 fabric-api:0.170.1+26.4.1

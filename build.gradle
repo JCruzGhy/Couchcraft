@@ -162,9 +162,10 @@ dependencies {
 
 	supportedMods.each { compatMods it }
 	// Couchcraft has code for some of these too.
-	["content", "farm", "ambience", "together", "seasons"].each { list -> modsOf(list).each { compatMods it } }
-	// Only on CurseForge, so it is tested if its file is there.
+	["content", "farm", "ambience", "together", "seasons", "friends"].each { list -> modsOf(list).each { compatMods it } }
+	// Only on CurseForge, so they are tested if their files are there.
 	compatMods fileTree("run/completo/mods") { include "create-beta-*.jar" }
+	compatMods fileTree("run/completo-082/mods") { include "reviveteammates-*.jar" }
 }
 
 processResources {

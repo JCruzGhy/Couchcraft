@@ -41,5 +41,17 @@ final class ModsDoing extends Steps {
 		if (FabricLoader.getInstance().isModLoaded("magicdrive")) {
 			this.include(new ModsSailing(this.pad));
 		}
+
+		if (FabricLoader.getInstance().isModLoaded("pingwheel")) {
+			this.include(new ModsPointing(this.host, this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("betteradvancements")) {
+			this.include(new ModsGoals(this.host, this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("reviveteammates")) {
+			this.include(new ModsReviving(this.host, this.pad));
+		}
 	}
 }
