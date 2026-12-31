@@ -3,8 +3,9 @@ package dev.couchcraft.dev;
 import static dev.couchcraft.dev.Checks.check;
 
 import dev.couchcraft.input.PadButton;
-import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityTypes;
@@ -33,6 +34,7 @@ final class ModsReviving extends Steps {
 		this.rescue(0, 1);
 		this.rescue(1, 0);
 		this.carry();
+		this.giveUp();
 		this.nobodyComes();
 	}
 
@@ -58,7 +60,14 @@ final class ModsReviving extends Steps {
 	/** P2 presses on their wound, and P1 takes them somewhere else on their back. */
 	private void carry() {
 		this.fall(1, 0);
-		this.include(new KeysInTheMenu(this.pads[1], () -> List.of(KeyMapping.get("key.reviveteammates.pressure"))));
+		this.at(100L, "check they are told the buttons of their controllers", () -> {
+			checkName("reviving-says-lt", 0, minecraft -> minecraft.options.keyUse, "LT");
+			checkName("reviving-says-r3", 0, minecraft -> minecraft.options.keyShift, "R3");
+			checkName("reviving-says-x", 1, minecraft -> KeyMapping.get("key.reviveteammates.pressure"), "X");
+			checkName("reviving-says-down", 1, minecraft -> KeyMapping.get("key.reviveteammates.give_up"), "↓");
+		});
+		this.capture(0L, "reviving-buttons");
+		this.tap(100L, this.pads[1], PadButton.X, "P2 presses X");
 		this.at(500L, "check P2 lasts longer", () -> check(
 			"reviving-pressure", (boolean)InsideMods.call(state(0, 1), "pressure"), "P2 has " + InsideMods.field(state(0, 1), "seconds") + " seconds left"
 		));
@@ -74,6 +83,23 @@ final class ModsReviving extends Steps {
 		this.tap(100L, this.pads[0], PadButton.R3, "P1 stands up again");
 		this.at(100L, "P2 is well again", () -> Harness.command("reviveteammates revive " + Players.name(1)));
 		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 on their feet", FALL_TIMEOUT_MILLIS, () -> !knows(1, 1)));
+	}
+
+	/** By holding a button, which a menu could not do. */
+	private void giveUp() {
+		this.fall(1, 0);
+		this.at(100L, "P2 holds the D-pad down", () -> this.pads[1].button(PadButton.DPAD_DOWN, true));
+		this.at(100L, "wait for P2 to give up", () -> Harness.holdUntil("P2 gave up", FALL_TIMEOUT_MILLIS, () -> Players.get(1).gui.screen() instanceof DeathScreen));
+		this.at(0L, "P2 lets go", () -> this.pads[1].button(PadButton.DPAD_DOWN, false));
+		this.press(this.pads[1], 1, Component.translatable("deathScreen.respawn"));
+		this.at(100L, "wait for P2", () -> Harness.holdUntil("P2 back", FALL_TIMEOUT_MILLIS, () -> Players.areIn(2) && Players.get(1).player().isAlive()));
+	}
+
+	private static void checkName(final String name, final int slot, final Function<Minecraft, KeyMapping> key, final String button) {
+		Players.as(slot, minecraft -> {
+			String said = key.apply(minecraft).getTranslatedKeyMessage().getString();
+			check(name, said.equals(button), Players.tag(slot) + " is told " + said);
+		});
 	}
 
 	private void nobodyComes() {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.context.VirtualWindow;
 import dev.couchcraft.gui.CursorHint;
+import dev.couchcraft.gui.MovingMap;
 import dev.couchcraft.mixin.access.AbstractSliderButtonAccessor;
 import dev.couchcraft.mixin.access.MouseHandlerAccessor;
 import java.util.List;
@@ -205,6 +206,27 @@ final class MenuCursor {
 		boolean tilted = this.stickDirection != null;
 		if (this.stickRepeat.acts(tilted && this.stickDirection != before, tilted, Util.getMillis())) {
 			this.step(minecraft, this.stickDirection, dragging);
+		}
+	}
+
+	/** Over a map it stays in the middle, and what moves is the map. */
+	void moveMap(final Minecraft minecraft, final MovingMap map, final Stick stick, final ControlSettings controls, final float seconds, final boolean dragging) {
+		if (this.free || map.couchcraft$hasMenuOpen()) {
+			// The rows of its menu are all one thing to click, and going to the middle of it would be choosing one.
+			this.moveFreely(minecraft, stick, controls, seconds, List.of(), dragging);
+			return;
+		}
+
+		double distance = controls.cursorSpeed * seconds;
+		double right = PadMath.curve(stick.x(), controls.stickDeadzone) * distance;
+		double down = PadMath.curve(stick.y(), controls.stickDeadzone) * distance;
+		if (!this.placed || right != 0.0 || down != 0.0) {
+			this.placed = true;
+			this.target = null;
+			this.jump = null;
+			Window window = minecraft.getWindow();
+			this.moveTo(minecraft, window.getScreenWidth() / 2.0, window.getScreenHeight() / 2.0);
+			map.couchcraft$look(right, down);
 		}
 	}
 

@@ -107,7 +107,7 @@ public final class CouchHud {
 		List<ButtonHints.Hint> hints = ButtonHints.of(minecraft, context);
 		int y = minecraft.gui.screen() instanceof ChatScreen ? BUTTONS_TOP : bottom(graphics, minecraft) - 2 - hints.size() * BUTTON_ROW;
 		for (ButtonHints.Hint hint : hints) {
-			String symbol = hint.button().symbol(context.pad.brand());
+			String symbol = hint.symbol().apply(context.pad.brand());
 			ButtonSymbol.draw(graphics, minecraft.font, symbol, BUTTONS_LEFT, y);
 			graphics.text(minecraft.font, hint.action(), BUTTONS_LEFT + ButtonSymbol.width(minecraft.font, symbol) + 3, y + 2, 0xFFFFFFFF, true);
 			y += BUTTON_ROW;

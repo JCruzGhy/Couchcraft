@@ -24,7 +24,7 @@ final class ModsSuite extends Suite {
 		this.parts.put("menus", new ModsMenus(this.host, this.pad));
 		this.parts.put("belongings", new ModsBelongings(this.host, this.pad));
 		this.parts.put("doing", new ModsDoing(this.host, this.pad));
-		this.parts.put("maps", new ModsMaps(this.pad));
+		this.parts.put("maps", new ModsMaps(this.host, this.pad));
 		this.parts.put("arms", new ModsArms(this.host, this.pad));
 		this.parts.put("turning", new ModsTurning(this.host, this.pad));
 		this.parts.put("creatures", new ModsCreatures());

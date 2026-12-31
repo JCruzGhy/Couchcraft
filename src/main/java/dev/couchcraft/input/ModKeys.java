@@ -78,7 +78,12 @@ public final class ModKeys {
 		return sections;
 	}
 
-	private static boolean isForTheMenu(final KeyMapping key) {
+	/** What it does: in plain words for the usual ones, and what the mod says for the others. */
+	static Component nameOf(final KeyMapping key) {
+		return USUAL.stream().filter(usual -> usual.key.equals(key.getName())).findFirst().map(usual -> Component.translatable(usual.text)).orElse(Component.translatable(key.getName()));
+	}
+
+	static boolean isForTheMenu(final KeyMapping key) {
 		return !minecrafts.contains(key) && worksInTheWorld(key);
 	}
 

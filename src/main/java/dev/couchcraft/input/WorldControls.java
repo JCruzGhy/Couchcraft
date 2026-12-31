@@ -1,13 +1,15 @@
 package dev.couchcraft.input;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.couchcraft.compat.Compat;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.gui.CraftScreen;
 import dev.couchcraft.gui.ModKeysScreen;
 import dev.couchcraft.gui.PadChatScreen;
 import dev.couchcraft.mixin.access.KeyMappingAccessor;
-import java.util.EnumSet;
+import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -31,7 +33,7 @@ final class WorldControls {
 	private static final long TAP_MILLIS = 100L;
 
 	/** The actions that are a key of Minecraft's, held down for as long as the button. */
-	private static final Map<PadAction, Function<Options, KeyMapping>> KEYS = Map.of(
+	static final Map<PadAction, Function<Options, KeyMapping>> KEYS = Map.of(
 		PadAction.JUMP, options -> options.keyJump,
 		PadAction.SPRINT, options -> options.keySprint,
 		PadAction.ATTACK, options -> options.keyAttack,
@@ -44,8 +46,8 @@ final class WorldControls {
 		PadAction.PLAYER_LIST, options -> options.keyPlayerList
 	);
 
-	/** Which of those this controller is holding down, so releases always match presses. */
-	private final Set<PadAction> holding = EnumSet.noneOf(PadAction.class);
+	/** Which of those this controller is holding down, and the keys that are down with each, so releases always match presses. */
+	private final Map<PadAction, List<KeyMapping>> holding = new EnumMap<>(PadAction.class);
 	/** The same for the keys of the stick, and the one of sneaking. */
 	private final Set<KeyMapping> walking = new HashSet<>();
 	private final ListButton listButton = new ListButton();
@@ -62,9 +64,9 @@ final class WorldControls {
 			}
 
 			if (pad.pressed(controls.button(action))) {
-				this.press(minecraft.options, action);
+				this.press(minecraft, action);
 			} else if (!pad.held(controls.button(action))) {
-				this.release(minecraft.options, action);
+				this.release(action);
 			}
 		}
 
@@ -100,8 +102,8 @@ final class WorldControls {
 	private void updateListButton(final Minecraft minecraft, final Gamepad pad, final ControlSettings controls) {
 		PadButton button = controls.button(PadAction.PLAYER_LIST);
 		switch (this.listButton.update(pad.pressed(button), pad.held(button), () -> ModKeys.exist(minecraft.options.keyMappings), Util.getMillis())) {
-			case SHOW_LIST -> this.press(minecraft.options, PadAction.PLAYER_LIST);
-			case HIDE_LIST -> this.release(minecraft.options, PadAction.PLAYER_LIST);
+			case SHOW_LIST -> this.press(minecraft, PadAction.PLAYER_LIST);
+			case HIDE_LIST -> this.release(PadAction.PLAYER_LIST);
 			case OPEN_KEYS -> ModKeysScreen.open(minecraft);
 			case NOTHING -> {
 			}
@@ -140,14 +142,18 @@ final class WorldControls {
 		access.couchcraft$setClickCount(access.couchcraft$clickCount() + 1);
 	}
 
-	private void press(final Options options, final PadAction action) {
-		sharing(options, KEYS.get(action).apply(options)).forEach(WorldControls::press);
-		this.holding.add(action);
+	private void press(final Minecraft minecraft, final PadAction action) {
+		List<KeyMapping> keys = Compat.keyInsteadOf(action, minecraft.player)
+			.map(List::of)
+			.orElseGet(() -> sharing(minecraft.options, KEYS.get(action).apply(minecraft.options)).toList());
+		keys.forEach(WorldControls::press);
+		this.holding.put(action, keys);
 	}
 
-	private void release(final Options options, final PadAction action) {
-		if (this.holding.remove(action)) {
-			sharing(options, KEYS.get(action).apply(options)).forEach(key -> key.setDown(false));
+	private void release(final PadAction action) {
+		List<KeyMapping> keys = this.holding.remove(action);
+		if (keys != null) {
+			keys.forEach(key -> key.setDown(false));
 		}
 	}
 
@@ -179,8 +185,8 @@ final class WorldControls {
 	}
 
 	/** Whether this controller is doing what the key {@code value} of a keyboard would. */
-	boolean isHolding(final Options options, final int value) {
-		Stream<KeyMapping> held = Stream.concat(this.walking.stream(), this.holding.stream().map(action -> KEYS.get(action).apply(options)));
+	boolean isHolding(final int value) {
+		Stream<KeyMapping> held = Stream.concat(this.walking.stream(), this.holding.values().stream().flatMap(List::stream));
 		return held.map(key -> ((KeyMappingAccessor)key).couchcraft$key()).anyMatch(key -> key.getType() == InputConstants.Type.KEYBOARD && key.getValue() == value);
 	}
 
@@ -190,7 +196,7 @@ final class WorldControls {
 	}
 
 	void releaseAll(final Options options) {
-		Set.copyOf(this.holding).forEach(action -> this.release(options, action));
+		Set.copyOf(this.holding.keySet()).forEach(this::release);
 		this.holdWalkingKeys(options, Input.EMPTY);
 		this.releaseTapped();
 		this.listButton.stop();

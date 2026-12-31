@@ -3,11 +3,15 @@ package dev.couchcraft.compat;
 import dev.couchcraft.compat.distanthorizons.DistantHorizonsCompat;
 import dev.couchcraft.compat.iris.IrisCompat;
 import dev.couchcraft.compat.radiante.RadianteCompat;
+import dev.couchcraft.compat.reviveteammates.WhileDown;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.PadAction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.player.LocalPlayer;
 
 /**
  * Optional integrations. Each one is registered only when its mod is installed, and its classes are only loaded then:
@@ -38,6 +42,11 @@ public final class Compat {
 	/** The one everybody sees the world with, if any. */
 	public static Optional<String> shaderPack() {
 		return FabricLoader.getInstance().isModLoaded("iris") ? IrisCompat.shaderPack() : Optional.empty();
+	}
+
+	/** The key of another mod that {@code action} is for right now, instead of what it always does. For whoever is live. */
+	public static Optional<KeyMapping> keyInsteadOf(final PadAction action, final LocalPlayer player) {
+		return FabricLoader.getInstance().isModLoaded("reviveteammates") ? WhileDown.keyFor(action, player) : Optional.empty();
 	}
 
 	public static void register(final ContextCompat compat) {

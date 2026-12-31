@@ -47,7 +47,7 @@ public final class PadController {
 
 	/** Whether the controller is doing what the key {@code value} of a keyboard would. */
 	public boolean isHolding(final int value) {
-		return this.world.isHolding(Minecraft.getInstance().options, value);
+		return this.world.isHolding(value);
 	}
 
 	/** Whether the stick moves something of a mod, and not the player. */

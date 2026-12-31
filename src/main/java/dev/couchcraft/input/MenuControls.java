@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.FloatingKeyboard;
+import dev.couchcraft.gui.MovingMap;
 import dev.couchcraft.gui.Tabbed;
 import java.util.EnumMap;
 import java.util.List;
@@ -134,7 +135,12 @@ public final class MenuControls {
 			this.cursor.toggleFree();
 		}
 
-		this.cursor.moveWithStick(minecraft, pad.leftStick(), controls, seconds, targets, dragging);
+		if (screen instanceof MovingMap map && this.keyboard == null) {
+			this.cursor.moveMap(minecraft, map, pad.leftStick(), controls, seconds, dragging);
+		} else {
+			this.cursor.moveWithStick(minecraft, pad.leftStick(), controls, seconds, targets, dragging);
+		}
+
 		DPAD.forEach((button, direction) -> {
 			if (this.dpadRepeats.get(button).acts(pad.pressed(button), pad.held(button), Util.getMillis())) {
 				this.cursor.step(minecraft, direction, dragging);

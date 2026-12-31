@@ -1,13 +1,16 @@
 package dev.couchcraft.input;
 
+import dev.couchcraft.compat.Compat;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.crafting.Craft;
 import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.CraftScreen;
+import dev.couchcraft.gui.MovingMap;
 import dev.couchcraft.mixin.access.AbstractContainerScreenInvoker;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,7 +35,8 @@ import org.jspecify.annotations.Nullable;
 
 /** What the buttons of a player's controller do right now, for those who don't know them yet. Only what depends on the moment. */
 public final class ButtonHints {
-	public record Hint(PadButton button, Component action) {
+	/** @param symbol what is printed on it, for the brand of the controller */
+	public record Hint(Function<PadBrand, String> symbol, Component action) {
 	}
 
 	private ButtonHints() {
@@ -53,7 +57,7 @@ public final class ButtonHints {
 	}
 
 	private static Hint hint(final PadButton button, final String action) {
-		return new Hint(button, Component.translatable(action));
+		return new Hint(button::symbol, Component.translatable(action));
 	}
 
 	// ---------------------------------------------------------------- menus
@@ -69,6 +73,10 @@ public final class ButtonHints {
 
 		if (screen instanceof WinScreen) {
 			return List.of(hint(PadButton.A, "couchcraft.does.speed_up"), hint(PadButton.B, "couchcraft.does.skip"));
+		}
+
+		if (screen instanceof MovingMap) {
+			return onMap(menu);
 		}
 
 		if (screen instanceof CraftScreen crafting) {
@@ -92,6 +100,15 @@ public final class ButtonHints {
 			hints.add(hint(PadButton.B, minecraft.level == null ? "couchcraft.does.back" : "couchcraft.does.close"));
 		}
 
+		return hints;
+	}
+
+	private static List<Hint> onMap(final MenuControls menu) {
+		List<Hint> hints = new ArrayList<>();
+		hints.add(new Hint(brand -> "LS", Component.translatable("couchcraft.does.move_map")));
+		hints.add(new Hint(brand -> "RS", Component.translatable("couchcraft.does.zoom_map")));
+		hints.add(menu.isOnButton() ? hint(PadButton.A, "couchcraft.does.choose") : hint(PadButton.Y, "couchcraft.does.use_map"));
+		hints.add(hint(PadButton.B, "couchcraft.does.close"));
 		return hints;
 	}
 
@@ -126,6 +143,13 @@ public final class ButtonHints {
 	// ---------------------------------------------------------------- the world
 
 	private static List<Hint> inWorld(final Minecraft minecraft, final PlayerContext context, final LocalPlayer player) {
+		if (Compat.keyInsteadOf(PadAction.PICK, player).isPresent()) {
+			return List.of(
+				hint(context.controls().button(PadAction.PICK), "couchcraft.does.press_wound"),
+				hint(context.controls().button(PadAction.SWAP_HANDS), "couchcraft.does.give_up")
+			);
+		}
+
 		List<Hint> hints = new ArrayList<>();
 		HitResult target = minecraft.hitResult;
 		if (target != null && target.getType() != HitResult.Type.MISS) {

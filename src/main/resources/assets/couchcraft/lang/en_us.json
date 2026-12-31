@@ -138,6 +138,11 @@
 	"couchcraft.does.get_off": "Get off",
 	"couchcraft.does.inventory": "Inventory",
 	"couchcraft.does.mod_keys": "Mods",
+	"couchcraft.does.move_map": "Move around the map",
+	"couchcraft.does.zoom_map": "Zoom in or out",
+	"couchcraft.does.use_map": "Options for this spot",
+	"couchcraft.does.press_wound": "Press on your wound",
+	"couchcraft.does.give_up": "Hold: give up",
 
 	"couchcraft.mods.title": "What do you want to do?",
 	"couchcraft.mods.usual": "Most used",
