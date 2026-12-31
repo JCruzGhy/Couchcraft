@@ -1,5 +1,5 @@
 # Snow that piles up on stairs, fences and leaves. With the seasons, which need their own file: see seasons.txt.
-# To be played with -PwithMods=content,ambience,seasons,snow. See content.txt for what each line is, and docs/RONDA-0.8.2.md for what to look at.
+# Played with -PwithMods=content,ambience,seasons,snow. See content.txt for what each line is, and docs/MODS.md for how they went.
 
 # What the others need
 fabric-api:0.170.1+26.4.1

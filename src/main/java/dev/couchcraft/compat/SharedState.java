@@ -75,6 +75,10 @@ final class SharedState {
 		new Mod("wanderingtraveler", SharedState::addTitles),
 		// Where the mouse was, to put it back there in the next menu.
 		new Mod("horseman", statics -> statics.empty("io.github.mortuusars.horseman.client.SwitchInventory", "mouseX", "mouseY")),
+		// The snow on the leaves around them. The threads that make the terrain look for it in everybody's: SnowyLeavesMixin.
+		new Mod("snowrealmagic", statics -> statics
+			.fresh("snownee.snow.client.SnowyLeaves", "CHUNK_DATA", ConcurrentHashMap::new)
+			.empty("snownee.snow.client.SnowyLeaves", "cachedDimension")),
 		new Mod("create", CreateState::addTo),
 		new Mod("diegesis", CookingState::addTo)
 	);

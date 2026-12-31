@@ -38,6 +38,10 @@ final class ModsDoing extends Steps {
 			this.include(new ModsSeasons());
 		}
 
+		if (FabricLoader.getInstance().isModLoaded("snowrealmagic")) {
+			this.include(new ModsSnow());
+		}
+
 		if (FabricLoader.getInstance().isModLoaded("magicdrive")) {
 			this.include(new ModsSailing(this.pad));
 		}
