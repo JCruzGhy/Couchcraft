@@ -174,6 +174,9 @@ on with their own things. It can also open them always as the same profile, for 
 - **Distant Horizons.** Every player gets their own horizon, near the others or far from them, also in another dimension.
 - **Dynamic Crosshair.** Each player's crosshair follows what that player is looking at.
 - **Create Beta, Exposure, Sails and Airships, Hands-On Delight and Particular.** Each player drives, photographs, sails and cooks on their own.
+- **Revive Your Teammates, Ping Wheel and Better Advancements.** Each player falls, gets the other up, points at things and reads their goals on their own.
+- **Areas, Wandering Traveler and Horseman.** Whoever gets to a place is told, and nobody else. Going from one inventory to another leaves player 1's mouse alone.
+- **Snow! Real Magic!** The trees keep their snow when somebody else changes dimension.
 - **Serene Seasons.** The same season for everyone, wherever they are.
 - **AmbientSounds and Presence Footsteps.** There is one pair of speakers: the air is that of where player 1 is, and each step sounds once.
 - **Sound Physics Remastered.** Its reverb and occlusion pause while the screen is split, and come back when you

@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.1-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.2-mods` · 30 de diciembre de 2026
+**0.8.2-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.2-mods` · 31 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -37,16 +37,19 @@ Linux.
 
 ## 0.8.2 · Un mundo con más vida
 
-**Terminada cuando** los mods de [la ronda](RONDA-0.8.2.md) que funcionen con dos jugadores estén en la combinación, y los demás descartados con su motivo. Va en la rama `feat/0.8.2-mods`, que sale
+**Terminada cuando** los 17 mods de la ronda que funcionen con dos jugadores estén en la combinación, y los demás descartados con su motivo. Va en la rama `feat/0.8.2-mods`, que sale
 de la de la 0.8.1.
 
-- [x] **Elegir.** De 45 propuestos, 15 a probar y dos más que no estaban. Casi todos leídos por dentro, sin abrir el juego. [Cuáles y por qué](RONDA-0.8.2.md).
-- [ ] **`friends`.** Levantar al otro cuando cae, señalar y retos compartidos. Revive Your Teammates y Ping Wheel necesitarán arreglo.
-- [ ] **`camp`.** Caballos, mascotas que viajan, hogueras, sitios con nombre y acuarios. Areas y Wandering Traveler necesitarán arreglo.
-- [ ] **`snow`.** Nieve que se acumula. Lo más difícil de arreglar es la de las hojas.
-- [ ] **`ruins`.** Ciudades medievales, ruinas hundidas, minas y torres. Contar cuántas salen.
-- [ ] **Copias de seguridad** al cerrar el juego, [con Prism y sin ningún mod](RONDA-0.8.2.md#copias-de-seguridad-sin-mod). Cuando el juego esté montado allí.
-- [ ] **Todo junto**, medido a 4K, sin tocar `run/completo`, que ya tiene un mundo empezado.
+- [x] **Elegir.** De 45 propuestos, 15 a probar y dos más que no estaban. [Los descartados](COMBINACION.md#lo-que-se-queda-fuera) y [los que tienen que esperar](COMBINACION.md#los-que-tienen-que-esperar).
+- [x] **Etapa a etapa.** 16 de los 17 funcionan con dos jugadores, siete de ellos con arreglos de Couchcraft. **Fuera Nature Workshop.** [Qué se ha visto](MODS.md#la-combinación-por-etapas).
+- [x] **Todo junto**, en `run/completo-082`, [medido a 4K](MODS.md#lo-que-cuesta-la-combinación), también dentro de una ciudad. `run/completo` no se ha tocado.
+- [ ] **Ponerlos en vuestra partida.** [Cómo](COMBINACION.md#cómo-probarla), con una copia del mundo hecha antes.
+- [ ] **Con los mandos de verdad**, lo que el guion no hace:
+  - Caer peleando, y que el otro llegue a tiempo. Si 30 segundos son pocos, se cambia en `config/reviveteammates.properties`.
+  - Subir un caballo a un bote.
+  - Jugar un rato con los retos: si los avisos cansan.
+  - Que nieve una tarde entera, y mirar la nieve sobre las vías de Create.
+  - Bajar a una ciudad hundida y entrar en una mina.
 
 ## 0.8.1 · La combinación completa
 
@@ -90,6 +93,8 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 ## Más adelante
 
+- **Copias de seguridad, sin mod.** Prism Launcher puede ejecutar una orden al cerrar el juego (*Custom Commands*, *Post-exit*): un script que comprima `saves/` y `config/`, donde están los perfiles, y guarde
+  solo las últimas copias. Se hace cuando el juego se monte en Prism, y **hay que probar a recuperar una**.
 - **Radiante.** Trazado de rayos para dos jugadores. **Aparcado:** se juega con Iris y Complementary Unbound. Lo que Couchcraft necesita para él ya está en `main`, y no hace nada
   sin Radiante. [Lo hecho](RADIANTE.md).
 - **Cambiar menos veces de jugador.** Con todos los mods, pasar su estado de un jugador a otro es un 2,3 % del hilo que dibuja, menos de 1 FPS: se hace en cada paquete que recibe
@@ -107,6 +112,9 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
 
 ## A vigilar
 
+- **El controlador de la gráfica se reinició** el 31 de diciembre a las 01:01 y cerró una partida (`VK_ERROR_DEVICE_LOST`), con dos juegos con todos los mods abiertos a la vez. Windows apunta otro igual el 30 a las
+  22:04. Con un solo juego abierto no se ha visto. Si pasa jugando, mirar primero el controlador, que es el 621.14.
+- **El guion usa el ratón de verdad para P1.** Si se pasa por encima de la ventana, le quita el cursor al mando, y `return` se queda esperando para siempre.
 - En la 0.6.1, una vez de cuatro, `together` falló en `whole-window` porque P1 tenía la pausa abierta. No se sabe por qué: quizá un Esc del teclado.
 
 ## Descartado

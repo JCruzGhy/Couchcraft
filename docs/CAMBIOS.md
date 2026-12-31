@@ -2,6 +2,22 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.8.2-beta.1
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| El juego ya no se cierra al hacer terreno | Casi todos los mods de estructuras traen edificios guardados con versiones viejas de Minecraft. Al convertirlos, un hilo podía ponerse a cargar otro edificio a la vez, y el juego se cerraba, también con un solo jugador. Ahora cada edificio se carga antes de apuntarlo. | Pasó en una de las once medidas a 4K, al crear el mundo con todo puesto. [LoadedOnceTest](../src/test/java/dev/couchcraft/LoadedOnceTest.java) lo reproduce. Después, trece mundos nuevos con todo puesto sin que se repita |
+| Levantar al otro cuando cae | Revive Your Teammates olvidaba quién estaba caído en cada cambio de jugador, dos veces por instante: ni el caído lo sabía ni el otro podía ayudar. Ahora cada uno guarda lo suyo. | `mods`, parte `doing`: cae P1 y lo levanta P2, al revés, lo lleva a cuestas, se aprieta la herida, y nadie llega. **Sin el arreglo**, los dos morían |
+| Señalar | Lo que señalaba P2 con Ping Wheel salía donde miraba P1. | `mods`: desde la rueda, con **X** y con P2 en el Nether. Antes, a 14 bloques de su sitio; ahora, en él |
+| Sitios con nombre | Quien se quedaba fuera sacaba al otro del sitio, y los avisos salían a los dos. Al escribir el cartel con el mando, además, se entraba en un sitio nuevo con cada letra. | `mods`: P2 escribe el cartel, entra, y se va al Nether con P1 dentro |
+| Título de cada bioma y dimensión | Con dos jugadores, el título volvía a empezar sin parar. | `mods`: solo lo ve quien llega, y una vez |
+| El ratón de P1 se queda quieto | Al pasar del inventario del caballo al suyo, Horseman movía el ratón de P1. | `mods` mira dónde está el puntero antes y después |
+| Nieve en los árboles | Snow! Real Magic! guarda la nieve de las hojas una sola vez para todo el juego. Ahora cada jugador tiene la suya, y los hilos que preparan el terreno la buscan en la de todos. | `mods`: P2 se va al Nether y los árboles de P1 siguen nevados. **Sin el arreglo**, se quedaban verdes hasta que el servidor volvía a mandar la nieve. También [SnowOfAllTest](../src/test/java/dev/couchcraft/compat/snowrealmagic/SnowOfAllTest.java) |
+| Cada uno en su página de retos | Con más de mil, Better Advancements los reparte en páginas, y al pasar una cambiaba la del otro. | `compatTest`. En el juego se ha visto cambiar de pestaña; **pasar de página, no** |
+| Quince mods más en la combinación | De los 17 de la ronda, fuera Nature Workshop. BlazeandCave's Advancements no es un mod: va dentro del mundo. | [Qué se ha visto](MODS.md#la-combinación-por-etapas) y [lo que cuesta](MODS.md#lo-que-cuesta-la-combinación) |
+| Menos niebla | Con los ajustes de fábrica, Complementary borraba media vista. Dos opciones del shader la dejan solo donde acaba el terreno. | Capturas de antes y después, a 4K |
+| Guiones | `mods` comprueba también caballos, mascotas, hogueras y cuadros, y cuenta las estructuras. `performance` mide dentro de una aldea. La comprobación final de `mods` daba por bueno que P2 estuviera muerto, y en una partida con `ambience` lo estaba. | Las propias partidas |
+
 ## 0.8.1-beta.1
 
 | Mejora | Cómo funciona | Comprobación |

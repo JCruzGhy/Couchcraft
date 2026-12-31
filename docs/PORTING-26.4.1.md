@@ -303,11 +303,34 @@ with `@NotFinal` on its class makes it one that can change (`CompatMixinPlugin#p
   (`HiddenBlocksOfAll`).
 - **Create Beta** 6.0.10-4 draws with Vulkan: Flywheel finds no OpenGL, turns itself off and leaves the drawing to Minecraft. `RAILWAYS`, the trains
   and tracks that a client knows, is emptied when anybody leaves, so each player has theirs.
+- **Snow! Real Magic!** keeps the snow of the leaves by chunk (`SnowyLeaves.CHUNK_DATA`) and forgets all of it when a chunk of another dimension loads.
+  The threads that make the terrain read it, so swapping isn't enough: each player has their map, and those threads look in everybody's
+  (`SnowOfAll`). The server sends the snow of a chunk again when it changes, so while it snows the loss doesn't last.
+- **Ping Wheel** takes the key in the tick and points in the next frame, from the camera of whoever is drawn first: P2's always went where P1 looked.
+- **Areas**, **Wandering Traveler** and **Revive Your Teammates** compare the world or the connection with those of the last tick, and forget what they knew if it is
+  another one. With two players that is twice in every tick.
+- **Areas** also asks whether the screen is one of the two of vanilla for signs. `PadSignScreen` is one of them for that.
+- **Horseman** puts the mouse back where it was with SDL. For a guest that was P1's (`SwitchInventoryMixin`).
+- **Nature Workshop** 1.0.2 carries four mods inside, and is left out. Biome Palette empties the colors of the blocks when anybody changes world, and other threads read them;
+  Terrariums has one weather, one view from inside a tank with its own meshes on the graphics card, and tells the server its settings again whenever the
+  connection isn't the last one, which is twice in every tick.
 - **AmbientSounds** listens where P1 is. **Presence Footsteps** gives each step to one player (`StepsHeardOnce`): `SoundCopies` can't tell they are
   the same, because the mod plays another sound for whoever isn't "the" player.
 - **Xaero's World Map** reads regions on a thread of its own, which waits for the render thread (`BlockStateShortShapeCache`) while it holds what the
   server needs to close. `System.exit` with the world open made all three wait for each other. Leaving the world first goes on running tasks.
 - **Fabric API and some mods do more in a development client**, and Gradle's is one. `AsInstalled`, in `src/dev`, answers that it isn't.
+
+### Buildings of older versions close the game (2026-12-31)
+
+Not about players, and vanilla's own. `StructureTemplateManager#get` loads inside `ConcurrentHashMap#computeIfAbsent`. A template saved with an older
+`DataVersion` goes through the data fixer, whose `Type.rewrite` waits on a `CompletableFuture`. On a worker, `CompletableFuture#join` helps with other tasks
+meanwhile (`ForkJoinPool#helpAsyncBlocker`), and one of them can be `ChunkGenerator#createStructures` of another chunk, which asks for another template in the same map:
+`IllegalStateException: Recursive update`, "Exception chunk generation/loading". The server then never stops, so the window stays there.
+
+- Seen once, in one of five new worlds with the whole combination. Almost every structure mod has old templates: Dungeons and Taverns (from 3089), Terralith (2730), Towns and
+  Towers (2576), Incendium (2567), Epic Structures (all 3465). 26.4.1 is 5141.
+- `StructureTemplateManagerMixin` loads outside the map (`LoadedOnce`). Two threads may load the same one, and the first stays.
+- The same exception inside `tryLoad` is caught there and leaves the building out without a word. That goes away too.
 
 ## Found while playing on Windows (2026-12-29)
 

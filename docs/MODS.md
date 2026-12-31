@@ -17,7 +17,7 @@ Con Fabric Loader 0.20.1 o posterior y Java 25, en `mods/`:
 
 | Mod | Versión | Para qué |
 | --- | --- | --- |
-| **Couchcraft** | 0.8.1-beta.1, de `build/libs/` | Jugar los dos |
+| **Couchcraft** | 0.8.2-beta.1, de `build/libs/` | Jugar los dos |
 | [Fabric API](https://modrinth.com/mod/fabric-api) | 0.170.1+26.4.1 | La necesitan los demás |
 | [Sodium](https://modrinth.com/mod/sodium) | mc26.4-0.9.4-fabric | Dibuja el mundo más rápido. Lo necesita Iris |
 | [Iris](https://modrinth.com/mod/iris) | 1.12.5+26.4.1-fabric | Los shaders |
@@ -27,10 +27,11 @@ Con Fabric Loader 0.20.1 o posterior y Java 25, en `mods/`:
 
 ### Shader
 
-[Complementary Unbound](https://modrinth.com/shader/complementary-unbound) r5.10.1, en `shaderpacks/`. En sus ajustes (`I`), dos cosas:
+[Complementary Unbound](https://modrinth.com/shader/complementary-unbound) r5.10.1, en `shaderpacks/`. En sus ajustes (`I`), tres cosas:
 
 - **Perfil:** *Very High*.
 - **RP Support:** *labPBR*. Viene en otro modo, y sin esto no se ven el relieve ni los brillos de rotrBLOCKS.
+- **Atmosphere → Fog:** *Atmospheric Fog* en *Very Subtle* y *Atmospheric Fog Distance* en 300. De fábrica, la niebla borra media vista. La del borde se deja: tapa donde acaba el terreno cargado.
 
 ### Paquetes de recursos
 
@@ -96,7 +97,7 @@ Tienen versión para la 26.4. Salvo el primero, **no se han probado** con dos ju
 
 ### La combinación completa
 
-Además de los de arriba, [más de 90 mods](COMBINACION.md) que se pueden tener todos a la vez. Jugados el 30 de diciembre de 2026 con el guion, dos jugadores y mandos virtuales: sin cierres y con cada uno
+Además de los de arriba, [más de 100 mods](COMBINACION.md) que se pueden tener todos a la vez. Jugados el 30 y el 31 de diciembre de 2026 con el guion, dos jugadores y mandos virtuales, con cada uno
 en lo suyo. **Falta jugarla con los mandos de verdad.** [Qué se ha visto en cada etapa](#la-combinación-por-etapas) y [lo que cuesta](#lo-que-cuesta-la-combinación).
 
 ## Casa, cocina y exploración
@@ -137,6 +138,29 @@ estructuras. Los arreglos, en [CAMBIOS](CAMBIOS.md#081-beta1).
 | `trains` | Sí | **Create β funciona con Vulkan.** Todos sus menús, los ordenadores de CC: Tweaked y Tom's Storage, uno para cada uno. Kaleidoscope Tavern no dejaba abrir el juego con Create β: arreglado. **No se ha montado ni conducido ningún tren** |
 | `seasons` | Sí, forzado | Serene Seasons solo acepta la 26.4: hace falta [este archivo](../config/mods/fabric_loader_dependencies.json) en `config/`. **Necesitaba un arreglo.** Las hojas y la hierba cambian con la estación en las dos vistas |
 
+Las cuatro de la 0.8.2, el 31 de diciembre de 2026. Los arreglos, en [CAMBIOS](CAMBIOS.md#082-beta1):
+
+| Etapa | ¿Abre? | Qué se ha visto con dos jugadores |
+| --- | --- | --- |
+| `friends` | Sí | **Necesitaba arreglos.** Cae uno y el otro lo levanta, en los dos sentidos; lo lleva a cuestas; se aprieta la herida desde la rueda; y si nadie llega, muere solo él. Se señala desde la rueda o con **X**. Con los retos compartidos, lo que consigue P2 le llega a P1, y cada uno mira los suyos |
+| `camp` | Sí | **Necesitaba arreglos.** P2 monta, cambia de un inventario a otro, ata el caballo a una valla y lo llama con el cuerno. Su lobo viaja con él y el de P1 se queda. La hoguera cura solo a quien está al lado. P2 escribe un cartel con el mando, y cada uno recibe sus avisos. Los dos ven el cuadro que cambia P2. **Fuera Nature Workshop** |
+| `snow` | Sí | **Necesitaba un arreglo.** Los árboles nevados en las dos vistas, y los de P1 lo siguen con P2 en el Nether. También se cubren vallas, escaleras, losas y muros. **No se ha mirado sobre las vías de Create ni en vallas en diagonal** |
+| `ruins` | Sí | P2 sobre una estructura de cada mod, también las torres del Nether y del End. Tidal Towns, hecho para la 26.3, sale bien. No se ha entrado en las minas ni en las ciudades hundidas |
+
+**Cuántas estructuras hay** en un cuadrado de 2.000 bloques, con `content`, `world` y `ruins`: unas 240, la mayoría bajo tierra. De las nuevas: una ciudad de Epic Structures, 5 minas de Hopo junto a 52 de las de siempre,
+19 ruinas y fósiles en el mar y 2 torres. No estorban, así que Structory: Towers se queda. Es la cuenta de un solo mundo.
+
+Lo que conviene saber de estos:
+
+- **Mascotas:** viajan con quien se teletransporta. **Por un portal solo pasan si entran en él**, como siempre: el mod no lo mira. Se ha visto con un comando; con Waystones debería ir, porque usa lo mismo, pero no se ha probado. Con Redomesticate solo
+  viajan las que tienen puesto que te sigan.
+- **El botón de Horseman** que va de tu inventario al del caballo quedaba debajo de la lista de REI. En `run/completo-082` está movido a la izquierda, en `config/horseman-client.toml`.
+- **Hogueras:** en `run/completo-082` curan a 6 bloques y durante 10 segundos. De fábrica son 16 bloques y un minuto, y con una en casa no haría falta comer.
+- **Señalar con X** pide poner la tecla de Ping Wheel en el botón central del ratón. En `run/completo-082` ya está.
+- **Los avisos de Revive Your Teammates** nombran las teclas del teclado. Con mando: [cuáles son](CONTROLES.md#las-teclas-de-otros-mods). Rendirse pide mantener una, y la rueda solo da un toque: a los 30 segundos se acaba solo.
+- **Los retos y los títulos de los biomas están en inglés.** Para los retos hay un [paquete en español](https://modrinth.com/resourcepack/bacap-language-pack), sin probar.
+- **Los avisos de Areas** se han puesto en español en `config/serilum/areas.json`. No tapan los títulos de Wandering Traveler, que salen debajo.
+
 Cosas que se notan y no son fallos:
 
 - La terminal de Tom's Storage es muy alta: con la pantalla partida en horizontal se sale un poco por arriba y por abajo.
@@ -162,6 +186,28 @@ hasta 3 FPS de diferencia entre criaturas y hasta 11 volando, así que una etapa
 | Con `seasons` | 37 | 45 | 71 | 72 |
 | **Todo junto** | **30** | **34** | **107 (otro terreno)** | **127 (otro terreno)** |
 | Todo junto y Distant Horizons | 19 | 23 | 63 | 99 |
+
+**Con lo de la 0.8.2**, el 31 de diciembre de 2026, medido otra vez todo el mismo día. Entre criaturas y en una aldea, alternando con y sin lo nuevo. Entre paréntesis, de la pasada peor a la mejor:
+
+| | Entre 120 criaturas | Al volver a verlas | Volando juntos | Volando separados | En una aldea |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **`content`**, 2 pasadas | 37 | 44 | 68 | 69 | |
+| Con `friends` | 38 | 45 | 69 | 72 | |
+| Con `camp` | 36 | 44 | 70 | 71 | |
+| Con `snow` | 37 | 46 | 73 | 84 | |
+| Con `ruins` | 35 | 47 | 73 | 76 | |
+| **Todo, sin lo nuevo** | **29** (27 a 31) | **34** (32 a 36) | **104** | **120** | **71** (69 a 74) |
+| **Todo, con lo nuevo** | **28** (24 a 31) | **33** (32 a 34) | **93** | **135** | **49** (48 a 49), en una ciudad |
+
+Cinco pasadas sin lo nuevo y siete con ello entre criaturas; tres y cinco en la aldea; volando, dos y dos.
+
+- **Entre criaturas, la ronda quita alrededor de 1 FPS**, menos de lo que cambia de una pasada a otra. Ninguna etapa destaca.
+- **Una ciudad de Epic Structures va a 49 FPS**, y sus fotogramas más lentos, a unos 25. No es el mismo sitio que la aldea con la que se compara: hay más casas, más gente y más hojas a la vista. Sale una cada
+  70 chunks más o menos.
+- **Volando juntos** se pierden unos 10 FPS, y separados se ganan 15. Las pasadas de cada lado coinciden, así que no es casualidad, pero no se ha mirado por qué.
+- **Quitar la niebla no cuesta FPS:** 28 y 27 entre criaturas, y 49 y 48 en la ciudad.
+
+De las dos tablas:
 
 - **`world` cambia el terreno**, así que volando no se puede comparar con las demás: «todo junto» solo con «todo junto y Distant Horizons».
 - **Entre criaturas manda el procesador**, no la gráfica, que va al 30 %. Ninguna etapa cuesta mucho por sí sola: se van sumando.
@@ -214,7 +260,7 @@ como la de esconder el minimapa.
 
 ## No están para la 26.4.1
 
-Mirado en Modrinth el 29 de diciembre de 2026. Otros veinte, mirados el 30, en [la ronda de la 0.8.2](RONDA-0.8.2.md#los-que-no-se-pueden-todavía).
+Mirado en Modrinth el 29 de diciembre de 2026. Otros veinte, mirados el 30, en [los que tienen que esperar](COMBINACION.md#los-que-tienen-que-esperar).
 
 | Mod | Hasta qué versión llega | En su lugar |
 | --- | --- | --- |
