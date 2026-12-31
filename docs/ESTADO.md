@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.2-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.2-mods` · 31 de diciembre de 2026
+**0.8.2-beta.1** · Minecraft 26.4.1 · Rama `feat/player-swap-0.8.2-beta.1`, sobre `fix/iris-vulkan-0.8.2-beta.1` y `feat/0.8.2-mods` · 31 de diciembre de 2026
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
