@@ -30,6 +30,7 @@
 		"couchcraft.compat.diegesis.mixins.json",
 		"couchcraft.compat.distanthorizons.mixins.json",
 		"couchcraft.compat.exposure.mixins.json",
+		"couchcraft.compat.horseman.mixins.json",
 		"couchcraft.compat.iris.mixins.json",
 		"couchcraft.compat.journeymap.mixins.json",
 		"couchcraft.compat.kaleidoscope_tavern.mixins.json",
@@ -39,6 +40,7 @@
 		"couchcraft.compat.sereneseasons.mixins.json",
 		"couchcraft.compat.skniro_furniture.mixins.json",
 		"couchcraft.compat.sound_physics_remastered.mixins.json",
+		"couchcraft.compat.wanderingtraveler.mixins.json",
 		"couchcraft.compat.xaerolib.mixins.json",
 		"couchcraft.compat.xaerominimap.mixins.json",
 		"couchcraft.compat.xaeroworldmap.mixins.json"

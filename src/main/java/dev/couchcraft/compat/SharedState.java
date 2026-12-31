@@ -1,10 +1,13 @@
 package dev.couchcraft.compat;
 
 import com.mojang.logging.LogUtils;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
@@ -61,11 +64,39 @@ final class SharedState {
 		new Mod("betteradvancements", statics -> statics
 			.empty("betteradvancements.common.gui.BetterAdvancementsScreen", "tabPage", "maxPages")
 			.fresh("betteradvancements.common.gui.BetterAdvancementsScreen", "zoom", () -> 1.0F)),
+		// The places with a name they are in, and the message of coming in or leaving. Whoever stayed out kept taking the other out.
+		new Mod("areas", statics -> statics
+			.fresh("com.serilum.areas_common_fabric.data.AreaVariables", "enteredAreas", CopyOnWriteArrayList::new)
+			.fresh("com.serilum.areas_common_fabric.data.GUIVariables", "hudMessage", () -> "")
+			.fresh("com.serilum.areas_common_fabric.data.GUIVariables", "rgb", () -> "")
+			.fresh("com.serilum.areas_common_fabric.data.GUIVariables", "currentMessage", () -> "")
+			.fresh("com.serilum.areas_common_fabric.data.GUIVariables", "ticksLeftBeforeFade", () -> -1)
+			.empty("com.serilum.areas_common_fabric.data.GUIVariables", "guiOpacity")),
+		new Mod("wanderingtraveler", SharedState::addTitles),
+		// Where the mouse was, to put it back there in the next menu.
+		new Mod("horseman", statics -> statics.empty("io.github.mortuusars.horseman.client.SwitchInventory", "mouseX", "mouseY")),
 		new Mod("create", CreateState::addTo),
 		new Mod("diegesis", CookingState::addTo)
 	);
 
 	private SharedState() {
+	}
+
+	/** Where they have been, and the title of the biome they have just come to. It began again with every change of player, so it never ended. */
+	private static PlayerStatics addTitles(final PlayerStatics statics) throws ReflectiveOperationException {
+		String tracker = "com.chillpavz.wanderingtraveler.title.TitleTracker";
+		statics.fresh(tracker, "recent", ArrayDeque::new);
+		statics.fresh(tracker, "everShown", HashSet::new);
+		statics.empty(tracker, "lastBiome", "lastDimension", "announcedDimension", "joinedThisSession", "hiddenUnderground", "wasGliding", "session");
+		String title = "com.chillpavz.wanderingtraveler.title.TitleState";
+		statics.first(title, "phase");
+		statics.fresh(title, "startedAt", HashMap::new);
+		// Long ago, as the mod says it.
+		statics.fresh(title, "sinceLastStart", () -> Integer.MAX_VALUE / 2);
+		statics.fresh(title, "pendingScale", () -> 1.0F);
+		statics.fresh(title, "cutScale", () -> 1.0F);
+		return statics.empty(title, "text", "artwork", "alpha", "alphaPrev", "step", "holdLeft", "heldTicks", "afterPause", "clock", "lastKey",
+			"currentIsDimension", "pendingKey", "pendingText", "pendingArtwork", "pendingIsDimension", "cutWanted");
 	}
 
 	@FunctionalInterface

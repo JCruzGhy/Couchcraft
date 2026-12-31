@@ -53,5 +53,16 @@ final class ModsDoing extends Steps {
 		if (FabricLoader.getInstance().isModLoaded("reviveteammates")) {
 			this.include(new ModsReviving(this.host, this.pad));
 		}
+
+		if (FabricLoader.getInstance().isModLoaded("horseman")) {
+			this.include(new ModsRiding(this.pad));
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("followersteleporttoo")) {
+			this.include(new ModsPets());
+		}
+
+		this.include(new ModsCamping(this.pad));
+		this.include(new ModsPlaces(this.pad));
 	}
 }
