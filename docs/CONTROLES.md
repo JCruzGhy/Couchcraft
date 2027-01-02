@@ -102,10 +102,15 @@ Para tirar algo, cógelo y sigue hacia fuera del inventario.
 | **L3** | Cursor libre con el stick, por si el menú de otro mod lo necesita. Otra vez para volver |
 | Mantener **A** e ir a los lados | Cambiar el valor de una barra |
 | **A** | Clic (mantener para arrastrar); en los créditos, mantener para acelerar |
-| **X** | Mayús + clic: mover el montón entero |
-| **Y** | Clic derecho: coger la mitad o dejar uno |
+| **LB / RB** | Pestaña anterior o siguiente en creativo, el libro de recetas y los menús con la barra de pestañas de Minecraft |
+| **Y / △** | Mover el montón entero: entre tu inventario y la barra rápida, o entre un cofre y tu inventario. Si ya llevas algo en el cursor, dejar uno |
+| **X / □** | Coger la mitad |
 | Stick derecho | Desplazar la lista |
 | **B** | Volver o cerrar; también salta los créditos |
+
+En el catálogo creativo, **Y / △** copia un montón al primer hueco libre de la barra rápida. Si está llena, conserva lo que hay.
+
+En las recetas de **REI**, el cursor empieza libre. Usa el stick izquierdo para apuntar, **A** para elegir, **LB / RB** para cambiar de categoría y **B** para volver.
 
 ## Fabricar
 

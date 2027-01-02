@@ -64,7 +64,10 @@ The menus follow Minecraft's language, in English or Spanish.
 | Pause · Player list | START · Hold BACK |
 | Perspective · Swap hands · Chat · Craft | D-pad ↑ · D-pad ↓ · D-pad → · D-pad ← |
 | Keys of other mods | BACK |
-| **In menus** | Stick or D-pad to the next button or slot, A click, X shift-click, Y right-click, B back, L3 free cursor |
+| **In menus** | Stick or D-pad to the next button or slot, LB/RB change tabs, A click, B back, L3 free cursor |
+| **Inventories and chests** | With an empty cursor, Y quick-moves a stack and X takes half. Carrying something, Y puts down one |
+| **Creative catalogue** | Y copies a stack into the first empty hotbar slot |
+| **REI recipes** | Move freely with the left stick, LB/RB change categories, B returns to the inventory |
 | **Leave the game** | Hold BACK + START |
 
 **Player 1** can play on keyboard and mouse, a controller, or both at once. Press **BACK** on any free

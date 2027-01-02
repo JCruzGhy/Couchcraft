@@ -470,6 +470,12 @@ stay separate from the saved controls. A replacement screen reads the saved sett
 Both `ClientPacketListener.handleRecipeBookAdd` and `handleRecipeBookRemove` rebuild the collections and call
 `RecipeUpdateListener.recipesUpdated()`. The open crafting list must refresh the recipes of existing results too.
 
+- `CreativeModeInventoryScreen` stores both `selectedTab` and the 45-slot `CONTAINER` in static fields. The slots keep references to
+  their original container. Swap both fields with the player, including when a guest opens a different tab from the host.
+- `CreativeModeInventoryScreen.containerTick` checks `CreativeModeTabs.CACHED_PARAMETERS`. The registry lookup is compared by
+  identity, so two open inventories invalidate each other every tick even in the same world with the same permissions.
+  `CreativeInventoryState` restores the parameters together with each tab's visible and searchable item collections.
+  Vanilla still rebuilds on a real change of lookup, permissions or enabled features. Fabric's `currentPage` is separate.
 - The slots of an inventory (`SlotWidget`, in a `SlotGroup`), the creative tabs and the recipe book are widgets now, in
   `Screen.children()`. So are the choices of the stonecutter, the loom and the enchanting table. Nothing needs to know the layout of a menu.
 - The recipe book is drawn instead of the slots if the view is under 379 GUI pixels wide, like half a 1080p window side by side.

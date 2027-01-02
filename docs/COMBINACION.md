@@ -60,7 +60,11 @@ etapa `world` no tiene ese problema: Terralith, Continents, Structory, Towns and
 
 **Siempre en un mundo nuevo.** La etapa `world` no se puede quitar de un mundo ya creado, y Create tampoco sin perder lo construido.
 
-La partida está montada en `Couchcraft\run\completo`, con todo menos Distant Horizons, vuestros perfiles y ajustes, y **sin ningún mundo**. En PowerShell:
+La partida está montada en `Couchcraft\run\completo`, con todo menos Distant Horizons, vuestros perfiles, ajustes y mundos guardados.
+
+**Para actualizar Couchcraft**, cierra el juego y vuelve a arrancarlo con el comando de abajo. Gradle compila los cambios y carga Couchcraft desde el proyecto. No copies su JAR a `run\completo\mods`, porque el cliente ya lo incluye. Cadencia sí se carga desde esa carpeta.
+
+En PowerShell, ejecuta el siguiente comando desde el proyecto.
 
 ```powershell
 cd C:\Users\juanc\Desktop\Projects\Couchcraft

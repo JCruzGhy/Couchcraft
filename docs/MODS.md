@@ -168,6 +168,21 @@ Cosas que se notan y no son fallos:
 - Aparcar el dirigible pide mantener su tecla, y el menú de **BACK** solo da un toque.
 - El registro se queja de dos recetas de Create para flores de Biomes O' Plenty y de que Jade no puede leer Exposure. No se nota jugando.
 
+### Dos inventarios creativos
+
+El 31 de diciembre de 2026, con dos mandos virtuales, a 3440 × 1440, uno al lado del otro, con Iris y Complementary Unbound.
+En `run/trial-full` se comprobaron los 115 archivos de `mods` contra los de `run/completo`. Coincidían todos. Se usaron mundos de prueba nuevos con la misma semilla.
+
+| Prueba en la arena | FPS medios | Peor fotograma |
+| --- | ---: | ---: |
+| Los dos abren a la vez, antes del arreglo | 0,9 | 1.181 ms |
+| Los dos abren a la vez, con cachés separadas | 102,3 | 22 ms |
+| P1 cierra y vuelve a entrar mientras P2 sigue dentro | 117,6 | 20 ms |
+
+El guion `mods`, parte `catalogue`, mide cuatro segundos con los dos menús abiertos y tres tras volver a entrar.
+Además comprueba que cada uno conserva su lista de búsqueda durante esos segundos. Antes se rehacían las listas aunque nadie tocara el mando.
+Pasaron las 15 comprobaciones, incluida la vuelta de REI al inventario de P2 después de que P1 volviera a abrir el suyo.
+
 ### Lo que cuesta la combinación
 
 Dos jugadores a 4K, con los paquetes y ajustes de [los principales](#los-principales), en FPS. Una pasada de cada etapa, dos de la primera y tres de «todo junto». Entre dos pasadas iguales hay
@@ -254,7 +269,7 @@ como la de esconder el minimapa.
 | Xaero's World Map | **Necesitaba arreglos, que ya lleva Couchcraft.** Hay un solo mapa, y solo se descubre por donde pasa P1. Lo pueden abrir los dos a la vez, cada uno mirando donde quiera, y sale también el otro |
 | Xaero's Minimap | **Necesitaba arreglos, que ya lleva Couchcraft.** Cada uno tiene el suyo, y ve al otro como una flecha de su color si está cerca |
 | JourneyMap y Dynamic Crosshair | Ya funcionaban. Repetidos con los de esta lista |
-| Mod Menu, Jade y REI | Cada uno abre sus menús en su parte de la pantalla |
+| Mod Menu, Jade y REI | Cada uno abre sus menús en su parte de la pantalla. En REI se comprobó que P2 mueve el cursor, cambia de categoría con LB y RB y vuelve a su inventario con B |
 | Simple Voice Chat | Carga y abre sus menús. No se ha hablado: hay un solo micrófono, y en el sofá no hace falta |
 | Custom Player Models | Carga y abre su menú de gestos. No se ha cambiado ningún modelo |
 | Physics Mod | Carga y abre su menú, pero dejó dos errores en el registro al dibujar un bloque de otro mod. Mejor sin él |

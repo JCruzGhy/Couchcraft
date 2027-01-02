@@ -17,6 +17,8 @@ Las partidas automáticas usan mandos virtuales y van en silencio. Esto solo se 
 - [ ] **Perder un mando.** Apagarlo en mitad de la partida y encenderlo. Repetirlo y seguir con START en otro, si hay.
 - [ ] **Vibración, luces y batería.** Si la vibración al picar gusta o cansa.
 - [ ] **Inventario.** Coger, mover, partir y tirar cosas, y usar el libro de recetas, con el stick y con la cruceta.
+- [ ] **Creativo en la tele.** Abrir los dos a la vez, cambiar de pestaña y cerrar y volver a abrir uno mientras el otro sigue buscando bloques.
+- [ ] **Entrada de P2.** El 31 de diciembre a las 21:32:41, Polymer intentó leer el UUID del jugador local cuando aún era nulo al recibir `ServerboundClientInformationPacket`. La conexión se cortó y el segundo intento funcionó. Ocurrió antes de abrir el inventario.
 - [ ] **Escribir.** En un yunque, un libro, un buscador y el nombre de un mundo.
 - [ ] **Avisos.** Si los botones en pantalla y el dibujo del mando se entienden desde el sofá, y si los símbolos son los de cada mando.
 - [ ] **Apuntar.** Con la ayuda y sin ella, con espada y con arco.
@@ -103,6 +105,7 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
   solo las últimas copias. Se hace cuando el juego se monte en Prism, y **hay que probar a recuperar una**.
 - **Radiante.** Trazado de rayos para dos jugadores. **Aparcado:** se juega con Iris y Complementary Unbound. Lo que Couchcraft necesita para él ya está en `main`, y no hace nada
   sin Radiante. [Lo hecho](RADIANTE.md).
+- **LB y RB en más sitios.** En creativo cambian entre las pestañas de la página que se ve; las flechas de las demás páginas que añaden los mods se pulsan con el cursor. En los logros, que tienen pestañas propias, aún no hacen nada.
 - **Physics Mod.** Bloques en trozos, objetos, criaturas que caen y telas, sin derrumbes. Hoy da errores con bloques de otros mods.
 - **Pasar un perfil a una cuenta de Minecraft.** Tendrá sentido el día que haya una segunda.
 - **Mods que no han salido para la 26.4.1.** Volver a buscar [los que faltan](MODS.md#no-están-para-la-2641).

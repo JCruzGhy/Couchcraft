@@ -8,6 +8,9 @@ Lo que se vio jugando en la tele con los dos mandos el 31 de diciembre de 2026.
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
+| Dos catálogos creativos | Separar las casillas y la pestaña no bastó. Cada jugador invalidaba el catálogo de 8.868 objetos del otro en cada actualización. Ahora cada uno conserva también los objetos de sus pestañas, la búsqueda y la página de Fabric. | `mods`, parte `catalogue`, con la [combinación completa](MODS.md#dos-inventarios-creativos). De 0,9 a 102,3 FPS con ambos abiertos. LB y RB también en el libro de recetas, probado en `menus` |
+| Recetas de REI con mando | El cursor se mueve libremente y LB y RB cambian de categoría. Cada jugador tiene su historial, así que B devuelve a P2 a su propio inventario aunque P1 haya vuelto a abrir el suyo. | `catalogue` con `handy` y con la combinación completa |
+| Inventario con mando, como en las consolas | Y mueve el montón entre el inventario y la barra rápida, y también en cofres, yunques y demás. X coge la mitad. En el catálogo creativo, Y copia un montón al primer hueco libre de la barra. | `menus` y `catalogue` |
 | El mapa de P1 ya no deja a P2 a oscuras | Con el mapa abierto, Xaero deja de dibujar el mundo porque no se ve. Lo decidía una vez por fotograma, para todos. | `mods`, parte `maps`. Antes, la mitad de P2 en negro |
 | Cada uno con su mapa grande | El mapa se dibuja en un lienzo que era de los dos: con los dos abiertos se veía dos veces el último, el de P2. También el zoom era común. Ahora cada uno tiene los suyos. | `maps`, con los dos abiertos |
 | El otro, en los mapas | En el grande, una flecha de su color con su nombre, esté lejos o cerca. En el minimapa, una flecha en vez del punto blanco, si está cerca. Apuntan hacia donde mira. | `maps`, mirando cada uno a un lado |
