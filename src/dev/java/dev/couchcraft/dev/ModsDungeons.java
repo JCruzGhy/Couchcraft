@@ -5,6 +5,7 @@ import static dev.couchcraft.dev.Checks.check;
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.dev.ModsCounting.Found;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -22,6 +23,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -104,7 +107,7 @@ final class ModsDungeons extends Steps {
 		this.measure(1_000L, "inside-" + name, MEASURED_MILLIS);
 		this.capture(100L, "d-" + name + "-inside");
 		// Nothing comes out of a spawner for whoever is only looking.
-		this.at(100L, "both can be found", () -> Harness.command("gamemode creative @a"));
+		this.at(100L, "both beside one, as if they were playing", () -> this.toTheSpawners(name));
 		this.at(ENEMIES_MILLIS, "who has come", () -> this.sayWhatItHas(name));
 		this.measure(1_000L, "enemies-" + name, MEASURED_MILLIS);
 		this.capture(100L, "d-" + name + "-enemies");
@@ -125,6 +128,32 @@ final class ModsDungeons extends Steps {
 
 		ChunkPos middle = ChunkPos.containing(found.box().getCenter());
 		return Couch.contexts().stream().allMatch(player -> player.player().level().getChunkSource().hasChunk(middle.x(), middle.z()));
+	}
+
+	/** Each beside one of those nearest to the middle. Nothing can kill them. */
+	private void toTheSpawners(final String name) {
+		Found found = this.find(name);
+		if (found == null) {
+			return;
+		}
+
+		Harness.command("effect give @a minecraft:resistance infinite 4 true");
+		Harness.command("effect give @a minecraft:regeneration infinite 10 true");
+		Harness.command("gamemode survival @a");
+		ServerLevel level = Minecraft.getInstance().getSingleplayerServer().overworld();
+		BlockPos middle = found.box().getCenter();
+		level.getServer().execute(() -> {
+			List<BlockPos> spawners = found.box().intersectingChunks()
+				.flatMap(chunk -> level.getChunk(chunk.x(), chunk.z()).getBlockEntities().values().stream())
+				.filter(SpawnerBlockEntity.class::isInstance)
+				.map(BlockEntity::getBlockPos)
+				.sorted(Comparator.comparingDouble(middle::distSqr))
+				.toList();
+			for (int slot = 0; slot < Math.min(2, spawners.size()); slot++) {
+				BlockPos place = spawners.get(slot);
+				Harness.command("execute in minecraft:overworld run tp " + Players.name(slot) + " " + place.getX() + " " + (place.getY() + 1) + " " + place.getZ());
+			}
+		});
 	}
 
 	/** In {@code INSIDE} lines: what has something to keep, which for a chest with loot has to be one of Lootr's, and how many creatures. */
