@@ -29,12 +29,17 @@ public final class PadSignScreen extends SignEditScreen implements CursorHint {
 	private static final int TEXTURE_HEIGHT = 26;
 	private static final float BOARD_SCALE = 3.9F;
 
-	private final Identifier texture = Identifier.withDefaultNamespace("textures/gui/signs/" + this.woodType.name() + ".png");
+	private final Identifier texture = boardOf(this.woodType.name());
 	private final OnScreenKeyboard keyboard = new OnScreenKeyboard(this, OnScreenKeyboard.Characters.TEXT)
 		.addKey(Component.translatable("couchcraft.keyboard.next_line"), this::nextLine);
 
 	public PadSignScreen(final SignBlockEntity sign, final SignTextSlot slot, final boolean shouldFilter) {
 		super(sign, slot, shouldFilter);
+	}
+
+	/** The woods of other mods say whose they are, like {@code betterend:dragon_tree}. */
+	static Identifier boardOf(final String wood) {
+		return Identifier.parse(wood).withPath(name -> "textures/gui/signs/" + name + ".png");
 	}
 
 	@Override
