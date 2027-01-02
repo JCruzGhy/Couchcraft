@@ -165,6 +165,7 @@ dependencies {
 	testImplementation sourceSets.tools.output
 
 	supportedMods.each { compatMods it }
+	modsOf("handy").findAll { it.startsWith("maven.modrinth:rei:") }.each { compatMods it }
 	// Couchcraft has code for some of these too.
 	["content", "farm", "ambience", "together", "seasons", "friends", "camp", "snow"].each { list -> modsOf(list).each { compatMods it } }
 	// Only on CurseForge, so they are tested if their files are there.

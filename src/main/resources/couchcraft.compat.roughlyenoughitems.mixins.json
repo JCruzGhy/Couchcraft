@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.couchcraft.compat.roughlyenoughitems.mixin",
+	"plugin": "dev.couchcraft.compat.CompatMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"RecipeHistoryMixin",
+		"RecipeScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

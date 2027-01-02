@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.ControlSettings;
 import dev.couchcraft.gui.ButtonPrompt;
 import dev.couchcraft.gui.FloatingKeyboard;
+import dev.couchcraft.gui.FreeCursor;
 import dev.couchcraft.gui.MovingMap;
 import dev.couchcraft.gui.Tabbed;
 import java.util.EnumMap;
@@ -96,6 +97,9 @@ public final class MenuControls {
 		this.speedingUpCredits = false;
 		this.dpadRepeats.values().forEach(ButtonRepeat::stop);
 		this.cursor.open(minecraft, this.isUsing(pad));
+		if (screen instanceof FreeCursor) {
+			this.cursor.toggleFree();
+		}
 	}
 
 	/** End a drag even if the old controller will never report another button event. */
