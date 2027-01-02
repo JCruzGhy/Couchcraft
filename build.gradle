@@ -72,6 +72,14 @@ loom {
 				// Only some parts of the gameplay or mods scripts, separated by commas: see GameplaySuite and ModsSuite.
 				vmArg "-Dcouchcraft.devParts=${project.property('couchParts')}"
 			}
+			if (project.hasProperty("couchSide")) {
+				// How big a square the counting part of the mods script looks at, in blocks: -PcouchSide=6000.
+				vmArg "-Dcouchcraft.devCountSide=${project.property('couchSide')}"
+			}
+			if (project.hasProperty("couchVisit")) {
+				// Where the dungeons part goes: -PcouchVisit=keep_kayra,foundry.
+				vmArg "-Dcouchcraft.devVisit=${project.property('couchVisit')}"
+			}
 			if (project.hasProperty("couchFriend")) {
 				// The other game that the lan script waits for, with folders of its own. See dev.couchcraft.dev.LanFriend.
 				runDir "run/friend"
@@ -245,6 +253,16 @@ tasks.register("matrix", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath
 	mainClass = "dev.couchcraft.tools.PlayMatrix"
 	args project.projectDir, project.findProperty("only") ?: "", project.findProperty("couchPlayers") ?: "2"
+}
+
+// ./gradlew arisePack -> makes the mod of When Dungeons Arise out of the data pack, which has to be there already. Both stay in run/, which is
+// not in the repository: the buildings are All Rights Reserved.
+tasks.register("arisePack", JavaExec) {
+	classpath = sourceSets.tools.runtimeClasspath
+	mainClass = "dev.couchcraft.tools.ArisePack"
+	// Minecraft writes its log wherever it is.
+	workingDir = "run"
+	args "packs/When Dungeons Arise 26.3.zip", "packs/when-dungeons-arise-26.4.1-casa.jar"
 }
 
 // ./gradlew deployToPrism -> builds the jar and puts it in the Prism instance's mods folder, replacing older Couchcraft jars.

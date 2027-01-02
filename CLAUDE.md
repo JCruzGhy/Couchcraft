@@ -31,7 +31,7 @@ Read before changing code:
 - `-PcouchSuite=mods -PcouchParts=catalogue -PwithMods=handy` checks both creative inventories and the guest's REI recipes.
 - `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
   Everything they add is found by the script itself. Parts: `menus`, `belongings`, `doing` (photographs, paintings, cooking, sailing, sounds, seasons, snow, pointing, goals,
-  reviving, horses, pets, camp fires and places with a name), `creatures`, `worlds`, `maps` (both with Xaero's maps), `arms` (what P2 sees of their own while swimming, with P1 far away), `turning` (the sides of the view), `counting` (how many structures there are, in `COUNT` lines), `horizon` and `keys`. The other lists are in
+  reviving, horses, pets, camp fires and places with a name), `creatures`, `worlds`, `maps` (both with Xaero's maps), `arms` (what P2 sees of their own while swimming, with P1 far away), `turning` (the sides of the view), `counting` (how many structures there are, in `COUNT` lines, which are in each other's way, in `CROSS`, and how far the next one is, in `NEAREST`; `-PcouchSide=6000` for a square of 6 km), `dungeons` (both visit the structures of When Dungeons Arise that `-PcouchVisit=keep_kayra,foundry` says, with `PERF` lines, and how long the game stops to make their maps, in `MAP`), `horizon` and `keys`. The other lists are in
   `docs/COMBINACION.md`. Mods in `run/automated/mods/` are loaded too, so any other can be tried without changing the project, and data packs in `run/automated/datapacks/`
   go into the world
 - `-PcouchSuite=radiante` : what ray tracing costs and how still it looks, with one player and with two, in `PERF` and `NOISE` lines. Needs Radiante and Fabric
@@ -47,6 +47,8 @@ Read before changing code:
 - `./gradlew.bat matrix` : the scripts with each graphics backend and set of mods that has to work, two games at a time. The long ones for
   four players (`session`, `gameplay` and `endurance`) are only played with `-PcouchPlayers=4`.
   Results, logs and captures go to `run/matrix/<date>/`. Only some rounds: `-Ponly=opengl,menus`, by parts of their names (`PlayMatrix`)
+- `./gradlew.bat arisePack` : make the mod of When Dungeons Arise out of `run/packs/When Dungeons Arise 26.3.zip`, next to it. **Its buildings are All Rights Reserved:
+  neither that file nor anything made from it may ever be in the repository or in a release**
 - `./gradlew.bat deployToPrism` : copy the jar into `%APPDATA%/PrismLauncher/instances/26.4.1 A/minecraft/mods` (replaces older couchcraft
   jars, by mod ID and version). Another folder: `-PprismModsDir="..."`
 - Scripted runs (`-PcouchDev`) use `run/automated/` instead of `run/` for all the paths below, including saves and configuration.

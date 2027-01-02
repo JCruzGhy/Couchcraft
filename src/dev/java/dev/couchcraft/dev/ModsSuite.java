@@ -31,6 +31,7 @@ final class ModsSuite extends Suite {
 		this.parts.put("creatures", new ModsCreatures());
 		this.parts.put("worlds", new ModsWorlds());
 		this.parts.put("counting", new ModsCounting());
+		this.parts.put("dungeons", new ModsDungeons());
 		this.parts.put("horizon", new ModsHorizon());
 		// The last one: some change how everything looks, like the one that turns the shaders off.
 		this.parts.put("keys", new KeysInTheMenu(this.pad, () -> ModKeys.of(Minecraft.getInstance().options.keyMappings)));
