@@ -45,8 +45,8 @@ final class GameplaySuite extends Suite {
 		this.at(500L, "everyone knows the controller", Players::skipGuides);
 		this.openProfiles(this.pad);
 		this.tap(500L, this.pad, PadButton.A, "it presses A (play as the suggested profile)");
-		this.at(1_000L, "P3 joins without a pad", Players::addGuest);
-		this.at(100L, "P4 joins without a pad", Players::addGuest);
+		this.at(1_000L, "P3 joins", Players::addGuest);
+		this.at(100L, "P4 joins", Players::addGuest);
 		this.waitForPlayers(4);
 		this.at(500L, "everyone to their viewpoint", () -> {
 			Arena.toViewpoints();

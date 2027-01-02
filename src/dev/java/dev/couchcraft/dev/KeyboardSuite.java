@@ -33,8 +33,8 @@ final class KeyboardSuite extends Suite {
 		});
 		this.at(300L, "everyone into open air", () -> Players.forEach(Players::lift));
 		this.holdingAKey(2);
-		this.at(500L, "P3 joins without a pad", Players::addGuest);
-		this.at(100L, "P4 joins without a pad", Players::addGuest);
+		this.at(500L, "P3 joins", Players::addGuest);
+		this.at(100L, "P4 joins", Players::addGuest);
 		this.waitForPlayers(4);
 		this.holdingAKey(4);
 		this.sharingTheCursor();

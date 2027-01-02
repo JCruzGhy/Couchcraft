@@ -86,11 +86,11 @@ final class SessionSuite extends Suite {
 	}
 
 	private void fourPlayers() {
-		this.at(1_000L, "stacked again, P3 joins without a pad", () -> {
+		this.at(1_000L, "stacked again, P3 joins", () -> {
 			Players.layOut(TwoPlayerLayout.STACKED);
 			Players.addGuest();
 		});
-		this.at(100L, "P4 joins without a pad", Players::addGuest);
+		this.at(100L, "P4 joins", Players::addGuest);
 		this.capture(10_900L, "04-4p-quad");
 		this.at(100L, "P3 opens the rename keyboard", () ->
 			Players.openScreen(2, NameEntryScreen.rename(null, Players.get(2).profile(), () -> {})));

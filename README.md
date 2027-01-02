@@ -77,7 +77,7 @@ never switch off for P1. Only P1 can use them.
 | Shortcut | Does |
 | --- | --- |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | Open the controller settings (also from the title screen) |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd> | Add a player without a controller; they can pick one up with START later |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>J</kbd> | Add a player: their profile, and one of the free controllers |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> | Remove the last player |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | Switch the two-player layout: stacked ↔ side by side |
 
@@ -203,7 +203,7 @@ Open them from the pause menu (**Couch Co-op…**) or with <kbd>Ctrl</kbd> + <kb
 - **Profiles.** Every saved profile, who's playing on it right now, *Rename* (and delete), and *New profile*.
 - **Players.** Every player with their colour, which goes with their profile and can be changed, and what they play with. **Controller** opens a list to pick one for any player; if
   another player holds it, the two swap, and one that would leave somebody with nothing to play with can't be picked. P1's *Keyboard only* means no controller. **Screen** chooses which part of
-  the window a player gets (Top left, Bottom, ...); whoever had it moves to the old spot. Add or remove players here.
+  the window a player gets (Top left, Bottom, ...); whoever had it moves to the old spot. Add or remove players here; adding one takes a free controller.
 - **Controllers.** Every connected controller, numbered, with its owner and, if it tells, its battery. A light next to it
   turns green while you press anything on it. **Vibrate** buzzes the controller and blinks its light bar or player LED, so you can tell
   which one is which.

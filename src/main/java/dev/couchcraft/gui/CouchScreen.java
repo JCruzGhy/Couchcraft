@@ -68,20 +68,21 @@ public final class CouchScreen extends OptionsSubScreen {
 		Couch.contexts().forEach(this::addPlayer);
 
 		Component problem = Guests.seatProblem(this.minecraft);
-		if (problem == null) {
-			this.list.addSmall(
-				label(Component.translatable("couchcraft.settings.add_hint")), button(Component.translatable("couchcraft.settings.add"), this::choosePlayerToAdd)
-			);
-		} else {
+		if (problem != null) {
 			this.list.addSmall(label(gray(problem)), null);
+			return;
 		}
-	}
 
-	private void choosePlayerToAdd() {
-		this.minecraft.gui.setScreen(new ProfileSelectScreen(this, null, null, profile -> {
-			Guests.requestAdd(profile);
-			this.reopen();
-		}, this::reopen));
+		StringWidget hint = label(CommonComponents.EMPTY);
+		Button add = button(Component.translatable("couchcraft.settings.add"), () -> AddPlayer.start(this.minecraft, this));
+		this.list.addSmall(hint, add);
+		Runnable refresh = () -> {
+			Component missing = Guests.addProblem(this.minecraft);
+			hint.setMessage(missing == null ? Component.translatable("couchcraft.settings.add_hint") : gray(missing));
+			add.active = missing == null;
+		};
+		refresh.run();
+		this.refreshers.add(refresh);
 	}
 
 	private void addPlayer(final PlayerContext player) {
@@ -91,7 +92,7 @@ public final class CouchScreen extends OptionsSubScreen {
 			: button(Component.translatable("couchcraft.settings.remove", player.name()), () -> Guests.requestRemove(player));
 		this.list.addSmall(name, keyboardOrRemove);
 
-		Button controller = button(padLabel(player), () -> this.minecraft.gui.setScreen(new PadSelectScreen(this, player)));
+		Button controller = button(padLabel(player), () -> this.minecraft.gui.setScreen(PadSelectScreen.change(this, player)));
 		Button vibrate = button(Component.translatable("couchcraft.settings.vibrate"), () -> {
 			if (player.pad != null) {
 				player.pad.identify();

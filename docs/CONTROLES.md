@@ -148,6 +148,6 @@ Con **Ctrl y Mayús del lado izquierdo**:
 | Atajo | Acción |
 | --- | --- |
 | Ctrl + Mayús + **C** | Abrir o cerrar los ajustes de Couchcraft |
-| Ctrl + Mayús + **J** | Añadir un jugador sin mando; puede coger uno después con START |
+| Ctrl + Mayús + **J** | Añadir un jugador: su perfil, y uno de los mandos libres. Si no hay ninguno, avisa |
 | Ctrl + Mayús + **K** | Quitar al último jugador |
 | Ctrl + Mayús + **L** | Con dos jugadores: pantallas arriba y abajo, o lado a lado |

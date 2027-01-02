@@ -5,15 +5,19 @@ import static dev.couchcraft.dev.Checks.check;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.Report;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.PadSelectScreen;
+import dev.couchcraft.gui.ProfileSelectScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Profiles;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.sdl.SDLGamepad;
@@ -61,6 +65,7 @@ final class ReturnSuite extends Suite {
 		private final VirtualPad pad = ReturnSuite.this.pad;
 		private final VirtualPad host = ReturnSuite.this.host;
 		private final VirtualPad second = new VirtualPad("Virtual Pad C");
+		private final VirtualPad third = new VirtualPad("Virtual Pad D");
 		private String profileName = "";
 
 		@Override
@@ -146,6 +151,7 @@ final class ReturnSuite extends Suite {
 			this.at(100L, "check it was P2's controller", () -> check("identify", Players.get(1).pad.isIdentifying(), "P2's pad is identifying"));
 			this.capture(400L, "r05-settings");
 			this.swappingControllers();
+			this.addingPlayers();
 			this.push(300L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY, 1.0F, 1_500L, "P1 scrolls to the end");
 			this.capture(300L, "r06-settings-options");
 		}
@@ -173,6 +179,80 @@ final class ReturnSuite extends Suite {
 				check("swap-returns-to-the-settings", back, "P1 screen " + Players.get(0).gui.screen());
 			});
 			this.capture(300L, "r05c-settings-after-swapping");
+		}
+
+		/** P1 only has the mouse now, so the script clicks for them. */
+		private void theKeyboardTakesNobodysController() {
+			this.at(300L, "P1 opens the settings", () -> Players.openScreen(0, new CouchScreen(null)));
+			this.at(300L, "and their controller", () -> Players.click(0, CommonComponents.optionNameValue(
+				Component.translatable("couchcraft.settings.controller"), Component.translatable("couchcraft.settings.keyboard_only")
+			)));
+			this.capture(500L, "r07c-controllers-for-p1-on-the-keyboard");
+			this.at(100L, "check they can't take P2's", () -> {
+				boolean offered = Players.widgets(0).stream().anyMatch(widget -> widget.getMessage().getString().endsWith(Players.tag(1)));
+				check("keyboard-takes-nobodys-controller", !offered, "P1 can choose the one P2 has = " + offered);
+			});
+			this.at(100L, "P1 goes back to the world", () -> Players.openScreen(0, null));
+		}
+
+		/** From the settings, with the controller P1 has now: with none free, with two and with one. */
+		private void addingPlayers() {
+			this.at(100L, "check nobody can be added", () -> {
+				boolean active = addButton().isActive();
+				check("adding-needs-a-controller", !active, "with every controller taken, the button can be pressed = " + active);
+			});
+			this.at(100L, "a free controller", this.host::connect);
+			this.at(100L, "and another", this.third::connect);
+			this.choosePlayerToAdd();
+			this.at(100L, "wait for the controllers", () ->
+				Harness.holdUntil("the controllers", 5_000L, () -> Players.get(0).gui.screen() instanceof PadSelectScreen));
+			this.capture(500L, "r05d-controllers-for-p3");
+			this.at(100L, "check only the free ones are there", () -> {
+				long choices = Players.widgets(0).stream().filter(widget -> widget.getMessage().getString().startsWith("●")).count();
+				check("only-free-controllers", choices == 2L, choices + " controllers to choose from (expected 2)");
+			});
+			this.tap(100L, this.pad, PadButton.DPAD_DOWN, "P1 goes to the button that makes it vibrate");
+			this.goTo(this.pad, 0, "P1 goes to the second", widgets ->
+				widgets.stream().filter(widget -> widget.getMessage().getString().startsWith("●")).skip(1L).findFirst());
+			this.tap(50L, this.pad, PadButton.A, "P1 presses A on it");
+			this.checkThirdPlayer("adds-with-the-chosen-one", this.third);
+			this.at(100L, "P3 leaves, and so does their controller", () -> {
+				Guests.requestRemove(Players.get(2));
+				this.third.disconnect();
+			});
+			this.choosePlayerToAdd();
+			this.checkThirdPlayer("adds-with-the-only-one", this.host);
+			this.at(100L, "P3 leaves, and so does their controller", () -> {
+				Guests.requestRemove(Players.get(2));
+				this.host.disconnect();
+			});
+			this.at(500L, "check who is left", () -> Players.checkCount("players-after-adding", 2));
+		}
+
+		private void choosePlayerToAdd() {
+			this.press(this.pad, 0, Component.translatable("couchcraft.settings.add"));
+			this.at(100L, "wait for the profiles", () ->
+				Harness.holdUntil("the profiles", 5_000L, () -> Players.get(0).gui.screen() instanceof ProfileSelectScreen));
+			this.tap(500L, this.pad, PadButton.A, "P1 presses A (the suggested profile)");
+		}
+
+		private void checkThirdPlayer(final String name, final VirtualPad pad) {
+			this.at(100L, "wait for P3", () -> Harness.holdUntil("P3 in the world", 60_000L, () -> Couch.contexts().size() == 3 && Players.get(2).isInWorld()));
+			this.at(300L, "check what P3 plays with", () -> check(name, pad.isOf(Players.get(2)), "P3 has the controller they were given"));
+		}
+
+		/** Also when it has been scrolled out of sight, or can't be pressed. */
+		private static AbstractWidget addButton() {
+			String text = Component.translatable("couchcraft.settings.add").getString();
+			return Players.get(0).gui.screen().children().stream()
+				.filter(ContainerEventHandler.class::isInstance)
+				.flatMap(list -> ((ContainerEventHandler)list).children().stream())
+				.filter(ContainerEventHandler.class::isInstance)
+				.flatMap(row -> ((ContainerEventHandler)row).children().stream())
+				.filter(child -> child instanceof AbstractWidget widget && widget.getMessage().getString().equals(text))
+				.map(AbstractWidget.class::cast)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("No button says " + text));
 		}
 
 		private void openControllers() {
@@ -229,6 +309,7 @@ final class ReturnSuite extends Suite {
 				PadOwners.assign(Players.get(0), null);
 				check("free-pad", Players.get(0).pad == null && freed.owner() == null, "P1 has no pad and the one they had is free");
 			});
+			this.theKeyboardTakesNobodysController();
 			this.tap(300L, this.second, PadButton.START, "P2 pauses, with the controller they have now");
 			this.capture(1_000L, "r08-guest-pause");
 		}

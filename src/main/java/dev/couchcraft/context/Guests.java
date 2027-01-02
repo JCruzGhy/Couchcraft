@@ -65,6 +65,16 @@ public final class Guests {
 		return null;
 	}
 
+	/** Why nobody can be brought in from a menu or the keyboard, or null if someone can: they need something to play with. */
+	public static @Nullable Component addProblem(final Minecraft minecraft) {
+		Component problem = seatProblem(minecraft);
+		if (problem != null) {
+			return problem;
+		}
+
+		return PadOwners.free().isEmpty() ? Component.translatable("couchcraft.join.no_free_controller") : null;
+	}
+
 	/** Why nobody can join as {@code profile} now, or null if someone can. */
 	public static @Nullable Component profileProblem(final Minecraft minecraft, final Profile profile) {
 		LocalPlayer host = Couch.ready() ? Couch.primary().player() : null;
@@ -105,13 +115,19 @@ public final class Guests {
 		LOGGER.info("[Couchcraft] Player {} is choosing a profile", guest.slot + 1);
 	}
 
-	/** Adds a guest who plays as {@code profile}, without a controller. */
-	public static void requestAdd(final Profile profile) {
+	/** Adds a guest who plays as {@code profile} with {@code pad}, if it is still free by then. */
+	public static void requestAdd(final Profile profile, final Gamepad pad) {
 		REQUESTS.add(() -> {
 			Minecraft minecraft = Minecraft.getInstance();
-			if (seatProblem(minecraft) == null) {
-				choose(minecraft, create(minecraft), profile);
+			Component problem = PadOwners.isFree(pad) ? seatProblem(minecraft) : Component.translatable("couchcraft.join.controller_taken");
+			if (problem != null) {
+				CouchToast.show(minecraft, problem);
+				return;
 			}
+
+			PlayerContext guest = create(minecraft);
+			PadOwners.attach(guest, pad);
+			choose(minecraft, guest, profile);
 		});
 	}
 

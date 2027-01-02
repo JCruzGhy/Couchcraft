@@ -6,16 +6,15 @@ import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
+import dev.couchcraft.gui.AddPlayer;
 import dev.couchcraft.gui.CouchScreen;
 import dev.couchcraft.gui.CouchToast;
-import dev.couchcraft.gui.ProfileSelectScreen;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 
 /** What P1 can do from the keyboard, holding the left Ctrl and Shift. */
 public final class KeyboardShortcuts {
@@ -54,19 +53,8 @@ public final class KeyboardShortcuts {
 		}
 	}
 
-	/** P1 picks the profile. The new player has no controller until one presses START. */
 	private static void addPlayer(final Minecraft minecraft) {
-		Component problem = Guests.seatProblem(minecraft);
-		if (problem != null) {
-			CouchToast.show(minecraft, problem);
-			return;
-		}
-
-		Screen open = minecraft.gui.screen();
-		minecraft.gui.setScreen(new ProfileSelectScreen(open, null, null, profile -> {
-			minecraft.gui.setScreen(open);
-			Guests.requestAdd(profile);
-		}, () -> minecraft.gui.setScreen(open)));
+		AddPlayer.start(minecraft, minecraft.gui.screen());
 	}
 
 	private static void removeLastPlayer(final Minecraft minecraft) {

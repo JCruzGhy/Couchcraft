@@ -34,7 +34,7 @@ final class LanSuite extends Suite {
 
 	@Override
 	void write() {
-		this.at(500L, "P2 joins", () -> Guests.requestAdd(profile()));
+		this.at(500L, "P2 joins", () -> Players.addGuest(profile()));
 		this.waitForPlayers(2);
 		this.at(500L, "P2 has diamonds, and the world opens to this computer", () -> {
 			this.guestId = Players.get(1).profile().id();
@@ -50,7 +50,7 @@ final class LanSuite extends Suite {
 		this.at(100L, "check P2 is still in", () -> check("lan-guest-stays", Players.areIn(2), Couch.contexts().size() + " players on the couch (expected 2)"));
 		this.capture(100L, "l01-two-with-the-same-name");
 		this.at(300L, "P2 leaves", () -> Guests.requestRemove(Players.get(1)));
-		this.at(1_000L, "and wants to come back while the other is in", () -> Guests.requestAdd(profile()));
+		this.at(1_000L, "and wants to come back while the other is in", () -> Players.addGuest(profile()));
 		this.capture(1_500L, "l02-the-name-is-taken");
 		this.at(100L, "check who is in", () -> check(
 			"lan-name-taken", Couch.contexts().size() == 1 && playersOnline() == 2, Couch.contexts().size() + " on the couch (expected 1), " + playersOnline() + " online (expected 2)"

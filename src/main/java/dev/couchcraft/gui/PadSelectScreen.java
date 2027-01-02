@@ -1,13 +1,14 @@
 package dev.couchcraft.gui;
 
-import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PadChange;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
+import dev.couchcraft.profile.Profile;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -24,8 +25,10 @@ import org.jspecify.annotations.Nullable;
 public final class PadSelectScreen extends OptionsSubScreen implements CursorHint {
 	private static final int WIDE = 310;
 
-	private final Screen parent;
-	private final PlayerContext player;
+	/** Null for someone who isn't playing yet, who can only have a free one. */
+	private final @Nullable PlayerContext player;
+	private final Consumer<@Nullable Gamepad> onChosen;
+	private final Runnable onCancel;
 	/** What changes while the screen is open, like the activity lights. */
 	private final List<Runnable> refreshers = new ArrayList<>();
 	private @Nullable Situation situation;
@@ -38,27 +41,52 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 	private record Situation(List<Holding> pads, @Nullable Gamepad own) {
 	}
 
-	public PadSelectScreen(final Screen parent, final PlayerContext player) {
-		super(parent, Minecraft.getInstance().options, Component.translatable("couchcraft.settings.choose_controller", player.name()));
-		this.parent = parent;
+	private PadSelectScreen(
+		final Component title, final @Nullable PlayerContext player, final Consumer<@Nullable Gamepad> onChosen, final Runnable onCancel
+	) {
+		super(null, Minecraft.getInstance().options, title);
 		this.player = player;
+		this.onChosen = onChosen;
+		this.onCancel = onCancel;
+	}
+
+	/** Changes the one {@code player} has, and goes back to {@code parent}. */
+	static PadSelectScreen change(final Screen parent, final PlayerContext player) {
+		Runnable back = () -> Minecraft.getInstance().gui.setScreen(parent);
+		return new PadSelectScreen(title(player.name()), player, pad -> {
+			PadOwners.assign(player, pad);
+			back.run();
+		}, back);
+	}
+
+	/** For whoever is going to join as {@code profile}. */
+	static PadSelectScreen joining(final Profile profile, final Consumer<Gamepad> onChosen, final Runnable onCancel) {
+		return new PadSelectScreen(title(profile.name()), null, onChosen::accept, onCancel);
+	}
+
+	private static Component title(final String name) {
+		return Component.translatable("couchcraft.settings.choose_controller", name);
+	}
+
+	private List<Gamepad> pads() {
+		return this.player == null ? PadOwners.free() : Gamepads.connected();
 	}
 
 	private Situation now() {
-		return new Situation(Gamepads.connected().stream().map(pad -> new Holding(pad, pad.owner())).toList(), this.player.pad);
+		return new Situation(this.pads().stream().map(pad -> new Holding(pad, pad.owner())).toList(), this.player == null ? null : this.player.pad);
 	}
 
 	@Override
 	protected void addOptions() {
 		this.situation = this.now();
 		this.refreshers.clear();
-		List<Gamepad> pads = Gamepads.connected();
+		List<Gamepad> pads = this.pads();
 		if (pads.isEmpty()) {
 			this.list.addSmall(CouchScreen.label(CouchScreen.gray(Component.translatable("couchcraft.settings.no_controllers"))), null);
 		}
 
 		pads.forEach(this::addPad);
-		if (this.player.primary) {
+		if (this.player != null && this.player.primary) {
 			Button keyboard = this.choice(Component.translatable("couchcraft.settings.keyboard_only"), null);
 			this.list.addBig(keyboard);
 			if (this.player.pad == null) {
@@ -69,7 +97,7 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 
 	private void addPad(final Gamepad pad) {
 		Button choice = this.choice(CouchScreen.controllerLabel(pad), pad);
-		choice.active = PadOwners.allows(this.player, pad);
+		choice.active = this.player == null || PadOwners.allows(this.player, pad);
 		this.list.addBig(choice);
 		this.list.addSmall(
 			CouchScreen.label(CouchScreen.gray(this.consequence(pad))), CouchScreen.button(Component.translatable("couchcraft.settings.vibrate"), pad::identify)
@@ -79,7 +107,7 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 			// Its own colors would make it look as if it could be pressed.
 			choice.setMessage(choice.active ? label : Component.literal(label.getString()));
 		});
-		if (pad == this.player.pad) {
+		if (this.player == null ? this.cursorTarget == null : pad == this.player.pad) {
 			this.cursorTarget = choice;
 		}
 	}
@@ -89,8 +117,7 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 	}
 
 	private Component consequence(final Gamepad pad) {
-		PadChange change = PadOwners.change(this.player, pad);
-		return switch (change) {
+		return switch (this.player == null ? PadChange.FREE : PadOwners.change(this.player, pad)) {
 			case CURRENT -> Component.translatable("couchcraft.settings.controller_current");
 			case FREE -> Component.empty();
 			case SWAP -> Component.translatable("couchcraft.settings.controller_swap", pad.owner().tag());
@@ -102,8 +129,7 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 	/** A controller can confirm before the next tick, when what it says may no longer be true. */
 	private void choose(final @Nullable Gamepad pad) {
 		if (this.now().equals(this.situation)) {
-			PadOwners.assign(this.player, pad);
-			this.onClose();
+			this.onChosen.accept(pad);
 		} else {
 			this.update();
 		}
@@ -112,19 +138,23 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 	@Override
 	public void tick() {
 		super.tick();
-		if (this.now().equals(this.situation) && !this.player.isGone()) {
-			this.refreshers.forEach(Runnable::run);
-		} else {
+		if (this.hasLeft() || !this.now().equals(this.situation)) {
 			this.update();
+		} else {
+			this.refreshers.forEach(Runnable::run);
 		}
+	}
+
+	private boolean hasLeft() {
+		return this.player != null && this.player.isGone();
 	}
 
 	/** Someone came, left, or has another controller. */
 	private void update() {
-		if (Couch.contexts().contains(this.player)) {
-			this.minecraft.gui.setScreen(new PadSelectScreen(this.parent, this.player));
-		} else {
+		if (this.hasLeft()) {
 			this.onClose();
+		} else {
+			this.minecraft.gui.setScreen(new PadSelectScreen(this.title, this.player, this.onChosen, this.onCancel));
 		}
 	}
 
@@ -135,7 +165,7 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 
 	@Override
 	public void onClose() {
-		this.minecraft.gui.setScreen(this.parent);
+		this.onCancel.run();
 	}
 
 	@Override
@@ -143,7 +173,7 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 		return false;
 	}
 
-	/** The one they have, so pressing A right away changes nothing. */
+	/** The one they have, so pressing A right away changes nothing. Who has none yet starts on the first. */
 	@Override
 	public @Nullable AbstractWidget couchcraft$cursorTarget() {
 		return this.cursorTarget;

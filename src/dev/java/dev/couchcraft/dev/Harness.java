@@ -60,6 +60,8 @@ public final class Harness {
 			watchFrameRate();
 			run(minecraft, WORLD);
 		}
+
+		Arrivals.frame();
 	}
 
 	/** Without a script: {@code -PcouchGuests=N} adds N guests once the host is in a world. */

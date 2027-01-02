@@ -8,7 +8,9 @@ Sin terminar. Lo que falta está en [ESTADO.md](ESTADO.md).
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
-| Elegir el mando en una pantalla | Cada clic en **Mando** pasaba al siguiente sin confirmar, y por el camino alguien podía quedarse sin nada con que jugar. Ahora abre una lista, dice qué pasa con cada uno, y no deja elegir el que dejaría a otro sin mando. P1 siempre tiene el teclado. La regla vale también fuera de ese menú. | [PadChangeTest](../src/test/java/dev/couchcraft/context/PadChangeTest.java), y `return`, con el mando: abrir, volver, cancelar y cambiar |
+| Elegir el mando en una pantalla | Cada clic en **Mando** pasaba al siguiente sin confirmar, y por el camino alguien podía quedarse sin nada con que jugar. Ahora abre una lista, dice qué pasa con cada uno, y no deja elegir el que dejaría a otro sin mando. P1 siempre tiene el teclado. La regla vale también fuera de ese menú. | [PadChangeTest](../src/test/java/dev/couchcraft/context/PadChangeTest.java), y `return`, con el mando: abrir, volver, cancelar y cambiar, y que los dos anden después |
+| Añadir un jugador pide un mando | **Añadir jugador** y Ctrl + Mayús + J metían a alguien sin mando, mirando sin poder jugar. Ahora entra con uno libre; si hay varios, se elige. Sin ninguno, el botón sale apagado y dice que conectes otro. Se vuelve a mirar al entrar. | `return`: sin ninguno libre, con dos y con uno. El atajo de teclado usa lo mismo, pero **no se ha pulsado en el juego** |
+| Los guiones, con mando para todos | Metían invitados sin mando, que ya no existen. Ahora cada uno tiene uno virtual. | `session`, `controllers`, `return`, `profiles` y `together` |
 
 ## 0.8.3-beta.1
 

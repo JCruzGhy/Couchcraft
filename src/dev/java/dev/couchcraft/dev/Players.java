@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
-import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.TwoPlayerLayout;
@@ -90,13 +89,14 @@ final class Players {
 	}
 
 	static void addGuest() {
-		Profile free = Profiles.get().suggestFor(null);
-		addGuest(free != null ? free : createProfile(Profiles.get()));
+		List<Profile> free = Profiles.get().all().stream().filter(profile -> Profiles.playerUsing(profile) == null && !Arrivals.isComing(profile)).toList();
+		addGuest(free.isEmpty() ? createProfile(Profiles.get()) : free.getFirst());
 	}
 
+	/** With a controller that nobody presses. */
 	static void addGuest(final Profile profile) {
 		Profiles.get().markKnowsController(profile);
-		Guests.requestAdd(profile);
+		Arrivals.add(profile);
 	}
 
 	/** All of them in the same frame, each with a profile of their own. */

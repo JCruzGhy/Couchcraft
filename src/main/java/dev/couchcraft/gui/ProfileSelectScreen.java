@@ -123,9 +123,9 @@ public final class ProfileSelectScreen extends OptionsSubScreen implements Curso
 	}
 
 	private @Nullable Component problemJoiningAs(final Profile profile) {
-		// Someone who is joining already has their place; a new player needs one.
-		Component seatProblem = this.joining == null ? Guests.seatProblem(this.minecraft) : null;
-		return seatProblem != null ? seatProblem : Guests.profileProblem(this.minecraft, profile);
+		// Someone who is joining already has their place and their controller; a new player needs both.
+		Component addProblem = this.joining == null ? Guests.addProblem(this.minecraft) : null;
+		return addProblem != null ? addProblem : Guests.profileProblem(this.minecraft, profile);
 	}
 
 	/** Profiles changed, or can't be played right now. */

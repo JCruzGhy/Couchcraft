@@ -42,7 +42,8 @@ Linux.
 **Terminada cuando** nadie que esté jugando pueda quedarse sin mando ni teclado por tocar un menú, la cuenta de Minecraft pueda elegir su aspecto y volver al suyo, y When Dungeons Arise
 se genere junto a los demás mods, con dos jugadores, sabiendo qué cuesta. Va en la rama `feat/0.8.4`. Las dos primeras no esperan a la tercera.
 
-- [ ] **Elegir el mando** en una pantalla, sin dejar a otro sin nada con que jugar. Añadir un jugador pide un mando libre.
+- [x] **Elegir el mando** en una pantalla, sin dejar a otro sin nada con que jugar. Añadir un jugador pide un mando libre. [Cómo funciona](CAMBIOS.md#084-beta1).
+- [ ] **Con los mandos de verdad**: en **Cooperativo local**, abrir **Mando**, ver si se entiende desde el sofá, encontrar uno con **Vibrar** y cambiarlo con el del otro. Apagar uno con esa lista abierta.
 - [ ] **El aspecto de la cuenta**, y volver al suyo.
 - [ ] **When Dungeons Arise**, a partir del paquete de la comunidad para la 26.3. Sus archivos son «All Rights Reserved»: aquí solo va el programa que los convierte.
 
