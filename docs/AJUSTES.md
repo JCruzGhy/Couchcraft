@@ -13,8 +13,8 @@ Los menús salen en español si Minecraft está en español; en cualquier otro i
   demás no están.
 - **Color**: el de su cursor, su nombre, la línea sobre su pantalla y la luz de su mando. Va con el perfil. Si otro ya juega con ese
   color, el segundo lleva uno libre mientras tanto.
-- **Aspecto…**: la skin de un perfil, entre las 18 de Minecraft o las tuyas. La cuenta de Minecraft tiene la suya. Para añadir una, pon su imagen `.png` en la carpeta que
-  abre ese menú (`config/couchcraft-skins`). Quien entra por LAN no la ve: ve la que le asigna Minecraft.
+- **Aspecto…**: la skin de un perfil, entre las 18 de Minecraft o las tuyas. La cuenta de Minecraft también puede elegir, conserva su capa, y vuelve a la suya con la primera cara, **La de mi
+  cuenta**. Para añadir una, pon su imagen `.png` en la carpeta que abre ese menú (`config/couchcraft-skins`). Solo se ve en este PC: la cuenta no se toca, y quien entra por LAN ve la de siempre.
 - **Añadir jugador** / **Quitar**: añadir o quitar jugadores. Para añadir uno hace falta un mando libre: se elige el perfil y, si hay varios libres, también el mando.
 
 **Perfiles** · cada perfil guarda su inventario y su progreso en cada mundo

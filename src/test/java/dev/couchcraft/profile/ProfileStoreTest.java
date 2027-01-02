@@ -62,6 +62,26 @@ class ProfileStoreTest {
 		assertEquals("slim/alex", read.skin());
 	}
 
+	@Test
+	void theSkinOfTheAccountIsReadBack() {
+		Profile account = Profile.ofAccount(new NameAndId(ANA, "Ana"));
+		account.skin = "ana.png";
+		ProfileStore.write(this.file, List.of(account));
+
+		assertEquals("ana.png", ProfileStore.read(this.file).getFirst().skin());
+	}
+
+	/** As every file before 0.8.4. */
+	@Test
+	void anAccountThatHasNotChosenASkinHasItsOwn() throws IOException {
+		Files.writeString(this.file, "{\"profiles\": [], \"account\": " + entry(ANA, "Ana") + "}");
+
+		Profile account = ProfileStore.read(this.file).getFirst();
+
+		assertTrue(account.isAccount());
+		assertNull(account.skin());
+	}
+
 	/** Those saved by earlier versions don't say it. */
 	@Test
 	void whoeverHasSeenTheControllerIsRemembered() throws IOException {

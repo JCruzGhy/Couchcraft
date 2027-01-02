@@ -6,6 +6,9 @@ import dev.couchcraft.profile.Profiles;
 import dev.couchcraft.profile.Skins;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -20,6 +23,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.PlayerSkin;
+import org.jspecify.annotations.Nullable;
 
 /** What a profile looks like: a face for each skin there is, and the one under the cursor from head to toe. */
 public final class SkinScreen extends Screen implements CursorHint {
@@ -31,8 +35,8 @@ public final class SkinScreen extends Screen implements CursorHint {
 	private static final int GRID_WIDTH = COLUMNS * (FACE + GAP) - GAP;
 	private static final int MARGIN = 10;
 	private static final int ROW = 20;
-	/** As many as fit beside the preview. */
-	private static final int MAX_IMAGES = 2 * COLUMNS;
+	/** As many as fit beside the preview, with those of the game. */
+	private static final int MAX_OWN = 2 * COLUMNS;
 
 	private final Screen parent;
 	private final Profile profile;
@@ -54,9 +58,8 @@ public final class SkinScreen extends Screen implements CursorHint {
 		title.setPosition((this.width - title.getWidth()) / 2, top);
 		this.addRenderableWidget(title);
 
-		int next = this.addFaces(Skins.ofTheGame(), left, top + ROW);
-		List<String> images = Skins.images();
-		this.addFaces(images.subList(0, Math.min(images.size(), MAX_IMAGES)), left, next);
+		int next = this.addFaces(this.own(), left, top + ROW);
+		this.addFaces(Skins.ofTheGame(), left, next);
 
 		PlayerSkinWidget preview = new PlayerSkinWidget(PREVIEW_WIDTH, PREVIEW_HEIGHT, this.minecraft.getEntityModels(), this::shown);
 		preview.setPosition(left + GRID_WIDTH + MARGIN, top + ROW);
@@ -75,8 +78,14 @@ public final class SkinScreen extends Screen implements CursorHint {
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(left + half + GAP, bottom, half, ROW).build());
 	}
 
+	/** The one of the account, which is null because it is that of whoever hasn't chosen, and the images. */
+	private List<@Nullable String> own() {
+		Stream<@Nullable String> account = this.profile.isAccount() ? Stream.of((String)null) : Stream.empty();
+		return Stream.concat(account, Skins.images().stream()).limit(MAX_OWN).collect(Collectors.toCollection(ArrayList::new));
+	}
+
 	/** @return where the next row goes */
-	private int addFaces(final List<String> skins, final int left, final int top) {
+	private int addFaces(final List<@Nullable String> skins, final int left, final int top) {
 		for (int i = 0; i < skins.size(); i++) {
 			FaceButton face = new FaceButton(left + i % COLUMNS * (FACE + GAP), top + i / COLUMNS * (FACE + GAP), skins.get(i));
 			this.faces.add(this.addRenderableWidget(face));
@@ -87,11 +96,14 @@ public final class SkinScreen extends Screen implements CursorHint {
 
 	/** The one under the cursor, or else the one they have. */
 	private PlayerSkin shown() {
-		PlayerSkin pointed = this.faces.stream().filter(AbstractWidget::isHovered).findFirst().map(face -> Skins.named(face.skin)).orElse(null);
-		return pointed != null ? pointed : Skins.shown(this.profile);
+		return this.faces.stream()
+			.filter(AbstractWidget::isHovered)
+			.findFirst()
+			.map(face -> Skins.shown(this.profile, face.skin))
+			.orElseGet(() -> Skins.shown(this.profile));
 	}
 
-	private void choose(final String skin) {
+	private void choose(final @Nullable String skin) {
 		Component problem = Profiles.get().changeSkin(this.profile, skin);
 		if (problem != null) {
 			CouchToast.show(this.minecraft, problem);
@@ -100,7 +112,7 @@ public final class SkinScreen extends Screen implements CursorHint {
 
 	@Override
 	public AbstractWidget couchcraft$cursorTarget() {
-		return this.faces.stream().filter(face -> face.skin.equals(this.profile.skin())).findFirst().orElse(this.faces.getFirst());
+		return this.faces.stream().filter(FaceButton::isChosen).findFirst().orElse(this.faces.getFirst());
 	}
 
 	@Override
@@ -110,11 +122,18 @@ public final class SkinScreen extends Screen implements CursorHint {
 
 	private final class FaceButton extends AbstractButton {
 		private static final int CHOSEN = 0xFFFFC400;
-		private final String skin;
+		private final @Nullable String skin;
 
-		private FaceButton(final int x, final int y, final String skin) {
-			super(x, y, FACE, FACE, Component.literal(skin));
+		private FaceButton(final int x, final int y, final @Nullable String skin) {
+			super(x, y, FACE, FACE, skin == null ? Component.translatable("couchcraft.skin.account") : Component.literal(skin));
 			this.skin = skin;
+			if (skin == null) {
+				this.setTooltip(Tooltip.create(this.getMessage()));
+			}
+		}
+
+		private boolean isChosen() {
+			return Objects.equals(this.skin, SkinScreen.this.profile.skin());
 		}
 
 		@Override
@@ -125,12 +144,8 @@ public final class SkinScreen extends Screen implements CursorHint {
 		@Override
 		protected void extractContents(final GuiGraphicsExtractor graphics) {
 			this.extractDefaultSprite(graphics);
-			PlayerSkin loaded = Skins.named(this.skin);
-			if (loaded != null) {
-				PlayerFaceExtractor.extractRenderState(graphics, loaded, this.getX() + 4, this.getY() + 4, FACE - 8);
-			}
-
-			if (this.skin.equals(SkinScreen.this.profile.skin())) {
+			PlayerFaceExtractor.extractRenderState(graphics, Skins.shown(SkinScreen.this.profile, this.skin), this.getX() + 4, this.getY() + 4, FACE - 8);
+			if (this.isChosen()) {
 				graphics.outline(this.getX(), this.getY(), FACE, FACE, CHOSEN);
 			}
 		}

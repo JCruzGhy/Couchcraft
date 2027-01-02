@@ -109,8 +109,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		Profile profile = player.profile();
 		if (profile != null) {
 			Button skin = button(Component.translatable("couchcraft.settings.skin"), () -> this.minecraft.gui.setScreen(new SkinScreen(this, profile)));
-			// The account has its own.
-			this.list.addSmall(this.colorButton(profile), profile.isAccount() ? null : skin);
+			this.list.addSmall(this.colorButton(profile), skin);
 		}
 
 		this.refreshers.add(() -> {

@@ -61,7 +61,7 @@ public final class Profile {
 		return this.name;
 	}
 
-	/** Whether it is the Minecraft account the game was started with, which has its own name and skin. */
+	/** Whether it is the Minecraft account the game was started with, which has its own name, and a skin to go back to. */
 	public boolean isAccount() {
 		return this.account;
 	}

@@ -230,8 +230,12 @@ public final class Profiles {
 		return this.change(profile, changing -> changing.controls = own);
 	}
 
-	/** Also while someone plays with it: everyone sees it straight away. */
-	public @Nullable Component changeSkin(final Profile profile, final String skin) {
+	/**
+	 * Also while someone plays with it: everyone sees it straight away.
+	 *
+	 * @param skin null to go back to the one Minecraft gives them
+	 */
+	public @Nullable Component changeSkin(final Profile profile, final @Nullable String skin) {
 		return this.change(profile, changing -> changing.skin = skin);
 	}
 

@@ -128,8 +128,8 @@ point are saved with the world, the same way as in multiplayer. Guests keep that
 - **Renaming keeps your save.** A profile has a fixed ID that never changes, and that ID is what your worlds save you
   under. Rename *Player2* to *Steve* and Steve still has Player2's diamonds.
 - Each profile has its own save in every world you play, so the same profile can be in three different worlds.
-- Each profile has its own **skin**: one of the 18 that come with the game, or any `.png` in `config/couchcraft-skins`. Only the views on
-  this computer show it; players on your LAN see Minecraft's default.
+- Each profile has its own **skin**: one of the 18 that come with the game, or any `.png` in `config/couchcraft-skins`. The Minecraft account can
+  have one too, keeping its cape, and go back to its own. Only the views on this computer show it; players on your LAN see Minecraft's default, or the account's own.
 
 Profiles live in `config/couchcraft-profiles.json`. If that file ever has something invalid, the profiles that can be
 read are kept and the original is copied to `couchcraft-profiles.broken.json`. If an existing file cannot be read,

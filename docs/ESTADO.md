@@ -44,7 +44,8 @@ se genere junto a los demás mods, con dos jugadores, sabiendo qué cuesta. Va e
 
 - [x] **Elegir el mando** en una pantalla, sin dejar a otro sin nada con que jugar. Añadir un jugador pide un mando libre. [Cómo funciona](CAMBIOS.md#084-beta1).
 - [ ] **Con los mandos de verdad**: en **Cooperativo local**, abrir **Mando**, ver si se entiende desde el sofá, encontrar uno con **Vibrar** y cambiarlo con el del otro. Apagar uno con esa lista abierta.
-- [ ] **El aspecto de la cuenta**, y volver al suyo.
+- [x] **El aspecto de la cuenta**, y volver al suyo.
+- [ ] **Con tu cuenta de verdad**: en **Aspecto…**, que la primera cara sea la tuya, elegir otra, ver que la capa sigue si tienes, y volver.
 - [ ] **When Dungeons Arise**, a partir del paquete de la comunidad para la 26.3. Sus archivos son «All Rights Reserved»: aquí solo va el programa que los convierte.
 
 ## 0.8.3 · Lo que se vio en la tele

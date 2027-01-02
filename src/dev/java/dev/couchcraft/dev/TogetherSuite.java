@@ -5,10 +5,12 @@ import static dev.couchcraft.dev.Checks.check;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
+import dev.couchcraft.context.Guests;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.ThreePlayerLayout;
 import dev.couchcraft.context.Viewport;
 import dev.couchcraft.gui.ControlsScreen;
+import dev.couchcraft.gui.SkinScreen;
 import dev.couchcraft.input.PadButton;
 import dev.couchcraft.profile.Skins;
 import java.io.IOException;
@@ -33,6 +35,7 @@ final class TogetherSuite extends Suite {
 
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
 	private final VirtualPad host = new VirtualPad("Virtual Pad B");
+	private PlayerSkin skinBefore;
 
 	@Override
 	void write() {
@@ -43,6 +46,7 @@ final class TogetherSuite extends Suite {
 		this.goingToP1();
 		this.threePlayers();
 		this.wholeWindow();
+		this.skinOfTheAccount();
 	}
 
 	private void openCouchScreen() {
@@ -83,12 +87,12 @@ final class TogetherSuite extends Suite {
 	private void ownSkin() {
 		this.at(100L, "an image in the folder", TogetherSuite::saveSkin);
 		this.openCouchScreen();
-		this.press(this.pad, 1, Component.translatable("couchcraft.settings.skin"));
+		this.press(this.pad, 1, Component.translatable("couchcraft.settings.skin"), 1);
 		this.press(this.pad, 1, Component.literal("wide/zuri"));
 		this.capture(300L, "t07-skins");
-		this.at(0L, "check P1 sees it", () -> checkSkin("skin-of-the-game", "entity/player/wide/zuri", PlayerModelType.WIDE));
+		this.at(0L, "check P1 sees it", () -> checkSkin("skin-of-the-game", 0, 1, "entity/player/wide/zuri", PlayerModelType.WIDE));
 		this.press(this.pad, 1, Component.literal(SKIN));
-		this.at(500L, "check P1 sees it", () -> checkSkin("skin-of-their-own", "skins/", PlayerModelType.SLIM));
+		this.at(500L, "check P1 sees it", () -> checkSkin("skin-of-their-own", 0, 1, "couchcraft:skins/", PlayerModelType.SLIM));
 		for (int menu = 1; menu <= 3; menu++) {
 			this.tap(200L, this.pad, PadButton.B, "P2 goes back");
 		}
@@ -112,11 +116,64 @@ final class TogetherSuite extends Suite {
 		}
 	}
 
-	/** In P1's world, where P2 is just another player. */
-	private static void checkSkin(final String name, final String texture, final PlayerModelType model) {
-		PlayerSkin skin = Players.get(0).player().connection.getPlayerInfo(Players.get(1).profile().id()).getSkin();
-		String path = skin.body().texturePath().getPath();
-		check(name, path.contains(texture) && skin.model() == model, "P2 wears " + path + ", " + skin.model());
+	/** As {@code viewer} sees {@code wearer}, who in their world is just another player. */
+	private static PlayerSkin skinOf(final int viewer, final int wearer) {
+		return Players.get(viewer).player().connection.getPlayerInfo(Players.get(wearer).profile().id()).getSkin();
+	}
+
+	private static void checkSkin(final String name, final int viewer, final int wearer, final String texture, final PlayerModelType model) {
+		PlayerSkin skin = skinOf(viewer, wearer);
+		String path = skin.body().texturePath().toString();
+		check(name, path.contains(texture) && skin.model() == model, Players.tag(wearer) + " wears " + path + ", " + skin.model());
+	}
+
+	/** P1 plays with it. They try one of the game's and an image, and go back to the one they had. */
+	private void skinOfTheAccount() {
+		Component own = Component.translatable("couchcraft.skin.account");
+		// Or P2 would only see P3.
+		this.at(300L, "P3 leaves", () -> Guests.requestRemove(Players.get(2)));
+		this.at(500L, "remember what P1 looks like", () -> this.skinBefore = skinOf(1, 0));
+		this.openSkinsOfP1();
+		this.capture(300L, "t09-skins-of-the-account");
+		this.at(0L, "check the cursor is on their own", () -> {
+			String text = Players.textUnderCursor(0);
+			check("account-starts-on-its-own-skin", text.equals(own.getString()), "P1's cursor is on '" + text + "'");
+		});
+		this.press(this.host, 0, Component.literal("wide/zuri"));
+		this.at(300L, "check P2 sees it", () -> checkSkin("account-skin-of-the-game", 1, 0, "entity/player/wide/zuri", PlayerModelType.WIDE));
+		this.press(this.host, 0, Component.literal(SKIN));
+		this.at(500L, "check P2 sees it", () -> checkSkin("account-skin-of-their-own", 1, 0, "couchcraft:skins/", PlayerModelType.SLIM));
+		this.backToTheWorld();
+		this.at(300L, "P1 in front of P2, with an empty hand", () -> {
+			String p2 = Players.name(1);
+			Harness.command("clear " + Players.name(0));
+			Harness.command("execute at " + p2 + " run fill ~-4 ~-1 ~-4 ~4 ~-1 ~4 minecraft:stone");
+			Harness.command("execute at " + p2 + " rotated as " + p2 + " run tp " + Players.name(0) + " ^ ^ ^3 facing entity " + p2);
+		});
+		this.capture(700L, "t10-p1-with-another-skin");
+		this.at(0L, "P1 looks at who is playing", () -> this.host.button(PadButton.BACK, true));
+		this.capture(900L, "t11-faces-of-the-list");
+		this.at(300L, "and lets go", () -> this.host.button(PadButton.BACK, false));
+		this.openSkinsOfP1();
+		this.press(this.host, 0, own);
+		this.at(300L, "check P1 is as before", () -> check(
+			"account-goes-back-to-its-own", Players.get(0).profile().skin() == null && skinOf(1, 0).equals(this.skinBefore), "P1 wears " + skinOf(1, 0)
+		));
+		this.capture(300L, "t12-the-account-with-its-own");
+		this.backToTheWorld();
+	}
+
+	private void openSkinsOfP1() {
+		this.tap(300L, this.host, PadButton.START, "P1 pauses");
+		this.press(this.host, 0, Component.translatable("couchcraft.menu.open"));
+		this.press(this.host, 0, Component.translatable("couchcraft.settings.skin"));
+		this.at(100L, "wait for the skins", () -> Harness.holdUntil("P1's skins", 5_000L, () -> Players.get(0).gui.screen() instanceof SkinScreen));
+	}
+
+	private void backToTheWorld() {
+		for (int menu = 1; menu <= 3; menu++) {
+			this.tap(200L, this.host, PadButton.B, "P1 goes back");
+		}
 	}
 
 	private void vibration() {

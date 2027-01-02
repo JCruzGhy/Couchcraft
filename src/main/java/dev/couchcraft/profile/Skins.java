@@ -29,10 +29,11 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
- * What the guests look like. They have no Minecraft account to get a skin from, so each profile keeps the name of one: of those that
- * come with the game, like {@code slim/alex}, or of an image in {@code config/couchcraft-skins}, like {@code ana.png}.
+ * What everyone on the couch looks like. Each profile can keep the name of a skin: of those that come with the game, like
+ * {@code slim/alex}, or of an image in {@code config/couchcraft-skins}, like {@code ana.png}. Without one, the Minecraft account has its
+ * own, and the others, who have no account to get it from, the one Minecraft gives them.
  * <p>
- * It is only for the views on this computer. Whoever joins over the network sees the one Minecraft gives them.
+ * It is only for the views on this computer. Whoever joins over the network sees the one they would have without Couchcraft.
  */
 public final class Skins {
 	private static final Logger LOGGER = LogUtils.getLogger();
@@ -76,24 +77,36 @@ public final class Skins {
 		return name.toLowerCase(Locale.ROOT).endsWith(IMAGE);
 	}
 
-	/** The skin of the guest with that ID, or null if it isn't one, or hasn't chosen any. */
-	public static @Nullable PlayerSkin of(final UUID id) {
+	/**
+	 * What the player with that ID looks like: as they chose, if they play here and have chosen.
+	 *
+	 * @param own as Minecraft shows them
+	 */
+	public static PlayerSkin of(final UUID id, final PlayerSkin own) {
 		Profile profile = Profiles.get().byId(id);
-		return profile == null || profile.skin() == null ? null : named(profile.skin());
+		return profile == null ? own : over(own, profile.skin());
 	}
 
-	/** What {@code profile} looks like: as they chose, or as Minecraft would show them. */
+	/** What {@code profile} looks like. */
 	public static PlayerSkin shown(final Profile profile) {
-		PlayerSkin chosen = profile.skin() == null ? null : named(profile.skin());
-		if (chosen != null) {
-			return chosen;
-		}
+		return shown(profile, profile.skin());
+	}
 
-		return Minecraft.getInstance().getSkinManager().get(profile.gameProfile()).getNow(Optional.empty()).orElseGet(() -> DefaultPlayerSkin.get(profile.id()));
+	/** What {@code profile} would look like with the skin of that name, or with null, without choosing any. */
+	public static PlayerSkin shown(final Profile profile, final @Nullable String name) {
+		PlayerSkin own = Minecraft.getInstance().getSkinManager().get(profile.gameProfile()).getNow(Optional.empty())
+			.orElseGet(() -> DefaultPlayerSkin.get(profile.id()));
+		return over(own, name);
+	}
+
+	/** The cape and the elytra are of the account, and stay with it. */
+	static PlayerSkin over(final PlayerSkin own, final @Nullable String name) {
+		PlayerSkin chosen = name == null ? null : named(name);
+		return chosen == null ? own : new PlayerSkin(chosen.body(), own.cape(), own.elytra(), chosen.model(), chosen.secure());
 	}
 
 	/** Null if there is no such skin, or while its image loads. */
-	public static @Nullable PlayerSkin named(final String name) {
+	private static @Nullable PlayerSkin named(final String name) {
 		if (isImage(name)) {
 			return IMAGES.computeIfAbsent(name, Skins::load).getNow(null);
 		}

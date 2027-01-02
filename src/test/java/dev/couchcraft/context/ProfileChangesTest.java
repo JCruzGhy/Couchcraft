@@ -114,6 +114,19 @@ class ProfileChangesTest {
 	}
 
 	@Test
+	void theAccountCanChangeItsSkinAndGoBackToItsOwn(@TempDir final Path directory) {
+		Path path = directory.resolve("profiles.json");
+		Profiles profiles = new Profiles(path, HOST);
+
+		assertNull(profiles.changeSkin(profiles.account(), "slim/alex"));
+		assertEquals("slim/alex", new Profiles(path, HOST).account().skin());
+
+		assertNull(profiles.changeSkin(profiles.account(), null));
+		assertNull(profiles.account().skin());
+		assertNull(new Profiles(path, HOST).account().skin());
+	}
+
+	@Test
 	void onlyWhoeverPlaysWithANewProfileIsShownTheController(@TempDir final Path directory) {
 		Profiles profiles = new Profiles(directory.resolve("profiles.json"), HOST);
 
