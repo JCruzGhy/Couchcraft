@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.3-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.3` · 31 de diciembre de 2026
+**0.8.3-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.4`, para la 0.8.4 · 2 de enero de 2027
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -36,6 +36,15 @@ Antes de publicarla, también:
 
 Sin fecha, porque no hacen falta para la meta: tres y cuatro mandos físicos, mandos de PlayStation y Nintendo, LAN con otro PC y otra cuenta, y
 Linux.
+
+## 0.8.4 · Nadie sin mando, cada uno con su aspecto y mazmorras
+
+**Terminada cuando** nadie que esté jugando pueda quedarse sin mando ni teclado por tocar un menú, la cuenta de Minecraft pueda elegir su aspecto y volver al suyo, y When Dungeons Arise
+se genere junto a los demás mods, con dos jugadores, sabiendo qué cuesta. Va en la rama `feat/0.8.4`. Las dos primeras no esperan a la tercera.
+
+- [ ] **Elegir el mando** en una pantalla, sin dejar a otro sin nada con que jugar. Añadir un jugador pide un mando libre.
+- [ ] **El aspecto de la cuenta**, y volver al suyo.
+- [ ] **When Dungeons Arise**, a partir del paquete de la comunidad para la 26.3. Sus archivos son «All Rights Reserved»: aquí solo va el programa que los convierte.
 
 ## 0.8.3 · Lo que se vio en la tele
 
