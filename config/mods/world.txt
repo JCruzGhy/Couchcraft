@@ -19,3 +19,9 @@ mutant-monsters:Q8YEp3WI # 26.4.2
 # Nether and End
 incendium:f3TUtZeg # 6.0.1+26.4
 nullscape:OsMN3CTr # 2.0.1+26.4
+# They share both with the two above: see docs/MODS.md
+betternether:YlfgZ8p0 # 26.401.4
+betterend:S64SVi7D # 26.401.4
+bclib:zw8xDLE8 # 26.401.4
+worldweaver:XZP2VLJ3 # 26.401.4
+wunderlib:xP2nWCQW # 26.401.4

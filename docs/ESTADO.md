@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.4-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.4` · 2 de enero de 2027
+**0.8.4-beta.2** · Minecraft 26.4.1 · Rama `feat/0.8.4` · 2 de enero de 2027
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 
@@ -51,6 +51,7 @@ se genere junto a los demás mods, con dos jugadores, sabiendo qué cuesta. Va e
 - [x] **Los permisos del paquete**, mirados a mano el 2 de enero de 2027: su página no dice ninguna licencia. Sin licencia no hay permiso para repartirlo, así que se queda en este PC.
 - [ ] **Recorrer una mazmorra los dos**, con los mandos: pelear, abrir el mismo cofre y ver que cada uno tiene su botín, y si va fluido.
 - [ ] **Ctrl + Mayús + J**, sin ningún mando libre y con uno. El guion no lo pulsa.
+- [ ] **BetterNether y BetterEnd con shaders**, junto a Incendium y Nullscape, en un mundo nuevo: si entra bien y va fluido. [Lo que se sabe](MODS.md#betternether-y-betterend-el-2-de-enero-de-2027).
 
 ## 0.8.3 · Lo que se vio en la tele
 
@@ -138,6 +139,7 @@ así, y repartirlo pediría un mod aparte. Son [medidas](PORTING-26.4.1.md#the-s
   0.8.2: [cuál](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). **No lo cura:** ha vuelto a pasar con él puesto, el 31 a las 16:56 y a las 17:07, en dos pruebas. Antes, y desde que se reinició el PC, no había fallado ninguna de unas 37 con todos los mods. Las dos vinieron
   después de cerrar otra prueba a la fuerza mientras cargaba, y podría tener que ver: si el juego se cierra mal, **reiniciar el PC antes de seguir jugando**. La segunda dejó por fin [el punto exacto](PORTING-26.4.1.md#a-texture-taken-for-one-that-is-gone-2026-12-31). Lo que dejó está en `run/completo-measures/freezes`. `enter.sh` entra en el mundo tantas veces como se le pida. **Lo siguiente sería apagar la luz de colores de Complementary** (`COLORED_LIGHTING`), que es lo que Iris hace justo después
   de donde se para la gráfica, y después, jugar con OpenGL.
+  El 2 de enero de 2027 volvió a pasar, a las 20:59, en la copia de pruebas y antes de que empezara el guion: `VK_ERROR_DEVICE_LOST`, con todos los mods, shaders, BetterNether y BetterEnd. Ese día, con shaders, falló una de ocho partidas.
 - **Un juego pillado puede no cerrarse** ni desde el Administrador de tareas, porque lo retiene el controlador de la gráfica. Entonces hay que reiniciar el PC. Y tras un cierre con error, Xaero's World Map puede dejar la ventana
   abierta para siempre: esa sí se cierra desde el Administrador de tareas.
 - **Una vez de tres, el caballo no acudió al cuerno** en `mods`, en 30 segundos. En las otras llegó, con el mismo código del mod. No se sabe por qué.

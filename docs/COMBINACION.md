@@ -25,7 +25,7 @@ Cada etapa es una lista de `Couchcraft/config/mods/`, con sus versiones exactas.
 | 2 | `village` | Una casa mejor y una aldea con gente que trabaja | Diagonal Windows, Fences y Walls, Reconnectible Chains, Villagers Tasks, Villager Names, Trading Post |
 | 3 | `farm` | Animales, mascotas, el mar y cocinar con las manos | Re:Animal, Redomesticate, Sea Life, Untitled Duck Mod, Horse Expert, Hands-On Delight, More Delight, Cosy Farms |
 | 4 | `ambience` | Sonido y detalles que lo hacen creíble | AmbientSounds, Presence Footsteps, Particular, ItemPhysic Lite, Snow Under Trees, Euphoria Patches |
-| 5 | `world` | Un mundo nuevo que explorar, con monstruos grandes | Terralith, Continents, Structory, Towns and Towers, Mutant Monsters, Incendium (Nether), Nullscape (End) |
+| 5 | `world` | Un mundo nuevo que explorar, con monstruos grandes | Terralith, Continents, Structory, Towns and Towers, Mutant Monsters, Incendium y BetterNether (Nether), Nullscape y BetterEnd (End) |
 | 6 | `together` | Cosas para hacer los dos | Sails and Airships, Exposure, Joy of Painting, Music Maker, Trailmark, Lootr, Universal Graves |
 | 7 | `trains` | Máquinas, trenes y ordenadores | Create β, Steam 'n' Rails, CC: Tweaked, Tom's Simple Storage |
 | 8 | Aparte | Ver el paisaje hasta muy lejos | Distant Horizons. Funciona, y **se queda fuera**: es lo que más FPS cuesta |
@@ -49,7 +49,7 @@ enemigo grande. Particular, ItemPhysic Lite y Euphoria Patches ya se habían pro
 | **Hands-On Delight** | Con dos jugadores no abría nada. Arreglado: cada uno se inclina sobre su olla |
 | **Trailmark**, **Joy of Painting**, **CC: Tweaked** | Se abren y se cierran con el mando. En el cuadro hay que soltar el cursor con **L3**. Escribir en un ordenador, sin probar |
 | **AmbientSounds** | Suena lo de donde está P1 |
-| **Nullscape** e **Incendium** | Se generan los dos. En el End mandan los biomas de Nullscape sobre los de Biomes O' Plenty |
+| **Nullscape** e **Incendium** | Se generan los dos. En el End mandan los biomas de Nullscape sobre los de Biomes O' Plenty, menos con BetterEnd, que los reparte |
 | **Universal Graves** | Abre. No se ha muerto nadie para verlo |
 
 **Create β es de un autor nuevo**, con el proyecto creado hace menos de tres semanas y pocas descargas. Mirado por encima, solo se conecta para bajar los dibujos de Create, y comprueba
@@ -136,7 +136,6 @@ Tampoco hay nada para la 26.4.1 de dardos, billar, cartas, álbumes ni mantas de
 | Villager Linker | Lleva dentro una copia vieja de Mod Menu: con los dos, el juego no llega al menú. Tampoco jugando solo |
 | BuildCraft, Tech Reborn, Extended Drawers | Create y Tom's Simple Storage ya lo hacen |
 | Aviation OG, PeterWolf's Planes, Shippy Ships | Una sola forma de volar y navegar para empezar |
-| BetterNether y BetterEnd | Incendium y Nullscape usan bloques de Minecraft, y se verán en 128x |
 | JourneyMap, EMI, WTHIT, Sophisticated Backpacks, Exline's, Humility y Valhelsia Furniture, Cooking for Blockheads, Enchanting Infuser | Repiten lo que ya hay |
 | Entity Culling e ImmediatelyFast | Medidos: no dan FPS |
 | Physics Mod | Dio errores con los bloques de otros mods |

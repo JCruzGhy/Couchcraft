@@ -2,6 +2,14 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.8.4-beta.2
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Carteles de maderas de otros mods | Al colocar con mando un cartel de BetterEnd, el juego echaba a los dos del mundo: la pantalla de escribir buscaba su imagen entre las de Minecraft, con un nombre que no vale. Ahora la busca en su mod. | [PadSignScreenTest](../src/test/java/dev/couchcraft/gui/PadSignScreenTest.java), y `mods`, parte `menus`, con todos los mods |
+| BetterNether y BetterEnd | Van con Incendium y Nullscape, repartiéndose el sitio. | [Qué se ha visto](MODS.md#betternether-y-betterend-el-2-de-enero-de-2027) |
+| Guiones | `mods`, parte `biomes`, dice cuánto sale de cada mod en cada dimensión. | Las propias partidas |
+
 ## 0.8.4-beta.1
 
 Antes de cerrarla se jugaron los once guiones sin mods, con dos y con cuatro jugadores, con Vulkan y dos de ellos también con OpenGL: 434 comprobaciones sin fallos. Lo que solo se ve con los mandos está en

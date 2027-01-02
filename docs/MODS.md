@@ -225,6 +225,23 @@ otras del mar. Giant Mushroom y Mining System no salen nunca solas, tampoco en e
 | Structory: Towers | 61 | 17 |
 | Tidal Towns | 9 | 4 |
 
+#### BetterNether y BetterEnd, el 2 de enero de 2027
+
+**Puestos en `run/completo`**, junto a Incendium y Nullscape. Son las versiones beta 26.401.4, con tres bibliotecas: BCLib, World Weaver y WunderLib.
+
+**Conviven los cuatro.** World Weaver pone su generador en el Nether y en el End, aunque Incendium y Nullscape pongan el suyo, y reparte el sitio entre los biomas de todos. Medido en un mundo nuevo, en 12 × 12 km:
+
+| | Sin ellos | Con ellos |
+| --- | --- | --- |
+| Nether | Biomes O' Plenty 42 %, Minecraft 37 %, Incendium 21 % | BetterNether 41 %, Incendium 34 %, Biomes O' Plenty 15 %, Minecraft 10 % |
+| End | Minecraft 72 %, Nullscape 28 % | BetterEnd 53 %, Minecraft 32 %, Nullscape 8 %, Biomes O' Plenty 7 % |
+
+- **Hace falta un mundo nuevo.** Al abrir uno de antes, el guion se quedó esperando, seguramente a una pregunta en pantalla. No se ha mirado más.
+- **Con dos jugadores:** 639 comprobaciones de menús, 95 de criaturas y 32 de biomas y estructuras, sin fallos. Encontraron [un fallo de Couchcraft con los carteles](CAMBIOS.md#084-beta2), ya arreglado.
+- **FPS a 4K, con shaders y dos jugadores:** 116 en el Nether y 116 en el End, **sin Incendium ni Nullscape**. Con los cuatro solo se ha medido sin shaders, a 1440p: 326 y 606, en una pasada.
+- Con los cuatro y shaders, la única partida se cayó al entrar en el mundo, con [el fallo de siempre](ESTADO.md#a-vigilar). Con una sola no se sabe si tienen que ver.
+- **Sin probar:** los rituales de BetterEnd, sus portales y matar al dragón.
+
 Lo que conviene saber de estos:
 
 - **Mascotas:** viajan con quien se teletransporta. **Por un portal solo pasan si entran en él**, como siempre: el mod no lo mira. Se ha visto con un comando; con Waystones debería ir, porque usa lo mismo, pero no se ha probado. Con Redomesticate solo
