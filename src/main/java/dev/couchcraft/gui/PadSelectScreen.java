@@ -82,7 +82,9 @@ public final class PadSelectScreen extends OptionsSubScreen implements CursorHin
 		this.refreshers.clear();
 		List<Gamepad> pads = this.pads();
 		if (pads.isEmpty()) {
-			this.list.addSmall(CouchScreen.label(CouchScreen.gray(Component.translatable("couchcraft.settings.no_controllers"))), null);
+			// For someone new there may be others, all of them taken.
+			String why = this.player == null ? "couchcraft.join.no_free_controller" : "couchcraft.settings.no_controllers";
+			this.list.addSmall(CouchScreen.label(CouchScreen.gray(Component.translatable(why))), null);
 		}
 
 		pads.forEach(this::addPad);
