@@ -88,7 +88,7 @@ public final class ButtonHints {
 			if (menu.isOnButton()) {
 				hints.add(hint(PadButton.A, "couchcraft.does.choose"));
 			} else {
-				addSlotHints(hints, container.getMenu().getCarried(), ((AbstractContainerScreenInvoker)container).couchcraft$hoveredSlot());
+				addSlotHints(hints, container.getMenu().getCarried(), ((AbstractContainerScreenInvoker)container).couchcraft$hoveredSlot(), SlotControls.at(container));
 			}
 
 			hints.add(hint(PadButton.B, "couchcraft.does.close"));
@@ -127,15 +127,15 @@ public final class ButtonHints {
 		return hints;
 	}
 
-	private static void addSlotHints(final List<Hint> hints, final ItemStack carried, final @Nullable SlotWidget hovered) {
+	private static void addSlotHints(final List<Hint> hints, final ItemStack carried, final @Nullable SlotWidget hovered, final SlotControls controls) {
 		if (!carried.isEmpty()) {
 			hints.add(hint(PadButton.A, hovered == null ? "couchcraft.does.throw" : "couchcraft.does.put"));
 			hints.add(hint(PadButton.Y, hovered == null ? "couchcraft.does.throw_one" : "couchcraft.does.put_one"));
 		} else if (hovered != null && hovered.slot().hasItem()) {
 			hints.add(hint(PadButton.A, "couchcraft.does.take"));
-			hints.add(hint(PadButton.X, "couchcraft.does.move"));
+			hints.add(hint(controls.move, "couchcraft.does.move"));
 			if (hovered.slot().getItem().getCount() > 1) {
-				hints.add(hint(PadButton.Y, "couchcraft.does.take_half"));
+				hints.add(hint(controls.split, "couchcraft.does.take_half"));
 			}
 		}
 	}

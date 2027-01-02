@@ -65,7 +65,7 @@ final class MenusSuite extends Suite {
 		this.pullUse("P2 opens the anvil");
 		this.at(300L, "check the cursor starts on a slot", () -> checkOnASlot("anvil-cursor"));
 		this.goToSlot("P2 goes to the sword", slot -> slot.getItem().is(Items.STONE_SWORD));
-		this.tap(100L, this.pad, PadButton.X, "P2 moves it to the anvil");
+		this.tap(100L, this.pad, PadButton.Y, "P2 moves it to the anvil");
 		this.writeIn("anvil", EditBox.class, "m01-anvil");
 		this.at(100L, "check the sword's new name", () -> {
 			String result = Players.get(1).player().containerMenu.getSlot(2).getItem().getHoverName().getString();
@@ -119,7 +119,7 @@ final class MenusSuite extends Suite {
 			check("recipe-book-narrow", this.made != Items.AIR, "the inventory makes " + this.made);
 		});
 		this.goToSlot("P2 goes to the result", slot -> slot.getItem().is(this.made) && slot.index == 0);
-		this.tap(100L, this.pad, PadButton.X, "P2 makes all of them");
+		this.tap(100L, this.pad, PadButton.Y, "P2 makes all of them");
 		this.at(300L, "check P2 has them", () -> {
 			int count = Players.get(1).player().getInventory().countItem(this.made);
 			check("recipe-made", count > 0, "P2 has " + count + " of " + this.made);
@@ -170,6 +170,8 @@ final class MenusSuite extends Suite {
 			for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
 				Harness.command("item replace entity " + Players.name(1) + " hotbar." + slot + " with minecraft:stone " + (slot + 1));
 			}
+
+			Harness.command("item replace entity " + Players.name(1) + " hotbar.8 with minecraft:dirt 9");
 		});
 		this.tap(500L, this.pad, PadButton.Y, "P2 opens the inventory");
 		this.goToSlot("P2 goes to the hotbar", slot -> isHotbar(slot, 0));
@@ -189,6 +191,12 @@ final class MenusSuite extends Suite {
 			checkHints("hints-on-a-slot", "take", "move", "take_half", "close");
 		});
 		this.capture(100L, "m06-last-hotbar-slot");
+		this.tap(100L, this.pad, PadButton.X, "P2 takes half of the nine");
+		this.at(150L, "check the split", () -> {
+			ItemStack carried = Players.get(1).player().containerMenu.getCarried();
+			check("inventory-half", carried.is(Items.DIRT) && carried.getCount() == 5, "P2 carries " + carried);
+		});
+		this.tap(100L, this.pad, PadButton.A, "P2 puts the half back");
 		this.tap(100L, this.pad, PadButton.A, "P2 takes what's there");
 		this.goToSlot("P2 goes up", slot -> slot.container instanceof Inventory && slot.getContainerSlot() == Inventory.getSelectionSize());
 		this.at(100L, "check the buttons P2 is told", () -> checkHints("hints-carrying", "put", "put_one", "close"));
@@ -197,6 +205,15 @@ final class MenusSuite extends Suite {
 			ItemStack moved = Players.get(1).player().getInventory().getItem(Inventory.getSelectionSize());
 			check("item-moved", moved.getCount() == Inventory.getSelectionSize(), "there are " + moved);
 		});
+		this.tap(100L, this.pad, PadButton.Y, "P2 sends it to the hotbar");
+		this.at(200L, "check the empty hotbar slot was filled", () -> {
+			Inventory inventory = Players.get(1).player().getInventory();
+			check("quick-hotbar", inventory.getItem(Inventory.getSelectionSize()).isEmpty()
+				&& inventory.getItem(Inventory.getSelectionSize() - 1).getCount() == Inventory.getSelectionSize(), "P2's last slot");
+		});
+		this.goToSlot("P2 goes back to the stack", slot -> isHotbar(slot, Inventory.getSelectionSize() - 1));
+		this.tap(100L, this.pad, PadButton.Y, "P2 sends it back");
+		this.goToSlot("P2 goes up again", slot -> slot.container instanceof Inventory && slot.getContainerSlot() == Inventory.getSelectionSize());
 		this.tap(100L, this.pad, PadButton.A, "P2 takes it again");
 		this.push(100L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_LEFTX, -1.0F, 1_200L, "and goes out of the inventory");
 		this.at(100L, "check the buttons P2 is told", () -> checkHints("hints-outside", "throw", "throw_one", "close"));

@@ -53,7 +53,7 @@ final class ModsBelongings extends Steps {
 		this.goTo(this.pad, 1, "P2 goes to the diamonds", widgets -> widgets.stream()
 			.filter(widget -> widget instanceof SlotWidget slot && slot.slot().getItem().is(Items.DIAMOND))
 			.findFirst());
-		this.tap(100L, this.pad, PadButton.X, "P2 puts them in");
+		this.tap(100L, this.pad, PadButton.Y, "P2 puts them in");
 		this.at(300L, "check they went in", () -> checkDiamonds("backpack-in", 1, 0, 5));
 		this.tap(100L, this.pad, PadButton.B, "P2 closes it");
 		this.use(0, this.host, "P1 opens theirs");

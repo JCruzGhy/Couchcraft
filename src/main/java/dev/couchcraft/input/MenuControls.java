@@ -41,6 +41,7 @@ public final class MenuControls {
 	private @Nullable Screen screen;
 	private double pendingScroll;
 	private @Nullable PadButton heldButton;
+	private SlotControls slotControls = SlotControls.DEFAULT;
 	private @Nullable FloatingKeyboard keyboard;
 	private boolean speedingUpCredits;
 
@@ -105,7 +106,7 @@ public final class MenuControls {
 	/** End a drag even if the old controller will never report another button event. */
 	void release(final Minecraft minecraft) {
 		if (this.heldButton != null && this.screen != null && this.screen == minecraft.gui.screen()) {
-			sendClick(minecraft, this.heldButton, InputConstants.RELEASE);
+			this.sendClick(minecraft, this.heldButton, InputConstants.RELEASE);
 		}
 
 		if (this.speedingUpCredits && this.screen != null) {
@@ -221,17 +222,23 @@ public final class MenuControls {
 	/** The mouse button is down for as long as the pad's, so dragging items works. Only one at a time. */
 	private void click(final Minecraft minecraft, final Gamepad pad, final PadButton padButton) {
 		if (pad.pressed(padButton) && this.heldButton == null) {
+			this.slotControls = SlotControls.at(this.screen);
+			if (this.slotControls == SlotControls.CATALOGUE && padButton == PadButton.Y && minecraft.player != null) {
+				SlotControls.copyToHotbar(this.screen, minecraft.player.getInventory());
+				return;
+			}
+
 			this.heldButton = padButton;
-			sendClick(minecraft, padButton, InputConstants.PRESS);
+			this.sendClick(minecraft, padButton, InputConstants.PRESS);
 		} else if (this.heldButton == padButton && !pad.held(padButton)) {
 			this.heldButton = null;
-			sendClick(minecraft, padButton, InputConstants.RELEASE);
+			this.sendClick(minecraft, padButton, InputConstants.RELEASE);
 		}
 	}
 
-	private static void sendClick(final Minecraft minecraft, final PadButton button, final int action) {
-		int mouseButton = button == PadButton.Y ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
-		int modifiers = button == PadButton.X ? InputConstants.MOD_SHIFT : 0;
+	private void sendClick(final Minecraft minecraft, final PadButton button, final int action) {
+		int mouseButton = button == this.slotControls.split ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT;
+		int modifiers = button == this.slotControls.move ? InputConstants.MOD_SHIFT : 0;
 		minecraft.mouseHandler.onButton(minecraft.getWindow().handle(), new MouseButtonInfo(mouseButton, modifiers), action);
 	}
 
