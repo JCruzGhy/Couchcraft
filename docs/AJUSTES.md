@@ -5,7 +5,8 @@ Se abren con **Ctrl + Mayús + C** o desde el menú de pausa, en **Cooperativo l
 Los menús salen en español si Minecraft está en español; en cualquier otro idioma, en inglés.
 
 **Jugadores** · quién juega
-- **Mando**: el mando de cada jugador. Si ya lo tiene otro, se los intercambian.
+- **Mando**: abre una lista para elegir el de ese jugador. Nada cambia hasta que se elige. Si ya lo tiene otro, se los intercambian, y lo dice antes. El que dejaría a
+  otro sin nada con que jugar sale apagado. P1 puede quedarse con **Solo teclado**.
 - **Vibrar**: hace vibrar ese mando, para saber cuál es.
 - **Controles…**: cómo responde el mando de ese jugador. Más abajo están todos.
 - **Pantalla**: qué parte de la pantalla le toca. Se cambia con quien la tenga. También se puede dar toda la ventana a uno mientras los

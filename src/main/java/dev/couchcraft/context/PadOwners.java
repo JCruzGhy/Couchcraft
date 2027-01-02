@@ -141,10 +141,29 @@ public final class PadOwners {
 		}
 	}
 
-	/** Gives {@code player} that controller, or none. If someone else has it, the two swap. */
+	/** Those that someone who isn't playing yet could come in with. */
+	public static List<Gamepad> free() {
+		return Gamepads.connected().stream().filter(PadOwners::isFree).toList();
+	}
+
+	static boolean isFree(final Gamepad pad) {
+		return pad.isConnected() && pad.owner() == null;
+	}
+
+	/** What it means for the others that {@code player} takes that controller. */
+	public static PadChange change(final PlayerContext player, final Gamepad pad) {
+		return PadChange.of(player, player.pad != null, pad.owner());
+	}
+
+	/** Whether {@code player} can have that controller, or none, and everybody still has something to play with. */
+	public static boolean allows(final PlayerContext player, final @Nullable Gamepad pad) {
+		return pad == null ? player.primary : pad.isConnected() && change(player, pad) != PadChange.LEAVES_OUT;
+	}
+
+	/** Gives {@code player} that controller, or none. If someone else has it, the two swap. Only if it is {@linkplain #allows allowed}. */
 	public static void assign(final PlayerContext player, final @Nullable Gamepad pad) {
 		Gamepad previous = player.pad;
-		if (pad == previous || !Couch.contexts().contains(player) || pad != null && !pad.isConnected()) {
+		if (pad == previous || !Couch.contexts().contains(player) || !allows(player, pad)) {
 			return;
 		}
 

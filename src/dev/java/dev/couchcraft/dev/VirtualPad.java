@@ -2,11 +2,13 @@ package dev.couchcraft.dev;
 
 import com.mojang.logging.LogUtils;
 import dev.couchcraft.context.PlayerContext;
+import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLJoystick;
@@ -86,7 +88,18 @@ final class VirtualPad {
 			this.attach();
 		}
 
-		Harness.holdUntil("pad connected", 30_000L, () -> Gamepads.connected().stream().anyMatch(pad -> pad.instanceId() == this.id));
+		Harness.holdUntil("pad connected", 30_000L, () -> this.gamepad() != null);
+	}
+
+	/** Like pulling the cable, and waiting for the mod to notice. */
+	void disconnect() {
+		this.detach();
+		Harness.holdUntil("pad gone", 30_000L, () -> this.gamepad() == null);
+	}
+
+	/** As the mod sees it, or null while it doesn't. */
+	@Nullable Gamepad gamepad() {
+		return Gamepads.connected().stream().filter(pad -> pad.instanceId() == this.id).findFirst().orElse(null);
 	}
 
 	void attach() {

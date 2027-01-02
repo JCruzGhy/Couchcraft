@@ -7,6 +7,7 @@ import dev.couchcraft.Report;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.gui.CouchScreen;
+import dev.couchcraft.gui.PadSelectScreen;
 import dev.couchcraft.input.Gamepad;
 import dev.couchcraft.input.Gamepads;
 import dev.couchcraft.input.PadButton;
@@ -56,6 +57,7 @@ final class ReturnSuite extends Suite {
 	/** Everyone's saves must be there, and the controllers still work. */
 	private final class AnotherDay extends Suite {
 		private final Walk walk = new Walk(0);
+		private final Walk guestWalk = new Walk(1);
 		private final VirtualPad pad = ReturnSuite.this.pad;
 		private final VirtualPad host = ReturnSuite.this.host;
 		private final VirtualPad second = new VirtualPad("Virtual Pad C");
@@ -89,7 +91,7 @@ final class ReturnSuite extends Suite {
 
 		private void hostOnAController() {
 			this.at(300L, "lift P1 into open air", () -> Players.lift(0));
-			this.walk(this.host, "p1-pad-walks");
+			this.walk(this.host, this.walk, "p1-pad-walks");
 			this.tap(500L, this.host, PadButton.Y, "P1 presses Y (inventory)");
 			this.push(500L, this.host, LEFT_X, 0.8F, 700L, "P1 goes to the right (stick)");
 			this.at(100L, "check the cursor is on something", () -> check(
@@ -104,7 +106,7 @@ final class ReturnSuite extends Suite {
 			this.at(100L, "check P1 has it", () -> checkPrimaryHasNewestPad("p1-switches-pad"));
 			this.capture(700L, "r04-p1-switched");
 			this.at(500L, "lift P1 into open air", () -> Players.lift(0));
-			this.walk(this.second, "p1-new-pad-walks");
+			this.walk(this.second, this.walk, "p1-new-pad-walks");
 			this.at(3_000L, "remember where P1 is", () -> this.walk.start());
 			this.push(0L, this.host, LEFT_X, 1.0F, 1_000L, "the pad P1 left tries to move them");
 			this.at(100L, "check it didn't", () -> {
@@ -130,10 +132,10 @@ final class ReturnSuite extends Suite {
 			this.at(1_400L, "check P1 has it", () -> checkPrimaryHasNewestPad("p1-recovers-pad"));
 		}
 
-		private void walk(final VirtualPad pad, final String check) {
-			this.at(400L, "remember where P1 is", () -> this.walk.start());
-			this.push(0L, pad, LEFT_X, 1.0F, 1_000L, "P1 walks");
-			this.at(100L, "check they moved", () -> this.walk.checkMoved(check));
+		private void walk(final VirtualPad pad, final Walk walk, final String check) {
+			this.at(400L, "remember where they are", walk::start);
+			this.push(0L, pad, LEFT_X, 1.0F, 1_000L, "they walk");
+			this.at(100L, "check they moved", () -> walk.checkMoved(check));
 		}
 
 		private void settings() {
@@ -143,15 +145,47 @@ final class ReturnSuite extends Suite {
 			this.press(this.second, 0, Component.translatable("couchcraft.settings.vibrate"), 1);
 			this.at(100L, "check it was P2's controller", () -> check("identify", Players.get(1).pad.isIdentifying(), "P2's pad is identifying"));
 			this.capture(400L, "r05-settings");
-			this.push(300L, this.second, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY, 1.0F, 1_500L, "P1 scrolls to the end");
+			this.swappingControllers();
+			this.push(300L, this.pad, SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTY, 1.0F, 1_500L, "P1 scrolls to the end");
 			this.capture(300L, "r06-settings-options");
-			this.at(300L, "P1 takes P2's controller (swap)", () -> {
-				Gamepad p1Before = Players.get(0).pad;
-				Gamepad p2Before = Players.get(1).pad;
-				PadOwners.assign(Players.get(0), p2Before);
-				check("swap-pads", Players.get(0).pad == p2Before && Players.get(1).pad == p1Before, "P1 and P2 have each other's pad");
+		}
+
+		/** From the settings. P1 looks first, and then takes the one P2 has. */
+		private void swappingControllers() {
+			this.openControllers();
+			this.capture(500L, "r05b-controllers-for-p1");
+			this.at(100L, "check the cursor is on their own", () -> {
+				String text = Players.textUnderCursor(0);
+				check("controllers-start-on-their-own", text.endsWith(Players.tag(0)), "P1's cursor is on '" + text + "'");
 			});
-			this.capture(500L, "r07-settings-after");
+			this.tap(200L, this.second, PadButton.B, "P1 goes back");
+			this.at(300L, "check nobody changed", () -> this.checkOwners("looking-changes-nothing", this.second, this.pad));
+			this.openControllers();
+			this.press(this.second, 0, CommonComponents.GUI_CANCEL);
+			this.at(300L, "check nobody changed", () -> this.checkOwners("cancelling-changes-nothing", this.second, this.pad));
+			this.openControllers();
+			this.goTo(this.second, 0, "P1 goes to P2's", widgets ->
+				widgets.stream().filter(widget -> widget.getMessage().getString().endsWith(Players.tag(1))).findFirst());
+			this.tap(50L, this.second, PadButton.A, "P1 presses A on it");
+			this.at(300L, "check they have swapped", () -> this.checkOwners("swap-pads", this.pad, this.second));
+			this.at(0L, "check P1 is back in the settings", () -> {
+				boolean back = Players.get(0).gui.screen() instanceof CouchScreen;
+				check("swap-returns-to-the-settings", back, "P1 screen " + Players.get(0).gui.screen());
+			});
+			this.capture(300L, "r05c-settings-after-swapping");
+		}
+
+		private void openControllers() {
+			String button = Component.translatable("couchcraft.settings.controller").getString() + ":";
+			this.goTo(this.second, 0, "P1 goes to their controller", widgets ->
+				widgets.stream().filter(widget -> widget.getMessage().getString().startsWith(button)).findFirst());
+			this.tap(50L, this.second, PadButton.A, "P1 presses A on it");
+			this.at(100L, "wait for the controllers", () ->
+				Harness.holdUntil("the controllers", 5_000L, () -> Players.get(0).gui.screen() instanceof PadSelectScreen));
+		}
+
+		private void checkOwners(final String name, final VirtualPad ofP1, final VirtualPad ofP2) {
+			check(name, ofP1.isOf(Players.get(0)) && ofP2.isOf(Players.get(1)), "P1 and P2 have the controllers they should");
 		}
 
 		/** From the settings screen, with the controller P1 has now. The list starts with the newest profile, which is the one this makes. */
@@ -187,6 +221,9 @@ final class ReturnSuite extends Suite {
 			this.tap(300L, host, PadButton.B, "P1 closes the settings");
 			this.tap(300L, host, PadButton.B, "and the pause menu");
 			this.at(300L, "check P1 is in the world", () -> Players.checkNoScreen("p1-back-in-the-world", 0));
+			this.at(100L, "both into open air", () -> Players.forEach(Players::lift));
+			this.walk(host, this.walk, "p1-walks-after-swapping");
+			this.walk(this.second, this.guestWalk, "p2-walks-after-swapping");
 			this.at(300L, "P1 goes back to the keyboard", () -> {
 				Gamepad freed = Players.get(0).pad;
 				PadOwners.assign(Players.get(0), null);

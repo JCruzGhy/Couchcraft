@@ -24,6 +24,7 @@ final class SessionSuite extends Suite {
 	private static final int RIGHT_X = SDLGamepad.SDL_GAMEPAD_AXIS_RIGHTX;
 
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A");
+	private final VirtualPad spare = new VirtualPad("Virtual Pad B");
 	private final Walk walk = new Walk(1);
 	private int slotBefore;
 	private PlayerContext leaving;
@@ -98,17 +99,22 @@ final class SessionSuite extends Suite {
 	}
 
 	private void recoveringAController() {
+		this.at(200L, "a spare controller", this.spare::connect);
 		this.tap(200L, this.pad, PadButton.Y, "P2 opens the inventory before losing the controller");
 		this.at(500L, "P2 holds X", () -> this.pad.button(PadButton.X, true));
-		this.at(300L, "unassign the held controller", () -> {
+		this.at(300L, "P2 changes to the spare one while holding it", () -> {
 			check("shift-drag-start", dragging(), "P2 holds shift-click");
 			PadOwners.assign(Players.get(1), null);
+			check("guest-keeps-a-controller", this.pad.isOf(Players.get(1)), "P2 can't be left with nothing to play with");
+			PadOwners.assign(Players.get(1), this.spare.gamepad());
 		});
 		this.at(300L, "the mouse button is released without a physical release", () -> {
 			check("shift-drag-ended", !dragging(), "P2 no longer holds shift-click");
 			this.pad.button(PadButton.X, false);
 		});
-		this.tap(200L, this.pad, PadButton.START, "P2 claims the same controller");
+		this.at(200L, "P2 gets theirs back", () -> PadOwners.assign(Players.get(1), this.pad.gamepad()));
+		// Virtual pads all look the same, so P2 would get it as soon as they lost theirs.
+		this.at(100L, "the spare one goes", this.spare::disconnect);
 		this.at(500L, "P2 holds A", () -> this.pad.button(PadButton.A, true));
 		this.at(300L, "P2's controller disconnects", () -> {
 			check("drag-start", dragging(), "P2 holds a mouse button");

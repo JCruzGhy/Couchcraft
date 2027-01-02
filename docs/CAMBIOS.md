@@ -2,6 +2,14 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.8.4-beta.1
+
+Sin terminar. Lo que falta está en [ESTADO.md](ESTADO.md).
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Elegir el mando en una pantalla | Cada clic en **Mando** pasaba al siguiente sin confirmar, y por el camino alguien podía quedarse sin nada con que jugar. Ahora abre una lista, dice qué pasa con cada uno, y no deja elegir el que dejaría a otro sin mando. P1 siempre tiene el teclado. La regla vale también fuera de ese menú. | [PadChangeTest](../src/test/java/dev/couchcraft/context/PadChangeTest.java), y `return`, con el mando: abrir, volver, cancelar y cambiar |
+
 ## 0.8.3-beta.1
 
 Lo que se vio jugando en la tele con los dos mandos el 31 de diciembre de 2026.

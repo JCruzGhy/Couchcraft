@@ -3,7 +3,6 @@ package dev.couchcraft.gui;
 import dev.couchcraft.config.CouchConfig;
 import dev.couchcraft.context.Couch;
 import dev.couchcraft.context.Guests;
-import dev.couchcraft.context.PadOwners;
 import dev.couchcraft.context.PlayerContext;
 import dev.couchcraft.context.ScreenLayout;
 import dev.couchcraft.context.ScreenPart;
@@ -14,7 +13,6 @@ import dev.couchcraft.profile.Profile;
 import dev.couchcraft.profile.Profiles;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -29,7 +27,7 @@ import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who plays with what. One row per player (their keyboard/controller and a selector to change it), one row per
+ * Who plays with what. One row per player (their keyboard/controller and a button to change it), one row per
  * connected controller (live activity light, owner, and a Vibrate button to find it on the couch), then settings.
  */
 public final class CouchScreen extends OptionsSubScreen {
@@ -93,18 +91,13 @@ public final class CouchScreen extends OptionsSubScreen {
 			: button(Component.translatable("couchcraft.settings.remove", player.name()), () -> Guests.requestRemove(player));
 		this.list.addSmall(name, keyboardOrRemove);
 
-		List<Optional<Gamepad>> choices = new ArrayList<>();
-		choices.add(Optional.empty());
-		Gamepads.connected().forEach(pad -> choices.add(Optional.of(pad)));
-		CycleButton<Optional<Gamepad>> selector = CycleButton.<Optional<Gamepad>>builder(pad -> padChoiceLabel(pad, player), Optional.ofNullable(player.pad))
-			.withValues(choices)
-			.create(Component.translatable("couchcraft.settings.controller"), (button, pad) -> PadOwners.assign(player, pad.orElse(null)));
+		Button controller = button(padLabel(player), () -> this.minecraft.gui.setScreen(new PadSelectScreen(this, player)));
 		Button vibrate = button(Component.translatable("couchcraft.settings.vibrate"), () -> {
 			if (player.pad != null) {
 				player.pad.identify();
 			}
 		});
-		this.list.addSmall(selector, vibrate);
+		this.list.addSmall(controller, vibrate);
 
 		Button controls = button(
 			Component.translatable("couchcraft.settings.controls"), () -> this.minecraft.gui.setScreen(new ControlsScreen(this, player.profile()))
@@ -121,7 +114,7 @@ public final class CouchScreen extends OptionsSubScreen {
 
 		this.refreshers.add(() -> {
 			name.setMessage(playerLabel(player));
-			selector.setValue(Optional.ofNullable(player.pad));
+			controller.setMessage(padLabel(player));
 			vibrate.active = player.pad != null && player.pad.isConnected();
 		});
 	}
@@ -151,15 +144,11 @@ public final class CouchScreen extends OptionsSubScreen {
 			.append(player.isChoosing() ? gray(Component.translatable("couchcraft.settings.choosing")) : white(player.name()));
 	}
 
-	private static Component padChoiceLabel(final Optional<Gamepad> choice, final PlayerContext player) {
-		if (choice.isEmpty()) {
-			return Component.translatable(player.primary ? "couchcraft.settings.keyboard_only" : "couchcraft.settings.no_controller");
-		}
-
-		Gamepad pad = choice.get();
-		MutableComponent label = Component.literal(Gamepads.number(pad) + " · " + pad.name());
-		PlayerContext owner = pad.owner();
-		return owner == null || owner == player ? label : label.append(gray(Component.literal(" (P" + (owner.slot + 1) + ")")));
+	private static Component padLabel(final PlayerContext player) {
+		Component pad = player.pad != null
+			? Component.literal(Gamepads.number(player.pad) + " · " + player.pad.name())
+			: Component.translatable(player.primary ? "couchcraft.settings.keyboard_only" : "couchcraft.settings.no_controller");
+		return CommonComponents.optionNameValue(Component.translatable("couchcraft.settings.controller"), pad);
 	}
 
 	// ---------------------------------------------------------------- profiles
@@ -211,7 +200,7 @@ public final class CouchScreen extends OptionsSubScreen {
 		}
 	}
 
-	private static Component controllerLabel(final Gamepad pad) {
+	static Component controllerLabel(final Gamepad pad) {
 		PlayerContext owner = pad.owner();
 		return Component.literal("● ")
 			.withColor(pad.isActive() || pad.isIdentifying() ? ACTIVE_COLOR : IDLE_COLOR)
