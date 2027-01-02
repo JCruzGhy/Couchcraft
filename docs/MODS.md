@@ -150,6 +150,20 @@ Las cuatro de la 0.8.2, el 31 de diciembre de 2026. Los arreglos, en [CAMBIOS](C
 **Cuántas estructuras hay** en un cuadrado de 2.000 bloques, con `content`, `world` y `ruins`: unas 240, la mayoría bajo tierra. De las nuevas: una ciudad de Epic Structures, 5 minas de Hopo junto a 52 de las de siempre,
 19 ruinas y fósiles en el mar y 2 torres. No estorban, así que Structory: Towers se queda. Es la cuenta de un solo mundo.
 
+**Más vida en el mundo, el 2 de enero de 2027.** Jugando se sentía vacío. Contado en 6 × 6 km del mismo mundo, con todos los mods de `run/completo`: 2.570 estructuras, pero casi todas bajo tierra, en el mar o muy
+pequeñas. Con Cristel Lib se ha cambiado la separación de 27 grupos, en `config/cristellib`, `config/towns_and_towers` y `config/vanilla_structures`. Cuanto más baja, más hay:
+
+| | Antes | Ahora |
+| --- | ---: | ---: |
+| Aldeas, ciudades y tabernas | 24 | 68 |
+| De media, hasta la más cercana | 476 bloques | 322 bloques |
+| Construcciones que se pisan | 46 | 111 |
+
+- **Solo cambia el terreno que aún no se ha visitado.** Minas, cuevas, campamentos de saqueadores, el Nether y el End siguen igual.
+- Subirlo más da 96 aldeas, pero se pisan 195 construcciones. «Pisarse» es que se cruzan sus cajas: no siempre se nota.
+- **No se han medido los FPS** ni se ha paseado por el resultado. Una ciudad de Epic Structures va a 49 FPS, y ahora salen más.
+- Los ajustes de antes están en `run/completo/config-antes-de-mas-aldeas`. Para volver, se copia lo que hay dentro sobre `run/completo/config`.
+
 Lo que conviene saber de estos:
 
 - **Mascotas:** viajan con quien se teletransporta. **Por un portal solo pasan si entran en él**, como siempre: el mod no lo mira. Se ha visto con un comando; con Waystones debería ir, porque usa lo mismo, pero no se ha probado. Con Redomesticate solo
