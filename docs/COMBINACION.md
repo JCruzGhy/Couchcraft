@@ -35,6 +35,8 @@ Cada etapa es una lista de `Couchcraft/config/mods/`, con sus versiones exactas.
 | 12 | `snow` | Nieve que se acumula en árboles, vallas y escaleras | Snow! Real Magic! |
 | 13 | `ruins` | Sitios que encontrar | Epic Structures: Villages, Hopo Better Underwater Ruins, Hopo Better Mineshaft, Structory: Towers, Tidal Towns |
 
+**When Dungeons Arise** va aparte, sin lista en `config/mods`: no está en Modrinth para esta versión y sus construcciones no se pueden repartir. [Cómo se hace y qué trae](MODS.md#when-dungeons-arise-el-2-de-enero-de-2027).
+
 Añadidos que no estaban en el listado: **Joy of Painting**, del autor de los otros Xerca, porque Immersive Paintings no está para la 26.4, y **Mutant Monsters**, porque no había ningún
 enemigo grande. Particular, ItemPhysic Lite y Euphoria Patches ya se habían propuesto.
 

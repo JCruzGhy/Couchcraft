@@ -46,7 +46,11 @@ se genere junto a los demás mods, con dos jugadores, sabiendo qué cuesta. Va e
 - [ ] **Con los mandos de verdad**: en **Cooperativo local**, abrir **Mando**, ver si se entiende desde el sofá, encontrar uno con **Vibrar** y cambiarlo con el del otro. Apagar uno con esa lista abierta.
 - [x] **El aspecto de la cuenta**, y volver al suyo.
 - [ ] **Con tu cuenta de verdad**: en **Aspecto…**, que la primera cara sea la tuya, elegir otra, ver que la capa sigue si tienes, y volver.
-- [ ] **When Dungeons Arise**, a partir del paquete de la comunidad para la 26.3. Sus archivos son «All Rights Reserved»: aquí solo va el programa que los convierte.
+- [x] **When Dungeons Arise**, convertido y probado en una copia con todos los mods: [qué se ha visto](MODS.md#when-dungeons-arise-el-2-de-enero-de-2027). Sus archivos son «All Rights Reserved»: aquí solo va el programa que los convierte.
+- [x] **Puesto en `run/completo`** el arreglado, en lugar del primero.
+- [x] **Los permisos del paquete**, mirados a mano el 2 de enero de 2027: su página no dice ninguna licencia. Sin licencia no hay permiso para repartirlo, así que se queda en este PC.
+- [ ] **Recorrer una mazmorra los dos**, con los mandos: pelear, abrir el mismo cofre y ver que cada uno tiene su botín, y si va fluido.
+- [ ] **Ctrl + Mayús + J**, sin ningún mando libre y con uno. El guion no lo pulsa.
 
 ## 0.8.3 · Lo que se vio en la tele
 

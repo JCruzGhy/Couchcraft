@@ -164,6 +164,67 @@ pequeñas. Con Cristel Lib se ha cambiado la separación de 27 grupos, en `confi
 - **No se han medido los FPS** ni se ha paseado por el resultado. Una ciudad de Epic Structures va a 49 FPS, y ahora salen más.
 - Los ajustes de antes están en `run/completo/config-antes-de-mas-aldeas`. Para volver, se copia lo que hay dentro sobre `run/completo/config`.
 
+#### When Dungeons Arise, el 2 de enero de 2027
+
+Mazmorras enormes: barcos, torres, palacios y fortalezas que vuelan. **Puesto en `run/completo`, ya arreglado**, el 2 de enero de 2027. Sustituye al primero, que iba sin arreglar. Solo salen en el terreno que aún no se ha visitado.
+
+**No hay versión oficial para la 26.4.1.** Se parte del [paquete de la comunidad para la 26.3](https://www.planetminecraft.com/data-pack/when-dungeons-arise-datapack-26-3/), y `gradlew arisePack` lo convierte en un mod.
+**Sus construcciones son «All Rights Reserved»:** ni el paquete ni el mod pueden estar en el repositorio ni en una release. Se baja a mano, a `run/packs/When Dungeons Arise 26.3.zip`, y el resultado sale al lado. Su
+página no dice ninguna licencia, mirada a mano el 2 de enero de 2027, y eso no es un permiso para repartirlo.
+
+Lo que arregla el convertidor:
+
+| Fallo del paquete | Ahora |
+| --- | --- |
+| Criaturas con datos de Forge: más de 400 avisos en el registro | Se quitan. Su vida y su daño propios no se perdían, y siguen |
+| Cofres que apuntaban a botines que no existen, en Bandit Towers, Illager Fort y Mushroom House: salían vacíos | Tienen los de su propia mazmorra. Elegidos por el nombre; **no se han abierto en el juego** |
+| Dos adornos que faltaban, en Foundry y Mechanical Nest | Salen |
+| Dos logros que no cargaban | Cargan |
+| Tres mapas del cartógrafo de Minecraft (jungla, cabaña de la bruja y aldea), sustituidos por los suyos | Los vende todos |
+| Las pequeñas no se apartaban de las grandes | La regla está en su sitio |
+| Piezas guardadas con versiones viejas, que el juego ponía al día cada vez | Ya convertidas: construir las 40 seguidas baja de unos 97 a 68 segundos |
+
+**Cuántas hay**, con todos los mods y el mundo del guion: 56 en 6 × 6 km, y la más cercana está a 352 bloques de media. En 20 × 20 km salen todos los tipos menos Mushroom Mines. Aviary no cuenta: solo sale en el End. Más de la mitad son barcos y
+otras del mar. Giant Mushroom y Mining System no salen nunca solas, tampoco en el paquete original.
+
+**No estorban.** Sobre el terreno, las parejas que se pisan pasan de 99 a 108. La separación se queda como viene. Esta cuenta deja fuera lo que está bajo tierra y bajo el mar, y no es la misma que la de arriba.
+
+**Lo que cuestan**, a 4K, con dos jugadores, Iris, Complementary y los paquetes de siempre, en FPS. Una pasada:
+
+| | Fuera | Dentro | Dentro, con sus enemigos |
+| --- | ---: | ---: | ---: |
+| Keep Kayra | 123 | 123 | 131 |
+| Shiraz Palace | 124 | 155 | |
+| Mechanical Nest | 111 | 105 | 92 |
+| Kisegi Sanctuary | 122 | 128 | |
+| Infested Temple | 138 | 165 | |
+
+| El mismo sitio, una pasada de cada | Sin ellas | Con ellas |
+| --- | ---: | ---: |
+| En una aldea | 107 | 98 |
+| Volando juntos sobre terreno nuevo | 118 | 119 |
+| Volando separados | 133 | 130 |
+
+- En la aldea hay 9 FPS de diferencia con una sola pasada: puede ser casualidad, y habría que repetirla para saberlo. No es la ciudad que iba a 49.
+- «Con sus enemigos» es medio minuto en supervivencia al lado de un generador, sin pelear: en Keep Kayra pasan de 23 a 31 criaturas, y en Mechanical Nest, de 27 a 38.
+- **Al llegar de golpe**, teletransportándose, el servidor se retrasa entre 2,5 y 3,5 segundos mientras hace el terreno. La imagen no se para: el peor fotograma, 119 ms. Volando no pasa.
+- **Los cofres, barriles y vasijas con botín son de Lootr**, así que cada jugador tiene el suyo.
+- Los logros de encontrarlas los reciben los dos. Están en inglés.
+- El mapa de un cartógrafo hacia la más rara para el juego medio segundo.
+
+**Sin probar:** recorrer una entera jugando, sus encantamientos y sus jefes.
+
+**Ningún mod sobra por su culpa.** En los mismos 6 × 6 km, sobre el terreno:
+
+| Mod | Cuántas | Parejas en que se pisa con otra |
+| --- | ---: | ---: |
+| When Dungeons Arise | 56 | 9 |
+| Dungeons and Taverns | 130 | 58 |
+| Structory | 146 | 25 |
+| Towns and Towers | 71 | 37 |
+| Structory: Towers | 61 | 17 |
+| Tidal Towns | 9 | 4 |
+
 Lo que conviene saber de estos:
 
 - **Mascotas:** viajan con quien se teletransporta. **Por un portal solo pasan si entran en él**, como siempre: el mod no lo mira. Se ha visto con un comando; con Waystones debería ir, porque usa lo mismo, pero no se ha probado. Con Redomesticate solo
