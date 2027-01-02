@@ -30,6 +30,7 @@ final class ModsSuite extends Suite {
 		this.parts.put("turning", new ModsTurning(this.host, this.pad));
 		this.parts.put("creatures", new ModsCreatures());
 		this.parts.put("worlds", new ModsWorlds());
+		this.parts.put("biomes", new ModsBiomes());
 		this.parts.put("counting", new ModsCounting());
 		this.parts.put("dungeons", new ModsDungeons());
 		this.parts.put("horizon", new ModsHorizon());
