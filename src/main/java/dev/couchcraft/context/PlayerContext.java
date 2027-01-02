@@ -71,6 +71,7 @@ public final class PlayerContext {
 	private CameraType cameraType = CameraType.FIRST_PERSON;
 	private boolean smoothCamera;
 	final KeyState keys = new KeyState();
+	private final CreativeInventoryState creative = new CreativeInventoryState();
 
 	Viewport viewport = new Viewport(0, 0, 1, 1);
 	VirtualWindow.@Nullable Frame frame;
@@ -185,6 +186,7 @@ public final class PlayerContext {
 		this.cameraType = minecraft.options.getCameraType();
 		this.smoothCamera = minecraft.options.smoothCamera;
 		this.keys.saveFromLive();
+		this.creative.saveFromLive();
 		Compat.save(this);
 	}
 
@@ -207,6 +209,7 @@ public final class PlayerContext {
 		minecraft.options.setCameraType(this.cameraType);
 		minecraft.options.smoothCamera = this.smoothCamera;
 		this.keys.loadIntoLive();
+		this.creative.loadIntoLive();
 		Compat.load(this);
 	}
 

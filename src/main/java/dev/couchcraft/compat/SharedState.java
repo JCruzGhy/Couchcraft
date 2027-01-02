@@ -16,6 +16,9 @@ final class SharedState {
 	private static final Logger LOGGER = LogUtils.getLogger();
 
 	static final List<Mod> MODS = List.of(
+		// Fabric paginates modded creative tabs and stores the current page on the vanilla screen class.
+		new Mod("fabric-creative-tab-api-v1", statics -> statics
+			.empty("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen", "currentPage")),
 		// Whether to draw the crosshair, and which one. Without this, everybody's was that of whoever ticked last.
 		new Mod("dynamiccrosshair", statics -> statics
 			.copied("mod.crend.dynamiccrosshair.component.CrosshairHandler", "activeCrosshair")
