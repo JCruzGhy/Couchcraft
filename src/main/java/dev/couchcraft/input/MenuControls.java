@@ -70,8 +70,13 @@ public final class MenuControls {
 		this.click(minecraft, pad, PadButton.X);
 		this.click(minecraft, pad, PadButton.Y);
 		this.scroll(minecraft, pad, controls, seconds);
-		if (screen instanceof Tabbed tabs && (pad.pressed(PadButton.LB) || pad.pressed(PadButton.RB))) {
-			tabs.changeTab(pad.pressed(PadButton.RB) ? 1 : -1);
+		if (this.keyboard == null && this.heldButton == null && screen == minecraft.gui.screen() && pad.pressed(PadButton.LB) != pad.pressed(PadButton.RB)) {
+			int direction = pad.pressed(PadButton.RB) ? 1 : -1;
+			if (screen instanceof Tabbed tabs) {
+				tabs.changeTab(direction);
+			} else {
+				MenuTargets.changeTab(screen, direction);
+			}
 		}
 
 		if (pad.pressed(PadButton.A)) {

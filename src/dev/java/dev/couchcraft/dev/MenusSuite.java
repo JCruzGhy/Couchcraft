@@ -17,6 +17,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.MultiLineEditBox;
+import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
@@ -36,6 +37,7 @@ final class MenusSuite extends Suite {
 	private final VirtualPad pad = new VirtualPad("Virtual Pad A").withStick();
 	private float turnedFreely;
 	private Item made = Items.AIR;
+	private TabButton recipes;
 
 	@Override
 	void write() {
@@ -95,6 +97,11 @@ final class MenusSuite extends Suite {
 		this.tap(500L, this.pad, PadButton.Y, "P2 opens the inventory");
 		this.openBook();
 		this.at(200L, "check the cursor went with the button", () -> check("cursor-follows-the-menu", isOnBookButton(), "the inventory moved to one side"));
+		this.at(100L, "remember the recipe tab", () -> this.recipes = selectedTab());
+		this.tap(100L, this.pad, PadButton.RB, "next recipe tab");
+		this.at(150L, "check the new tab", () -> check("book-rb", selectedTab() != this.recipes, "P2 " + selectedTab().getMessage().getString()));
+		this.tap(100L, this.pad, PadButton.LB, "previous recipe tab");
+		this.at(150L, "check the original tab", () -> check("book-lb", selectedTab() == this.recipes, "P2 " + selectedTab().getMessage().getString()));
 		this.writeIn("recipe-search", EditBox.class, "m03-recipe-book");
 		this.press(this.pad, 1, CommonComponents.GUI_DONE);
 		this.openBook();
@@ -119,6 +126,10 @@ final class MenusSuite extends Suite {
 		});
 		this.tap(200L, this.pad, PadButton.B, "P2 closes the inventory");
 		this.at(300L, "stacked again", () -> Players.layOut(TwoPlayerLayout.STACKED));
+	}
+
+	private static TabButton selectedTab() {
+		return Players.widgets(1).stream().filter(TabButton.class::isInstance).map(TabButton.class::cast).filter(TabButton::isSelected).findFirst().orElseThrow();
 	}
 
 	private void openBook() {

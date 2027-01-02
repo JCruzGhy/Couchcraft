@@ -8,8 +8,10 @@ import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractStringWidget;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.TabButton;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -72,6 +74,38 @@ final class MenuTargets {
 			} else if (visible.encompasses(place) && place.width() > 0) {
 				targets.add(new Target(child, place));
 			}
+		}
+	}
+
+	/** Creative has two rows sharing a selection. The recipe book owns its own row. */
+	static void changeTab(final Screen screen, final int direction) {
+		List<TabNavigationBar> bars = new ArrayList<>();
+		for (GuiEventListener child : screen.children()) {
+			if (child instanceof TabNavigationBar bar && bar.isActive()) {
+				bars.add(bar);
+			} else if (child instanceof RecipeBookComponent<?> book && book.isActive()) {
+				book.children().stream().filter(TabNavigationBar.class::isInstance).map(TabNavigationBar.class::cast).forEach(bars::add);
+			}
+		}
+
+		record Choice(TabNavigationBar bar, int index) {}
+		List<Choice> choices = new ArrayList<>();
+		int selected = -1;
+		for (TabNavigationBar bar : bars) {
+			for (int i = 0; i < bar.children().size(); i++) {
+				if (bar.children().get(i) instanceof TabButton button && button.isActive()) {
+					if (button.isSelected()) {
+						selected = choices.size();
+					}
+
+					choices.add(new Choice(bar, i));
+				}
+			}
+		}
+
+		if (selected >= 0 && choices.size() > 1) {
+			Choice next = choices.get(Math.floorMod(selected + direction, choices.size()));
+			next.bar.selectTab(next.index, true);
 		}
 	}
 
