@@ -21,6 +21,7 @@ final class ModsSuite extends Suite {
 	private final Map<String, Steps> parts = new LinkedHashMap<>();
 
 	ModsSuite() {
+		this.parts.put("catalogue", new ModsCatalogue(this.host, this.pad));
 		this.parts.put("menus", new ModsMenus(this.host, this.pad));
 		this.parts.put("belongings", new ModsBelongings(this.host, this.pad));
 		this.parts.put("doing", new ModsDoing(this.host, this.pad));

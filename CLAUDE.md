@@ -28,6 +28,7 @@ Read before changing code:
   `-PcouchSuite=crafting` (the crafting list), `-PcouchSuite=together` (skins, vibration, layouts, going to each other) or `-PcouchSuite=shaders` (every pack in
   `run/automated/shaderpacks/`) instead of the default session script; `-PcouchParts=blocks,options` plays only those parts of the
   gameplay one
+- `-PcouchSuite=mods -PcouchParts=catalogue -PwithMods=handy` checks both creative inventories and the guest's REI recipes.
 - `-PcouchSuite=mods -PwithMods=content` : two players with the mods of `config/mods/content.txt` (also `graphics` and `extras`; several with commas).
   Everything they add is found by the script itself. Parts: `menus`, `belongings`, `doing` (photographs, paintings, cooking, sailing, sounds, seasons, snow, pointing, goals,
   reviving, horses, pets, camp fires and places with a name), `creatures`, `worlds`, `maps` (both with Xaero's maps), `arms` (what P2 sees of their own while swimming, with P1 far away), `turning` (the sides of the view), `counting` (how many structures there are, in `COUNT` lines), `horizon` and `keys`. The other lists are in
