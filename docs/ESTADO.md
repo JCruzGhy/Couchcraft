@@ -1,6 +1,6 @@
 # Estado de Couchcraft
 
-**0.8.3-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.4`, para la 0.8.4 · 2 de enero de 2027
+**0.8.4-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.4` · 2 de enero de 2027
 
 **Meta:** que dos personas jueguen en la tele, con un PC con Windows, tan cómodas como en una consola, a inicios de febrero de 2027.
 

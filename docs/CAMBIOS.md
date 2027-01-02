@@ -4,7 +4,8 @@ Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó
 
 ## 0.8.4-beta.1
 
-Sin terminar. Lo que falta está en [ESTADO.md](ESTADO.md).
+Antes de cerrarla se jugaron los once guiones sin mods, con dos y con cuatro jugadores, con Vulkan y dos de ellos también con OpenGL: 434 comprobaciones sin fallos. Lo que solo se ve con los mandos está en
+[ESTADO.md](ESTADO.md).
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
